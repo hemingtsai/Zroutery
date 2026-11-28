@@ -1,6 +1,6 @@
 # Security Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-11-27 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-11-28 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page describes the local trust boundary: who may call the gateway, where
 secrets live, what the desktop exposes to the webview, and what is deliberately
@@ -93,6 +93,11 @@ That is the model; hiding the token from the same user is not a goal.
   (`src-tauri/tauri.conf.json::security`).
 - `scripts/command_surface_test.py` fails when a registered command has no grant
   or a grant names no command.
+- A model-health action is bounded at the command boundary: `trip_model_health`
+  rejects a cooldown outside 60–604800 seconds before touching router state, so
+  a webview call cannot latch a model permanently or express a meaningless
+  window; neither health command accepts a secret
+  (`src-tauri/src/commands.rs::trip_model_health`).
 - Plugin-contributed UI is rendered only through host components, and the tray
   exposes safe appearance as a containment path
   (`crates/zroutery-plugin-api/src/ui.rs`, `src-tauri/src/tray.rs`).

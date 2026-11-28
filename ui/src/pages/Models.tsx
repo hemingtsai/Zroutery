@@ -40,6 +40,7 @@ import { ModelDrawer } from "./models/ModelDrawer";
 import { ModelListRow, type ListTone } from "./models/ModelListRow";
 import { modelPriceText } from "./models/priceText";
 import { revealAddFormLanding } from "./models/reveal";
+import type { TaskKind } from "../saveQueue";
 
 /** Rows per page. The same page size the Activity log's pager (U8) cuts at. */
 const MODEL_PAGE_SIZE = 50;
@@ -72,10 +73,12 @@ function isDefaultCapabilities(capabilities: ModelEntry["capabilities"]) {
 export default function Models({
   snapshot,
   save,
+  run,
   busy,
 }: {
   snapshot: Snapshot;
   save: (mutate: (config: AppConfig) => AppConfig | null) => Promise<boolean>;
+  run: (task: () => Promise<Snapshot>, kind?: TaskKind) => Promise<boolean>;
   busy: boolean;
 }) {
   const { config, health } = snapshot;
@@ -692,9 +695,18 @@ export default function Models({
           health={health.find((h) => h.model_id === open.id)}
           busy={busy}
           namingStyle={config.routing.naming_style}
+          globalBreakAfterFailures={config.routing.break_after_failures}
+          globalCooldownSecs={config.routing.cooldown_secs}
           onClose={() => setOpenId(null)}
           onUpdate={(mutate) => update(open.id, mutate)}
           onRename={(next) => rename(open, next)}
+          onTrip={(cooldown_secs) =>
+            // A trip is a router runtime action, not a configuration write.
+            void run(() => api.tripHealth(open.id, cooldown_secs), "observe")
+          }
+          onReset={() =>
+            void run(() => api.resetHealth(open.id), "observe")
+          }
           onRemove={() =>
             setConfirm({
               title: t("confirm.remove_model"),

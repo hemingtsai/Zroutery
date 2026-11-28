@@ -409,6 +409,9 @@ impl PluginManifestV1 {
             if !client.name.valid() {
                 return Err(PluginError::InvalidManifest);
             }
+            if let Some(setup) = &client.setup {
+                setup.validate()?;
+            }
             self.require(
                 Capability::ClientRegister,
                 Principal::HostBinding,

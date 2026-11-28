@@ -1,6 +1,6 @@
 # UI Design System Reference
 
-> Authority: reference · Owner: frontend · Last verified: 2026-11-27 · Verified by: `pnpm --dir ui build && pnpm --dir ui test`
+> Authority: reference · Owner: frontend · Last verified: 2026-11-28 · Verified by: `pnpm --dir ui build && pnpm --dir ui test`
 
 This page covers the tokens, skins, primitives and gates of the dashboard. It is
 a reference, not a pixel specification; the shipped values are in the stylesheet.
@@ -118,6 +118,10 @@ interaction coverage saves both settings without changing the model pool
 4. A change to the shipped bundle is checked against the budget, not estimated.
 5. No design-system change reaches the product without a `pnpm --dir ui build`
    and the relevant local harness.
+6. A runtime action is placed beside the state it governs, not in the
+   configuration section: the model drawer's trip/restore controls sit with the
+   health readout they change and use the shared `Button`/`Select` primitives
+   (`ui/src/pages/models/ModelDrawer.tsx`).
 
 ## Failure modes
 

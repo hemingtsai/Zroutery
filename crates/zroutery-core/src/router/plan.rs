@@ -32,6 +32,8 @@ impl Router {
             account_gates: Mutex::new(HashMap::new()),
             key_gates: Mutex::new(HashMap::new()),
             key_rate_limit_gates: Mutex::new(HashMap::new()),
+            manual_gates: Mutex::new(HashMap::new()),
+            breaker_overrides: Mutex::new(HashMap::new()),
             wallet_holds: Mutex::new(std::collections::BTreeMap::new()),
             wallet_synced: Mutex::new(None),
             runtime_store: Mutex::new(None),

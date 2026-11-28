@@ -85,6 +85,7 @@
     "allow-clear-client-usage",
     "allow-release-wallet-hold",
     "allow-reset-model-health",
+    "allow-trip-model-health",
     "allow-copy-text",
     "allow-hide-window",
     "allow-tray-panel-ready",

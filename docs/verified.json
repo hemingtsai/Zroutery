@@ -1,6 +1,6 @@
 {
   "CONTRIBUTING.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
       "crates/zroutery-core/Cargo.toml": "sha256:fb6d80c04c095038de9c03b7bdd72b352c30859f26482896be921a5b5f959c9e",
@@ -22,26 +22,26 @@
     "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
   },
   "README.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
       "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
       "crates/zroutery-core/Cargo.toml": "sha256:fb6d80c04c095038de9c03b7bdd72b352c30859f26482896be921a5b5f959c9e",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
       "crates/zroutery-core/src/config/provider.rs": "sha256:299a012610dd4feb24292139e57897ddcfada9f79a92e8d5c2da0963be527fdf",
-      "crates/zroutery-core/src/config/registry.rs": "sha256:fd73b31a8523155c88e662d703ad0c06d38e848c508fe6c0fa31245cf6adbeaa",
+      "crates/zroutery-core/src/config/registry.rs": "sha256:9a98b12cd7be16fd502a6b8f5d99fc1e19b60ff45c73e5e23a2544893d932662",
       "crates/zroutery-core/src/config/server.rs": "sha256:bee183e115f654014ef4c5a5c271d8561b33bda7fd55f88bcac1b37468d0d532",
       "crates/zroutery-core/src/runtime_store.rs": "sha256:554ec5ce787f90e2dc5a45984fac428cd64caeb1f5f20021d6d27890aa35fdc1",
       "crates/zroutery-core/src/server/handlers.rs": "sha256:78ec2df7a1f3b225bea10fa194aefda4f3fd01b0d028c854d191ecd433e7e667",
       "crates/zroutery-core/src/server/pipeline/safeguards/mod.rs": "sha256:4ab0c918c788b37742ade830ea56329a85716ca5e2ed246206d9b061b6895c89",
       "crates/zroutery-plugin-api/src/capability.rs": "sha256:d4b15db0c1c291c05151173e6132e07821411312f1f1d9033ddd1650030f60cc",
-      "crates/zroutery-plugin-api/src/manifest.rs": "sha256:c9bf5d7a60247d2264dc3b3db7863ce5787376e20c020e767fa3e2bd1ad3448c",
+      "crates/zroutery-plugin-api/src/manifest.rs": "sha256:5831ed5c0201526ceb43514d9190538c471dfdf19ec86ca23c306a13ba4106b9",
       "crates/zroutery-plugin-api/src/options.rs": "sha256:82d56c2ba6b1e65b3ad364d774118f09f700d1fa8fac1e9dc9ba8f1c650d3e46",
       "crates/zroutery-plugin-host/Cargo.toml": "sha256:7164f7d1ff180049d68d96fb1969890970a19b3d5574f8629c30694f5dbb0344",
       "package.json": "sha256:1f2d59af2e5e68dd61e864c62ac5bdcd0aa921fbf1cfd289c5b752daa9f5804e",
       "src-tauri/Cargo.toml": "sha256:6af0c8d6f4c995b90cf465d908d364676d7d2ad40c2c0da2dba6a5a3770d81f7",
       "src-tauri/src/platform.rs": "sha256:32b5068e409a2a44caa8aabdbee0438aa3fba903f0bc81325ce40738eb91d181",
-      "src-tauri/src/store.rs": "sha256:3fc59be1d19e0d99a59ea009c1e9fce39839c15bdac2f306b66d170197bebdf3",
+      "src-tauri/src/store.rs": "sha256:690bdbeffb7a1bcd5a802303e404d17cdbb81830d29070f0e6927935e96149ab",
       "src-tauri/tauri.conf.json": "sha256:ba1bd4d259ff2a0fc355e3e5a075da8a2c3f64fd27ae289a9565942042c14782",
       "ui/src/pages/routing/AutoModeDrawer.tsx": "sha256:69acb89fe3dd5aba9a2459095407875f1964c049996d7339a06ecdcf8567339e"
     },
@@ -52,36 +52,36 @@
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
     "reviewed_commit": "5d743c18dfde84a668c7b8a18b1781b2c496bbac",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-22",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "There is no Linux packaging target; the credential-store dependency for Linux is compiled in `src-tauri/Cargo.toml`, so a source build may run, but it is not tested or shipped.",
       "There is no Linux packaging target; the credential-store dependency for Linux is compiled in `src-tauri/Cargo.toml`, so a source build may run, but it is not tested or shipped.",
       "Rust dependency pins: `crates/zroutery-core/Cargo.toml::dependencies`, `crates/zroutery-plugin-host/Cargo.toml::dependencies`, `src-tauri/Cargo.toml::dependencies`; resolved versions are in `Cargo.lock`."
     ],
-    "reviewed_sha": "sha256:ef973feaa346a0b6a9a75c6e975765a0080ca1d154063e459023df9ca3ed77d0",
-    "reviewed_note": "second-reader: independent review of shaping/session/env-block docs"
+    "reviewed_sha": "sha256:e5558e3b549ca8991fcc6d18730b28c27cc5d4eaca413bf2ae2ec164fab616dd",
+    "reviewed_note": "independent review session; verified per-model breaker overrides, bounded trip command 60..604800, runtime-action placement and README parity against registry.rs, commands.rs, Models.tsx and cooldown.rs; no mismatches"
   },
   "README.zh-CN.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
       "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
       "crates/zroutery-core/Cargo.toml": "sha256:fb6d80c04c095038de9c03b7bdd72b352c30859f26482896be921a5b5f959c9e",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
       "crates/zroutery-core/src/config/provider.rs": "sha256:299a012610dd4feb24292139e57897ddcfada9f79a92e8d5c2da0963be527fdf",
-      "crates/zroutery-core/src/config/registry.rs": "sha256:fd73b31a8523155c88e662d703ad0c06d38e848c508fe6c0fa31245cf6adbeaa",
+      "crates/zroutery-core/src/config/registry.rs": "sha256:9a98b12cd7be16fd502a6b8f5d99fc1e19b60ff45c73e5e23a2544893d932662",
       "crates/zroutery-core/src/config/server.rs": "sha256:bee183e115f654014ef4c5a5c271d8561b33bda7fd55f88bcac1b37468d0d532",
       "crates/zroutery-core/src/runtime_store.rs": "sha256:554ec5ce787f90e2dc5a45984fac428cd64caeb1f5f20021d6d27890aa35fdc1",
       "crates/zroutery-core/src/server/handlers.rs": "sha256:78ec2df7a1f3b225bea10fa194aefda4f3fd01b0d028c854d191ecd433e7e667",
       "crates/zroutery-core/src/server/pipeline/safeguards/mod.rs": "sha256:4ab0c918c788b37742ade830ea56329a85716ca5e2ed246206d9b061b6895c89",
       "crates/zroutery-plugin-api/src/capability.rs": "sha256:d4b15db0c1c291c05151173e6132e07821411312f1f1d9033ddd1650030f60cc",
-      "crates/zroutery-plugin-api/src/manifest.rs": "sha256:c9bf5d7a60247d2264dc3b3db7863ce5787376e20c020e767fa3e2bd1ad3448c",
+      "crates/zroutery-plugin-api/src/manifest.rs": "sha256:5831ed5c0201526ceb43514d9190538c471dfdf19ec86ca23c306a13ba4106b9",
       "crates/zroutery-plugin-api/src/options.rs": "sha256:82d56c2ba6b1e65b3ad364d774118f09f700d1fa8fac1e9dc9ba8f1c650d3e46",
       "crates/zroutery-plugin-host/Cargo.toml": "sha256:7164f7d1ff180049d68d96fb1969890970a19b3d5574f8629c30694f5dbb0344",
       "package.json": "sha256:1f2d59af2e5e68dd61e864c62ac5bdcd0aa921fbf1cfd289c5b752daa9f5804e",
       "src-tauri/Cargo.toml": "sha256:6af0c8d6f4c995b90cf465d908d364676d7d2ad40c2c0da2dba6a5a3770d81f7",
       "src-tauri/src/platform.rs": "sha256:32b5068e409a2a44caa8aabdbee0438aa3fba903f0bc81325ce40738eb91d181",
-      "src-tauri/src/store.rs": "sha256:3fc59be1d19e0d99a59ea009c1e9fce39839c15bdac2f306b66d170197bebdf3",
+      "src-tauri/src/store.rs": "sha256:690bdbeffb7a1bcd5a802303e404d17cdbb81830d29070f0e6927935e96149ab",
       "src-tauri/tauri.conf.json": "sha256:ba1bd4d259ff2a0fc355e3e5a075da8a2c3f64fd27ae289a9565942042c14782",
       "ui/src/pages/routing/AutoModeDrawer.tsx": "sha256:69acb89fe3dd5aba9a2459095407875f1964c049996d7339a06ecdcf8567339e"
     },
@@ -92,17 +92,17 @@
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
     "reviewed_commit": "5d743c18dfde84a668c7b8a18b1781b2c496bbac",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-22",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "\u9ed8\u8ba4\u76d1\u542c\u5730\u5740\u3001\u7aef\u53e3\u4e0e\u8bf7\u6c42\u4f53\u4e0a\u9650\uff1a`crates/zroutery-core/src/config/server.rs::ServerConfig`\u3002",
       "\u9ed8\u8ba4\u76d1\u542c\u5730\u5740\u3001\u7aef\u53e3\u4e0e\u8bf7\u6c42\u4f53\u4e0a\u9650\uff1a`crates/zroutery-core/src/config/server.rs::ServerConfig`\u3002",
       "\u63d0\u4ea4\u4fe1\u606f\u6309 Conventional Commits \u4e66\u5199\uff0cCI \u4f1a\u9010\u6761\u68c0\u67e5\u3002\u67b6\u6784\u51b3\u7b56\u548c\u5404\u9636\u6bb5\u7684\u8bb0\u5f55\u5728 `docs/development/`\uff1b\u6539\u4ee3\u7801\u524d\u5148\u770b `CONTRIBUTING.md` \u548c `AGENTS.md`\u3002"
     ],
-    "reviewed_sha": "sha256:08ff99c7589d09b2a95c876afb5be134d62a9f1cdef52c7228ebfab20b725922",
-    "reviewed_note": "second-reader: independent review of shaping/session/env-block docs"
+    "reviewed_sha": "sha256:01569c6a7721ba3ee3c798cee4338c06f9d819525f08a9bcd7a8fe8b6f573628",
+    "reviewed_note": "independent review session; verified per-model breaker overrides, bounded trip command 60..604800, runtime-action placement and README parity against registry.rs, commands.rs, Models.tsx and cooldown.rs; no mismatches"
   },
   "docs/DOCUMENTATION.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/config/server.rs": "sha256:bee183e115f654014ef4c5a5c271d8561b33bda7fd55f88bcac1b37468d0d532"
     },
@@ -112,17 +112,17 @@
     "note": "The example anchor is resolved by the checker; the surrounding rules are normative, not factual claims.",
     "reviewed_commit": "9b926ef",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "[`docs/development/reference/documentation-rules.md`](development/reference/documentation-rules.md).",
       "The affected set is computed by `scripts/docs_impact.py` from the documents'",
       "`Status` is `accepted`, `proposed`, or `superseded by ADR-XXXX`."
     ],
-    "reviewed_sha": "sha256:3fbaeca0cf13d5a00aecca60627850d469b66b07b1e7cdd775009bb4165cc8cc",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:17144a0147b4e5d34a8904fb5cbf12ac50b2b7ddf92a9d4e4751ffdacc20f231",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/verification.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
       ".github/workflows/packaging.yml": "sha256:50bed7741bf01183af8d6ef76db03df3f2b995a4c6ddf1faae6957dd66b85b01",
@@ -141,7 +141,7 @@
       "scripts/toolchain_gate.py": "sha256:69296c7d0c28caf3edd88e858ff384913fe2ea931041de4e3be459584d7c7e43",
       "scripts/ui_budget_test.py": "sha256:2a7a0afbe30932ad9a2bc535502ef0259d4b1a27fe7fc660331697f5c6fbf666",
       "scripts/ui_interaction_test.py": "sha256:edc1ced92e4043111e88369896b677e2a49e4d89925b82d18ec3d4051c5de832",
-      "scripts/ui_layout_test.py": "sha256:82389b05e3f39086997dea5ab1c17ea1e76e277c5ada25a51e091ed077c18225",
+      "scripts/ui_layout_test.py": "sha256:8e582f5f961eb3d0e1bcefdbf158532466a4a0a8fa1dfc0b3daa5a1915cf812b",
       "scripts/ui_overflow_test.py": "sha256:edfe7a4ebd310c8015c1a14dc9d78335aa8378d3a65d7176c7d7412db8e5fba3",
       "src-tauri/Cargo.toml": "sha256:6af0c8d6f4c995b90cf465d908d364676d7d2ad40c2c0da2dba6a5a3770d81f7"
     },
@@ -162,17 +162,17 @@
     "note": "Commands ran on the local toolchain (rustc 1.98.0). The CI-resolved toolchain was not available offline; this is recorded rather than claimed as a CI-toolchain verification.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "Commit messages are checked by the CI range; no local `commit-msg` hook is",
       "is an ancestor of HEAD, and that `ran_at` is an ISO timestamp.",
       "(`scripts/docs_sources.py::reverse_index`)."
     ],
-    "reviewed_sha": "sha256:678e69e9727a6c85479e96ddb69aaf0760a8c86046958c7acd0a3924581b3396",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:fd4f2038f1c6200d7e2ed220a02ed705046359489b7de9311dabaf0a51c8c5ea",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/WORKFLOW.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
       "scripts/commit_contract_test.py": "sha256:a853098040da40b7f2a0cec3878f19a9079bbb938ae3ad2de62c7af76bb4255b"
@@ -183,17 +183,17 @@
     "note": "The allowlists and trailer keys are owned by the validator; the document points at them instead of copying them.",
     "reviewed_commit": "668bce5",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "Vague summaries (`misc fixes`, `update project`, `final implementation`,",
       "The complete subject is at most 72 characters, lowercase, one line, no trailing",
       "`reviewed_commit` is the baseline for the separate-commit path: changes before"
     ],
-    "reviewed_sha": "sha256:8372f13af4c0ad5b8f676fc12efb06ce5ad3d49d9efbcdca59668cfff8437d41",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:1e29e7841a4a2434f9eefd972b92c653e01291480ee132950e6dddcc1403448a",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/accounting.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/accounting.rs": "sha256:a16ffc55d2a4a99604a6bd36325fb811c9994749ef19e4f097281f4a81074074",
       "crates/zroutery-core/src/billing.rs": "sha256:44e9f787f40b6f812ea1c8d67654cf0de0f119f7d48ccf42e0e8502a94c9fad2",
@@ -213,7 +213,7 @@
       "crates/zroutery-core/src/server/state.rs": "sha256:28bee85f9b9d3ed08923504c4226d7289baab7cd5e20c0c6c29ad48a37d7217e",
       "crates/zroutery-core/src/upstream/observation.rs": "sha256:faeb1f46fee55404ea51b79c3c2ca1994aa2c5445372ed928db583f68eba27d6",
       "src-tauri/src/state/budget.rs": "sha256:3609c1eba978b666ff8a92cf27e91f50c751212b5397f566539a5a79b29c7601",
-      "src-tauri/src/store.rs": "sha256:3fc59be1d19e0d99a59ea009c1e9fce39839c15bdac2f306b66d170197bebdf3"
+      "src-tauri/src/store.rs": "sha256:690bdbeffb7a1bcd5a802303e404d17cdbb81830d29070f0e6927935e96149ab"
     },
     "commands": [
       "cargo test --workspace --all-features --locked",
@@ -222,17 +222,17 @@
     "note": "The settlement and budget invariants are executed by the workspace suite; this page names the symbols that carry them.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "`crates/zroutery-core/src/runtime_store/accounting.rs::settle`",
       "`crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`",
       "The desktop writes the spend projection through `flush_ledger` and `save_ledger`"
     ],
-    "reviewed_sha": "sha256:a9370bd7500236c623a08b19528b4d422b07a4e317e920c49d80b5aa272fa6da",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:e1119b092c653d4c6fd9902f9220029a4e140f189ebf85b5ade6e0c2c7561a10",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/ml-routing.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/ml/comparison.rs": "sha256:b3abbe156b28e333cfa698f0c8a7c0f751b9a2d017171d08631fb420759f7aad",
       "crates/zroutery-core/src/ml/promotion.rs": "sha256:d58a9817e2d023d4600a0a5a99bca65052af2bf8af359d5c496ae0e61cd3ca70",
@@ -250,20 +250,23 @@
     "note": "The reference states the mechanism and the gate defaults; production benefit is not claimed, and current status stays in current-state.md.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "(`crates/zroutery-core/src/ml/promotion.rs::PromotionGate::evaluate`).",
       "without `ml` registers the same routes, but they are inert stubs",
       "`crates/zroutery-core/src/ml/round.rs::run_promotion_round`"
     ],
-    "reviewed_sha": "sha256:dde59fa4e137cf8b4af5e4e2554b6b5858ed8f4521bfa045f1104428f00249b4",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:ccdac00509b8a2e3d6a040ca5fb7b376fde6a692e1e871cb5a7d2fc297ac2cbc",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/client-takeover.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
-      "crates/zroutery-core/src/agent_takeover/clients.rs": "sha256:d343bb989db6d0f5986e73b655ca8214395d23aac6ecdce6e48dd4587a124f85",
+      "crates/zroutery-core/src/agent_takeover/clients.rs": "sha256:fe7f4b849c6a4bb0745be92a49afb4da496e2085ab3682d8ab2dac4d7544c0e7",
+      "crates/zroutery-core/src/agent_takeover/fs.rs": "sha256:e4dbcc24c8b2563d0ff501c2265b016b784393a862441178f43603a3e0d8325f",
       "crates/zroutery-core/src/agent_takeover/ownership.rs": "sha256:29be578e89eaa58afa7f343f8aeffb5980bbfc6d882499ddf4bc57996e9cd594",
+      "crates/zroutery-core/src/agent_takeover/plugin_client.rs": "sha256:c04e7a060f4241e3be73522c43d2a6f99ea0f14a219e13d0a07fe8ba36fb6d83",
+      "crates/zroutery-plugin-api/src/provider.rs": "sha256:070adf1fbbf15eb46a508ac372e4afbbb9a831cdffafe8c7bde668a4c9daf57c",
       "src-tauri/src/takeover_commands.rs": "sha256:a3113e7a4e3ecff39306855f16b0a980415e0537fcc7a5651d59c54c41fe70f9"
     },
     "commands": [
@@ -272,17 +275,17 @@
     "note": "The ownership state machine and manifest are the source; the production takeover status is deliberately not claimed.",
     "reviewed_commit": "40220f4",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
+      "(`crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter`).",
       "(`crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipState`).",
-      "`crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipManifest`",
-      "`last_applied`, a release after a crash would treat every legitimate proxy"
+      "`crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipManifest`"
     ],
-    "reviewed_sha": "sha256:ebccbba8376a6cfe7948eafa211c76650b8dce1fbd6de5a5d550ba51bc20efa8",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:29024ef2e588caedc227c6103eef4aa1a3950ad92557fd98af19cb677fad1638",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/routing-data.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/history_import/mod.rs": "sha256:3ccc19db786c7a8426cacb5c88038e8f251880b65b94374186a20d0dacaa638b",
       "crates/zroutery-core/src/ml/traces.rs": "sha256:b98f7bdf9ba3b02f11c8db5b5ea18b93f6112d374f18256652e3483ba9c54f97",
@@ -297,36 +300,36 @@
     "note": "The trace and import structs define the privacy and identity boundaries.",
     "reviewed_commit": "572051b",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "(`crates/zroutery-core/src/ml/traces.rs::RequestTrace`).",
       "`crates/zroutery-core/src/stats.rs::Stats`",
       "`crates/zroutery-core/src/ml/traces.rs::TraceLog`"
     ],
-    "reviewed_sha": "sha256:434ccce63191eb126781398e6a78c02c7b082983afd7ed8c0cd9e25244774c82",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:63830b06f4f2e3fa527f025c570082a9371528767921fd518d75a6c49f917644",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "README.zh-TW.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
       "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
       "crates/zroutery-core/Cargo.toml": "sha256:fb6d80c04c095038de9c03b7bdd72b352c30859f26482896be921a5b5f959c9e",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
       "crates/zroutery-core/src/config/provider.rs": "sha256:299a012610dd4feb24292139e57897ddcfada9f79a92e8d5c2da0963be527fdf",
-      "crates/zroutery-core/src/config/registry.rs": "sha256:fd73b31a8523155c88e662d703ad0c06d38e848c508fe6c0fa31245cf6adbeaa",
+      "crates/zroutery-core/src/config/registry.rs": "sha256:9a98b12cd7be16fd502a6b8f5d99fc1e19b60ff45c73e5e23a2544893d932662",
       "crates/zroutery-core/src/config/server.rs": "sha256:bee183e115f654014ef4c5a5c271d8561b33bda7fd55f88bcac1b37468d0d532",
       "crates/zroutery-core/src/runtime_store.rs": "sha256:554ec5ce787f90e2dc5a45984fac428cd64caeb1f5f20021d6d27890aa35fdc1",
       "crates/zroutery-core/src/server/handlers.rs": "sha256:78ec2df7a1f3b225bea10fa194aefda4f3fd01b0d028c854d191ecd433e7e667",
       "crates/zroutery-core/src/server/pipeline/safeguards/mod.rs": "sha256:4ab0c918c788b37742ade830ea56329a85716ca5e2ed246206d9b061b6895c89",
       "crates/zroutery-plugin-api/src/capability.rs": "sha256:d4b15db0c1c291c05151173e6132e07821411312f1f1d9033ddd1650030f60cc",
-      "crates/zroutery-plugin-api/src/manifest.rs": "sha256:c9bf5d7a60247d2264dc3b3db7863ce5787376e20c020e767fa3e2bd1ad3448c",
+      "crates/zroutery-plugin-api/src/manifest.rs": "sha256:5831ed5c0201526ceb43514d9190538c471dfdf19ec86ca23c306a13ba4106b9",
       "crates/zroutery-plugin-api/src/options.rs": "sha256:82d56c2ba6b1e65b3ad364d774118f09f700d1fa8fac1e9dc9ba8f1c650d3e46",
       "crates/zroutery-plugin-host/Cargo.toml": "sha256:7164f7d1ff180049d68d96fb1969890970a19b3d5574f8629c30694f5dbb0344",
       "package.json": "sha256:1f2d59af2e5e68dd61e864c62ac5bdcd0aa921fbf1cfd289c5b752daa9f5804e",
       "src-tauri/Cargo.toml": "sha256:6af0c8d6f4c995b90cf465d908d364676d7d2ad40c2c0da2dba6a5a3770d81f7",
       "src-tauri/src/platform.rs": "sha256:32b5068e409a2a44caa8aabdbee0438aa3fba903f0bc81325ce40738eb91d181",
-      "src-tauri/src/store.rs": "sha256:3fc59be1d19e0d99a59ea009c1e9fce39839c15bdac2f306b66d170197bebdf3",
+      "src-tauri/src/store.rs": "sha256:690bdbeffb7a1bcd5a802303e404d17cdbb81830d29070f0e6927935e96149ab",
       "src-tauri/tauri.conf.json": "sha256:ba1bd4d259ff2a0fc355e3e5a075da8a2c3f64fd27ae289a9565942042c14782",
       "ui/src/pages/routing/AutoModeDrawer.tsx": "sha256:69acb89fe3dd5aba9a2459095407875f1964c049996d7339a06ecdcf8567339e"
     },
@@ -337,17 +340,17 @@
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
     "reviewed_commit": "5d743c18dfde84a668c7b8a18b1781b2c496bbac",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-22",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "\u5ba2\u6236\u7aef\u7528\u54ea\u7a2e\u5354\u5b9a\u90fd\u884c\u2014\u2014Anthropic\u3001OpenAI Chat\u3001OpenAI Responses\u3001Gemini\uff1bClaude Code\u3001Codex\u3001Chatbox \u6216\u4efb\u610f SDK \u6307\u5411 `http://127.0.0.1:8787` \u5373\u53ef\u4f7f\u7528\uff0c\u8acb\u6c42\u5931\u6557\u6703\u81ea\u52d5\u5207\u63db\u5230\u4e0b\u4e00\u500b\u6a21\u578b\u3002macOS \u548c Windows \u4e0a\u662f\u5e38\u99d0\u9078\u55ae\u5217 / \u7cfb\u7d71\u5323\u7684\u684c\u9762\u61c9\u7528\uff0c\u4e5f\u53ef\u4ee5\u4e0d\u958b\u4ecb\u9762\uff0c\u53ea\u8dd1\u4ee3\u7406\u7a0b\u5e8f\u3002",
       "\u5ba2\u6236\u7aef\u7528\u54ea\u7a2e\u5354\u5b9a\u90fd\u884c\u2014\u2014Anthropic\u3001OpenAI Chat\u3001OpenAI Responses\u3001Gemini\uff1bClaude Code\u3001Codex\u3001Chatbox \u6216\u4efb\u610f SDK \u6307\u5411 `http://127.0.0.1:8787` \u5373\u53ef\u4f7f\u7528\uff0c\u8acb\u6c42\u5931\u6557\u6703\u81ea\u52d5\u5207\u63db\u5230\u4e0b\u4e00\u500b\u6a21\u578b\u3002macOS \u548c Windows \u4e0a\u662f\u5e38\u99d0\u9078\u55ae\u5217 / \u7cfb\u7d71\u5323\u7684\u684c\u9762\u61c9\u7528\uff0c\u4e5f\u53ef\u4ee5\u4e0d\u958b\u4ecb\u9762\uff0c\u53ea\u8dd1\u4ee3\u7406\u7a0b\u5e8f\u3002",
       "\u4e3b\u984c\u8207\u5916\u639b\u7aef\u9762\uff1a`crates/zroutery-plugin-api/src/capability.rs::Capability`\u3001`crates/zroutery-plugin-api/src/manifest.rs::PluginManifestV1`\u3001`crates/zroutery-plugin-api/src/options.rs::OptionsSchemaV1`\u3001`crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`\u3001`ui/src/themes/registry.ts`\u3001`scripts/plugin_theme_test.py`\u3001`scripts/theme_sources/manifest.json`\u3002"
     ],
-    "reviewed_sha": "sha256:18c893bedebfa20d780f5eb2c7d0b7ad3e2726c987b96c0a12878cbc40415434",
-    "reviewed_note": "second-reader: independent review of shaping/session/env-block docs"
+    "reviewed_sha": "sha256:46fbca5d35515dd4787b3339458252910ee91a4e402ebffa7e587c4d2954e3c5",
+    "reviewed_note": "independent review session; verified per-model breaker overrides, bounded trip command 60..604800, runtime-action placement and README parity against registry.rs, commands.rs, Models.tsx and cooldown.rs; no mismatches"
   },
   "docs/development/runbook.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/agent_takeover/ownership.rs": "sha256:29be578e89eaa58afa7f343f8aeffb5980bbfc6d882499ddf4bc57996e9cd594",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
@@ -355,7 +358,7 @@
       "crates/zroutery-core/src/server/ml_state.rs": "sha256:3b7a4a6e92058113ad7031fa747ff5fc563cc677066173c792476441fc0fa0bf",
       "package.json": "sha256:1f2d59af2e5e68dd61e864c62ac5bdcd0aa921fbf1cfd289c5b752daa9f5804e",
       "src-tauri/src/platform.rs": "sha256:32b5068e409a2a44caa8aabdbee0438aa3fba903f0bc81325ce40738eb91d181",
-      "src-tauri/src/store.rs": "sha256:3fc59be1d19e0d99a59ea009c1e9fce39839c15bdac2f306b66d170197bebdf3",
+      "src-tauri/src/store.rs": "sha256:690bdbeffb7a1bcd5a802303e404d17cdbb81830d29070f0e6927935e96149ab",
       "src-tauri/tauri.conf.json": "sha256:ba1bd4d259ff2a0fc355e3e5a075da8a2c3f64fd27ae289a9565942042c14782"
     },
     "commands": [
@@ -374,7 +377,7 @@
     "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
   },
   "docs/development/reference/migration.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/migration/executor.rs": "sha256:2ba57bc9112cd0eb6a3d4d7e9335f5389eb5cb53257342b24ff2ac26c65da854",
       "crates/zroutery-core/src/migration/result.rs": "sha256:1a46dd5f0fde1375a49b7242460911207404a0dec4adda7705563b995228f6f2",
@@ -390,29 +393,32 @@
     "note": "The plan/fingerprint/snapshot path is the source; the reference does not claim a specific client migration.",
     "reviewed_commit": "77445e3",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "**The record survives the process.** `MigrationStore` persists the state and",
       "`src-tauri/src/migration.rs::fingerprint`",
       "`src-tauri/src/migration_commands.rs::migration_previews`"
     ],
-    "reviewed_sha": "sha256:d0c2b1389920a72345e90e9070fc9784fb95f24ab8eec4b7d76c2eeac441879d",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:7991392e029fdeec053f74451cbba040fa146b996dfd5dca6a6b021934e8d501",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/routing-policy.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/circuit_breaker.rs": "sha256:945a6a2f66fec1a7d19ada3436ca36142780419e189ede2d2e3d62bd6850dbf3",
+      "crates/zroutery-core/src/config/registry.rs": "sha256:9a98b12cd7be16fd502a6b8f5d99fc1e19b60ff45c73e5e23a2544893d932662",
       "crates/zroutery-core/src/config/routing.rs": "sha256:63eb968d31d14c48588aa8b3910a6158e72266c0c6200969fdc00018a95b8fdb",
       "crates/zroutery-core/src/election.rs": "sha256:892246047a6346abe37c328b441f68b42c68ef00395768c01c4dd1efee727824",
       "crates/zroutery-core/src/policy/decision.rs": "sha256:0a22c4ea2a5f6de1ba93aeac0de7715550a6ab708391b996c9a14cda4c0b3221",
       "crates/zroutery-core/src/policy/eligibility.rs": "sha256:4f8da8580b2efc1896d4ab4adf8020cf466cb89295ea021bd03ce80b840efbad",
       "crates/zroutery-core/src/policy/policy.rs": "sha256:5097f2bba8f402aa00dc518744fc7825efd9831be8068394cea4348ef51505c1",
       "crates/zroutery-core/src/registry.rs": "sha256:87960ce3e031c1cca1bbae795fe844ff666c42cb74af1a15dcc4345f2c34423f",
+      "crates/zroutery-core/src/router/cooldown.rs": "sha256:0d590b0d4bec41ca32fa0f4f93719461c8a6bbbeeea12fb5b0cf99eb612adace",
       "crates/zroutery-core/src/router/helpers.rs": "sha256:f17eb95d7da04acca3b2a1de95615713409cbf01a407f5851563b20487efd04c",
-      "crates/zroutery-core/src/router/mod.rs": "sha256:ab4ec03549964d3b04b2a1827143351c5d648c489cd3480461530a3d3b24bbca",
-      "crates/zroutery-core/src/router/plan.rs": "sha256:895c36cc279590f0442e1d4d45cd10713420579ede16c2821e66b26ebb80c9c2",
-      "crates/zroutery-core/src/router/selection.rs": "sha256:294a68dc8ac846db1ec3e7333e18e877d95dda62783198bfe547906512b7d2e3",
+      "crates/zroutery-core/src/router/mod.rs": "sha256:070a725bc5e8d567b346bdb7d7654af7d821d97f83255f061e2db2ed1b048042",
+      "crates/zroutery-core/src/router/plan.rs": "sha256:9c1ec9a9f71bc620c81a2372e97b02a82d8c8d43b77603c88737addd55dd0a21",
+      "crates/zroutery-core/src/router/reporting.rs": "sha256:ad7a410ae50ced6d1bca5f4c8c3dbf1df8aaaa81d209c113e8de1f621a297af7",
+      "crates/zroutery-core/src/router/selection.rs": "sha256:e9a0dae2a8cf15b64ea8ed41d84f1cc6cb2a24a57f0534d86fb11ea948a69bdd",
       "crates/zroutery-core/src/server/pipeline/anthropic_native.rs": "sha256:fda81ac3900caa68d0d44d476627502f6ae2adab1a580f772206a12a3335e46b",
       "crates/zroutery-core/src/server/pipeline/effort.rs": "sha256:b63aeca57d46c41a7d3bdde520254321b9bbc8c425c1bf9f42309d135697a8a1",
       "crates/zroutery-core/src/server/pipeline/mod.rs": "sha256:88ba644ffaf19bdf053d56072daaad7fd7514b885e14765bb3f70d48a8437121",
@@ -425,17 +431,17 @@
     "note": "The plan builder and breaker are the source; the reference does not claim a specific provider's latency.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "context (`crates/zroutery-core/src/server/pipeline/session_binding.rs::UpstreamSessions::thread_registry`,",
       "`crates/zroutery-core/src/server/pipeline/effort.rs::direct_requirements`).",
-      "order (`crates/zroutery-core/src/election.rs::Election`,"
+      "`crates/zroutery-core/src/router/reporting.rs::Router::reset`"
     ],
-    "reviewed_sha": "sha256:dd7ac8a52c4c34664fe176b19fdb71649181a273b095b77aff4dd20bba220c0e",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:6387cce443f3310ef7a85688f37dd1136896168d926cd70a2f0ef32a006c1a82",
+    "reviewed_note": "independent review session; verified per-model breaker overrides, bounded trip command 60..604800, runtime-action placement and README parity against registry.rs, commands.rs, Models.tsx and cooldown.rs; no mismatches"
   },
   "docs/development/reference/failure.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/error.rs": "sha256:0e175c68cc326dfb9e37d3f6b11ac58b394ce01cfa5a3d65b7e46b3f11f490b8",
       "crates/zroutery-core/src/failure.rs": "sha256:3cf4b672bb53566cc7cf44bd87e8ca820c11c88c797f4f0c950a8c47eedae58a",
@@ -454,17 +460,17 @@
     "note": "FailureClass and FailureImpact are the authority; the reference does not add a second classifier.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "A provider that rejects the gateway's translated body is `ProviderRejected`: it",
       "`FailureClass` names the cause in one canonical vocabulary: transport, timeout,",
       "`crates/zroutery-core/src/failure.rs::ClassifiedFailure`"
     ],
-    "reviewed_sha": "sha256:18058453a54e0e66b55f256afd4fb6cb8461875a95ac3a719647d724252d7518",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:e4d42fe1155e13aae743a155005b2e0379450ab9f08611ebaf90682b2d144e22",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/observability.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/ir/response.rs": "sha256:7ac5f7357144a078fae3bff1ad6f5f86c5947381699a9cf40c7c43ecb8dd6068",
       "crates/zroutery-core/src/observability.rs": "sha256:9c5240f497a3c59d56e9f5b26625a00a89ce8f6e3a900ca0ff1236cf40028aa1",
@@ -483,17 +489,17 @@
     "note": "The record and observation structs are the source; process-local versus durable is the distinction the page preserves.",
     "reviewed_commit": "b8f4722",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "(`crates/zroutery-core/src/observability.rs::RequestProjection`);",
       "`crates/zroutery-core/src/observability.rs::AttemptProjection`",
       "(`crates/zroutery-core/src/observability.rs::CorrelationKeys`); the attempt id"
     ],
-    "reviewed_sha": "sha256:c120167465effdf9afea82103b1ac4f667bad14218504127fdd5ee523876a4db",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:09402b5d84528fdec339bddec1d307ab0305ea6ddaf5f37a713c891cbc2d2a4f",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/rectifier.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/config/routing.rs": "sha256:63eb968d31d14c48588aa8b3910a6158e72266c0c6200969fdc00018a95b8fdb",
       "crates/zroutery-core/src/media/vision.rs": "sha256:d3bde3494036ff4eacd789550149f71958a2e385e4b7a96d5311f2f3138149ba",
@@ -516,17 +522,17 @@
     "note": "The repair loop and its breaker exception are the source; no retry is described as health-affecting.",
     "reviewed_commit": "b53417c350cf92875a64d137ae725956477149b3",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "It is enabled by the config's `codex_auto` switch, separate from the four repair",
       "`crates/zroutery-core/src/rectifier/codex_auto.rs::DEADLINE`,",
       "next one is tried (`crates/zroutery-core/src/server/pipeline/repair.rs::try_rectify_buffered`)."
     ],
-    "reviewed_sha": "sha256:59c5161b8870ac9c2df1ad9402fc521729eac0787fab8e20cdae83bb0729800e",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:408be6225b1e80ce3a1480649aa4b73842e5f1bc36b7498b4c2fa09c0ae001c6",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/outcome.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/feedback.rs": "sha256:ea0d03916285bac30ec10e1c0d25d3ac94ae68113bae6292f0e098fcea69641c",
       "crates/zroutery-core/src/outcome/attempt.rs": "sha256:3f86dac2157c604d3a4331772675ac6753b9af367f7a6fdc1d0ac111367f585d",
@@ -542,17 +548,17 @@
     "note": "The value model and validation are the source; unknown cost and no-signal feedback remain explicit.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "One outcome per client request (`crates/zroutery-core/src/outcome/mod.rs::Outcome`):",
       "`try_to_feedback` is the checked variant.",
       "(`crates/zroutery-core/src/outcome/attempt.rs::Attempt::is_terminal_success`)."
     ],
-    "reviewed_sha": "sha256:db278b127f6fc5a875bee6ad37ef2db61a7c6d9e654736f58144d2834084f92f",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:0e6f130e6cf8e12e7f08b33a072c666577edc22dcb70169cb120dd56189921b8",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/file-transactions.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/file_transaction.rs": "sha256:5d6516c3cf37977cbb92a17bc8c7ddec8efc41d3a2b6e9e7c8f3025128257212"
     },
@@ -562,17 +568,17 @@
     "note": "Recovery is forward-only; a committed transaction is never rolled back by this module.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "`Some(Vec::new())` is an existing empty file; `None` is absence.",
       "`before`: the exact original bytes, or `None` when the file was missing;",
       "a destination must be at its exact `before` or `after` bytes; anything else is"
     ],
-    "reviewed_sha": "sha256:98d1888b55484ce8c4c73357c11d5734438d7277f72772ec83ed1b158587f1c8",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:d69b000e8d07df70bc87d6a3ff2ccb7c2873446194b67a9d4ef5294bf0d64290",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/model-catalog.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/agent_takeover/catalogue.rs": "sha256:d5ef90c95d57896fd08590bee1471f47c18b1bd92f32304943e80571b8e521f1",
       "crates/zroutery-core/src/config/model.rs": "sha256:a03e56d05bd5f263790aea63cbfa478d9cc66cde8c639bb2d6f1d3c487852149",
@@ -586,17 +592,17 @@
     "note": "The catalogue mapping and lookup rules are the source; prices are not taken from models.dev.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "(`crates/zroutery-core/src/models_dev.rs::catalog`).",
       "models.dev supplies the capabilities a provider's own `/models` route rarely",
       "(`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`,"
     ],
-    "reviewed_sha": "sha256:a6a29e1f41669cf3ebf7d2272289e729532da3fbd2279502ed32847847ec6ad5",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:87b9368cdba1f4c26ae7294e2a9c0c60dbd31deee7cd8b94000ac736bf0e7aa5",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/request-purpose.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/accounting.rs": "sha256:a16ffc55d2a4a99604a6bd36325fb811c9994749ef19e4f097281f4a81074074",
       "crates/zroutery-core/src/classifier.rs": "sha256:30df4d5a0c12d2b51e1655dac2d6fe387a8b2316c2af2baa994daf15da2e0441",
@@ -619,17 +625,17 @@
     "note": "Detection is shape-based and fail-closed; the model name is never used as evidence.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "`<block>yes|no</block>`, `CodexGuardian` uses JSON, and `CodexGuardianRisk`",
       "`crates/zroutery-core/src/classifier.rs::detect`).",
       "`crates/zroutery-core/src/server/pipeline/safeguards/stream.rs::ReviewFrames`"
     ],
-    "reviewed_sha": "sha256:394b4ab7967ebf84e440018b973fb2a57e06c23128d90dff9abc40fa6cc71ae7",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:709070c45f9242664fb0bfbe13bc9a2d788544daff840a40b4881bf71850e2cb",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/client-attribution.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "crates/zroutery-core/src/client.rs": "sha256:02513d9aa84f738106f768381aedaa163808a0743d1e205e11c68e762baa460c"
     },
@@ -639,17 +645,17 @@
     "note": "Reporting attribution is separate from routing identity; only a credential binding is Strong.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "with provenance (`crates/zroutery-core/src/client.rs::registered_rules`).",
       "confidence helper `is_recognised` excludes `Weak`; a `python-requests` match",
       "(`crates/zroutery-core/src/client.rs::Confidence`)."
     ],
-    "reviewed_sha": "sha256:baa641463e61cb3db52475009a88fe4e8c890932571ef95a7ff930c26f1243f0",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:a3a078f7579ed9f3b99a364869b53db00899a469c2a688f493f7db60dbb3aea1",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/documentation-rules.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "sources": {
       "scripts/docs_contracts.py": "sha256:925582ab804664e6cf91013b7a937ab771dd1f3579224b12dac81bc8e51fbdc3"
     },
@@ -660,14 +666,14 @@
     "note": "The registry and the executed STEPS list are the two sides this page describes.",
     "reviewed_commit": "6f04999",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
+    "reviewed_at": "2026-11-28",
     "sample": [
       "DOC-15 is a review protocol, not a gate.",
       "`docs/rules.json` is the machine source; `scripts/docs_rules.py` checks that the",
       "A rule with no step, or a step with no rule, fails `docs_rules.py`."
     ],
-    "reviewed_sha": "sha256:b79558fdb3b3f2b0e682aa5fe711c8e79f1828f3989a2b174752553ce8a94a08",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
+    "reviewed_sha": "sha256:6a0ff61ebbf78ae6c80c11ce2d71a9da426a4c68f32838d413fc9348fe1f90f4",
+    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/architecture.md": {
     "sources": {
@@ -678,7 +684,7 @@
       "crates/zroutery-core/src/billing.rs": "sha256:44e9f787f40b6f812ea1c8d67654cf0de0f119f7d48ccf42e0e8502a94c9fad2",
       "crates/zroutery-core/src/budget.rs": "sha256:fa64323b90ed7c04dec0cafcb412a191c1aa82d10f4e3f28f7186cf0edec4bac",
       "crates/zroutery-core/src/config/provider.rs": "sha256:299a012610dd4feb24292139e57897ddcfada9f79a92e8d5c2da0963be527fdf",
-      "crates/zroutery-core/src/config/registry.rs": "sha256:fd73b31a8523155c88e662d703ad0c06d38e848c508fe6c0fa31245cf6adbeaa",
+      "crates/zroutery-core/src/config/registry.rs": "sha256:9a98b12cd7be16fd502a6b8f5d99fc1e19b60ff45c73e5e23a2544893d932662",
       "crates/zroutery-core/src/error.rs": "sha256:0e175c68cc326dfb9e37d3f6b11ac58b394ce01cfa5a3d65b7e46b3f11f490b8",
       "crates/zroutery-core/src/failure.rs": "sha256:3cf4b672bb53566cc7cf44bd87e8ca820c11c88c797f4f0c950a8c47eedae58a",
       "crates/zroutery-core/src/ir/headers.rs": "sha256:7bbb26d4fab751463709600a5847201f06d87899629326e2bddcd427f594b937",
@@ -690,8 +696,9 @@
       "crates/zroutery-core/src/opencode/mod.rs": "sha256:9b406fe3aedb6fd1a50d1634a0c5dbe525168e204f6ee634796153becc5b2aad",
       "crates/zroutery-core/src/policy/policy.rs": "sha256:5097f2bba8f402aa00dc518744fc7825efd9831be8068394cea4348ef51505c1",
       "crates/zroutery-core/src/protocol/mod.rs": "sha256:23d1ffdbe58f7ebbc0f40d152fcd53644940a9fbdd73dad7836b71ee5c8325c0",
-      "crates/zroutery-core/src/router/mod.rs": "sha256:ab4ec03549964d3b04b2a1827143351c5d648c489cd3480461530a3d3b24bbca",
-      "crates/zroutery-core/src/router/selection.rs": "sha256:294a68dc8ac846db1ec3e7333e18e877d95dda62783198bfe547906512b7d2e3",
+      "crates/zroutery-core/src/router/cooldown.rs": "sha256:0d590b0d4bec41ca32fa0f4f93719461c8a6bbbeeea12fb5b0cf99eb612adace",
+      "crates/zroutery-core/src/router/mod.rs": "sha256:070a725bc5e8d567b346bdb7d7654af7d821d97f83255f061e2db2ed1b048042",
+      "crates/zroutery-core/src/router/selection.rs": "sha256:e9a0dae2a8cf15b64ea8ed41d84f1cc6cb2a24a57f0534d86fb11ea948a69bdd",
       "crates/zroutery-core/src/runtime_store.rs": "sha256:554ec5ce787f90e2dc5a45984fac428cd64caeb1f5f20021d6d27890aa35fdc1",
       "crates/zroutery-core/src/server/handlers.rs": "sha256:78ec2df7a1f3b225bea10fa194aefda4f3fd01b0d028c854d191ecd433e7e667",
       "crates/zroutery-core/src/server/ledger.rs": "sha256:0d99a27721fc8f4c69751dd56806eb6236dbca18af91e6b40ffb3fc60b7d391a",
@@ -701,7 +708,7 @@
       "crates/zroutery-core/src/server/pipeline/safeguards/mod.rs": "sha256:4ab0c918c788b37742ade830ea56329a85716ca5e2ed246206d9b061b6895c89",
       "crates/zroutery-core/src/server/pipeline/safeguards/reviewer.rs": "sha256:0e9af59b83a97ea19db4c02b7c6f627b924210b841cee248da63967ba8538888",
       "crates/zroutery-core/src/server/state.rs": "sha256:28bee85f9b9d3ed08923504c4226d7289baab7cd5e20c0c6c29ad48a37d7217e",
-      "crates/zroutery-core/src/server/tests.rs": "sha256:df23a91323b1ca0a1c9b19dfede9bdce701130aeb569bf162e510135d1362088",
+      "crates/zroutery-core/src/server/tests.rs": "sha256:134be9905bef6440a701c4324b563e6d3397c92c142ff7d729a1197ff09ece40",
       "crates/zroutery-core/src/upstream/client_tests.rs": "sha256:3db578246befa4575e2140139fddc29667d57b5f3e544d4ed86620632c89cc7f",
       "crates/zroutery-core/src/upstream/http.rs": "sha256:ac5f3353f2e9dd922fee82faea9ee54001d9aa3b95397b9069865e42bd3f29db",
       "crates/zroutery-core/src/upstream/mod.rs": "sha256:59f41f5509116d6dca203f99a66fa23bfe61cc526c17cedda2bb6e5db555787b",
@@ -718,43 +725,43 @@
       "crates/zroutery-plugin-host/Cargo.toml": "sha256:7164f7d1ff180049d68d96fb1969890970a19b3d5574f8629c30694f5dbb0344",
       "crates/zroutery-plugin-worker/src/main.rs": "sha256:db1da3040824ceb211e282f0d60146feb5532ff7e62350a6779b86c98651451d",
       "src-tauri/Cargo.toml": "sha256:6af0c8d6f4c995b90cf465d908d364676d7d2ad40c2c0da2dba6a5a3770d81f7",
-      "src-tauri/build.rs": "sha256:d1bdadd21e6e4785d393299b8c848bc1b89986716cc3349a0b53dc6e31e76dc0",
-      "src-tauri/capabilities/default.json": "sha256:c9bde894dd6c06cbc9bf98d184061d047f8908df274bc06646116b914d46d165",
-      "src-tauri/src/lib.rs": "sha256:aeb0de3c69d5370a39d22177b25b1b91c7f49b2384130de864bd3a67cc20bd43",
+      "src-tauri/build.rs": "sha256:035dde4c771cecf8531d0fb997574786b381fac1042f3f1c6319544add77d20b",
+      "src-tauri/capabilities/default.json": "sha256:f098c66904f116c96ba29ec7e604d41653bdaf3d2ff76c3d0f72e2b6c762d6d7",
+      "src-tauri/src/lib.rs": "sha256:e03e51cace8b76820120eb91bd27413f708d388a4660ed2db82eb5d531ddaf4e",
       "src-tauri/src/secrets.rs": "sha256:8231cd072af1f824ed5c6724757ba56b51a6a0801fca6737ed21a69b2fc18a39",
       "src-tauri/src/state/server.rs": "sha256:2ab9702bf88be94cf09c2282575b93d7df9135b239416c4e2c08a132b4c86e49",
       "src-tauri/tauri.conf.json": "sha256:ba1bd4d259ff2a0fc355e3e5a075da8a2c3f64fd27ae289a9565942042c14782"
     },
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3",
-    "reviewed_sha": "sha256:836d8afcdce3b47868a8c927b714913419c7182d7050d75fde415795f1470849",
+    "reviewed_at": "2026-11-28",
+    "reviewed_note": "independent review session; verified per-model breaker overrides, bounded trip command 60..604800, runtime-action placement and README parity against registry.rs, commands.rs, Models.tsx and cooldown.rs; no mismatches",
+    "reviewed_sha": "sha256:9df5ef7502b6ef0c5bc439c70ca304731d2384ae957482d9d21f808f8f5c6ee2",
     "sample": [
       "`crates/zroutery-core/src/budget.rs::Ledger`,",
-      "against the frontend contract by `scripts/command_surface_test.py`.",
-      "early exit; `/health` is the only unauthenticated route"
+      "`crates/zroutery-core/src/budget.rs::Ledger`,",
+      "against the frontend contract by `scripts/command_surface_test.py`."
     ],
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f"
   },
   "docs/development/reference/ipc.md": {
     "sources": {
       "scripts/command_surface_test.py": "sha256:bed993a2b3afd82970ddc90aff346f0738abdd6c1b3337631d6dd424bbc9442b",
-      "src-tauri/build.rs": "sha256:d1bdadd21e6e4785d393299b8c848bc1b89986716cc3349a0b53dc6e31e76dc0",
-      "src-tauri/capabilities/default.json": "sha256:c9bde894dd6c06cbc9bf98d184061d047f8908df274bc06646116b914d46d165",
+      "src-tauri/build.rs": "sha256:035dde4c771cecf8531d0fb997574786b381fac1042f3f1c6319544add77d20b",
+      "src-tauri/capabilities/default.json": "sha256:f098c66904f116c96ba29ec7e604d41653bdaf3d2ff76c3d0f72e2b6c762d6d7",
       "src-tauri/capabilities/tray-panel.json": "sha256:628aa6fd3246446c9cb242758a29850d8b814b66f86e67967dfc6e0b4d9330df",
-      "src-tauri/src/commands.rs": "sha256:04c7da949582e81e7b1f7a748702177dcf97f6be3ed98c85b2b71fabff86d74f",
-      "src-tauri/src/lib.rs": "sha256:aeb0de3c69d5370a39d22177b25b1b91c7f49b2384130de864bd3a67cc20bd43",
+      "src-tauri/src/commands.rs": "sha256:7eff55908e48a4b89a1d8eaedc5599edbaec868096ad4344a2edd5488073cefb",
+      "src-tauri/src/lib.rs": "sha256:e03e51cace8b76820120eb91bd27413f708d388a4660ed2db82eb5d531ddaf4e",
       "src-tauri/src/plugins/views.rs": "sha256:9dfdc0ceca2b1d20dfed2c9cc688ebd12348b81aa0c2a631eb0f27a7ca87a00f",
       "src-tauri/src/state/snapshot.rs": "sha256:bc1e3112e5eb6ab11c0ed3c635c1a18207aa8b160500ebcc918768a26b4e61d3",
       "ui/mock-bridge.ts": "sha256:aeb8ac29f613eacdf4be30b3241aef2bc0131a319d5f6ea256079e5fcfa71da3",
-      "ui/src/api.ts": "sha256:5dade8c1ddb8c3bf98570e5f35da428f2ee023240831a2ae1b0095fc77710498"
+      "ui/src/api.ts": "sha256:cbf5fd0c593a8a614c78262cf50cbb2dba23a39c73b1ca0e788e26c248e9e426"
     },
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3",
-    "reviewed_sha": "sha256:d079c5a1bb21a7019e24976a15b66fcc2f949e4c4ef1ee0d95e351bf0aff5890",
+    "reviewed_at": "2026-11-28",
+    "reviewed_note": "independent review session; verified per-model breaker overrides, bounded trip command 60..604800, runtime-action placement and README parity against registry.rs, commands.rs, Models.tsx and cooldown.rs; no mismatches",
+    "reviewed_sha": "sha256:eec5b7bfdfcf4528a11cc01f5dbfbf43a64f74da2f7610f61c35aaaadd80854c",
     "sample": [
       "`unsupported_host_service` in that build, and per-installation availability",
       "stale (`src-tauri/capabilities/default.json::permissions`).",
@@ -769,7 +776,7 @@
       "crates/zroutery-core/src/client.rs": "sha256:02513d9aa84f738106f768381aedaa163808a0743d1e205e11c68e762baa460c",
       "crates/zroutery-core/src/config/binding.rs": "sha256:f8610b65e5f4c5a19cc22ccf0302433384fe6c0a634bf2276c0b379f97854ecb",
       "crates/zroutery-core/src/config/provider.rs": "sha256:299a012610dd4feb24292139e57897ddcfada9f79a92e8d5c2da0963be527fdf",
-      "crates/zroutery-core/src/config/registry.rs": "sha256:fd73b31a8523155c88e662d703ad0c06d38e848c508fe6c0fa31245cf6adbeaa",
+      "crates/zroutery-core/src/config/registry.rs": "sha256:9a98b12cd7be16fd502a6b8f5d99fc1e19b60ff45c73e5e23a2544893d932662",
       "crates/zroutery-core/src/history_import/ccswitch.rs": "sha256:11d6d6c8e623f5cc0057931cdc6c6317b0cc4181c2867e2328ddf767ec8999e2",
       "crates/zroutery-core/src/lib.rs": "sha256:43db8b088b450460ca700734715c019e3f5c1cf5c301a430d0b8b56e088576e0",
       "crates/zroutery-core/src/opencode/console.rs": "sha256:1011cb561d36ad44d81e35658a523e1e2fbb6a05cacac3c5300ff42320ea3e19",
@@ -785,15 +792,15 @@
       "crates/zroutery-core/src/upstream/headers.rs": "sha256:b89539514067a19ccc8cb4ac1a948cca7d05a2b533cb9cd73057e0d3853ac117",
       "crates/zroutery-core/src/upstream/mod.rs": "sha256:59f41f5509116d6dca203f99a66fa23bfe61cc526c17cedda2bb6e5db555787b",
       "crates/zroutery-core/tests/gateway_safeguards_test.rs": "sha256:845996d2febf7018f85b48f46f7b73fd84e7af667495656e66a89d105f07ae03",
-      "crates/zroutery-plugin-api/src/provider.rs": "sha256:57f8352e813beabad44f79a8bf2480341ecf981adf97531090d90d64792a158d",
+      "crates/zroutery-plugin-api/src/provider.rs": "sha256:070adf1fbbf15eb46a508ac372e4afbbb9a831cdffafe8c7bde668a4c9daf57c",
       "src-tauri/src/ccswitch/read.rs": "sha256:345a94d89d617f92cfd1d16fa80bb82ee605a1630f860867ed95257a3b904337",
       "src-tauri/src/secrets.rs": "sha256:8231cd072af1f824ed5c6724757ba56b51a6a0801fca6737ed21a69b2fc18a39"
     },
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3",
-    "reviewed_sha": "sha256:949840b16ed12280c6d8e90e8db73dbd503a3e6d7cfb5f93eb7d38c9fb276ffc",
+    "reviewed_at": "2026-11-28",
+    "reviewed_note": "independent review session; verified per-model breaker overrides, bounded trip command 60..604800, runtime-action placement and README parity against registry.rs, commands.rs, Models.tsx and cooldown.rs; no mismatches",
+    "reviewed_sha": "sha256:7b6e33bcbda916fc547b41e226ce31165f1b91a0c078f88fcc857b8dfd3bae07",
     "sample": [
       "`crates/zroutery-core/src/opencode/console.rs::resolve`",
       "gate (`src-tauri/src/plugins/bindings.rs`).",
@@ -807,31 +814,31 @@
       "scripts/plugin_theme_test.py": "sha256:6e6810a5acd918f7aaed890d8c253cd840d9ce668f31bef2a5dcded410b88137",
       "scripts/ui_budget_test.py": "sha256:2a7a0afbe30932ad9a2bc535502ef0259d4b1a27fe7fc660331697f5c6fbf666",
       "scripts/ui_interaction_test.py": "sha256:edc1ced92e4043111e88369896b677e2a49e4d89925b82d18ec3d4051c5de832",
-      "scripts/ui_layout_test.py": "sha256:82389b05e3f39086997dea5ab1c17ea1e76e277c5ada25a51e091ed077c18225",
+      "scripts/ui_layout_test.py": "sha256:8e582f5f961eb3d0e1bcefdbf158532466a4a0a8fa1dfc0b3daa5a1915cf812b",
       "scripts/ui_overflow_test.py": "sha256:edfe7a4ebd310c8015c1a14dc9d78335aa8378d3a65d7176c7d7412db8e5fba3",
       "src-tauri/src/plugins/commands.rs": "sha256:8c98e2f1341c7f69ec7a53380bf6e496e4d6def1bcbccea8afaac9735aecc22f",
       "ui/src/accent.ts": "sha256:a4d18a28be58bfe586a90d682934b94a66381587569301fe11ec8e4cb6608662",
       "ui/src/components/drawer.tsx": "sha256:b5a2526ed45ab2ff4bb8818b99f0a5a12b257e2b6590767f508a19435ef305c1",
       "ui/src/components/tabs.tsx": "sha256:076f7c93459c18b81269d04066fb4e0ecafc062a8c20f81f3081949ada346db7",
       "ui/src/i18n.placeholder.test.ts": "sha256:e74b43dd5bfa8eb7f85178f6fe06b5f043747c49adcd9b7cd5e15df9dbaf180c",
-      "ui/src/i18n.tsx": "sha256:8b0bf8f67a0cb68d907f6c586cf3c815a827706d0f4b5b1023b2c4b031d03458",
-      "ui/src/i18n.zhTW.ts": "sha256:c0fb76c9bb1178ecaad9e11f6d92be8f3337352a79aa1e366df4eaec2c2f48d7",
-      "ui/src/i18n/en.ts": "sha256:57dfc80de6d5fcd4ffb20066f3da78dd38c806f570549826c398a5b6d73f7aba",
-      "ui/src/i18n/zh.ts": "sha256:803e8a3c70457e19760d271cde5907e05e0cbb8dddb88ba64a9355278277f674",
+      "ui/src/i18n.tsx": "sha256:3020ad8c7e3c1fe921c0ded9308534527a6a02abadc8957e668359793586a424",
+      "ui/src/i18n.zhTW.ts": "sha256:387b606c982e613a3944d646fe4c951a7a85bd8a6fb4367053e582583f971eef",
+      "ui/src/i18n/en.ts": "sha256:5a8639e400bb0c9831ee304eb9272f580b38a36918774d9784cf7088a5194bec",
+      "ui/src/i18n/zh.ts": "sha256:de755de006556ee6f4bf7486d8541a8180c2730561028a5b8793d844d8029025",
       "ui/src/pages/routing/AutoModeDrawer.tsx": "sha256:69acb89fe3dd5aba9a2459095407875f1964c049996d7339a06ecdcf8567339e",
       "ui/src/saveQueue.ts": "sha256:e811077a9ebb5dae4c57ad1b52f4948112c5bb334558bf380ef45f3ad43f6ce8",
       "ui/src/shell/nav.ts": "sha256:7bd030c577e65221176338012cd7ddc6ebc600cc6b3e89024684ca48d4258ed8",
       "ui/src/shell/navIcons.tsx": "sha256:3477308428a1f5ec9edeae7d9283cb931273d47af826e3e0bfa26825a5a8c19f",
-      "ui/src/styles.css": "sha256:27937597754d5706e6402fef2efbc95280bc4da59e1870c706ea83b0990a6c2f",
+      "ui/src/styles.css": "sha256:e147c03f43362ae5c563b792f447c6bb47daad21f4483ce76396455d232a2c43",
       "ui/src/theme.ts": "sha256:9d03fe6fc79f670af66cabfa4d89d38ab7862f333687110efb2d7fe4906b843f",
       "ui/src/themes/compiler.ts": "sha256:6b02f099f080a063360e2fad0c471a699a37cc9a95671d0c7222fbd2de3e17e5",
       "ui/src/themes/registry.ts": "sha256:1e32a653b0cad0be3ef3508420f3c5ab56fd01fdc8bbe063be4541c573135222"
     },
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3",
-    "reviewed_sha": "sha256:9960b08b756d7d5792b9381a303b8fb19729f76ab307d9729251c9555c8ed1cf",
+    "reviewed_at": "2026-11-28",
+    "reviewed_note": "independent review session; verified per-model breaker overrides, bounded trip command 60..604800, runtime-action placement and README parity against registry.rs, commands.rs, Models.tsx and cooldown.rs; no mismatches",
+    "reviewed_sha": "sha256:d753e1f391efad6fc4a8b4030ba13ae8c7cc3e97a3e101fb77da8ffda3266eec",
     "sample": [
       "(`ui/src/styles.css`, `ui/src/components/confirm.tsx`,",
       "`src-tauri/src/plugins/commands.rs::render_plugin_ui`).",
@@ -844,20 +851,20 @@
       "crates/zroutery-core/src/account/store.rs": "sha256:0b4b7cd86cbab923d37a0b9ada4d8ea3d225b6f76087ffd5ad0b021865a80251",
       "crates/zroutery-core/src/account/types.rs": "sha256:4371384f3422f6cabe378e8623b62e0ec8390582e52041ddf3bd12ffc6b72fca",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
-      "crates/zroutery-core/src/config/registry.rs": "sha256:fd73b31a8523155c88e662d703ad0c06d38e848c508fe6c0fa31245cf6adbeaa",
+      "crates/zroutery-core/src/config/registry.rs": "sha256:9a98b12cd7be16fd502a6b8f5d99fc1e19b60ff45c73e5e23a2544893d932662",
       "src-tauri/src/account_binding.rs": "sha256:a8b5e75fc93b6a654898f269b6bc1c3bbb97248d59191f18ad782c68e34c0835",
       "src-tauri/src/checkin/agentrouter.rs": "sha256:cfa8e3a09d8856cb3492a5965f2b5ddf71183caae69353ed06719d005a6a0cf2",
-      "src-tauri/src/checkin/cdp.rs": "sha256:fff954722b9e18e5d04fbd2c26d679980d265ad97e2596eb08a98852d3c4fb9e",
+      "src-tauri/src/checkin/cdp.rs": "sha256:b94a0f712ec7e3011d928b55a40dfa0f74b2839afbdbcc0cb7bad4c9c980b075",
       "src-tauri/src/checkin/profile.rs": "sha256:a35578aa48f44c2f28dc46e4224cf1de44f850129832d0450a22602b30fb8747",
-      "src-tauri/src/checkin_commands.rs": "sha256:702e4a951442aacb0d3d7c77b3f302381de38463b0957a19bc9a524b85aba5f1",
+      "src-tauri/src/checkin_commands.rs": "sha256:3fdae560775f9532be839d81bf1e0f3010eef9b603eac0c14c31b889371b6f6a",
       "src-tauri/src/inference_commands.rs": "sha256:6b222457deac8560502db952da7e3dbf0dd42d3728d8ababed6b985b5766bac4",
       "src-tauri/src/token_capture/mod.rs": "sha256:b85091be81c04944ebb29009ce8e77b4abadf1d7c2b0014602f8bd1acd8aab68"
     },
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3",
-    "reviewed_sha": "sha256:764fbfbe18865c3194efad65f2d3962b13c5d971fbae1c1c7c1e7ba8e43bd360",
+    "reviewed_at": "2026-11-28",
+    "reviewed_note": "independent review session; verified per-model breaker overrides, bounded trip command 60..604800, runtime-action placement and README parity against registry.rs, commands.rs, Models.tsx and cooldown.rs; no mismatches",
+    "reviewed_sha": "sha256:53411a60c51a2de83ad9f21a14dd119ae2f6a5540fa4a66dcec990b13dea37a2",
     "sample": [
       "(`crates/zroutery-core/src/config/registry.rs::InferenceKeyConfig`);",
       "`maintenance` carries the check-in and panel options",
@@ -868,7 +875,7 @@
   "docs/development/reference/protocol.md": {
     "sources": {
       "crates/zroutery-core/src/config/provider.rs": "sha256:299a012610dd4feb24292139e57897ddcfada9f79a92e8d5c2da0963be527fdf",
-      "crates/zroutery-core/src/config/registry.rs": "sha256:fd73b31a8523155c88e662d703ad0c06d38e848c508fe6c0fa31245cf6adbeaa",
+      "crates/zroutery-core/src/config/registry.rs": "sha256:9a98b12cd7be16fd502a6b8f5d99fc1e19b60ff45c73e5e23a2544893d932662",
       "crates/zroutery-core/src/error.rs": "sha256:0e175c68cc326dfb9e37d3f6b11ac58b394ce01cfa5a3d65b7e46b3f11f490b8",
       "crates/zroutery-core/src/ir/mod.rs": "sha256:cc2c048c066f034bf55107f3e28aa2a97d19c6103044aaf35c7583fff57b980a",
       "crates/zroutery-core/src/media/collect.rs": "sha256:01ecb091ee888a713cbce6543f0f70c90d9886ef870ebe1cb4d10ff4d5a2dcfe",
@@ -901,11 +908,11 @@
       "crates/zroutery-core/src/upstream/mod.rs": "sha256:59f41f5509116d6dca203f99a66fa23bfe61cc526c17cedda2bb6e5db555787b",
       "crates/zroutery-core/src/upstream/stream.rs": "sha256:51820d8582c133f9a2b52dee903beb344074630872f0185570a1abe4533bd944"
     },
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3",
-    "reviewed_sha": "sha256:e17fb6a23f0ea82c421457ff09384bcf47a39329b7ad89d80f684b6a81428ce4",
+    "reviewed_at": "2026-11-28",
+    "reviewed_note": "independent review session; verified per-model breaker overrides, bounded trip command 60..604800, runtime-action placement and README parity against registry.rs, commands.rs, Models.tsx and cooldown.rs; no mismatches",
+    "reviewed_sha": "sha256:46a164c0b630a4930961726d4f9d8bff07661db6b27b46ff4434b684b3c9cf4a",
     "sample": [
       "`crates/zroutery-core/src/config/provider.rs::resolve_client_identity`).",
       "`crates/zroutery-core/src/error.rs::stream_payload`",
@@ -918,23 +925,23 @@
       "crates/zroutery-core/Cargo.toml": "sha256:fb6d80c04c095038de9c03b7bdd72b352c30859f26482896be921a5b5f959c9e",
       "crates/zroutery-core/src/config/app.rs": "sha256:8700139fe6cd8063352245c75c6c455e93664e01ee4f548db81cd3fe6e721725",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
-      "crates/zroutery-core/src/config/registry.rs": "sha256:fd73b31a8523155c88e662d703ad0c06d38e848c508fe6c0fa31245cf6adbeaa",
+      "crates/zroutery-core/src/config/registry.rs": "sha256:9a98b12cd7be16fd502a6b8f5d99fc1e19b60ff45c73e5e23a2544893d932662",
       "crates/zroutery-core/src/config/routing.rs": "sha256:63eb968d31d14c48588aa8b3910a6158e72266c0c6200969fdc00018a95b8fdb",
       "crates/zroutery-core/src/config/secrets.rs": "sha256:3fe88ed5037687627a011740b32a743957e87c6bb411dce93450c4b0d120b663",
       "crates/zroutery-core/src/config/server.rs": "sha256:bee183e115f654014ef4c5a5c271d8561b33bda7fd55f88bcac1b37468d0d532",
       "crates/zroutery-core/src/config/validate.rs": "sha256:fb87c665848789aaf71fb6c59b936be0e6759884ab2a42dbece46fb7b0ba6fa9",
       "crates/zroutery-core/src/lib.rs": "sha256:43db8b088b450460ca700734715c019e3f5c1cf5c301a430d0b8b56e088576e0",
       "src-tauri/Cargo.toml": "sha256:6af0c8d6f4c995b90cf465d908d364676d7d2ad40c2c0da2dba6a5a3770d81f7",
-      "src-tauri/src/lib.rs": "sha256:aeb0de3c69d5370a39d22177b25b1b91c7f49b2384130de864bd3a67cc20bd43",
+      "src-tauri/src/lib.rs": "sha256:e03e51cace8b76820120eb91bd27413f708d388a4660ed2db82eb5d531ddaf4e",
       "src-tauri/src/state/server.rs": "sha256:2ab9702bf88be94cf09c2282575b93d7df9135b239416c4e2c08a132b4c86e49",
-      "src-tauri/src/store.rs": "sha256:3fc59be1d19e0d99a59ea009c1e9fce39839c15bdac2f306b66d170197bebdf3",
+      "src-tauri/src/store.rs": "sha256:690bdbeffb7a1bcd5a802303e404d17cdbb81830d29070f0e6927935e96149ab",
       "ui/src/pages/routing/AutoModeDrawer.tsx": "sha256:69acb89fe3dd5aba9a2459095407875f1964c049996d7339a06ecdcf8567339e"
     },
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3",
-    "reviewed_sha": "sha256:0418bc8f031a8b88264fe142eaf62a9167e647eaed454bf50b9e83738b608e03",
+    "reviewed_at": "2026-11-28",
+    "reviewed_note": "independent review session; verified per-model breaker overrides, bounded trip command 60..604800, runtime-action placement and README parity against registry.rs, commands.rs, Models.tsx and cooldown.rs; no mismatches",
+    "reviewed_sha": "sha256:c03d1729caf37b6a8694af797770de522b030efc0ffac055a4a48535ade9a711",
     "sample": [
       "`crates/zroutery-core/src/config/plugin.rs::CONFIG_SCHEMA_VERSION`",
       "(`crates/zroutery-core/src/config/routing.rs::ClassifierConfig::default`,",
@@ -944,7 +951,7 @@
   },
   "docs/development/reference/security.md": {
     "sources": {
-      "crates/zroutery-core/src/config/registry.rs": "sha256:fd73b31a8523155c88e662d703ad0c06d38e848c508fe6c0fa31245cf6adbeaa",
+      "crates/zroutery-core/src/config/registry.rs": "sha256:9a98b12cd7be16fd502a6b8f5d99fc1e19b60ff45c73e5e23a2544893d932662",
       "crates/zroutery-core/src/config/secrets.rs": "sha256:3fe88ed5037687627a011740b32a743957e87c6bb411dce93450c4b0d120b663",
       "crates/zroutery-core/src/config/server.rs": "sha256:bee183e115f654014ef4c5a5c271d8561b33bda7fd55f88bcac1b37468d0d532",
       "crates/zroutery-core/src/config/validate.rs": "sha256:fb87c665848789aaf71fb6c59b936be0e6759884ab2a42dbece46fb7b0ba6fa9",
@@ -965,24 +972,25 @@
       "crates/zroutery-plugin-api/src/options.rs": "sha256:82d56c2ba6b1e65b3ad364d774118f09f700d1fa8fac1e9dc9ba8f1c650d3e46",
       "crates/zroutery-plugin-host/src/sandbox.rs": "sha256:d3dae60f0dc472458dd5dcb82ea80dd234744560b66266a82fdc6b7db571f5c0",
       "crates/zroutery-plugin-host/src/sandbox/windows.rs": "sha256:fc4723dd0dea2b830560bfb62678bf4c4d49f65c295413515ab57429f16f4c7c",
-      "src-tauri/build.rs": "sha256:d1bdadd21e6e4785d393299b8c848bc1b89986716cc3349a0b53dc6e31e76dc0",
-      "src-tauri/capabilities/default.json": "sha256:c9bde894dd6c06cbc9bf98d184061d047f8908df274bc06646116b914d46d165",
+      "src-tauri/build.rs": "sha256:035dde4c771cecf8531d0fb997574786b381fac1042f3f1c6319544add77d20b",
+      "src-tauri/capabilities/default.json": "sha256:f098c66904f116c96ba29ec7e604d41653bdaf3d2ff76c3d0f72e2b6c762d6d7",
       "src-tauri/capabilities/tray-panel.json": "sha256:628aa6fd3246446c9cb242758a29850d8b814b66f86e67967dfc6e0b4d9330df",
+      "src-tauri/src/commands.rs": "sha256:7eff55908e48a4b89a1d8eaedc5599edbaec868096ad4344a2edd5488073cefb",
       "src-tauri/src/plugins/commands.rs": "sha256:8c98e2f1341c7f69ec7a53380bf6e496e4d6def1bcbccea8afaac9735aecc22f",
-      "src-tauri/src/plugins/mod.rs": "sha256:866918de45a6e5ad7f9f681dfae09c2a3a13a6fff92543bf0af994e2cb32733d",
+      "src-tauri/src/plugins/mod.rs": "sha256:a91079a01437ea89e7a1041ecf08733db389d7edd3f04a5d42aaba746763b27e",
       "src-tauri/src/plugins/options.rs": "sha256:a814589b8bc7241546f1653388a56e976fd0c0a5292a17c99d546e2866758c87",
       "src-tauri/src/plugins/scoped_secrets.rs": "sha256:65e56384b85e4da7c0a2e8d88d8cfabd4eaaa6fefb98931de40ff76403ce7aeb",
       "src-tauri/src/secrets.rs": "sha256:8231cd072af1f824ed5c6724757ba56b51a6a0801fca6737ed21a69b2fc18a39",
       "src-tauri/src/state/snapshot.rs": "sha256:bc1e3112e5eb6ab11c0ed3c635c1a18207aa8b160500ebcc918768a26b4e61d3",
-      "src-tauri/src/store.rs": "sha256:3fc59be1d19e0d99a59ea009c1e9fce39839c15bdac2f306b66d170197bebdf3",
+      "src-tauri/src/store.rs": "sha256:690bdbeffb7a1bcd5a802303e404d17cdbb81830d29070f0e6927935e96149ab",
       "src-tauri/src/token_capture/mod.rs": "sha256:b85091be81c04944ebb29009ce8e77b4abadf1d7c2b0014602f8bd1acd8aab68",
       "src-tauri/tauri.conf.json": "sha256:ba1bd4d259ff2a0fc355e3e5a075da8a2c3f64fd27ae289a9565942042c14782"
     },
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3",
-    "reviewed_sha": "sha256:5915de6b421c02710397d7a4d31d75bc06cc541177de28ad02824e3dc8654226",
+    "reviewed_at": "2026-11-28",
+    "reviewed_note": "independent review session; verified per-model breaker overrides, bounded trip command 60..604800, runtime-action placement and README parity against registry.rs, commands.rs, Models.tsx and cooldown.rs; no mismatches",
+    "reviewed_sha": "sha256:f8f8faa2a042f9e49890d2188eb4d20222b66b798d4c2355552041eb08958ee7",
     "sample": [
       "`crates/zroutery-core/src/config/validate.rs::AppConfig::validate`",
       "(`crates/zroutery-core/src/server/cors.rs::cors_layer`).",
@@ -1003,23 +1011,25 @@
       "crates/zroutery-core/src/outcome/attempt.rs": "sha256:3f86dac2157c604d3a4331772675ac6753b9af367f7a6fdc1d0ac111367f585d",
       "crates/zroutery-core/src/outcome/mod.rs": "sha256:e50c59304ab0dc529ed4c9ce7e2b1d18e67ece8df1b1ffb988b7ee4f819745b3",
       "crates/zroutery-core/src/protocol/reasoning_bridge.rs": "sha256:09730b423ea2f8e23cf5e8ea7ca7614148ced37ee2df34944778bb6870a82a1d",
-      "crates/zroutery-core/src/router/selection.rs": "sha256:294a68dc8ac846db1ec3e7333e18e877d95dda62783198bfe547906512b7d2e3",
+      "crates/zroutery-core/src/router/selection.rs": "sha256:e9a0dae2a8cf15b64ea8ed41d84f1cc6cb2a24a57f0534d86fb11ea948a69bdd",
       "crates/zroutery-core/src/server/pipeline/lifecycle.rs": "sha256:e269fa36d7e527a6d804a17247abd6eb41638ab32cc086d3b61e0233e5b25c21",
       "crates/zroutery-core/src/server/pipeline/safeguards/context.rs": "sha256:afadf338e7a5dd8f1dfac927ed19e21a17a14eccd6d8149530505ca9234ac27f",
       "crates/zroutery-core/src/server/pipeline/safeguards/reviewer.rs": "sha256:0e9af59b83a97ea19db4c02b7c6f627b924210b841cee248da63967ba8538888",
       "src-tauri/Cargo.toml": "sha256:6af0c8d6f4c995b90cf465d908d364676d7d2ad40c2c0da2dba6a5a3770d81f7",
-      "src-tauri/build.rs": "sha256:d1bdadd21e6e4785d393299b8c848bc1b89986716cc3349a0b53dc6e31e76dc0",
-      "src-tauri/capabilities/default.json": "sha256:c9bde894dd6c06cbc9bf98d184061d047f8908df274bc06646116b914d46d165",
-      "src-tauri/src/lib.rs": "sha256:aeb0de3c69d5370a39d22177b25b1b91c7f49b2384130de864bd3a67cc20bd43",
+      "src-tauri/build.rs": "sha256:035dde4c771cecf8531d0fb997574786b381fac1042f3f1c6319544add77d20b",
+      "src-tauri/capabilities/default.json": "sha256:f098c66904f116c96ba29ec7e604d41653bdaf3d2ff76c3d0f72e2b6c762d6d7",
+      "src-tauri/src/commands.rs": "sha256:7eff55908e48a4b89a1d8eaedc5599edbaec868096ad4344a2edd5488073cefb",
+      "src-tauri/src/lib.rs": "sha256:e03e51cace8b76820120eb91bd27413f708d388a4660ed2db82eb5d531ddaf4e",
       "src-tauri/src/secrets.rs": "sha256:8231cd072af1f824ed5c6724757ba56b51a6a0801fca6737ed21a69b2fc18a39",
       "ui/mock-bridge.ts": "sha256:aeb8ac29f613eacdf4be30b3241aef2bc0131a319d5f6ea256079e5fcfa71da3",
+      "ui/src/api.ts": "sha256:cbf5fd0c593a8a614c78262cf50cbb2dba23a39c73b1ca0e788e26c248e9e426",
       "ui/src/i18n.placeholder.test.ts": "sha256:e74b43dd5bfa8eb7f85178f6fe06b5f043747c49adcd9b7cd5e15df9dbaf180c"
     },
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-11-28",
     "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-27",
-    "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3",
-    "reviewed_sha": "sha256:24d3394024278d6fbe91904b9462b4fdfcbe0b6ea8aa616cf3a6c1c6ff614f39",
+    "reviewed_at": "2026-11-28",
+    "reviewed_note": "independent review session; verified per-model breaker overrides, bounded trip command 60..604800, runtime-action placement and README parity against registry.rs, commands.rs, Models.tsx and cooldown.rs; no mismatches",
+    "reviewed_sha": "sha256:075be033ecd609c100dddd891d76fb3544b1f5851e0806f1a56e0c293fff5ac7",
     "sample": [
       "controls (`crates/zroutery-core/src/ir/mod.rs::ChatRequest`,",
       "`crates/zroutery-core/src/plugin/mod.rs`",

@@ -1,6 +1,6 @@
 # IPC Reference
 
-> Authority: reference · Owner: frontend · Last verified: 2026-11-27 · Verified by: `scripts/command_surface_test.py`
+> Authority: reference · Owner: frontend · Last verified: 2026-11-28 · Verified by: `scripts/command_surface_test.py`
 
 The webview talks to Rust through Tauri commands. This page describes that
 boundary; it does not list every command signature, because the contract is the
@@ -64,6 +64,7 @@ pair of files below and the command-surface gate.
 | Group | Examples | Notes |
 |---|---|---|
 | Snapshot and activity | `get_snapshot`, `get_activity` | dashboard polling; the activity read runs on the blocking pool so the two-second poll never occupies the main thread (`src-tauri/src/commands.rs::get_activity`) |
+| Model health | `reset_model_health`, `trip_model_health` | router runtime actions, not configuration writes: `trip_model_health` takes a bounded `cooldownSecs` (60–604800) and refuses the model until the window expires; `reset_model_health` releases the trip and any breaker state early (`src-tauri/src/commands.rs::trip_model_health`, `src-tauri/src/commands.rs::reset_model_health`) |
 | Usage and imported history | `query_usage_history`, `query_imported_history`, `export_imported_history` | paginated; imported history is separate from local usage |
 | Credentials and configuration | `save_config`, `set_provider_key`, `clear_provider_key` | keys go to the credential store, not the document |
 | Learning stack | `get_ml_status`, `get_ml_shadow`, `run_ml_promotion_round` | feature `ml`; gated by `ml_available` |

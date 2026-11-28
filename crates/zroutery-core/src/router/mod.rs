@@ -72,6 +72,21 @@ pub struct Router {
     /// Rate-limit subset of `key_gates`, retained separately so an
     /// authentication-gated key is never reported to the client as a 429.
     key_rate_limit_gates: Mutex<HashMap<(String, String, String), std::time::Instant>>,
+    /// Operator-requested cooldowns, keyed by exposed model id ("trip this
+    /// model for N minutes").
+    ///
+    /// Deliberately a gate and not breaker evidence: a manual trip is a
+    /// decision, not an observation, so it must not spend the breaker's
+    /// failure counters or half-open permits, and it outlives no evidence.
+    /// Like the other gates it is a time window, cleared by [`Router::reset`].
+    manual_gates: Mutex<HashMap<String, std::time::Instant>>,
+    /// Effective breaker tunables per exposed model id: the global
+    /// `circuit_breaker` defaults with any per-model override folded in.
+    ///
+    /// Rebuilt whenever the configuration is swapped; report paths consult it
+    /// because they carry only the global `RoutingConfig` and must not open a
+    /// model's breaker on the wrong cooldown.
+    breaker_overrides: Mutex<HashMap<String, crate::circuit_breaker::CircuitBreakerConfig>>,
     wallet_holds: Mutex<std::collections::BTreeMap<String, WalletHold>>,
     /// When the hold map was last reconciled with the shared database.
     wallet_synced: Mutex<Option<std::time::Instant>>,

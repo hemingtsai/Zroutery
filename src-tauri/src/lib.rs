@@ -195,6 +195,7 @@ pub fn run() {
             commands::clear_client_usage,
             commands::release_wallet_hold,
             commands::reset_model_health,
+            commands::trip_model_health,
             commands::copy_text,
             commands::hide_window,
             commands::tray_panel_ready,

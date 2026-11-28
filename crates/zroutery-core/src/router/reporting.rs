@@ -51,12 +51,15 @@ impl Router {
             return;
         }
         let mut health = crate::sync::lock(&self.health);
+        // A configuration hot swap reaches a model that already has a health
+        // row through the routing config this report carries; a per-model
+        // override reaches it through the override table rebuilt at the same
+        // swap, so a tuned model never opens its breaker on the global cooldown.
+        let breaker_config = self.breaker_config_for(model_id, routing);
         let h = health
             .entry(model_id.to_string())
-            .or_insert_with(|| HealthState::new(routing.circuit_breaker.clone()));
-        // A configuration hot swap reaches a model that already has a health
-        // row through the routing config this report carries.
-        h.breaker.set_config(routing.circuit_breaker.clone());
+            .or_insert_with(|| HealthState::new(breaker_config.clone()));
+        h.breaker.set_config(breaker_config);
         if failure.affects_circuit() {
             h.breaker.record_failure();
         } else {
@@ -93,11 +96,13 @@ impl Router {
         if failure.class == FailureClass::RateLimit
             && !crate::sync::lock(&self.group_limited).contains(provider_id)
         {
-            self.extend_model_gate(
-                provider_id,
-                model_id,
-                Duration::from_secs(routing.circuit_breaker.timeout_secs.max(1)),
-            );
+            // The model gate lasts "the cooldown this model's breaker would
+            // have used", which is the per-model override when one is set.
+            let cooldown = self
+                .breaker_config_for(model_id, routing)
+                .timeout_secs
+                .max(1);
+            self.extend_model_gate(provider_id, model_id, Duration::from_secs(cooldown));
         }
     }
 
@@ -109,6 +114,43 @@ impl Router {
     pub fn set_group_limited_providers(&self, ids: impl IntoIterator<Item = String>) {
         let ids: std::collections::HashSet<String> = ids.into_iter().collect();
         *crate::sync::lock(&self.group_limited) = ids;
+    }
+
+    /// Rebuild the per-model breaker overrides from a configuration.
+    ///
+    /// Called where the configuration is swapped, next to the other router
+    /// syncs. Report paths carry only the global `RoutingConfig`, so without
+    /// this table a model tuned to a longer cooldown would open its breaker on
+    /// the global one. Credential- and provider-scoped windows deliberately
+    /// keep reading the global config: one model's tuning must not decide how
+    /// long its siblings or its credentials stop serving.
+    pub fn set_model_breaker_overrides(
+        &self,
+        models: &[crate::config::ModelEntry],
+        global: &crate::circuit_breaker::CircuitBreakerConfig,
+    ) {
+        let overrides: std::collections::HashMap<
+            String,
+            crate::circuit_breaker::CircuitBreakerConfig,
+        > = models
+            .iter()
+            .map(|model| (model.exposed_id(), model.effective_breaker(global)))
+            .collect();
+        *crate::sync::lock(&self.breaker_overrides) = overrides;
+    }
+
+    /// The breaker tunables a health row for `model_id` must use: the
+    /// per-model override when one is configured, otherwise the global the
+    /// caller carries.
+    pub(super) fn breaker_config_for(
+        &self,
+        model_id: &str,
+        routing: &RoutingConfig,
+    ) -> crate::circuit_breaker::CircuitBreakerConfig {
+        crate::sync::lock(&self.breaker_overrides)
+            .get(model_id)
+            .cloned()
+            .unwrap_or_else(|| routing.circuit_breaker.clone())
     }
 
     /// Drop provider gates only when the provider itself is removed.
@@ -469,10 +511,11 @@ impl Router {
 
     pub fn report_success(&self, model_id: &str, latency_ms: u64, routing: &RoutingConfig) {
         let mut health = crate::sync::lock(&self.health);
+        let breaker_config = self.breaker_config_for(model_id, routing);
         let h = health
             .entry(model_id.to_string())
-            .or_insert_with(|| HealthState::new(routing.circuit_breaker.clone()));
-        h.breaker.set_config(routing.circuit_breaker.clone());
+            .or_insert_with(|| HealthState::new(breaker_config.clone()));
+        h.breaker.set_config(breaker_config);
         h.breaker.record_success();
         h.total_success += 1;
         h.last_error = None;
@@ -494,8 +537,13 @@ impl Router {
     ///
     /// This is the router-level wrapper around [`CircuitBreaker::allow_request`].
     /// It is called by the pipeline right before an upstream send, so half-open
-    /// probes are limited to one in flight per model.
+    /// probes are limited to one in flight per model. A manual trip refuses
+    /// here too: the operator's window outranks the breaker, which is why it is
+    /// checked before the breaker is even consulted.
     pub fn allow_request(&self, model_id: &str) -> bool {
+        if self.manual_cooldown_remaining(model_id).is_some() {
+            return false;
+        }
         let health = crate::sync::lock(&self.health);
         match health.get(model_id) {
             Some(h) => h.breaker.allow_request(),
@@ -597,8 +645,12 @@ impl Router {
     }
 
     /// Clear circuit breaker state for one model (GUI "retry now").
+    ///
+    /// This is also the early exit from a manual trip: the window is a gate
+    /// beside the breaker, so releasing the model means dropping both.
     pub fn reset(&self, model_id: &str) {
         crate::sync::lock(&self.model_gates).retain(|(_, model), _| model != model_id);
+        crate::sync::lock(&self.manual_gates).remove(model_id);
         let mut health = crate::sync::lock(&self.health);
         if let Some(h) = health.get_mut(model_id) {
             h.breaker.reset();
@@ -616,10 +668,13 @@ impl Router {
     /// take effect for those rows too. The recorded evidence is preserved:
     /// counts, error-rate totals and the `Open`/`HalfOpen` state are kept, so a
     /// config change never resets a tripped breaker behind the operator's back.
+    ///
+    /// Each row receives its own effective tunables: the per-model override
+    /// when the override table has one for it, the global otherwise.
     pub fn apply_routing_config(&self, routing: &RoutingConfig) {
         let mut health = crate::sync::lock(&self.health);
-        for h in health.values_mut() {
-            h.breaker.set_config(routing.circuit_breaker.clone());
+        for (id, h) in health.iter_mut() {
+            h.breaker.set_config(self.breaker_config_for(id, routing));
         }
     }
 
@@ -631,6 +686,7 @@ impl Router {
     /// a re-added model id simply starts fresh, like a new install would.
     pub fn retain_models(&self, known: impl Fn(&str) -> bool) {
         crate::sync::lock(&self.model_gates).retain(|(_, model), _| known(model));
+        crate::sync::lock(&self.manual_gates).retain(|id, _| known(id));
         let mut health = crate::sync::lock(&self.health);
         health.retain(|id, _| known(id));
     }
@@ -656,7 +712,7 @@ impl Router {
             .unwrap_or(false)
     }
 
-    /// Read-only check: would the breaker refuse a request to this model right
+    /// Read-only check: would the router refuse a request to this model right
     /// now?
     ///
     /// This is [`Self::is_circuit_open`] narrowed to the part of the Open state
@@ -667,7 +723,14 @@ impl Router {
     /// happens inside [`Self::allow_request`]. The single probe permit is still
     /// claimed atomically at the point of send, so this predicate is a
     /// classification, not a reservation.
+    ///
+    /// A manual trip blocks here too: eligibility filtering asks "may this
+    /// model serve at all", and an operator's window answers no regardless of
+    /// what the breaker's own state machine is doing underneath.
     pub fn is_circuit_blocked(&self, model_id: &str) -> bool {
+        if self.manual_cooldown_remaining(model_id).is_some() {
+            return true;
+        }
         crate::sync::lock(&self.health)
             .get(model_id)
             .map(|h| h.breaker.state() == CircuitState::Open && !h.breaker.can_probe())
@@ -695,6 +758,9 @@ impl Router {
             .map(|(id, h)| {
                 let state = h.breaker.state();
                 let rate_limit_remaining_secs = rate_limits.get(id).copied().unwrap_or_default();
+                let manual_cooldown_remaining_secs = super::cooldown::remaining_secs(
+                    self.manual_cooldown_remaining(id).unwrap_or_default(),
+                );
                 ModelHealth {
                     model_id: id.clone(),
                     state,
@@ -705,12 +771,46 @@ impl Router {
                     cooldown_remaining_secs: h
                         .breaker
                         .open_remaining_secs()
-                        .max(rate_limit_remaining_secs),
+                        .max(rate_limit_remaining_secs)
+                        .max(manual_cooldown_remaining_secs),
                     rate_limit_remaining_secs,
+                    manual_cooldown_remaining_secs,
                     last_error: h.last_error.clone(),
                 }
             })
             .collect();
+        // A manual trip is an operator decision and may land on a model that
+        // has never served traffic, so no health row exists for it yet. The
+        // dashboard must still see the window it just opened: emit a row for
+        // every manual gate without one, carrying no breaker evidence.
+        let seen: std::collections::HashSet<&str> =
+            out.iter().map(|row| row.model_id.as_str()).collect();
+        let manual: Vec<String> = {
+            let mut gates = crate::sync::lock(&self.manual_gates);
+            gates.retain(|_, until| *until > now);
+            gates
+                .keys()
+                .filter(|id| !seen.contains(id.as_str()))
+                .cloned()
+                .collect()
+        };
+        for id in manual {
+            let manual_cooldown_remaining_secs = super::cooldown::remaining_secs(
+                self.manual_cooldown_remaining(&id).unwrap_or_default(),
+            );
+            out.push(ModelHealth {
+                model_id: id,
+                state: CircuitState::Closed,
+                consecutive_failures: 0,
+                total_success: 0,
+                total_failure: 0,
+                avg_latency_ms: 0.0,
+                cooldown_remaining_secs: manual_cooldown_remaining_secs,
+                rate_limit_remaining_secs: 0,
+                manual_cooldown_remaining_secs,
+                last_error: None,
+            });
+        }
         out.sort_by(|a, b| a.model_id.cmp(&b.model_id));
         out
     }

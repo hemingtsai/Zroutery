@@ -1427,3 +1427,191 @@ fn a_rekey_does_not_release_an_empty_wallet_latch() {
         "the account latch survives a rekey"
     );
 }
+
+#[test]
+fn a_manual_trip_refuses_sends_until_reset() {
+    let r = reg(cfg_with(vec![ModelEntry::for_upstream(
+        "p1",
+        "a",
+        Some(ModelTier::Standard),
+    )]));
+    let router = Router::new();
+
+    assert!(router.allow_request("p1-a"));
+    router.trip_model("p1-a", 600);
+
+    assert!(
+        !router.allow_request("p1-a"),
+        "the send-time gate refuses a tripped model"
+    );
+    assert!(
+        router.is_circuit_blocked("p1-a"),
+        "eligibility filtering must skip a tripped model"
+    );
+    let plan = router.plan(&r, &Resolution::Tier(ModelTier::Standard), &[]);
+    assert!(
+        matches!(plan, Err(Error::NoCandidate(_))),
+        "a tier whose only member is tripped has no candidate"
+    );
+
+    // The window must be visible even though the model has never served
+    // traffic, so no breaker evidence exists for it yet.
+    let row = router
+        .health_snapshot()
+        .into_iter()
+        .find(|h| h.model_id == "p1-a")
+        .expect("a tripped model appears in the snapshot without a health row");
+    assert!(row.manual_cooldown_remaining_secs > 0);
+    assert!(row.cooldown_remaining_secs >= row.manual_cooldown_remaining_secs);
+    assert_eq!(
+        row.state,
+        CircuitState::Closed,
+        "a manual trip opens no circuit"
+    );
+
+    router.reset("p1-a");
+    assert!(router.allow_request("p1-a"), "reset releases the trip");
+    assert!(!router.is_circuit_blocked("p1-a"));
+    assert!(
+        !router
+            .health_snapshot()
+            .iter()
+            .any(|h| h.model_id == "p1-a"),
+        "with the window gone the synthetic row is gone too"
+    );
+}
+
+#[test]
+fn a_manual_trip_is_a_decision_not_an_observation() {
+    let r = reg(cfg_with(vec![ModelEntry::for_upstream(
+        "p1",
+        "a",
+        Some(ModelTier::Standard),
+    )]));
+    let routing = r.config().routing.clone();
+    let router = Router::new();
+
+    router.report_failure("p1-a", &Error::Timeout(5), &routing);
+    let before = router.health_snapshot()[0].clone();
+    router.trip_model("p1-a", 600);
+    let after = router.health_snapshot()[0].clone();
+
+    assert_eq!(
+        after.state, before.state,
+        "the breaker state machine is untouched by an operator window"
+    );
+    assert_eq!(
+        after.consecutive_failures, before.consecutive_failures,
+        "a manual trip must not spend or reset the failure streak"
+    );
+    assert_eq!(after.total_failure, before.total_failure);
+    assert_eq!(
+        after.last_error, before.last_error,
+        "the trip is not an upstream error and must not invent one"
+    );
+}
+
+#[test]
+fn a_model_override_opens_and_cools_on_its_own_terms() {
+    let mut tuned = ModelEntry::for_upstream("p1", "tuned", Some(ModelTier::Standard));
+    tuned.breaker_failure_threshold = Some(1);
+    tuned.breaker_cooldown_secs = Some(900);
+    let cfg = cfg_with(vec![
+        tuned,
+        ModelEntry::for_upstream("p2", "stock", Some(ModelTier::Standard)),
+    ]);
+    let routing = cfg.routing.clone();
+    let r = reg(cfg);
+    let router = Router::new();
+    let config = r.config();
+    router.set_model_breaker_overrides(&config.models, &routing.circuit_breaker);
+
+    let err = Error::Timeout(5);
+    router.report_failure("p1-tuned", &err, &routing);
+    let tuned_row = router
+        .health_snapshot()
+        .into_iter()
+        .find(|h| h.model_id == "p1-tuned")
+        .unwrap();
+    assert_eq!(
+        tuned_row.state,
+        CircuitState::Open,
+        "threshold 1 opens on the first failure"
+    );
+    assert_eq!(
+        tuned_row.cooldown_remaining_secs, 900,
+        "the cooldown is the model's, not the global one"
+    );
+
+    router.report_failure("p2-stock", &err, &routing);
+    let stock_row = router
+        .health_snapshot()
+        .into_iter()
+        .find(|h| h.model_id == "p2-stock")
+        .unwrap();
+    assert_eq!(
+        stock_row.state,
+        CircuitState::Closed,
+        "the sibling keeps the global threshold"
+    );
+
+    // A 429 on the default credential cools the model for the same window the
+    // model's breaker would have used.
+    let rate_limit = crate::failure::ClassifiedFailure::from_core_error(Error::Upstream {
+        provider: "p1".into(),
+        status: 429,
+        body: "slow down".into(),
+        retry_after: None,
+    });
+    router.record_classified_attempt("p2-stock", "p2", &rate_limit, &routing);
+    let stock_wait = router
+        .model_rate_limit_remaining("p2", "p2-stock")
+        .expect("a rate limit opens the model gate");
+    assert_eq!(
+        super::cooldown::remaining_secs(stock_wait),
+        routing.circuit_breaker.timeout_secs.max(1),
+        "a model without an override uses the global window"
+    );
+    router.record_classified_attempt("p1-tuned", "p1", &rate_limit, &routing);
+    let tuned_wait = router
+        .model_rate_limit_remaining("p1", "p1-tuned")
+        .expect("a rate limit opens the model gate");
+    assert_eq!(
+        super::cooldown::remaining_secs(tuned_wait),
+        900,
+        "the override decides this model's rate-limit window too"
+    );
+}
+
+#[test]
+fn a_removed_override_falls_back_to_the_global_tunables() {
+    let mut tuned = ModelEntry::for_upstream("p1", "tuned", Some(ModelTier::Standard));
+    tuned.breaker_failure_threshold = Some(1);
+    tuned.breaker_cooldown_secs = Some(900);
+    let cfg = cfg_with(vec![tuned]);
+    let routing = cfg.routing.clone();
+    let r = reg(cfg);
+    let router = Router::new();
+    let config = r.config();
+    router.set_model_breaker_overrides(&config.models, &routing.circuit_breaker);
+
+    let err = Error::Timeout(5);
+    router.report_failure("p1-tuned", &err, &routing);
+    assert_eq!(router.health_snapshot()[0].state, CircuitState::Open);
+
+    // A configuration swap that no longer carries the override reaches the
+    // live row: the same evidence now serves the global cooldown.
+    let global_only = AppConfig::default();
+    router.set_model_breaker_overrides(&global_only.models, &routing.circuit_breaker);
+    router.apply_routing_config(&routing);
+    let row = router.health_snapshot()[0].clone();
+    assert_eq!(
+        row.state,
+        CircuitState::Open,
+        "a config change never resets a tripped breaker"
+    );
+    assert!(
+        row.cooldown_remaining_secs <= routing.circuit_breaker.timeout_secs,
+        "the remaining window is now the global one"
+    );
+}

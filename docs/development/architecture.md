@@ -1,6 +1,6 @@
 # Architecture
 
-> Authority: normative · Owner: backend · Last verified: 2026-11-27 · Verified by: `scripts/docs_check.py`
+> Authority: normative · Owner: backend · Last verified: 2026-11-28 · Verified by: `scripts/docs_check.py`
 
 This document describes the current boundaries and the invariants a change must
 preserve. It does not track pass/fail status (`current-state.md`), command
@@ -150,11 +150,14 @@ test; the evidence table below marks the two that are source-only.
     local write is a terminal failure for that request, not a reason to re-send a
     request the provider already executed
     (`crates/zroutery-core/src/server/pipeline/lifecycle.rs::RequestLifecycle`).
-15. **Runtime health is process-local; spend is durable.** Health, latency rings
-    and breaker counters start empty on restart; the spend ledger is adopted
+15. **Runtime health is process-local; spend is durable.** Health, latency rings,
+    breaker counters and operator-requested cooldown gates start empty on
+    restart; a per-model breaker override is read from the configuration, not
+    from evidence, while the spend ledger is adopted
     from disk, and the usage projection adopts the durable summary row rather
     than re-reading the whole usage table
-    (`crates/zroutery-core/src/budget.rs::Ledger`,
+    (`crates/zroutery-core/src/router/cooldown.rs::Router::trip_model`,
+    `crates/zroutery-core/src/budget.rs::Ledger`,
     `crates/zroutery-core/src/runtime_store.rs::RuntimeStore`,
     `crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`).
 

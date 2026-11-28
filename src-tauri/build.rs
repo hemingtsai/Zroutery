@@ -121,6 +121,7 @@ const APP_COMMANDS: &[&str] = &[
     "clear_client_usage",
     "release_wallet_hold",
     "reset_model_health",
+    "trip_model_health",
     "copy_text",
     "hide_window",
     "tray_panel_ready",

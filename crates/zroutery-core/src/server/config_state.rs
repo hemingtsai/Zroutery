@@ -62,6 +62,11 @@ impl AppState {
         // Health rows for models that no longer exist would otherwise linger
         // forever and keep appearing in the GUI snapshot.
         self.router.retain_models(|id| known.contains(id));
+        // Report paths carry only the global routing config, so the per-model
+        // breaker overrides must be re-derived here, from the configuration
+        // being swapped in, before any attempt can report against it.
+        self.router
+            .set_model_breaker_overrides(&config.models, &config.routing.circuit_breaker);
         let providers: std::collections::HashSet<&str> = config
             .providers
             .iter()

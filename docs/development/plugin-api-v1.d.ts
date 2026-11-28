@@ -314,10 +314,25 @@ export interface ClientDescriptor {
     readonly service: HostServiceRef;
   };
   readonly setup?: {
-    /** Host-reviewed config schema, never a free-form filesystem path. */
+    /** Host-published field program; v1 carries "generic_gateway". */
     readonly target_schema: string;
+    /** v1 accepts "host.client.generic" only. */
     readonly service: HostServiceRef;
-    readonly managed_slots: readonly ("gateway_url" | "gateway_key" | "default_model" | "class_catalog")[];
+    /** Bounded portable path data resolved against the user's home. */
+    readonly target: {
+      readonly binary: string;
+      readonly environment?: string;
+      readonly default_directory?: string;
+      readonly relative: string;
+      readonly format: "json" | "toml";
+    };
+    /** Which dotted config path carries each gateway value. */
+    readonly managed_slots: readonly {
+      readonly slot: "gateway_url" | "gateway_key" | "default_model" | "class_catalog";
+      readonly path: string;
+      /** Required on gateway_url; no other slot may carry it. */
+      readonly url_form?: "root" | "openai_v1";
+    }[];
   };
 }
 

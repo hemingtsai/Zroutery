@@ -1,6 +1,6 @@
 # Provider Surfaces Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-11-27 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-11-28 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page covers the provider kinds that are not the plain Anthropic/OpenAI
 upstream: NewAPI account panels, OpenCode Zen, and the CC Switch import. It does

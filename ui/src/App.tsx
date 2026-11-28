@@ -411,7 +411,7 @@ function Shell() {
             )}
             {taskPage === "models" && <Tabs value={page} onChange={(next) => setPage(next as Page)} ariaLabel={t("task.models")}
               tabs={[
-                { value: "models", label: t("task.catalogue"), content: <Models snapshot={snapshot} save={save} busy={busy} /> },
+                { value: "models", label: t("task.catalogue"), content: <Models snapshot={snapshot} save={save} run={run} busy={busy} /> },
                 { value: "routing", label: t("task.rules"), content: <Routing snapshot={snapshot} save={save} run={run} busy={busy} /> },
               ]} />}
             {taskPage === "providers" && <Tabs

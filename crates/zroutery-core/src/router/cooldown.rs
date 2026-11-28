@@ -6,6 +6,40 @@ use super::Router;
 use crate::config::{ModelEntry, ProviderConfig};
 
 impl Router {
+    /// Operator-requested cooldown: stop sending to this model until the
+    /// window expires (a manual trip, "trip this model for N minutes").
+    ///
+    /// A manual trip is a decision, not an observation, so it is kept as a
+    /// gate and never spends breaker evidence: the breaker's failure counters,
+    /// error-rate totals and half-open permits are untouched, and expiry
+    /// simply re-admits the model with the health it had. [`Router::reset`]
+    /// clears the window early. A second trip extends rather than resets, the
+    /// way every other gate here treats a longer known window.
+    pub fn trip_model(&self, model_id: &str, secs: u64) {
+        let Some(until) = Instant::now().checked_add(Duration::from_secs(secs)) else {
+            return;
+        };
+        crate::sync::lock(&self.manual_gates)
+            .entry(model_id.to_string())
+            .and_modify(|previous| *previous = (*previous).max(until))
+            .or_insert(until);
+    }
+
+    /// Remaining manual cooldown for a model, if any. Reading this also drops
+    /// an elapsed window, but never touches breaker evidence.
+    pub fn manual_cooldown_remaining(&self, model_id: &str) -> Option<Duration> {
+        let now = Instant::now();
+        let mut gates = crate::sync::lock(&self.manual_gates);
+        match gates.get(model_id).copied() {
+            Some(until) if until > now => Some(until.saturating_duration_since(now)),
+            Some(_) => {
+                gates.remove(model_id);
+                None
+            }
+            None => None,
+        }
+    }
+
     pub(super) fn extend_model_gate(&self, provider: &str, model: &str, wait: Duration) {
         let Some(until) = Instant::now().checked_add(wait) else {
             return;

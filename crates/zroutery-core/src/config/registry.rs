@@ -13,6 +13,7 @@ use super::provider::{
 };
 use super::routing::RectifierConfig;
 use crate::billing::{BalanceConfig, BaseDepth, Pricing};
+use crate::circuit_breaker::CircuitBreakerConfig;
 use crate::ir::Dialect;
 pub use crate::protocol::ProviderQuirks;
 
@@ -680,6 +681,23 @@ pub struct ModelEntry {
     pub effort_levels: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reasoning_capability: Option<super::reasoning::ReasoningCapability>,
+    /// Per-model circuit-breaker override: consecutive failures that open this
+    /// model's breaker. `None` follows `routing.circuit_breaker`.
+    ///
+    /// A flaky free-tier model and a premium model have different tolerances,
+    /// but the global breaker is one number for every model; this is the escape
+    /// hatch. It tunes only when this model's breaker opens — provider and
+    /// credential gates keep the global cooldown, because one model's tuning
+    /// must not decide how long its siblings stop serving.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub breaker_failure_threshold: Option<u32>,
+    /// Per-model circuit-breaker override: seconds this model's breaker stays
+    /// open before admitting a half-open probe. `None` follows
+    /// `routing.circuit_breaker.timeout_secs`, and so does the rate-limit
+    /// window a 429 opens on this model's default credential — both are "how
+    /// long to stop sending to this model".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub breaker_cooldown_secs: Option<u64>,
     /// What the provider charges for this model. Entered by hand, like the tier;
     /// without it a request is logged with no cost rather than a guessed one.
     #[serde(default)]
@@ -716,6 +734,8 @@ impl ModelEntry {
             context_window: None,
             effort_levels: Vec::new(),
             reasoning_capability: None,
+            breaker_failure_threshold: None,
+            breaker_cooldown_secs: None,
             pricing: None,
         }
     }
@@ -723,6 +743,24 @@ impl ModelEntry {
     /// The id clients use, `<provider>-<upstream model>`.
     pub fn exposed_id(&self) -> String {
         qualified_id(&self.provider_id, &self.upstream_model)
+    }
+
+    /// The breaker tunables that govern this model: the global defaults with
+    /// any per-model override folded in.
+    ///
+    /// Resolution is per field, so an operator can set only the cooldown and
+    /// keep the global failure threshold. The evidence-carrying knobs (success
+    /// threshold, error-rate window) are not overridable per model: they shape
+    /// what counts as proof, and proof semantics should not differ between
+    /// sibling models sharing a tier.
+    pub fn effective_breaker(&self, global: &CircuitBreakerConfig) -> CircuitBreakerConfig {
+        CircuitBreakerConfig {
+            failure_threshold: self
+                .breaker_failure_threshold
+                .unwrap_or(global.failure_threshold),
+            timeout_secs: self.breaker_cooldown_secs.unwrap_or(global.timeout_secs),
+            ..global.clone()
+        }
     }
 
     /// The effort levels to advertise for this model, in picker order.

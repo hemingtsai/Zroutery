@@ -54,16 +54,23 @@ export function ModelDrawer({
   health,
   busy,
   namingStyle,
+  globalBreakAfterFailures,
+  globalCooldownSecs,
   onClose,
   onUpdate,
   onRename,
   onRemove,
+  onTrip,
+  onReset,
 }: {
   row: ModelRow;
   provider: Provider | undefined;
   health: Snapshot["health"][number] | undefined;
   busy: boolean;
   namingStyle: NamingStyle;
+  /** The global breaker tunables, shown as what an empty override follows. */
+  globalBreakAfterFailures: number;
+  globalCooldownSecs: number;
   onClose: () => void;
   /** Receives the model being committed, so a nested object is merged onto
    *  the latest one rather than a copy captured at render time. */
@@ -71,6 +78,10 @@ export function ModelDrawer({
   /** Renames the model; resolves to a reason it could not be done, or null. */
   onRename: (next: string) => Promise<string | null>;
   onRemove: () => void;
+  /** Operator-requested trip: refuse this model for the given seconds. */
+  onTrip: (cooldown_secs: number) => void;
+  /** Release a manual trip (and any breaker state) early. */
+  onReset: () => void;
 }) {
   const m = row.model;
   const { t } = useI18n();
@@ -91,6 +102,33 @@ export function ModelDrawer({
   // takes the tier row's own place instead, and the select is gone entirely:
   // a row that says why there is no choice does not also draw one.
   const tierLocked = provider?.kind === "decision";
+
+  /**
+   * Manual trip presets, in minutes. Bounded by the backend command's window
+   * (`trip_model_health` accepts 60..=604800 seconds), so the smallest preset
+   * is five minutes and the largest six hours.
+   */
+  const TRIP_MINUTES = [5, 15, 30, 60, 360];
+  // The picker speaks strings (`Select` values are strings), the command
+  // speaks seconds — the conversion lives at the one place the two meet.
+  const [tripMinutes, setTripMinutes] = useState("15");
+  const manualLeft = health?.manual_cooldown_remaining_secs ?? 0;
+
+  /**
+   * One cooldown row with its cause named, because three different windows
+   * (a manual trip, a rate limit, an open breaker) fold into the same
+   * remaining-seconds figure and a bare number would make the operator guess.
+   */
+  const cooldownRow: [ReactNode, ReactNode] | null = (() => {
+    if (!health || health.cooldown_remaining_secs <= 0) return null;
+    const n = health.cooldown_remaining_secs;
+    const cause = manualLeft > 0
+      ? t("models.cooldown_manual", { n })
+      : (health.rate_limit_remaining_secs ?? 0) > 0
+        ? t("models.cooldown_rate", { n })
+        : t("models.cooldown_circuit", { n });
+    return [t("models.cooldown"), <span className="mono">{cause}</span>];
+  })();
 
   // The rows are built before the markup so that the tier row and its
   // explanation are alternatives, not one row and a patch on it: a conditional
@@ -168,11 +206,38 @@ export function ModelDrawer({
                 ),
               ],
               [t("models.last_error"), health.last_error ?? t("common.dash")],
+              ...(cooldownRow ? [cooldownRow] : []),
             ]}
           />
         ) : (
           <p className="empty">{t("models.no_traffic")}</p>
         )}
+        {/*
+         * The trip control sits beside the health it governs, not in the
+         * configuration section below: a trip is a runtime decision that
+         * writes no configuration, and the reader looking at a cooling model
+         * needs the release next to the countdown, not one section away.
+         */}
+        <div className="controls">
+          <Select
+            ariaLabel={t("models.trip_for")}
+            value={tripMinutes}
+            onChange={setTripMinutes}
+            options={TRIP_MINUTES.map((n) => ({
+              value: String(n),
+              label: t("models.trip_minutes", { n }),
+            }))}
+          />
+          <Button kind="ghost" onClick={() => onTrip(Number(tripMinutes) * 60)}>
+            {t("models.trip")}
+          </Button>
+          {manualLeft > 0 && (
+            <Button kind="primary" onClick={onReset}>
+              {t("models.trip_release")}
+            </Button>
+          )}
+        </div>
+        <p className="field-hint">{t("models.trip_hint")}</p>
       </Section>
 
       <Section title={t("models.configuration")}>
@@ -249,6 +314,38 @@ export function ModelDrawer({
             onCommit={(context_window) =>
               onUpdate((model) => {
                 model.context_window = context_window;
+              })
+            }
+          />
+          {/*
+           * The per-model breaker overrides. Both follow the global tunables
+           * when left empty — the placeholder names the value an empty field
+           * resolves to, so the operator never has to open the routing drawer
+           * to learn what the default is.
+           */}
+          <NumberField
+            label={t("models.f_breaker_threshold")}
+            hint={t("models.f_breaker_threshold_hint", { n: globalBreakAfterFailures })}
+            min={1}
+            placeholder={String(globalBreakAfterFailures)}
+            integer
+            value={m.breaker_failure_threshold ?? null}
+            onCommit={(breaker_failure_threshold) =>
+              onUpdate((model) => {
+                model.breaker_failure_threshold = breaker_failure_threshold;
+              })
+            }
+          />
+          <NumberField
+            label={t("models.f_breaker_cooldown")}
+            hint={t("models.f_breaker_cooldown_hint", { n: globalCooldownSecs })}
+            min={1}
+            placeholder={String(globalCooldownSecs)}
+            integer
+            value={m.breaker_cooldown_secs ?? null}
+            onCommit={(breaker_cooldown_secs) =>
+              onUpdate((model) => {
+                model.breaker_cooldown_secs = breaker_cooldown_secs;
               })
             }
           />

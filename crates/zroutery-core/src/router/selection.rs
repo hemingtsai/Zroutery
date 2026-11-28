@@ -93,6 +93,12 @@ impl Router {
                 if self.is_provider_gated(&m.provider_id) {
                     continue;
                 }
+                // A manual trip is a refusal that outranks the breaker's own
+                // state machine, so the plan asks the gate directly instead of
+                // reading health.
+                if self.manual_cooldown_remaining(&m.exposed_id()).is_some() {
+                    continue;
+                }
                 let provider = registry.provider_of(m)?;
                 if let Some(wait) = self.default_model_rate_limit(m, provider) {
                     rate_wait = Some(rate_wait.map_or(wait, |old| old.min(wait)));

@@ -244,6 +244,68 @@ fn a_context_window_is_optional_and_survives_a_round_trip() {
 }
 
 #[test]
+fn per_model_breaker_overrides_are_optional_and_survive_a_round_trip() {
+    let mut cfg = sample();
+    cfg.models[0].breaker_failure_threshold = Some(2);
+    cfg.models[0].breaker_cooldown_secs = Some(900);
+    let json = serde_json::to_string(&cfg).unwrap();
+    let back: AppConfig = serde_json::from_str(&json).unwrap();
+    assert_eq!(back.models[0].breaker_failure_threshold, Some(2));
+    assert_eq!(back.models[0].breaker_cooldown_secs, Some(900));
+
+    // The overrides are per field: setting only the cooldown keeps the global
+    // failure threshold, and a document written before the fields existed
+    // parses with both unset, so no configuration needs migrating.
+    let mut partial = sample();
+    partial.models[0].breaker_cooldown_secs = Some(900);
+    let json = serde_json::to_string(&partial).unwrap();
+    assert!(
+        !json.contains("breaker_failure_threshold"),
+        "an unset override must not be written back: {json}"
+    );
+    let back: AppConfig = serde_json::from_str(&json).unwrap();
+    assert_eq!(back.models[0].breaker_failure_threshold, None);
+    assert_eq!(back.models[0].breaker_cooldown_secs, Some(900));
+
+    let old = r#"{"server":{"auth_token":"zr-x"},"providers":[{"id":"p","name":"P","kind":"openai_compatible","base_url":"https://example.com"}],"models":[{"provider_id":"p","upstream_model":"m"}]}"#;
+    let parsed: AppConfig = serde_json::from_str(old).unwrap();
+    assert_eq!(parsed.models[0].breaker_failure_threshold, None);
+    assert_eq!(parsed.models[0].breaker_cooldown_secs, None);
+}
+
+#[test]
+fn effective_breaker_folds_per_field_overrides_into_the_global_defaults() {
+    use crate::circuit_breaker::CircuitBreakerConfig;
+
+    let global = CircuitBreakerConfig {
+        failure_threshold: 4,
+        timeout_secs: 60,
+        ..CircuitBreakerConfig::default()
+    };
+
+    let mut model = ModelEntry::for_upstream("p", "m", None);
+    assert_eq!(model.effective_breaker(&global), global);
+
+    model.breaker_cooldown_secs = Some(900);
+    let resolved = model.effective_breaker(&global);
+    assert_eq!(resolved.timeout_secs, 900);
+    assert_eq!(
+        resolved.failure_threshold, 4,
+        "an unset override keeps the global threshold"
+    );
+    assert_eq!(
+        resolved.success_threshold, global.success_threshold,
+        "evidence semantics are not per-model"
+    );
+
+    model.breaker_failure_threshold = Some(1);
+    model.breaker_cooldown_secs = None;
+    let resolved = model.effective_breaker(&global);
+    assert_eq!(resolved.failure_threshold, 1);
+    assert_eq!(resolved.timeout_secs, 60);
+}
+
+#[test]
 fn a_context_window_must_be_positive_and_fit_the_output_cap() {
     let mut cfg = sample();
     cfg.models[0].context_window = Some(0);

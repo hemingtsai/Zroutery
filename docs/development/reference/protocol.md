@@ -1,6 +1,6 @@
 # Protocol Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-11-27 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-11-28 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page describes the canonical IR, the four client dialects, SSE and the
 media/reasoning bridges. It does not define routing; see the routing reference.

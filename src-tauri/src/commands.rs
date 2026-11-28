@@ -1577,6 +1577,26 @@ pub async fn reset_model_health(
     Ok(refreshed(&app, &desktop).await)
 }
 
+/// Operator-requested trip: stop sending to one model for a bounded window.
+///
+/// The window is bounded because this latches without any upstream evidence —
+/// shorter than a minute is indistinguishable from a transient breaker
+/// cooldown, longer than a week is an operator error the router would
+/// otherwise serve. [`reset_model_health`] releases it early.
+#[tauri::command]
+pub async fn trip_model_health(
+    app: AppHandle,
+    desktop: State<'_, Arc<Desktop>>,
+    model_id: String,
+    cooldown_secs: u64,
+) -> Cmd<Snapshot> {
+    if !(60..=7 * 24 * 3600).contains(&cooldown_secs) {
+        return Err(format!("cooldown_secs {cooldown_secs} outside 60..=604800"));
+    }
+    desktop.core.router().trip_model(&model_id, cooldown_secs);
+    Ok(refreshed(&app, &desktop).await)
+}
+
 #[tauri::command]
 pub async fn release_wallet_hold(
     app: AppHandle,

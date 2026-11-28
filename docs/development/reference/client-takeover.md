@@ -1,6 +1,6 @@
 # Client Takeover Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-11-27 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-11-28 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page describes how Zroutery takes over an external client's configuration,
 previews the change, and gives it back. It does not claim a production takeover;
@@ -20,6 +20,32 @@ The four clients are declared once in
 `crates/zroutery-core/src/agent_takeover/clients.rs::AgentType::ALL`. The ownership
 state machine and the manifest live in
 `crates/zroutery-core/src/agent_takeover/ownership.rs`.
+
+### Plugin-declared clients
+
+A plugin manifest can declare additional clients: where the client keeps its
+configuration and which dotted fields carry the gateway URL, the local gateway
+token and an optional default model
+(`crates/zroutery-plugin-api/src/provider.rs::ClientSetup`). The host resolves
+the target, derives the managed fields and commits the write — plugin code
+never sees the file content or the token
+(`crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter`).
+
+- The declaration is bounded: no absolute or traversal paths, dotted object-key
+  paths only (the ownership walk cannot address array members), exactly one
+  URL slot and one token slot, and the field program is a host-published set —
+  v1 carries `generic_gateway` alone
+  (`crates/zroutery-plugin-api/src/provider.rs::ClientSetup::validate`).
+- A class-catalog slot is refused: a model table's shape is client-specific and
+  cannot be verified for a client the host does not know
+  (`crates/zroutery-plugin-api/src/provider.rs::ClientSetup::validate`).
+- The URL slot must state its shape — a bare gateway root or the
+  OpenAI-compatible `/v1` base — because the wrong shape is a takeover that
+  writes successfully and routes nowhere
+  (`crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter::take_over_fields`).
+- The adapter stages exact-byte changes through the same file-transaction and
+  ownership machinery as the built-in adapters
+  (`crates/zroutery-core/src/agent_takeover/fs.rs::patch_file`).
 
 ## Invariants
 
@@ -78,7 +104,11 @@ takeover and no automatic retry after a failed write.
 - No production takeover is claimed; the controlled-takeover node is blocked in
   `current-state.md`.
 - No automatic conflict resolution; the strategy is the operator's choice.
-- No support for a client format outside the four declared agent types.
+- No command surface for plugin-declared clients yet: the host-side engine and
+  the manifest declaration exist, and the composition layer that lists them
+  beside the built-in agents is the next slice.
+- No class-catalog slot: a plugin-declared client takes the gateway URL, the
+  local token and an optional default model.
 
 ## Sources
 
@@ -88,6 +118,10 @@ takeover and no automatic retry after a failed write.
 - `crates/zroutery-core/src/agent_takeover/ownership.rs::TakeoverProposal`
 - `crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipManifest`
 - `crates/zroutery-core/src/agent_takeover/ownership.rs::extract_field_values`
+- `crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter`
+- `crates/zroutery-core/src/agent_takeover/fs.rs::patch_file`
+- `crates/zroutery-plugin-api/src/provider.rs::ClientSetup`
+- `crates/zroutery-plugin-api/src/provider.rs::ClientSetup::validate`
 - `src-tauri/src/takeover_commands.rs::takeover_status`
 - `src-tauri/src/takeover_commands.rs::client_setup_preview`
 - `src-tauri/src/takeover_commands.rs::client_setup_apply`

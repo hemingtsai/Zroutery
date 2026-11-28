@@ -351,6 +351,13 @@ export interface ModelEntry {
   /** The model's context window in tokens, when known. */
   context_window: number | null;
   /**
+   * Per-model circuit-breaker overrides. `null` follows the global
+   * `routing.break_after_failures` / `routing.cooldown_secs`; a number tunes
+   * only this model's breaker.
+   */
+  breaker_failure_threshold?: number | null;
+  breaker_cooldown_secs?: number | null;
+  /**
    * Reasoning-effort levels the takeover publishes as client variants, in
    * picker order. Filled from models.dev on import and correctable by hand.
    */
@@ -1061,6 +1068,8 @@ export interface ModelHealth {
   avg_latency_ms: number;
   cooldown_remaining_secs: number;
   rate_limit_remaining_secs?: number;
+  /** Seconds left of an operator-requested trip; folded into cooldown_remaining_secs. */
+  manual_cooldown_remaining_secs?: number;
   last_error: string | null;
 }
 
@@ -2626,6 +2635,9 @@ export const api = {
     }),
   resetHealth: (model_id: string) =>
     invoke<Snapshot>("reset_model_health", { modelId: model_id }),
+  /** Operator-requested trip: refuse this model for a bounded window. */
+  tripHealth: (model_id: string, cooldown_secs: number) =>
+    invoke<Snapshot>("trip_model_health", { modelId: model_id, cooldownSecs: cooldown_secs }),
   copy: (text: string) => invoke<void>("copy_text", { text }),
   trayPanelReady: () => invoke<void>("tray_panel_ready"),
   hideTrayPanel: () => invoke<void>("hide_tray_panel"),
@@ -2906,6 +2918,8 @@ export function emptyModel(
     aliases: [],
     max_output_tokens: null,
     context_window: null,
+    breaker_failure_threshold: null,
+    breaker_cooldown_secs: null,
     effort_levels: [],
     pricing: null,
     ...overrides,

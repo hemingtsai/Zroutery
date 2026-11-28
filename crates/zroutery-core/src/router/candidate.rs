@@ -94,10 +94,16 @@ pub struct ModelHealth {
     pub total_failure: u64,
     /// Exponentially weighted average latency of successful calls.
     pub avg_latency_ms: f64,
-    /// Seconds left for a circuit or default-credential rate-limit window.
+    /// Seconds left for a circuit, a manual trip, or a default-credential
+    /// rate-limit window.
     pub cooldown_remaining_secs: u64,
     /// Rate-limit availability is independent of the circuit's health state.
     #[serde(default)]
     pub rate_limit_remaining_secs: u64,
+    /// Seconds left of an operator-requested trip. Folded into
+    /// `cooldown_remaining_secs`; separate here so the dashboard can name the
+    /// cause instead of showing an unexplained cooldown.
+    #[serde(default)]
+    pub manual_cooldown_remaining_secs: u64,
     pub last_error: Option<String>,
 }
