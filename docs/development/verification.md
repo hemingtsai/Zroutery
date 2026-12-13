@@ -268,6 +268,34 @@ range.
   did not change. There is no bypass flag; `--include-staged` is used by the
   pre-commit hook so an uncommitted documentation edit counts as changed.
 
+## Optional maintainability report
+
+`python3 -B scripts/godfile_report.py --format json` is manual. INFO/WARN/HIGH/EXEMPT
+return 0; NUL input, incomplete scans and policy or I/O validation errors return 2;
+unexpected failures remain nonzero
+(`scripts/godfile_report.py::main`, `scripts/godfile_report.py::validate_policy`).
+
+The report reads tracked Rust/Python/TS/TSX/JS/MJS/CSS files case-insensitively,
+adding visible untracked files with `--include-untracked`. Exclusions name reasons;
+empty scope is invalid (`scripts/godfile_report.py::inventory`, `scripts/godfile_policy.json::exclusions`).
+HEAD/tree identify provenance; working-tree CR and CRLF normalize to LF
+(`scripts/godfile_report.py::build_report`, `scripts/godfile_report.py::canonical_bytes`).
+
+Five language cue sets are frozen. All 25 reviews (17 backend, 8 frontend) remain pending;
+source drift keeps labels and requires re-review. All nine candidates are `not-exempt`
+and retain their level (`scripts/godfile_policy.json::calibration`, `scripts/godfile_policy.json::review_provenance`,
+`scripts/godfile_report.py::classify`, `scripts/godfile_report_test.py::PolicyTest`).
+
+Metrics and test associations estimate scope, not coverage. Only a confirmed exemption
+with owner, reviewer, reason, evidence, matching normalized source hash and valid
+`expires_on` (YYYY-MM-DD, inclusive) changes risk. `--as-of` defaults to one local date
+per run (`scripts/godfile_report.py::associations`, `scripts/godfile_report.py::classify`, `scripts/godfile_report.py::build_report`).
+JS/TS module literals count only at verified syntax positions and serialize as a fixed marker
+(`scripts/godfile_report.py::js_module_dependencies`).
+
+Run `python3 -B -m unittest discover -s scripts -p godfile_report_test.py -v`
+for focused tests and R1-R7 regressions (`scripts/godfile_report_test.py::ReviewRegressionTest`).
+
 ## See also
 
 - [Architecture](architecture.md)
