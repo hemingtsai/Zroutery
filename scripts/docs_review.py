@@ -13,6 +13,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from docs_ledger_lock import LedgerLockError, locked_ledger
+
 ROOT = Path(__file__).resolve().parents[1]
 VERIFIED = Path("docs/verified.json")
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
@@ -99,22 +103,138 @@ def check(root: Path = ROOT) -> list[str]:
     return errors
 
 
+def _review_ledger(raw: bytes) -> tuple[str, dict]:
+    """Validate the writer's supported ledger shape before locating any edits."""
+    def unique(pairs: list[tuple[str, object]]) -> dict:
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON key {key!r}")
+            result[key] = value
+        return result
+
+    def invalid_constant(value: str) -> None:
+        raise ValueError(f"invalid JSON constant {value}")
+
+    text = raw.decode("utf-8")
+    data = json.loads(text, object_pairs_hook=unique, parse_constant=invalid_constant)
+    if not isinstance(data, dict):
+        raise ValueError("the review ledger must be an object")
+    string_fields = {
+        "verified_at", "note", "reviewed_commit", "reviewed_by",
+        "reviewed_at", "reviewed_note", "reviewed_sha",
+    }
+    for doc, entry in data.items():
+        if not isinstance(entry, dict):
+            raise ValueError(f"{doc}: the ledger entry must be an object")
+        for key, value in entry.items():
+            if key == "sources":
+                valid = isinstance(value, dict) and all(isinstance(v, str) for v in value.values())
+            elif key in {"commands", "sample"}:
+                valid = isinstance(value, list) and all(isinstance(v, str) for v in value)
+            else:
+                valid = key in string_fields and isinstance(value, str)
+            if not valid:
+                raise ValueError(f"{doc}: unsupported ledger field or value {key!r}")
+    return text, data
+
+
+def _json_members(text: str, start: int) -> tuple[dict[str, tuple[int, int]], int]:
+    """Locate member value spans in an already validated JSON object.
+
+    The stdlib decoder consumes complete values, including escaped strings and
+    nested containers. Offsets are characters until the unchanged text is
+    encoded back to UTF-8; no newline translation or whole-ledger dump occurs.
+    """
+    decoder = json.JSONDecoder()
+    members = {}
+    position = start + 1
+    insertion = position
+    while True:
+        while text[position] in " \t\r\n":
+            position += 1
+        if text[position] == "}":
+            return members, insertion
+        key, position = decoder.raw_decode(text, position)
+        while text[position] in " \t\r\n":
+            position += 1
+        if text[position] != ":":
+            raise ValueError("cannot locate a ledger member")
+        position += 1
+        while text[position] in " \t\r\n":
+            position += 1
+        value_start = position
+        _, position = decoder.raw_decode(text, position)
+        members[key] = (value_start, position)
+        insertion = position
+        while text[position] in " \t\r\n":
+            position += 1
+        if text[position] == "}":
+            return members, insertion
+        if text[position] != ",":
+            raise ValueError("cannot locate a ledger separator")
+        position += 1
+
+
+def _review_bytes(text: str, data: dict, updates: dict[str, dict]) -> bytes:
+    """Replace selected review values, retaining even equal values' raw form."""
+    start = len(text) - len(text.lstrip(" \t\r\n"))
+    documents, _ = _json_members(text, start)
+    edits = []
+    for doc, values in updates.items():
+        members, insertion = _json_members(text, documents[doc][0])
+        additions = {}
+        for key, value in values.items():
+            if key not in members:
+                additions[key] = value
+            elif data[doc][key] != value:
+                begin, end = members[key]
+                edits.append((begin, end, json.dumps(value)))
+        if additions:
+            # Only new metadata is serialized. Existing member separators and
+            # the object's trailing whitespace stay at their original bytes.
+            content = json.dumps(additions)[1:-1]
+            edits.append((insertion, insertion, (", " if members else "") + content))
+    for begin, end, replacement in sorted(edits, reverse=True):
+        text = text[:begin] + replacement + text[end:]
+    return text.encode("utf-8")
+
+
 def record(root: Path, reviewer: str, docs: list[str] | None = None, note: str | None = None) -> int:
     path = root / VERIFIED
-    data = json.loads(path.read_text(encoding="utf-8"))
-    targets = list(data) if docs is None else docs
-    unknown = [doc for doc in targets if doc not in data]
-    if unknown:
-        print(f"docs-review: no ledger entry for {', '.join(unknown)}", file=sys.stderr)
+    try:
+        with locked_ledger(path) as ledger:
+            raw = ledger.read_bytes()
+            if raw is None:
+                print("docs-review: verified ledger is missing", file=sys.stderr)
+                return 1
+            try:
+                text, data = _review_ledger(raw)
+            except (ValueError, RecursionError) as error:
+                print(f"docs-review: cannot safely update ledger: {error}", file=sys.stderr)
+                return 1
+            targets = list(data) if docs is None else docs
+            unknown = [doc for doc in targets if doc not in data]
+            if unknown:
+                print(f"docs-review: no ledger entry for {', '.join(unknown)}", file=sys.stderr)
+                return 1
+            updates = {}
+            for doc in targets:
+                values = updates[doc] = {
+                    "reviewed_by": reviewer,
+                    "reviewed_at": dt.date.today().isoformat(),
+                }
+                if note:
+                    values["reviewed_note"] = note
+                values["reviewed_sha"] = document_sha(root, doc)
+                values["sample"] = sample(root, doc)
+            updated = _review_bytes(text, data, updates)
+            ledger.assert_unchanged()
+            if updated != raw:
+                ledger.commit_bytes(updated)
+    except LedgerLockError as error:
+        print(f"docs-review: cannot safely update ledger: {error}", file=sys.stderr)
         return 1
-    for doc in targets:
-        data[doc]["reviewed_by"] = reviewer
-        data[doc]["reviewed_at"] = dt.date.today().isoformat()
-        if note:
-            data[doc]["reviewed_note"] = note
-        data[doc]["reviewed_sha"] = document_sha(root, doc)
-        data[doc]["sample"] = sample(root, doc)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     print(f"docs-review: recorded {reviewer} on {len(targets)} document(s)")
     return 0
 
@@ -167,6 +287,12 @@ def self_test() -> int:
         (root / "docs" / "verified.json").write_text(json.dumps(data), encoding="utf-8")
         if not any("no longer" in error for error in check(root)):
             print("docs-review self-test: missing sample was NOT caught", file=sys.stderr)
+            return 1
+        regression = subprocess.run(
+            [sys.executable, "-B", str(Path(__file__).with_name("docs_review_test.py")), "--script", str(Path(__file__).resolve())],
+            check=False,
+        )
+        if regression.returncode != 0:
             return 1
         print("docs-review: self-test passed (records samples, rejects a missing sample and a document edited after review)")
         return 0

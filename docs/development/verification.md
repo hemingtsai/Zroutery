@@ -274,3 +274,5 @@ range.
 - [Workflow](WORKFLOW.md)
 - [Current state](current-state.md)
 - [Documentation standard](../DOCUMENTATION.md)
+
+Source and review ledger writers share one nonblocking exclusion boundary (`scripts/docs_ledger_lock.py::locked_ledger`).

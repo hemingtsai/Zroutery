@@ -34,6 +34,17 @@ registered set and the executed set are the same. The executed list is
 A rule with no step, or a step with no rule, fails `docs_rules.py`. A manual
 rule is listed explicitly rather than silently omitted.
 
+## Freshness execution
+
+Freshness caches are local to one `check()` call, and its Git history and
+commit-file reads use bounded pools of at most `GIT_WORKERS` workers
+(`scripts/freshness_report.py::check`,
+`scripts/freshness_report.py::GIT_WORKERS`). Each history lookup retains its
+reviewed-commit range and source path filter; findings are evaluated per
+document after the reads complete (`scripts/freshness_report.py::check`). The
+command still fails on checker errors, or on stale findings when run with
+`--check` (`scripts/freshness_report.py::main`).
+
 ## Not implemented
 
 Manual rules are not automated. DOC-15 is a review protocol, not a gate.

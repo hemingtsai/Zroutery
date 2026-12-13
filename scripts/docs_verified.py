@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import docs_sources
+from docs_ledger_lock import LedgerLockError, locked_ledger
 
 ROOT = Path(__file__).resolve().parents[1]
 VERIFIED = Path("docs/verified.json")
@@ -46,16 +47,29 @@ def expected(root: Path) -> dict[str, dict[str, str]]:
 
 def write(root: Path, today: str | None = None) -> int:
     path = root / VERIFIED
-    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    wanted = expected(root)
-    for doc, sources in wanted.items():
-        entry = data.setdefault(doc, {})
-        entry["sources"] = sources
-        entry["verified_at"] = today or dt.date.today().isoformat()
-    for doc in list(data):
-        if doc not in wanted:
-            del data[doc]
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    try:
+        with locked_ledger(path) as ledger:
+            raw = ledger.read_bytes()
+            data = json.loads(raw.decode("utf-8")) if raw is not None else {}
+            original_data = json.loads(raw.decode("utf-8")) if raw is not None else None
+            wanted = expected(root)
+            for doc, sources in wanted.items():
+                entry = data.setdefault(doc, {})
+                entry["sources"] = sources
+                entry["verified_at"] = today or dt.date.today().isoformat()
+            for doc in list(data):
+                if doc not in wanted:
+                    del data[doc]
+            if raw is not None and data == original_data:
+                ledger.assert_unchanged()
+                print(f"docs-verified: wrote {len(wanted)} document(s), {sum(len(v) for v in wanted.values())} source(s)")
+                return 0
+            updated = (json.dumps(data, indent=2) + "\n").encode("utf-8")
+            if updated != raw:
+                ledger.commit_bytes(updated)
+    except (LedgerLockError, OSError, UnicodeError, json.JSONDecodeError) as error:
+        print(f"docs-verified: cannot safely update ledger: {error}", file=sys.stderr)
+        return 1
     print(f"docs-verified: wrote {len(wanted)} document(s), {sum(len(v) for v in wanted.values())} source(s)")
     return 0
 

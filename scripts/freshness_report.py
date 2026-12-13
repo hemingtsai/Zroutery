@@ -9,10 +9,12 @@ import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERIFIED = Path("docs/verified.json")
+GIT_WORKERS = 4
 
 
 def isolated_git_env() -> dict[str, str]:
@@ -55,14 +57,36 @@ def reviewed_in_same_change(
     doc: str,
     source: str,
     env: dict[str, str] | None = None,
+    *,
+    work: set[str] | None = None,
+    log_cache: dict[tuple[str, str], tuple[int, list[str]]] | None = None,
+    commit_files_cache: dict[str, set[str]] | None = None,
 ) -> bool:
-    work = worktree_paths(root, env)
+    if work is None:
+        work = worktree_paths(root, env)
     if source in work and doc in work:
         return True
-    result = git(root, "log", "--format=%H", f"{commit}..HEAD", "--", source, env=env)
-    if result.returncode != 0 or not result.stdout.strip():
+    key = (commit, source)
+    if log_cache is not None and key in log_cache:
+        returncode, revisions = log_cache[key]
+    else:
+        result = git(root, "log", "--format=%H", f"{commit}..HEAD", "--", source, env=env)
+        returncode = result.returncode
+        revisions = [line for line in result.stdout.splitlines() if line]
+        if log_cache is not None:
+            log_cache[key] = (returncode, revisions)
+    if returncode != 0 or not revisions:
         return False
-    return all(doc in commit_files(root, rev, env) for rev in result.stdout.splitlines() if rev)
+    for rev in revisions:
+        if commit_files_cache is not None and rev in commit_files_cache:
+            files = commit_files_cache[rev]
+        else:
+            files = commit_files(root, rev, env)
+            if commit_files_cache is not None:
+                commit_files_cache[rev] = files
+        if doc not in files:
+            return False
+    return True
 
 
 def check(
@@ -73,19 +97,74 @@ def check(
     stale: list[str] = []
     errors: list[str] = []
     same_change: list[str] = []
+    valid_commits: dict[str, bool] = {}
+    log_cache: dict[tuple[str, str], tuple[int, list[str]]] = {}
+    commit_files_cache: dict[str, set[str]] = {}
+    checks: list[tuple[str, str, list[str]]] = []
     for doc, entry in data.items():
         commit = entry.get("reviewed_commit")
         if not commit:
             errors.append(f"{doc}: missing reviewed_commit")
             continue
-        if git(root, "cat-file", "-e", f"{commit}^{{commit}}", env=env).returncode != 0:
+        if commit not in valid_commits:
+            valid_commits[commit] = git(root, "cat-file", "-e", f"{commit}^{{commit}}", env=env).returncode == 0
+        if not valid_commits[commit]:
             errors.append(f"{doc}: reviewed_commit {commit} is not a commit")
             continue
         sources = list(entry.get("sources", {}))
         if not sources:
             continue
         changed = changed_since(root, commit, sources, env)
-        unresolved = [source for source in changed if not reviewed_in_same_change(root, commit, doc, source, env)]
+        checks.append((doc, commit, changed))
+
+    changed_checks = [(doc, commit, changed) for doc, commit, changed in checks if changed]
+    work = worktree_paths(root, env) if changed_checks else set()
+    log_keys = sorted({
+        (commit, source)
+        for doc, commit, changed in changed_checks
+        for source in changed
+        if not (source in work and doc in work)
+    })
+    if log_keys:
+
+        def read_log(key: tuple[str, str]) -> tuple[tuple[str, str], tuple[int, list[str]]]:
+            commit, source = key
+            result = git(root, "log", "--format=%H", f"{commit}..HEAD", "--", source, env=env)
+            revisions = [line for line in result.stdout.splitlines() if line]
+            return key, (result.returncode, revisions)
+
+        with ThreadPoolExecutor(max_workers=min(GIT_WORKERS, len(log_keys))) as pool:
+            log_cache.update(pool.map(read_log, log_keys))
+
+        revisions = sorted({
+            revision
+            for returncode, found in log_cache.values()
+            if returncode == 0
+            for revision in found
+        })
+        if revisions:
+
+            def read_commit_files(revision: str) -> tuple[str, set[str]]:
+                return revision, commit_files(root, revision, env)
+
+            with ThreadPoolExecutor(max_workers=min(GIT_WORKERS, len(revisions))) as pool:
+                commit_files_cache.update(pool.map(read_commit_files, revisions))
+
+    for doc, commit, changed in checks:
+        unresolved = [
+            source
+            for source in changed
+            if not reviewed_in_same_change(
+                root,
+                commit,
+                doc,
+                source,
+                env,
+                work=work,
+                log_cache=log_cache,
+                commit_files_cache=commit_files_cache,
+            )
+        ]
         if unresolved:
             stale.append(f"{doc}: {len(unresolved)} source(s) changed after {commit}: {', '.join(unresolved)}")
         elif changed:
