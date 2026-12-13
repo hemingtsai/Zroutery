@@ -81,8 +81,8 @@ surface they cover; the "CI" column says whether the pipeline runs them.
 |---|---|---|---|
 | overflow | `python3 -B scripts/ui_overflow_test.py` | UI structure or styles (`scripts/ui_overflow_test.py::main`) | blocking (reachability) |
 | layout | `python3 -B scripts/ui_layout_test.py` | UI controls, form structure and settings persistence through real edits (`scripts/ui_layout_test.py::main`) | local only |
-| interaction | `python3 -B scripts/ui_interaction_test.py` | keyboard, drawers, dialogs, mock IPC | local only |
-| theme baselines | `python3 -B scripts/plugin_theme_test.py` | theme, token or stylesheet changes (`scripts/plugin_theme_test.py::main`) | local only |
+| interaction | `python3 -B scripts/ui_interaction_test.py` | keyboard, drawers, dialogs, mock IPC (`scripts/ui_interaction/bridge.py::HARNESS`), confirmed release strategy (`scripts/ui_interaction/takeover.py::case_ui35_takeover_release_uses_current_strategy`) | local only |
+| theme baselines | `python3 -B scripts/plugin_theme_test.py`<br>Offline lifecycle only: `python3 -B scripts/plugin_theme_lifecycle_test.py -v` | theme, token or stylesheet changes; differences or `result.json` [harness errors](reference/ui-design-system.md#gates) fail the run (`scripts/plugin_theme_test.py::main`). Simulated resources do not establish parity (`scripts/plugin_theme_lifecycle_test.py::ThemeLifecycleTests`). | local only |
 | budget | `python3 -B scripts/ui_budget_test.py` | shipped bundle (`scripts/ui_budget_test.py::main`) | blocking (reachability) |
 | feature matrix | `python3 -B scripts/feature_matrix_gate.py` | manifest or feature boundaries | blocking (desktop) |
 | smoke | `python3 -B scripts/smoke_test.py` | proxy, routing or upstream transport | blocking (desktop) |

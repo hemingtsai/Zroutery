@@ -167,8 +167,18 @@ interaction coverage saves both settings without changing the model pool
 - The layout harness measures control height and row alignment per control kind
   (`scripts/ui_layout_test.py::main`). It is a local gate, not a CI gate; see
   [verification.md](../verification.md).
-- The interaction harness drives the mock bridge with real clicks and keys
-  (`scripts/ui_interaction_test.py::main`); it is also local-only.
+- The interaction harness drives the mock bridge with real clicks and keys,
+  and opens the helper pages through their door and then their tab
+  (`scripts/ui_interaction_test.py::main`,
+  `scripts/ui_interaction/driver.py::open_page`); it is also local-only.
+- The entry point owns the ordered registry and runner (`scripts/ui_interaction_test.py::CASES`,
+  `scripts/ui_interaction_test.py::main`). Behavior modules share navigation and
+  seed helpers (`scripts/ui_interaction/driver.py::open_page`, `scripts/ui_interaction/driver.py::seed`)
+  and the browser fixture (`scripts/ui_interaction/bridge.py::HARNESS`).
+- UI-35 checks the selected release strategy across cancellation and confirmation
+  (`scripts/ui_interaction/takeover.py::case_ui35_takeover_release_uses_current_strategy`).
+  UI-34 uses the DOM focus walker, which does not establish native Tab behavior
+  (`scripts/ui_interaction/bridge.py#L874-L899`, `scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`).
 - The headed-browser harnesses share one hand-rolled DevTools client rather
   than carrying private copies that drift
   (`scripts/cdp_client.py::DevTools`).
@@ -176,7 +186,12 @@ interaction coverage saves both settings without changing the model pool
   (`scripts/ui_overflow_test.py::main`).
 - The theme baseline gate compares computed styles against the frozen v3.2
   baseline (`scripts/plugin_theme_test.py::main`); it is local-only and is not a
-  pixel diff.
+  pixel diff. Execution failures, including case/CDP timeouts, and cleanup errors
+  accumulate in `result.json.errors` and return nonzero even with no style
+  differences. Cleanup closes DevTools, verifies its reader/socket, kills only
+  its own `Popen` if still running, waits for it, and shuts down/closes its server;
+  a failed reap retains the profile, and no replacement instance is launched
+  (`scripts/plugin_theme_test.py::main`).
 
 ## Invariants
 
@@ -217,23 +232,11 @@ interaction coverage saves both settings without changing the model pool
 
 ## Sources
 
-- `ui/src/styles.css::--control-h`
-- `ui/src/industrial.css`
-- `ui/src/themes/compiler.ts::compileTheme`
-- `ui/src/themes/registry.ts::applyThemeRef`
-- `ui/src/theme.ts::applyTheme`
-- `ui/src/accent.ts::applySystemAccent`
-- `ui/src/plugins/renderer.tsx`
-- `scripts/plugin_theme_test.py::main`
-- `ui/src/shell/nav.ts::NAV`
-- `ui/src/components/tabs.tsx::Tabs`
-- `ui/src/components/drawer.tsx::Drawer`
-- `ui/src/saveQueue.ts::createSaveQueue`
-- `ui/src/i18n.tsx::I18nProvider`
-- `ui/src/i18n/en.ts::en`
-- `ui/src/i18n/zh.ts::zh`
-- `ui/src/i18n.zhTW.ts::zhTW`
-- `scripts/ui_budget_test.py::Budget`
-- `scripts/ui_layout_test.py::main`
-- `scripts/ui_interaction_test.py::main`
-- `scripts/ui_overflow_test.py::main`
+- Tokens: `ui/src/styles.css::--control-h`, `ui/src/industrial.css`, `ui/src/themes/compiler.ts::compileTheme`
+- Application: `ui/src/themes/registry.ts::applyThemeRef`, `ui/src/theme.ts::applyTheme`, `ui/src/accent.ts::applySystemAccent`
+- Plugins: `ui/src/plugins/renderer.tsx`, `scripts/plugin_theme_test.py::main`
+- Navigation: `ui/src/shell/nav.ts::NAV`, `ui/src/components/tabs.tsx::Tabs`, `ui/src/components/drawer.tsx::Drawer`
+- Updates: `ui/src/saveQueue.ts::createSaveQueue`, `ui/src/pages/Accounts.tsx::Accounts`, `ui/src/accountCheckin.ts::hasLiveCheckin`
+- Language: `ui/src/i18n.tsx::I18nProvider`, `ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`
+- Layout: `scripts/ui_budget_test.py::Budget`, `scripts/ui_layout_test.py::main`, `scripts/ui_overflow_test.py::main`
+- Interaction: `scripts/ui_interaction_test.py::main`, `scripts/ui_interaction/driver.py::open_page`, `scripts/checkin_status_test.py::completed_without_focus`

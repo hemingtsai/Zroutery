@@ -90,15 +90,30 @@ def main():
         (TARGET / f"{kind}.html").write_text(f'<!doctype html><html><head><meta charset="utf-8"><style>{css}</style><style>*,*::before,*::after{{transition:none!important;animation:none!important}}</style></head><body>{FIXTURE}</body></html>', encoding="utf-8")
     executable = browser.find_chromium()
     if not executable: return 2
-    server, port = browser.serve(str(TARGET))
     failures = []
     measurements = {}
-    profile = tempfile.mkdtemp(prefix="plugin-theme-", dir=ROOT / "target/plugin-temp")
+    errors = []
+    server = process = dt = profile = None
+    reaped = True
+
+    def cleanup(stage, operation):
+        try:
+            operation()
+        except Exception as error:
+            errors.append({"stage":stage, "type":type(error).__name__, "message":str(error)})
+            return False
+        return True
+
     try:
+        server, port = browser.serve(str(TARGET))
+        profile = tempfile.mkdtemp(prefix="plugin-theme-", dir=ROOT / "target/plugin-temp")
         debugging = browser.free_port()
         process = subprocess.Popen([executable, "--headless", "--disable-gpu", "--no-first-run", "--no-default-browser-check", f"--remote-debugging-port={debugging}", f"--user-data-dir={profile}", f"http://127.0.0.1:{port}/baseline.html"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        reaped = False
         try:
-            dt = browser.DevTools(browser.page_target(debugging, f"http://127.0.0.1:{port}/"))
+            socket_url = browser.page_target(debugging, f"http://127.0.0.1:{port}/")
+            if not socket_url: raise RuntimeError("the browser never exposed its page")
+            dt = browser.DevTools(socket_url)
             dt.call("Page.enable")
             dt.call("Emulation.setDeviceMetricsOverride", {"width":820,"height":560,"deviceScaleFactor":1,"mobile":False})
             for skin in ["industrial", "md3", "fluent"]:
@@ -132,24 +147,33 @@ def main():
                                         if prop in ["top", "left", "width", "height"] and pseudo is None and selector not in [".toggle input", ".mainbar", ".btn-primary", ".select-trigger"]: continue
                                         if prop.endswith("color") and prop.startswith("border-") and values.get(prop.replace("color","width")) == "0px": continue
                                         if values[prop] != expected: failures.append({"skin":skin,"mode":mode,"state":state,"selector":selector,"pseudo":pseudo,"property":prop,"expected":expected,"actual":values[prop]})
-            dt.close()
         finally:
-            try: process.kill()
-            except Exception: pass
-            try: process.wait(timeout=10)
-            except Exception: pass
-            try: dt.close()
-            except Exception: pass
-            server.shutdown()
+            if dt is not None:
+                cleanup("DevTools.close", dt.close)
+                def verify_closed():
+                    if not dt.ws.reader.closed or dt.ws.sock.fileno() != -1:
+                        raise RuntimeError("DevTools reader or socket remained open after close")
+                cleanup("DevTools.verify_closed", verify_closed)
+            cleanup("browser.kill", lambda: process.kill() if process.poll() is None else None)
+            reaped = cleanup("browser.wait", lambda: process.wait(timeout=10))
+    except Exception as error:
+        errors.append({"stage":"execution", "type":type(error).__name__, "message":str(error)})
     finally:
+        if server is not None:
+            cleanup("server.shutdown", server.shutdown)
+            cleanup("server.server_close", server.server_close)
         import shutil, time
-        for _ in range(5):
-            try: shutil.rmtree(profile, ignore_errors=True); break
-            except Exception: time.sleep(0.2)
-    report = {"cases":len(measurements),"failures":failures}
+        if profile is not None and reaped:
+            for _ in range(5):
+                if cleanup("profile.remove", lambda: shutil.rmtree(profile)): break
+                time.sleep(0.2)
+        elif profile is not None:
+            print(f"owned browser was not reaped; retained profile: {profile}")
+    report = {"cases":len(measurements),"failures":failures,"errors":errors}
     (TARGET / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     for failure in failures[:30]: print(json.dumps(failure, ensure_ascii=True))
-    print(f"plugin-theme-parity: {len(measurements)} component/state samples, {len(failures)} differences")
-    return 1 if failures else 0
+    for error in errors: print(json.dumps(error, ensure_ascii=True))
+    print(f"plugin-theme-parity: {len(measurements)} component/state samples, {len(failures)} differences, {len(errors)} harness errors")
+    return 1 if failures or errors else 0
 
 if __name__ == "__main__": sys.exit(main())
