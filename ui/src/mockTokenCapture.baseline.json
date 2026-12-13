@@ -1,0 +1,3360 @@
+{
+  "installedCommands": [
+    "activate_plugin",
+    "cancel_checkin",
+    "cancel_token_capture",
+    "cancel_usage_history_import",
+    "ccswitch_import",
+    "ccswitch_preview",
+    "choose_standby_usage_database",
+    "clear_client_usage",
+    "clear_imported_usage",
+    "clear_ml_traces",
+    "clear_plugin_credential",
+    "clear_provider_key",
+    "clear_stats",
+    "client_setup_apply",
+    "client_setup_preview",
+    "commit_usage_history_import",
+    "complete_token_capture",
+    "copy_text",
+    "copy_token",
+    "disable_plugin",
+    "discover_usage_history_sources",
+    "enter_safe_appearance",
+    "export_usage_history",
+    "export_usage_history_file",
+    "fetch_provider_models",
+    "get_activity",
+    "get_checkin_status",
+    "get_imported_usage",
+    "get_logs",
+    "get_ml_shadow",
+    "get_ml_status",
+    "get_ml_traces",
+    "get_plugin_credential_status",
+    "get_plugin_themes",
+    "get_snapshot",
+    "get_system_accent",
+    "get_token_capture_status",
+    "get_tray_snapshot",
+    "get_usage_attempts",
+    "get_usage_days",
+    "get_usage_sources",
+    "hide_tray_panel",
+    "hide_window",
+    "import_newapi_pricing",
+    "import_usage_history",
+    "inspect_plugin_package",
+    "install_plugin_package",
+    "instantiate_plugin_provider",
+    "invoke_plugin_ui_action",
+    "list_plugins",
+    "migration_apply",
+    "migration_previews",
+    "migration_rollback",
+    "migration_status",
+    "pending_usage_history_imports",
+    "pick_usage_history_source",
+    "plugin:event|listen",
+    "plugin:event|unlisten",
+    "preview_usage_history_import",
+    "query_usage_history",
+    "quit_app",
+    "reconcile_accounts",
+    "refresh_balance",
+    "refresh_balances",
+    "remove_plugin",
+    "remove_provider",
+    "render_plugin_ui",
+    "reset_model_health",
+    "reset_plugin_options",
+    "resume_checkin",
+    "reveal_token",
+    "rollback_ml_model",
+    "rollback_plugin",
+    "run_election",
+    "run_ml_promotion_round",
+    "save_config",
+    "set_provider_enabled",
+    "set_provider_key",
+    "show_dashboard",
+    "start_checkin",
+    "start_proxy",
+    "start_token_capture",
+    "stop_proxy",
+    "store_plugin_credential",
+    "takeover_adopt",
+    "takeover_release",
+    "takeover_status",
+    "tray_panel_ready",
+    "tray_set_gateway_running",
+    "tray_set_provider_enabled",
+    "update_plugin"
+  ],
+  "fixtureCommands": [
+    "cancel_token_capture",
+    "complete_token_capture",
+    "get_token_capture_status",
+    "start_token_capture"
+  ],
+  "trace": [
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "idle",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "cancel_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "idle",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "complete_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "rejected",
+      "value": "capture_not_stored"
+    },
+    {
+      "command": "start_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "opening",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "start_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "opening",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "complete_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "rejected",
+      "value": "capture_not_stored"
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "waiting",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "start_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "waiting",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "start_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-1"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-1",
+        "phase": "opening",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "captured",
+        "message": null,
+        "username": "mock-user",
+        "browser_held": false
+      }
+    },
+    {
+      "command": "start_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "captured",
+        "message": null,
+        "username": "mock-user",
+        "browser_held": false
+      }
+    },
+    {
+      "command": "cancel_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "cancelled",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "cancelled",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "complete_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "rejected",
+      "value": "capture_not_stored"
+    },
+    {
+      "command": "start_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "opening",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-1"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-1",
+        "phase": "waiting",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "cancel_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-1"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-1",
+        "phase": "cancelled",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-1"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-1",
+        "phase": "cancelled",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "waiting",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "captured",
+        "message": null,
+        "username": "mock-user",
+        "browser_held": false
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "stored",
+        "message": null,
+        "username": "mock-user",
+        "browser_held": false
+      }
+    },
+    {
+      "command": "cancel_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "stored",
+        "message": null,
+        "username": "mock-user",
+        "browser_held": false
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "stored",
+        "message": null,
+        "username": "mock-user",
+        "browser_held": false
+      }
+    },
+    {
+      "command": "complete_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0",
+        "confirmIdentityChange": false
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "idle",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "idle",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "complete_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "rejected",
+      "value": "capture_not_stored"
+    },
+    {
+      "command": "cancel_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "idle",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "start_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "opening",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "cancel_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-0",
+        "phase": "cancelled",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "start_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-1"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-1",
+        "phase": "opening",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-1"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-1",
+        "phase": "waiting",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-1"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-1",
+        "phase": "captured",
+        "message": null,
+        "username": "mock-user",
+        "browser_held": false
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-1"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-1",
+        "phase": "stored",
+        "message": null,
+        "username": "mock-user",
+        "browser_held": false
+      }
+    },
+    {
+      "command": "complete_token_capture",
+      "args": {
+        "providerId": "relay-main",
+        "accountId": "acct-1",
+        "confirmIdentityChange": true
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "relay-main",
+        "account_id": "acct-1",
+        "phase": "idle",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "start_token_capture",
+      "args": {
+        "providerId": "missing",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "missing",
+        "account_id": "acct-0",
+        "phase": "opening",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "missing",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "missing",
+        "account_id": "acct-0",
+        "phase": "waiting",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "missing",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "missing",
+        "account_id": "acct-0",
+        "phase": "captured",
+        "message": null,
+        "username": "mock-user",
+        "browser_held": false
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "missing",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "missing",
+        "account_id": "acct-0",
+        "phase": "stored",
+        "message": null,
+        "username": "mock-user",
+        "browser_held": false
+      }
+    },
+    {
+      "command": "complete_token_capture",
+      "args": {
+        "providerId": "missing",
+        "accountId": "acct-0"
+      },
+      "outcome": "rejected",
+      "value": "unknown_account"
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "missing",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "missing",
+        "account_id": "acct-0",
+        "phase": "stored",
+        "message": null,
+        "username": "mock-user",
+        "browser_held": false
+      }
+    },
+    {
+      "command": "complete_token_capture",
+      "args": {
+        "providerId": "missing",
+        "accountId": "acct-0"
+      },
+      "outcome": "rejected",
+      "value": "unknown_account"
+    },
+    {
+      "command": "start_token_capture",
+      "args": {
+        "providerId": "missing",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "missing",
+        "account_id": "acct-0",
+        "phase": "opening",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "cancel_token_capture",
+      "args": {
+        "providerId": "missing",
+        "accountId": "acct-0"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "missing",
+        "account_id": "acct-0",
+        "phase": "cancelled",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "start_token_capture",
+      "args": {},
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "",
+        "account_id": "",
+        "phase": "opening",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {},
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "",
+        "account_id": "",
+        "phase": "waiting",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "cancel_token_capture",
+      "args": {},
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "",
+        "account_id": "",
+        "phase": "cancelled",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {},
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "",
+        "account_id": "",
+        "phase": "cancelled",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "complete_token_capture",
+      "args": {},
+      "outcome": "rejected",
+      "value": "capture_not_stored"
+    },
+    {
+      "command": "start_token_capture",
+      "args": {
+        "providerId": "ab",
+        "accountId": "c"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "ab",
+        "account_id": "c",
+        "phase": "opening",
+        "message": null,
+        "username": null,
+        "browser_held": true
+      }
+    },
+    {
+      "command": "get_token_capture_status",
+      "args": {
+        "providerId": "a",
+        "accountId": "bc"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "a",
+        "account_id": "bc",
+        "phase": "idle",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "cancel_token_capture",
+      "args": {
+        "providerId": "ab",
+        "accountId": "c"
+      },
+      "outcome": "resolved",
+      "value": {
+        "provider_id": "ab",
+        "account_id": "c",
+        "phase": "cancelled",
+        "message": null,
+        "username": null,
+        "browser_held": false
+      }
+    },
+    {
+      "command": "not_a_token_capture_fixture",
+      "args": {},
+      "outcome": "rejected",
+      "value": "mock-bridge: no fixture for not_a_token_capture_fixture"
+    }
+  ],
+  "configs": [
+    {
+      "label": "initial",
+      "config": {
+        "server": {
+          "host": "127.0.0.1",
+          "port": 8787,
+          "require_auth": true,
+          "auth_token": "",
+          "autostart": false,
+          "allow_cors": false,
+          "cors_origins": [],
+          "max_body_mib": 16,
+          "log_limit": 500,
+          "bypass_proxy": false
+        },
+        "routing": {
+          "strategy": "balanced",
+          "failover": true,
+          "max_attempts": 3,
+          "break_after_failures": 2,
+          "cooldown_secs": 60,
+          "unknown_model_fallback": "standard",
+          "client_aliases": {
+            "opus": "frontier",
+            "sonnet": "standard",
+            "haiku": "fast"
+          },
+          "match_claude_names": true,
+          "scoring": {
+            "price_weight": 0.5,
+            "latency_weight": 0.5,
+            "reference_input_tokens": 2000,
+            "reference_output_tokens": 500
+          },
+          "rectifier": {
+            "enabled": true,
+            "thinking_signature": true,
+            "media_fallback": true,
+            "thinking_budget": true,
+            "thinking_fallback": true,
+            "codex_metadata": true,
+            "codex_auto": true
+          },
+          "elect_on_start": true,
+          "naming_style": "internal"
+        },
+        "classifier": {
+          "enabled": true,
+          "server_review": true,
+          "server_review_timeout_secs": 30,
+          "strategy": "priority",
+          "failover": true,
+          "max_attempts": 2,
+          "candidates": [
+            {
+              "model": "dsk:deepseek-chat",
+              "priority": 10,
+              "enabled": true
+            },
+            {
+              "model": "relay-main:glm-4.6",
+              "priority": 20,
+              "enabled": true
+            }
+          ],
+          "detection": {
+            "enabled": true,
+            "minimum_confidence": 0.7,
+            "builtins": {
+              "anthropic_beta": true,
+              "xml_classifier_signature": true,
+              "model_1m_signature": false,
+              "codex_guardian_signature": false
+            },
+            "signatures": []
+          }
+        },
+        "window": {
+          "launch_on_login": false,
+          "silent_start": false,
+          "keep_in_tray": true
+        },
+        "vision": {
+          "enabled": true,
+          "model": "relay-main:claude-sonnet-4-5",
+          "placeholder": "[image]"
+        },
+        "balances": {
+          "enabled": true,
+          "interval_secs": 900
+        },
+        "shadow": {
+          "enabled": true,
+          "max_decisions": 10000,
+          "max_age_secs": 604800
+        },
+        "ml_routing": {
+          "enabled": true,
+          "state_dir": "ml",
+          "exploration_probability": 0,
+          "exploration_seed": 42
+        },
+        "providers": [
+          {
+            "id": "relay-main",
+            "name": "Aurora Relay",
+            "kind": "anthropic",
+            "base_url": "https://relay.example.com",
+            "key_ref": "zroutery/anthropic/relay-main",
+            "extra_headers": {},
+            "client_profile": "claude_code",
+            "bearer_auth": true,
+            "enabled": true,
+            "timeout_secs": 600,
+            "connect_timeout_secs": 15,
+            "anthropic_version": "2023-06-01",
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": false,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "balance": {
+              "preset": "none",
+              "custom": null
+            },
+            "accounts": [
+              {
+                "account_id": "acct-0",
+                "key_ref": "zroutery/account/relay-main/0",
+                "enabled": true,
+                "inference_keys": [],
+                "maintenance": {
+                  "checkin_enabled": true,
+                  "checkin_interval_secs": 86400,
+                  "checkin_path": "/console/checkin",
+                  "checkin_trigger_selector": "button.checkin",
+                  "login_path": "/console/login",
+                  "panel_url": null,
+                  "new_api_user": null,
+                  "browser_executable": "chrome"
+                }
+              },
+              {
+                "account_id": "acct-1",
+                "key_ref": "zroutery/account/relay-main/1",
+                "enabled": true,
+                "inference_keys": [],
+                "maintenance": {
+                  "checkin_enabled": false,
+                  "checkin_interval_secs": null,
+                  "checkin_path": null,
+                  "checkin_trigger_selector": null,
+                  "login_path": null,
+                  "panel_url": null,
+                  "new_api_user": null,
+                  "browser_executable": "chrome"
+                }
+              }
+            ]
+          },
+          {
+            "id": "dsk",
+            "name": "DeepSeek",
+            "kind": "openai_compatible",
+            "base_url": "https://api.deepseek.com",
+            "key_ref": "zroutery/openai/dsk",
+            "extra_headers": {},
+            "client_profile": "native",
+            "bearer_auth": false,
+            "enabled": true,
+            "timeout_secs": 300,
+            "connect_timeout_secs": 15,
+            "anthropic_version": null,
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": false,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "balance": {
+              "preset": "deep_seek",
+              "custom": null
+            }
+          },
+          {
+            "id": "codex",
+            "name": "Codex Relay",
+            "kind": "openai_compatible",
+            "base_url": "https://codex.example.net/v1",
+            "key_ref": "zroutery/openai/codex",
+            "extra_headers": {
+              "X-Tenant": "lab"
+            },
+            "client_profile": "codex",
+            "bearer_auth": false,
+            "enabled": false,
+            "timeout_secs": 600,
+            "connect_timeout_secs": 20,
+            "anthropic_version": null,
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": true,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "repair": {
+              "codex_auto": false
+            },
+            "balance": {
+              "preset": "none",
+              "custom": null
+            }
+          }
+        ],
+        "models": [
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-sonnet-4-5",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1,
+            "enabled": true,
+            "capabilities": {
+              "vision": true,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [
+              "sonnet"
+            ],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-opus-4-1",
+            "tier": "frontier",
+            "priority": 20,
+            "weight": 0.6,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-haiku-4-5",
+            "tier": "fast",
+            "priority": 10,
+            "weight": 1.4,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "glm-4.6",
+            "tier": "reasoning",
+            "priority": 15,
+            "weight": 0.9,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-chat",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1.2,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-reasoner",
+            "tier": "reasoning",
+            "priority": 20,
+            "weight": 0.8,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "codex",
+            "upstream_model": "gpt-5-codex",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-coder",
+            "tier": null,
+            "priority": 99,
+            "weight": 1,
+            "enabled": false,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": "DeepSeek Coder",
+            "aliases": [],
+            "max_output_tokens": 4096,
+            "context_window": 128000,
+            "effort_levels": [],
+            "pricing": null
+          }
+        ],
+        "budgets": [
+          {
+            "id": "daily-global",
+            "scope": {
+              "kind": "global"
+            },
+            "period": "day",
+            "limit": {
+              "currency": "USD",
+              "amount": 20
+            },
+            "on_exceeded": {
+              "action": "degrade",
+              "to": "fast"
+            },
+            "enabled": true
+          }
+        ]
+      },
+      "writes": 0
+    },
+    {
+      "label": "stored-does-not-publish",
+      "config": {
+        "server": {
+          "host": "127.0.0.1",
+          "port": 8787,
+          "require_auth": true,
+          "auth_token": "",
+          "autostart": false,
+          "allow_cors": false,
+          "cors_origins": [],
+          "max_body_mib": 16,
+          "log_limit": 500,
+          "bypass_proxy": false
+        },
+        "routing": {
+          "strategy": "balanced",
+          "failover": true,
+          "max_attempts": 3,
+          "break_after_failures": 2,
+          "cooldown_secs": 60,
+          "unknown_model_fallback": "standard",
+          "client_aliases": {
+            "opus": "frontier",
+            "sonnet": "standard",
+            "haiku": "fast"
+          },
+          "match_claude_names": true,
+          "scoring": {
+            "price_weight": 0.5,
+            "latency_weight": 0.5,
+            "reference_input_tokens": 2000,
+            "reference_output_tokens": 500
+          },
+          "rectifier": {
+            "enabled": true,
+            "thinking_signature": true,
+            "media_fallback": true,
+            "thinking_budget": true,
+            "thinking_fallback": true,
+            "codex_metadata": true,
+            "codex_auto": true
+          },
+          "elect_on_start": true,
+          "naming_style": "internal"
+        },
+        "classifier": {
+          "enabled": true,
+          "server_review": true,
+          "server_review_timeout_secs": 30,
+          "strategy": "priority",
+          "failover": true,
+          "max_attempts": 2,
+          "candidates": [
+            {
+              "model": "dsk:deepseek-chat",
+              "priority": 10,
+              "enabled": true
+            },
+            {
+              "model": "relay-main:glm-4.6",
+              "priority": 20,
+              "enabled": true
+            }
+          ],
+          "detection": {
+            "enabled": true,
+            "minimum_confidence": 0.7,
+            "builtins": {
+              "anthropic_beta": true,
+              "xml_classifier_signature": true,
+              "model_1m_signature": false,
+              "codex_guardian_signature": false
+            },
+            "signatures": []
+          }
+        },
+        "window": {
+          "launch_on_login": false,
+          "silent_start": false,
+          "keep_in_tray": true
+        },
+        "vision": {
+          "enabled": true,
+          "model": "relay-main:claude-sonnet-4-5",
+          "placeholder": "[image]"
+        },
+        "balances": {
+          "enabled": true,
+          "interval_secs": 900
+        },
+        "shadow": {
+          "enabled": true,
+          "max_decisions": 10000,
+          "max_age_secs": 604800
+        },
+        "ml_routing": {
+          "enabled": true,
+          "state_dir": "ml",
+          "exploration_probability": 0,
+          "exploration_seed": 42
+        },
+        "providers": [
+          {
+            "id": "relay-main",
+            "name": "Aurora Relay",
+            "kind": "anthropic",
+            "base_url": "https://relay.example.com",
+            "key_ref": "zroutery/anthropic/relay-main",
+            "extra_headers": {},
+            "client_profile": "claude_code",
+            "bearer_auth": true,
+            "enabled": true,
+            "timeout_secs": 600,
+            "connect_timeout_secs": 15,
+            "anthropic_version": "2023-06-01",
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": false,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "balance": {
+              "preset": "none",
+              "custom": null
+            },
+            "accounts": [
+              {
+                "account_id": "acct-0",
+                "key_ref": "zroutery/account/relay-main/0",
+                "enabled": true,
+                "inference_keys": [],
+                "maintenance": {
+                  "checkin_enabled": true,
+                  "checkin_interval_secs": 86400,
+                  "checkin_path": "/console/checkin",
+                  "checkin_trigger_selector": "button.checkin",
+                  "login_path": "/console/login",
+                  "panel_url": null,
+                  "new_api_user": null,
+                  "browser_executable": "chrome"
+                }
+              },
+              {
+                "account_id": "acct-1",
+                "key_ref": "zroutery/account/relay-main/1",
+                "enabled": true,
+                "inference_keys": [],
+                "maintenance": {
+                  "checkin_enabled": false,
+                  "checkin_interval_secs": null,
+                  "checkin_path": null,
+                  "checkin_trigger_selector": null,
+                  "login_path": null,
+                  "panel_url": null,
+                  "new_api_user": null,
+                  "browser_executable": "chrome"
+                }
+              }
+            ]
+          },
+          {
+            "id": "dsk",
+            "name": "DeepSeek",
+            "kind": "openai_compatible",
+            "base_url": "https://api.deepseek.com",
+            "key_ref": "zroutery/openai/dsk",
+            "extra_headers": {},
+            "client_profile": "native",
+            "bearer_auth": false,
+            "enabled": true,
+            "timeout_secs": 300,
+            "connect_timeout_secs": 15,
+            "anthropic_version": null,
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": false,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "balance": {
+              "preset": "deep_seek",
+              "custom": null
+            }
+          },
+          {
+            "id": "codex",
+            "name": "Codex Relay",
+            "kind": "openai_compatible",
+            "base_url": "https://codex.example.net/v1",
+            "key_ref": "zroutery/openai/codex",
+            "extra_headers": {
+              "X-Tenant": "lab"
+            },
+            "client_profile": "codex",
+            "bearer_auth": false,
+            "enabled": false,
+            "timeout_secs": 600,
+            "connect_timeout_secs": 20,
+            "anthropic_version": null,
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": true,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "repair": {
+              "codex_auto": false
+            },
+            "balance": {
+              "preset": "none",
+              "custom": null
+            }
+          }
+        ],
+        "models": [
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-sonnet-4-5",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1,
+            "enabled": true,
+            "capabilities": {
+              "vision": true,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [
+              "sonnet"
+            ],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-opus-4-1",
+            "tier": "frontier",
+            "priority": 20,
+            "weight": 0.6,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-haiku-4-5",
+            "tier": "fast",
+            "priority": 10,
+            "weight": 1.4,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "glm-4.6",
+            "tier": "reasoning",
+            "priority": 15,
+            "weight": 0.9,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-chat",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1.2,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-reasoner",
+            "tier": "reasoning",
+            "priority": 20,
+            "weight": 0.8,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "codex",
+            "upstream_model": "gpt-5-codex",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-coder",
+            "tier": null,
+            "priority": 99,
+            "weight": 1,
+            "enabled": false,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": "DeepSeek Coder",
+            "aliases": [],
+            "max_output_tokens": 4096,
+            "context_window": 128000,
+            "effort_levels": [],
+            "pricing": null
+          }
+        ],
+        "budgets": [
+          {
+            "id": "daily-global",
+            "scope": {
+              "kind": "global"
+            },
+            "period": "day",
+            "limit": {
+              "currency": "USD",
+              "amount": 20
+            },
+            "on_exceeded": {
+              "action": "degrade",
+              "to": "fast"
+            },
+            "enabled": true
+          }
+        ]
+      },
+      "writes": 0
+    },
+    {
+      "label": "published-current-config",
+      "config": {
+        "server": {
+          "host": "127.0.0.1",
+          "port": 8787,
+          "require_auth": true,
+          "auth_token": "",
+          "autostart": false,
+          "allow_cors": false,
+          "cors_origins": [],
+          "max_body_mib": 16,
+          "log_limit": 500,
+          "bypass_proxy": false
+        },
+        "routing": {
+          "strategy": "balanced",
+          "failover": true,
+          "max_attempts": 7,
+          "break_after_failures": 2,
+          "cooldown_secs": 60,
+          "unknown_model_fallback": "standard",
+          "client_aliases": {
+            "opus": "frontier",
+            "sonnet": "standard",
+            "haiku": "fast"
+          },
+          "match_claude_names": true,
+          "scoring": {
+            "price_weight": 0.5,
+            "latency_weight": 0.5,
+            "reference_input_tokens": 2000,
+            "reference_output_tokens": 500
+          },
+          "rectifier": {
+            "enabled": true,
+            "thinking_signature": true,
+            "media_fallback": true,
+            "thinking_budget": true,
+            "thinking_fallback": true,
+            "codex_metadata": true,
+            "codex_auto": true
+          },
+          "elect_on_start": true,
+          "naming_style": "internal"
+        },
+        "classifier": {
+          "enabled": true,
+          "server_review": true,
+          "server_review_timeout_secs": 30,
+          "strategy": "priority",
+          "failover": true,
+          "max_attempts": 2,
+          "candidates": [
+            {
+              "model": "dsk:deepseek-chat",
+              "priority": 10,
+              "enabled": true
+            },
+            {
+              "model": "relay-main:glm-4.6",
+              "priority": 20,
+              "enabled": true
+            }
+          ],
+          "detection": {
+            "enabled": true,
+            "minimum_confidence": 0.7,
+            "builtins": {
+              "anthropic_beta": true,
+              "xml_classifier_signature": true,
+              "model_1m_signature": false,
+              "codex_guardian_signature": false
+            },
+            "signatures": []
+          }
+        },
+        "window": {
+          "launch_on_login": false,
+          "silent_start": false,
+          "keep_in_tray": true
+        },
+        "vision": {
+          "enabled": true,
+          "model": "relay-main:claude-sonnet-4-5",
+          "placeholder": "[image]"
+        },
+        "balances": {
+          "enabled": true,
+          "interval_secs": 900
+        },
+        "shadow": {
+          "enabled": true,
+          "max_decisions": 10000,
+          "max_age_secs": 604800
+        },
+        "ml_routing": {
+          "enabled": true,
+          "state_dir": "ml",
+          "exploration_probability": 0,
+          "exploration_seed": 42
+        },
+        "providers": [
+          {
+            "id": "relay-main",
+            "name": "Edited during capture",
+            "kind": "anthropic",
+            "base_url": "https://relay.example.com",
+            "key_ref": "zroutery/anthropic/relay-main",
+            "extra_headers": {},
+            "client_profile": "claude_code",
+            "bearer_auth": true,
+            "enabled": true,
+            "timeout_secs": 600,
+            "connect_timeout_secs": 15,
+            "anthropic_version": "2023-06-01",
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": false,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "balance": {
+              "preset": "none",
+              "custom": null
+            },
+            "accounts": [
+              {
+                "account_id": "acct-0",
+                "key_ref": "zroutery/capture/acct-0",
+                "enabled": true,
+                "inference_keys": [],
+                "maintenance": {
+                  "checkin_enabled": true,
+                  "checkin_interval_secs": 86400,
+                  "checkin_path": "/console/checkin",
+                  "checkin_trigger_selector": "button.checkin",
+                  "login_path": "/console/login",
+                  "panel_url": null,
+                  "new_api_user": null,
+                  "browser_executable": "chrome"
+                }
+              },
+              {
+                "account_id": "acct-1",
+                "key_ref": "zroutery/account/relay-main/1",
+                "enabled": true,
+                "inference_keys": [],
+                "maintenance": {
+                  "checkin_enabled": false,
+                  "checkin_interval_secs": null,
+                  "checkin_path": null,
+                  "checkin_trigger_selector": null,
+                  "login_path": null,
+                  "panel_url": null,
+                  "new_api_user": null,
+                  "browser_executable": "chrome"
+                }
+              }
+            ]
+          },
+          {
+            "id": "dsk",
+            "name": "DeepSeek",
+            "kind": "openai_compatible",
+            "base_url": "https://api.deepseek.com",
+            "key_ref": "zroutery/openai/dsk",
+            "extra_headers": {},
+            "client_profile": "native",
+            "bearer_auth": false,
+            "enabled": true,
+            "timeout_secs": 300,
+            "connect_timeout_secs": 15,
+            "anthropic_version": null,
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": false,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "balance": {
+              "preset": "deep_seek",
+              "custom": null
+            }
+          },
+          {
+            "id": "codex",
+            "name": "Codex Relay",
+            "kind": "openai_compatible",
+            "base_url": "https://codex.example.net/v1",
+            "key_ref": "zroutery/openai/codex",
+            "extra_headers": {
+              "X-Tenant": "lab"
+            },
+            "client_profile": "codex",
+            "bearer_auth": false,
+            "enabled": false,
+            "timeout_secs": 600,
+            "connect_timeout_secs": 20,
+            "anthropic_version": null,
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": true,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "repair": {
+              "codex_auto": false
+            },
+            "balance": {
+              "preset": "none",
+              "custom": null
+            }
+          }
+        ],
+        "models": [
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-sonnet-4-5",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1,
+            "enabled": true,
+            "capabilities": {
+              "vision": true,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [
+              "sonnet"
+            ],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-opus-4-1",
+            "tier": "frontier",
+            "priority": 20,
+            "weight": 0.6,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-haiku-4-5",
+            "tier": "fast",
+            "priority": 10,
+            "weight": 1.4,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "glm-4.6",
+            "tier": "reasoning",
+            "priority": 15,
+            "weight": 0.9,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-chat",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1.2,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-reasoner",
+            "tier": "reasoning",
+            "priority": 20,
+            "weight": 0.8,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "codex",
+            "upstream_model": "gpt-5-codex",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-coder",
+            "tier": null,
+            "priority": 99,
+            "weight": 1,
+            "enabled": false,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": "DeepSeek Coder",
+            "aliases": [],
+            "max_output_tokens": 4096,
+            "context_window": 128000,
+            "effort_levels": [],
+            "pricing": null
+          }
+        ],
+        "budgets": [
+          {
+            "id": "daily-global",
+            "scope": {
+              "kind": "global"
+            },
+            "period": "day",
+            "limit": {
+              "currency": "USD",
+              "amount": 20
+            },
+            "on_exceeded": {
+              "action": "degrade",
+              "to": "fast"
+            },
+            "enabled": true
+          }
+        ],
+        "schema_version": 2
+      },
+      "writes": 2
+    },
+    {
+      "label": "second-account-published",
+      "config": {
+        "server": {
+          "host": "127.0.0.1",
+          "port": 8787,
+          "require_auth": true,
+          "auth_token": "",
+          "autostart": false,
+          "allow_cors": false,
+          "cors_origins": [],
+          "max_body_mib": 16,
+          "log_limit": 500,
+          "bypass_proxy": false
+        },
+        "routing": {
+          "strategy": "balanced",
+          "failover": true,
+          "max_attempts": 7,
+          "break_after_failures": 2,
+          "cooldown_secs": 60,
+          "unknown_model_fallback": "standard",
+          "client_aliases": {
+            "opus": "frontier",
+            "sonnet": "standard",
+            "haiku": "fast"
+          },
+          "match_claude_names": true,
+          "scoring": {
+            "price_weight": 0.5,
+            "latency_weight": 0.5,
+            "reference_input_tokens": 2000,
+            "reference_output_tokens": 500
+          },
+          "rectifier": {
+            "enabled": true,
+            "thinking_signature": true,
+            "media_fallback": true,
+            "thinking_budget": true,
+            "thinking_fallback": true,
+            "codex_metadata": true,
+            "codex_auto": true
+          },
+          "elect_on_start": true,
+          "naming_style": "internal"
+        },
+        "classifier": {
+          "enabled": true,
+          "server_review": true,
+          "server_review_timeout_secs": 30,
+          "strategy": "priority",
+          "failover": true,
+          "max_attempts": 2,
+          "candidates": [
+            {
+              "model": "dsk:deepseek-chat",
+              "priority": 10,
+              "enabled": true
+            },
+            {
+              "model": "relay-main:glm-4.6",
+              "priority": 20,
+              "enabled": true
+            }
+          ],
+          "detection": {
+            "enabled": true,
+            "minimum_confidence": 0.7,
+            "builtins": {
+              "anthropic_beta": true,
+              "xml_classifier_signature": true,
+              "model_1m_signature": false,
+              "codex_guardian_signature": false
+            },
+            "signatures": []
+          }
+        },
+        "window": {
+          "launch_on_login": false,
+          "silent_start": false,
+          "keep_in_tray": true
+        },
+        "vision": {
+          "enabled": true,
+          "model": "relay-main:claude-sonnet-4-5",
+          "placeholder": "[image]"
+        },
+        "balances": {
+          "enabled": true,
+          "interval_secs": 900
+        },
+        "shadow": {
+          "enabled": true,
+          "max_decisions": 10000,
+          "max_age_secs": 604800
+        },
+        "ml_routing": {
+          "enabled": true,
+          "state_dir": "ml",
+          "exploration_probability": 0,
+          "exploration_seed": 42
+        },
+        "providers": [
+          {
+            "id": "relay-main",
+            "name": "Edited during capture",
+            "kind": "anthropic",
+            "base_url": "https://relay.example.com",
+            "key_ref": "zroutery/anthropic/relay-main",
+            "extra_headers": {},
+            "client_profile": "claude_code",
+            "bearer_auth": true,
+            "enabled": true,
+            "timeout_secs": 600,
+            "connect_timeout_secs": 15,
+            "anthropic_version": "2023-06-01",
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": false,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "balance": {
+              "preset": "none",
+              "custom": null
+            },
+            "accounts": [
+              {
+                "account_id": "acct-0",
+                "key_ref": "zroutery/capture/acct-0",
+                "enabled": true,
+                "inference_keys": [],
+                "maintenance": {
+                  "checkin_enabled": true,
+                  "checkin_interval_secs": 86400,
+                  "checkin_path": "/console/checkin",
+                  "checkin_trigger_selector": "button.checkin",
+                  "login_path": "/console/login",
+                  "panel_url": null,
+                  "new_api_user": null,
+                  "browser_executable": "chrome"
+                }
+              },
+              {
+                "account_id": "acct-1",
+                "key_ref": "zroutery/capture/acct-1",
+                "enabled": true,
+                "inference_keys": [],
+                "maintenance": {
+                  "checkin_enabled": false,
+                  "checkin_interval_secs": null,
+                  "checkin_path": null,
+                  "checkin_trigger_selector": null,
+                  "login_path": null,
+                  "panel_url": null,
+                  "new_api_user": null,
+                  "browser_executable": "chrome"
+                }
+              }
+            ]
+          },
+          {
+            "id": "dsk",
+            "name": "DeepSeek",
+            "kind": "openai_compatible",
+            "base_url": "https://api.deepseek.com",
+            "key_ref": "zroutery/openai/dsk",
+            "extra_headers": {},
+            "client_profile": "native",
+            "bearer_auth": false,
+            "enabled": true,
+            "timeout_secs": 300,
+            "connect_timeout_secs": 15,
+            "anthropic_version": null,
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": false,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "balance": {
+              "preset": "deep_seek",
+              "custom": null
+            }
+          },
+          {
+            "id": "codex",
+            "name": "Codex Relay",
+            "kind": "openai_compatible",
+            "base_url": "https://codex.example.net/v1",
+            "key_ref": "zroutery/openai/codex",
+            "extra_headers": {
+              "X-Tenant": "lab"
+            },
+            "client_profile": "codex",
+            "bearer_auth": false,
+            "enabled": false,
+            "timeout_secs": 600,
+            "connect_timeout_secs": 20,
+            "anthropic_version": null,
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": true,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "repair": {
+              "codex_auto": false
+            },
+            "balance": {
+              "preset": "none",
+              "custom": null
+            }
+          }
+        ],
+        "models": [
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-sonnet-4-5",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1,
+            "enabled": true,
+            "capabilities": {
+              "vision": true,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [
+              "sonnet"
+            ],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-opus-4-1",
+            "tier": "frontier",
+            "priority": 20,
+            "weight": 0.6,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-haiku-4-5",
+            "tier": "fast",
+            "priority": 10,
+            "weight": 1.4,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "glm-4.6",
+            "tier": "reasoning",
+            "priority": 15,
+            "weight": 0.9,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-chat",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1.2,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-reasoner",
+            "tier": "reasoning",
+            "priority": 20,
+            "weight": 0.8,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "codex",
+            "upstream_model": "gpt-5-codex",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-coder",
+            "tier": null,
+            "priority": 99,
+            "weight": 1,
+            "enabled": false,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": "DeepSeek Coder",
+            "aliases": [],
+            "max_output_tokens": 4096,
+            "context_window": 128000,
+            "effort_levels": [],
+            "pricing": null
+          }
+        ],
+        "budgets": [
+          {
+            "id": "daily-global",
+            "scope": {
+              "kind": "global"
+            },
+            "period": "day",
+            "limit": {
+              "currency": "USD",
+              "amount": 20
+            },
+            "on_exceeded": {
+              "action": "degrade",
+              "to": "fast"
+            },
+            "enabled": true
+          }
+        ],
+        "schema_version": 2
+      },
+      "writes": 3
+    },
+    {
+      "label": "refusal-does-not-persist",
+      "config": {
+        "server": {
+          "host": "127.0.0.1",
+          "port": 8787,
+          "require_auth": true,
+          "auth_token": "",
+          "autostart": false,
+          "allow_cors": false,
+          "cors_origins": [],
+          "max_body_mib": 16,
+          "log_limit": 500,
+          "bypass_proxy": false
+        },
+        "routing": {
+          "strategy": "balanced",
+          "failover": true,
+          "max_attempts": 7,
+          "break_after_failures": 2,
+          "cooldown_secs": 60,
+          "unknown_model_fallback": "standard",
+          "client_aliases": {
+            "opus": "frontier",
+            "sonnet": "standard",
+            "haiku": "fast"
+          },
+          "match_claude_names": true,
+          "scoring": {
+            "price_weight": 0.5,
+            "latency_weight": 0.5,
+            "reference_input_tokens": 2000,
+            "reference_output_tokens": 500
+          },
+          "rectifier": {
+            "enabled": true,
+            "thinking_signature": true,
+            "media_fallback": true,
+            "thinking_budget": true,
+            "thinking_fallback": true,
+            "codex_metadata": true,
+            "codex_auto": true
+          },
+          "elect_on_start": true,
+          "naming_style": "internal"
+        },
+        "classifier": {
+          "enabled": true,
+          "server_review": true,
+          "server_review_timeout_secs": 30,
+          "strategy": "priority",
+          "failover": true,
+          "max_attempts": 2,
+          "candidates": [
+            {
+              "model": "dsk:deepseek-chat",
+              "priority": 10,
+              "enabled": true
+            },
+            {
+              "model": "relay-main:glm-4.6",
+              "priority": 20,
+              "enabled": true
+            }
+          ],
+          "detection": {
+            "enabled": true,
+            "minimum_confidence": 0.7,
+            "builtins": {
+              "anthropic_beta": true,
+              "xml_classifier_signature": true,
+              "model_1m_signature": false,
+              "codex_guardian_signature": false
+            },
+            "signatures": []
+          }
+        },
+        "window": {
+          "launch_on_login": false,
+          "silent_start": false,
+          "keep_in_tray": true
+        },
+        "vision": {
+          "enabled": true,
+          "model": "relay-main:claude-sonnet-4-5",
+          "placeholder": "[image]"
+        },
+        "balances": {
+          "enabled": true,
+          "interval_secs": 900
+        },
+        "shadow": {
+          "enabled": true,
+          "max_decisions": 10000,
+          "max_age_secs": 604800
+        },
+        "ml_routing": {
+          "enabled": true,
+          "state_dir": "ml",
+          "exploration_probability": 0,
+          "exploration_seed": 42
+        },
+        "providers": [
+          {
+            "id": "relay-main",
+            "name": "Edited during capture",
+            "kind": "anthropic",
+            "base_url": "https://relay.example.com",
+            "key_ref": "zroutery/anthropic/relay-main",
+            "extra_headers": {},
+            "client_profile": "claude_code",
+            "bearer_auth": true,
+            "enabled": true,
+            "timeout_secs": 600,
+            "connect_timeout_secs": 15,
+            "anthropic_version": "2023-06-01",
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": false,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "balance": {
+              "preset": "none",
+              "custom": null
+            },
+            "accounts": [
+              {
+                "account_id": "acct-0",
+                "key_ref": "zroutery/capture/acct-0",
+                "enabled": true,
+                "inference_keys": [],
+                "maintenance": {
+                  "checkin_enabled": true,
+                  "checkin_interval_secs": 86400,
+                  "checkin_path": "/console/checkin",
+                  "checkin_trigger_selector": "button.checkin",
+                  "login_path": "/console/login",
+                  "panel_url": null,
+                  "new_api_user": null,
+                  "browser_executable": "chrome"
+                }
+              },
+              {
+                "account_id": "acct-1",
+                "key_ref": "zroutery/capture/acct-1",
+                "enabled": true,
+                "inference_keys": [],
+                "maintenance": {
+                  "checkin_enabled": false,
+                  "checkin_interval_secs": null,
+                  "checkin_path": null,
+                  "checkin_trigger_selector": null,
+                  "login_path": null,
+                  "panel_url": null,
+                  "new_api_user": null,
+                  "browser_executable": "chrome"
+                }
+              }
+            ]
+          },
+          {
+            "id": "dsk",
+            "name": "DeepSeek",
+            "kind": "openai_compatible",
+            "base_url": "https://api.deepseek.com",
+            "key_ref": "zroutery/openai/dsk",
+            "extra_headers": {},
+            "client_profile": "native",
+            "bearer_auth": false,
+            "enabled": true,
+            "timeout_secs": 300,
+            "connect_timeout_secs": 15,
+            "anthropic_version": null,
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": false,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "balance": {
+              "preset": "deep_seek",
+              "custom": null
+            }
+          },
+          {
+            "id": "codex",
+            "name": "Codex Relay",
+            "kind": "openai_compatible",
+            "base_url": "https://codex.example.net/v1",
+            "key_ref": "zroutery/openai/codex",
+            "extra_headers": {
+              "X-Tenant": "lab"
+            },
+            "client_profile": "codex",
+            "bearer_auth": false,
+            "enabled": false,
+            "timeout_secs": 600,
+            "connect_timeout_secs": 20,
+            "anthropic_version": null,
+            "api_surface": "chat",
+            "decision": {
+              "path": "/v1/systemone",
+              "threshold": 0.85
+            },
+            "quirks": {
+              "use_max_completion_tokens": true,
+              "drop_temperature": false,
+              "drop_top_p": false,
+              "drop_stop": false,
+              "stream_usage": true,
+              "system_as_developer": false,
+              "send_reasoning_effort": false,
+              "portable_history": false
+            },
+            "repair": {
+              "codex_auto": false
+            },
+            "balance": {
+              "preset": "none",
+              "custom": null
+            }
+          }
+        ],
+        "models": [
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-sonnet-4-5",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1,
+            "enabled": true,
+            "capabilities": {
+              "vision": true,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [
+              "sonnet"
+            ],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-opus-4-1",
+            "tier": "frontier",
+            "priority": 20,
+            "weight": 0.6,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "claude-haiku-4-5",
+            "tier": "fast",
+            "priority": 10,
+            "weight": 1.4,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "relay-main",
+            "upstream_model": "glm-4.6",
+            "tier": "reasoning",
+            "priority": 15,
+            "weight": 0.9,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 3,
+              "output_per_mtok": 15,
+              "cache_read_per_mtok": 0.3,
+              "cache_write_per_mtok": 3.75
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-chat",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1.2,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-reasoner",
+            "tier": "reasoning",
+            "priority": 20,
+            "weight": 0.8,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "codex",
+            "upstream_model": "gpt-5-codex",
+            "tier": "standard",
+            "priority": 10,
+            "weight": 1,
+            "enabled": true,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": null,
+            "aliases": [],
+            "max_output_tokens": 8192,
+            "context_window": 200000,
+            "effort_levels": [],
+            "pricing": {
+              "currency": "USD",
+              "input_per_mtok": 0.27,
+              "output_per_mtok": 1.1,
+              "cache_read_per_mtok": null,
+              "cache_write_per_mtok": null
+            }
+          },
+          {
+            "provider_id": "dsk",
+            "upstream_model": "deepseek-coder",
+            "tier": null,
+            "priority": 99,
+            "weight": 1,
+            "enabled": false,
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "display_name": "DeepSeek Coder",
+            "aliases": [],
+            "max_output_tokens": 4096,
+            "context_window": 128000,
+            "effort_levels": [],
+            "pricing": null
+          }
+        ],
+        "budgets": [
+          {
+            "id": "daily-global",
+            "scope": {
+              "kind": "global"
+            },
+            "period": "day",
+            "limit": {
+              "currency": "USD",
+              "amount": 20
+            },
+            "on_exceeded": {
+              "action": "degrade",
+              "to": "fast"
+            },
+            "enabled": true
+          }
+        ],
+        "schema_version": 2
+      },
+      "writes": 3
+    }
+  ],
+  "typedViews": [
+    {
+      "provider_id": "relay-main",
+      "account_id": "acct-0",
+      "phase": "cancelled",
+      "message": null,
+      "username": null,
+      "browser_held": false
+    },
+    {
+      "provider_id": "relay-main",
+      "account_id": "acct-0",
+      "phase": "opening",
+      "message": null,
+      "username": null,
+      "browser_held": true
+    },
+    {
+      "provider_id": "relay-main",
+      "account_id": "acct-0",
+      "phase": "cancelled",
+      "message": null,
+      "username": null,
+      "browser_held": false
+    }
+  ],
+  "freshValues": true
+}

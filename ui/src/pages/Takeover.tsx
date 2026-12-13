@@ -80,7 +80,7 @@ export default function Takeover() {
   // agent; the 3s poll still pauses while anything is in flight, which keeps
   // a landing response from being overwritten mid-action by a stale poll.
   const [acting, setActing] = useState<TakeoverAgent | null>(null);
-  const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
+  const [confirmAgent, setConfirmAgent] = useState<TakeoverAgent | null>(null);
   const [setup, setSetup] = useState<ClientSetupOptions>({ default_class: null, standby: false });
   const [preview, setPreview] = useState<ClientSetupPreview | null>(null);
   const [offeredModels, setOfferedModels] = useState<ClientSetupPreview["classes"]>([]);
@@ -271,13 +271,15 @@ export default function Takeover() {
     };
   };
 
+  const confirmView = views?.find((view) => view.agent === confirmAgent) ?? null;
+
   return (
     <>
       <Section title={t("takeover.section")} hint={t("takeover.section_hint")}>
         {loadError ? (
-          <Empty>{t("takeover.load_failed", { err: loadError })}</Empty>
+          <p className="empty" role="alert">{t("takeover.load_failed", { err: loadError })}</p>
         ) : views === null ? (
-          <Empty>{t("common.loading")}</Empty>
+          <p className="empty" role="status">{t("common.loading")}</p>
         ) : views.length === 0 ? (
           <Empty>{t("takeover.none")}</Empty>
         ) : (
@@ -289,7 +291,7 @@ export default function Takeover() {
                 actingAgent={acting}
                 onSetupMenu={MENU_AGENTS.includes(view.agent) ? () => openSetup(view.agent) : undefined}
                 onAdopt={(fingerprint) => void adopt(view.agent, fingerprint)}
-                onRelease={() => setConfirm(releaseRequest(view))}
+                onRelease={() => setConfirmAgent(view.agent)}
                 onRefresh={() => void load()}
               />
             ))}
@@ -370,7 +372,10 @@ export default function Takeover() {
           </div>
         </Drawer>
       )}
-      <ConfirmDialog request={confirm} onClose={() => setConfirm(null)} />
+      <ConfirmDialog
+        request={confirmView ? releaseRequest(confirmView) : null}
+        onClose={() => setConfirmAgent(null)}
+      />
     </>
   );
 }

@@ -597,11 +597,12 @@ export function ProviderDrawer({
             <Field label={t("providers.decision_path")} hint={t("providers.decision_path_hint")}>
               <input
                 value={provider.decision.path}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const path = e.currentTarget.value;
                   onUpdate((p) => {
-                    p.decision.path = e.currentTarget.value;
-                  })
-                }
+                    p.decision.path = path;
+                  });
+                }}
               />
             </Field>
             <Field
@@ -614,12 +615,12 @@ export function ProviderDrawer({
                 max={1}
                 step={0.05}
                 value={provider.decision.threshold}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const parsed = Number(e.currentTarget.value);
                   onUpdate((p) => {
-                    const parsed = Number(e.currentTarget.value);
                     p.decision.threshold = Number.isFinite(parsed) ? parsed : 0.85;
-                  })
-                }
+                  });
+                }}
               />
             </Field>
           </div>

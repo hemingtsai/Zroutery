@@ -1,10 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { compileTheme } from "./src/themes/compiler.ts";
-// The ui tsconfig carries no @types/node, but vite bundles this config with
-// esbuild, which resolves node builtins at run time — the suppression and the
-// local `process` shape are load-bearing.
-// @ts-expect-error — node builtins are unavailable to the ui typecheck
+// Vite resolves node builtins at runtime; keep the process shape local here.
 import { existsSync, readFileSync } from "node:fs";
 declare const process: { cwd(): string };
 

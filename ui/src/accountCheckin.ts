@@ -36,6 +36,16 @@ export interface CheckinTarget {
   accountId: string;
 }
 
+/** Whether any check-in status can still change without a configuration edit. */
+export function hasLiveCheckin(views: CheckinView[] | undefined): boolean {
+  return (views ?? []).some(
+    (view) =>
+      view.phase === "running" ||
+      view.phase === "waiting_for_user" ||
+      view.phase === "cancelling",
+  );
+}
+
 /**
  * Which accounts a "check in all" press may start.
  *

@@ -16,22 +16,20 @@ export function TimelineRow({
   return (
     <button type="button" className="timeline-item" onClick={onOpen}>
       <span className="timeline-time">
-        {new Date(record.at).toLocaleTimeString([], { hour12: false })}
+        <time dateTime={record.at} title={new Date(record.at).toLocaleString()}>
+          {new Date(record.at).toLocaleDateString([], { month: "short", day: "numeric" })}
+          <br />
+          {new Date(record.at).toLocaleTimeString([], { hour12: false })}
+        </time>
       </span>
-      <span className={`timeline-kind ${isAuto ? "auto-mode" : ""}`}>
-        {isAuto ? t("kind.review") : t("kind.main")}
-      </span>
-      <span className="timeline-main-cell">
-        {/*
-         * The dot is the row's only sign of whether the request worked — the
-         * row carries the model, the provider and the latency, and nothing
-         * else said "this one failed". A dot is a colour, and a colour is
-         * invisible to a screen reader, so the outcome is said in words here.
-         */}
+      <span className={`timeline-kind timeline-outcome ${isAuto ? "auto-mode" : ""}`}>
+        <span>{isAuto ? t("kind.review") : t("kind.main")}</span>
         <StatusDot
           tone={record.ok ? "ok" : "danger"}
-          state={record.ok ? t("status.succeeded") : t("status.failed")}
+          label={record.ok ? t("status.succeeded") : t("status.failed")}
         />
+      </span>
+      <span className="timeline-main-cell">
         <span className="timeline-model">{record.model_name ?? record.resolved_model ?? record.requested_model}</span>
         {record.provider_name && <span className="timeline-provider">{record.provider_name}</span>}
         {record.usage_source && (

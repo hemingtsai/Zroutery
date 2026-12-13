@@ -9,7 +9,7 @@ pair of files below and the command-surface gate.
 ## What it does
 
 - The frontend calls a command by name through the typed wrapper
-  (`ui/src/api.ts::invoke`).
+  (`ui/src/api/commands.ts::invokeCommand`).
 - Rust registers command handlers in one `generate_handler!` list
   (`src-tauri/src/lib.rs::generate_handler`) and declares the same names in the
   build-time app manifest (`src-tauri/build.rs::APP_COMMANDS`).
@@ -51,7 +51,7 @@ pair of files below and the command-surface gate.
 5. **Argument names keep their side.** JavaScript object keys are camelCase;
    Rust command parameters stay snake_case and Tauri maps between them. Do not
    rename one side without the other
-   (`ui/src/api.ts::startCheckin`, `src-tauri/src/commands/desktop.rs::get_snapshot`).
+   (`ui/src/api/commands.ts::startCheckin`, `src-tauri/src/commands/desktop.rs::get_snapshot`).
 6. **Secrets do not cross the bridge.** The snapshot strips the gateway token and
    reports only a hint; explicit reveal/copy commands are the only token path
    (`src-tauri/src/state/snapshot.rs::snapshot`).
@@ -63,12 +63,15 @@ pair of files below and the command-surface gate.
 
 | Group | Examples | Notes |
 |---|---|---|
-| Snapshot and activity | `get_snapshot`, `get_activity` | dashboard polling; the activity read runs on the blocking pool so the two-second poll never occupies the main thread (`src-tauri/src/commands/usage.rs::get_activity`) |
+| Snapshot and activity | `get_snapshot`, `get_activity` | dashboard polling; the activity read runs on the blocking pool (`src-tauri/src/commands/desktop.rs::get_snapshot`, `src-tauri/src/commands/usage.rs::get_activity`) |
 | Model health | `reset_model_health`, `trip_model_health` | router runtime actions, not configuration writes: `trip_model_health` takes a bounded `cooldownSecs` (60–604800) and refuses the model until the window expires; `reset_model_health` releases the trip and any breaker state early (`src-tauri/src/commands/routing.rs::trip_model_health`, `src-tauri/src/commands/routing.rs::reset_model_health`) |
-| Usage and imported history | `query_usage_history`, `query_imported_history`, `export_imported_history` | paginated; imported history is separate from local usage |
+| Usage and imported history | `get_usage_sources`, `preview_usage_history_import`, `commit_usage_history_import`, `cancel_usage_history_import` | the local usage summary and day series include imported totals when runtime storage is available; preview stages a snapshot for publication or discard (`src-tauri/src/commands/usage.rs::get_usage_sources`, `src-tauri/src/commands/imports.rs::preview_usage_history_import`, `src-tauri/src/commands/imports.rs::commit_usage_history_import`, `src-tauri/src/commands/imports.rs::cancel_usage_history_import`) |
+| History queries and export | `query_usage_history`, `query_imported_history`, `export_imported_history`, `clear_imported_usage_scoped` | local and imported records have separate paginated queries; the imported export uses the imported-history query. Scoped imported-history clearing supports source, instance and client only, so Activity previews that exact scope and its count before confirmation; its other browse filters do not constrain deletion (`src-tauri/src/commands/usage.rs::query_usage_history`, `src-tauri/src/commands/imports.rs::query_imported_history`, `src-tauri/src/commands/imports.rs::export_imported_history`, `src-tauri/src/commands/imports.rs::clear_imported_usage_scoped`, `crates/zroutery-core/src/history_import/mod.rs::ImportClearScope`, `ui/src/pages/activity/importClear.ts::importedClearConfirmation`) |
 | Credentials and configuration | `save_config`, `set_provider_key`, `clear_provider_key` | keys go to the credential store, not the document |
 | Learning stack | `get_ml_status`, `get_ml_shadow`, `run_ml_promotion_round` | feature `ml`; gated by `ml_available` |
 | Accounts | `reconcile_accounts`, `set_account_key`, `set_account_inference_key` | feature `account`; panel token and inference keys are separate |
+| NewAPI panel | `preview_newapi_pricing`, `import_newapi_pricing` | prices can be adopted as scoped fallback estimates, not as proof of the billed group (`src-tauri/src/commands/newapi.rs::preview_newapi_pricing`, `src-tauri/src/commands/newapi.rs::apply_newapi_prices`) |
+| CC Switch configuration | `ccswitch_preview`, `ccswitch_import` | preview and import use the same planning rule; import skips providers already configured (`src-tauri/src/commands/ccswitch.rs::draft_preview`, `src-tauri/src/commands/ccswitch.rs::ccswitch_import`) |
 | Check-in and token capture | `start_checkin`, `start_token_capture`, `complete_token_capture` | check-in needs `account-maint`; `api_checkin` also needs `newapi`; token capture needs `account-maint` + `account`; browser-driven |
 | Migration and takeover | `migration_previews`, `migration_apply`, `takeover_adopt` | file-writing; preview and fingerprint required |
 | Plugins | `list_plugins`, `reload_plugins`, `inspect_plugin_package`, `install_plugin_package`, `activate_plugin`, `disable_plugin`, `remove_plugin`, `update_plugin`, `rollback_plugin`, `get_plugin_themes`, `render_plugin_ui`, `invoke_plugin_ui_action`, `enter_safe_appearance`, `instantiate_plugin_provider`, `store_plugin_credential`, `clear_plugin_credential`, `get_plugin_credential_status` | registered and granted unconditionally; lifecycle commands work without the `plugin` feature; the instance and credential commands in `credentials.rs` answer `unsupported_host_service` in that build; `reload_plugins` re-runs worker discovery, the sandbox probe and one AppContainer ledger sweep in-process (`src-tauri/src/plugins/views.rs::reload_state`) |
@@ -77,12 +80,99 @@ pair of files below and the command-surface gate.
 Auto server review adds no command or window capability: configuration uses
 the existing typed save path with `server_review` and the total review timeout,
 and usage attempts expose optional parent IDs and per-iteration quotes
-(`ui/src/api.ts::ClassifierConfig`, `ui/src/api.ts::UsageAttempt`,
-`ui/src/api.ts::UsageIteration`, `ui/src/api.ts::RateQuote`). The browser mock
+(`ui/src/api/types/config.ts::ClassifierConfig`,
+`ui/src/api/types/usage.ts::UsageAttempt`,
+`ui/src/api/types/usage.ts::UsageIteration`,
+`ui/src/api/types/accounts.ts::RateQuote`). The browser mock
 declares the server-review defaults without inventing measured review usage
 (`ui/mock-bridge.ts::appConfig`, `ui/mock-bridge.ts::handlers`), and models the
 browser token-capture flow as a canned phase timeline
-(`ui/mock-bridge.ts::captureView`).
+(`ui/mock/handlers/token-capture.ts::captureView`).
+
+The browser page's Tauri-compatible invoke and callback globals are installed
+by a runtime adapter separate from the command fixtures
+(`ui/mock-runtime.ts::installMockRuntime`).
+
+The bridge entry composes the registered command map from ML, plugin, imported-
+usage, takeover, migration, token-capture and local-history fixture groups. The imported-usage group models source
+discovery and the preview/commit/cancel lifecycle, pending imports and imported
+totals for Activity. The takeover group models per-agent status, adoption and
+release, plus client-menu preview and fingerprint-checked apply. Commands
+outside those groups still reject as unknown when no fixture is registered.
+Current-entry tests check command maps and behavior; historical baseline tests
+instead exercise the pinned `ui/src/test-fixtures/p5-legacy/mock-bridge.ts`
+(`ui/mock-bridge.ts::handlers`, `ui/mock/handlers/ml.ts::createMlHandlers`,
+`ui/mock/handlers/plugins.ts::createPluginHandlers`,
+`ui/mock/handlers/usage-imports.ts::createUsageImportHandlers`,
+`ui/mock/handlers/takeover.ts::createTakeoverHandlers`,
+`ui/mock/handlers/migration.ts::createMigrationHandlers`,
+`ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`,
+`ui/mock/handlers/local-history.ts::createLocalHistoryHandlers`,
+`ui/src/mockUsageImports.integration.test.ts#L45-L45`,
+`ui/src/mockTakeover.integration.test.ts#L125-L132`,
+`ui/src/api/types/usage.ts::UsageImportPreview`,
+`ui/src/api/types/operations.ts::TakeoverView`,
+`src-tauri/src/commands/imports.rs::preview_usage_history_import`,
+`src-tauri/src/takeover_commands.rs::takeover_status`,
+`ui/src/pages/Activity.tsx::Activity`). Imported-history query, archive-text export,
+clear and scoped clear are modeled; file saving explicitly refuses without a save adapter
+(`ui/mock/handlers/usage-imports.ts::createUsageImportHandlers`, `ui/src/mockUsageImports.current.integration.test.ts#L242-L298`).
+The pinned legacy test checks its former omissions, full responses and pending-clear
+transition; it does not cover the current entry (`ui/src/mockUsageImports.integration.test.ts#L42-L45`,
+`ui/src/mockUsageImports.integration.test.ts#L60-L238`).
+
+The migration group supplies Cutover's four command responses as fresh objects
+and arrays on each call. Its apply ignores the agent and fingerprint, rollback
+always succeeds, and neither changes the completed status. These canned responses
+do not model Rust's refusal conditions or migration state transitions
+(`ui/mock/handlers/migration.ts::createMigrationHandlers`,
+`ui/src/pages/Cutover.tsx#L87-L164`). The real-entry test compares the complete
+15-call trace, exact migration command keys, unknown-command rejection and fresh
+references against the captured baseline
+(`ui/src/mockMigration.integration.test.ts::FIXTURE_COMMANDS`,
+`ui/src/mockMigration.baseline.json::trace`,
+`ui/src/mockMigration.baseline.json::freshValues`).
+
+The token-capture group keeps four commands and a provider/account session map
+together; Accounts exposes them through `BrowserTokenButton` and the typed API
+(`ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`,
+`ui/src/pages/Accounts.tsx#L471-L478`, `ui/src/BrowserTokenButton.tsx::BrowserTokenButton`,
+`ui/src/api/commands.ts::api`, `ui/src/api/types/accounts.ts::TokenCaptureView`).
+The canned polls advance opening, waiting, captured and stored; a duplicate live
+start returns the current view, cancelling stored leaves it stored, and successful
+completion updates the latest configuration's account key reference and clears
+the capture. Identity confirmation is ignored, and there is no binding preview,
+browser or credential store in this fixture; Rust instead publishes a staged
+binding and reports captured, so this replay does not prove native capture behavior
+(`ui/mock/handlers/token-capture.ts::captureView`,
+`ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`,
+`src-tauri/src/token_capture/mod.rs::complete_token_capture`). The pinned legacy
+baseline compares every installed command key, full capture responses, rejected
+completion retries, cancellation/restart, account isolation, configuration writes
+and fresh views through the typed API; it does not cover the current entry
+(`ui/src/mockTokenCapture.integration.test.ts::FIXTURE_COMMANDS`,
+`ui/src/mockTokenCapture.baseline.json::installedCommands`,
+`ui/src/mockTokenCapture.baseline.json::trace`,
+`ui/src/mockTokenCapture.baseline.json::configs`,
+`ui/src/mockTokenCapture.baseline.json::typedViews`,
+`ui/src/mockTokenCapture.baseline.json::freshValues`).
+
+The local-history group preserves five registered fixtures: paginated query,
+archive text, the canned native-export path, legacy import and client clear.
+Only the query interprets its input; import and clear return an unchanged fresh
+snapshot. The fixture archive retains `version` and `exported_at`, whereas native
+archives use `schema_version` and redact live diagnostics. This structural replay
+does not prove native import, clearing, file-dialog cancellation or persistence
+(`ui/mock/handlers/local-history.ts::createLocalHistoryHandlers`,
+`src-tauri/src/usage_export.rs::archive`,
+`src-tauri/src/commands/usage.rs::import_usage_history`,
+`src-tauri/src/commands/usage.rs::clear_client_usage`). The pinned legacy test freezes
+the installed command set and complete query/error/archive trace by SHA-256,
+including typed API calls, unchanged compatibility responses and zero config
+writes, not current-entry coverage (`ui/src/mockLocalHistory.integration.test.ts#L31-L113`,
+`ui/src/mockLocalHistory.baseline.json::sha256`). Activity uses the four archive
+and clear calls; the paginated local query remains exposed by the typed API
+(`ui/src/pages/Activity.tsx::Activity`, `ui/src/api/commands.ts::api`).
 
 ## Failure modes
 
@@ -96,13 +186,22 @@ browser token-capture flow as a canned phase timeline
 
 ## Not implemented
 
-- No check that `APP_COMMANDS` and `generate_handler!` agree; a divergence is a
-  review question, not a gate.
+- No check that `APP_COMMANDS` and `generate_handler!` agree; a divergence is a review question, not a gate.
 - Mock-bridge coverage is not enforced: a fixture may be missing while the real
-  command exists, and the preview rejects at invoke time. `command_surface_test`
-  checks the contract against Rust, not against the mock.
-- The capability files are hand-maintained; the gate compares them, but a new
-  window still needs its own capability file.
+  command exists, and the preview rejects at invoke time. `command_surface_test` checks Rust, not the mock.
+- Import preview input keeps only validated range bounds, including on reread and
+  legacy migration. Extra range fields do not enter returned previews or mock
+  storage (`ui/mock/handlers/usage-imports.ts::projectImportRange`,
+  `ui/mock/handlers/usage-imports.ts::migrated`). Synthetic check-in reports and
+  baseline observations are invalidated after successful account removal or generation,
+  identity-revision or probe changes; configuration save retains backend-owned bindings
+  (`ui/mock/handlers/accounts.ts::checkinScope`, `ui/mock/handlers/accounts.ts::configPublished`,
+  `ui/mock/handlers/accounts.ts::prepareConfig`, `ui/src/mockP1Boundaries.integration.test.ts#L1-L135`).
+- The capability files are hand-maintained; the gate compares them, but a new window still needs its own capability file.
+
+The dev browser mock registers `trip_model_health` as an explicitly unsupported
+operation: its fixed refusal performs no health mutation and logs no arguments
+(`ui/mock-bridge.ts::handlers`, `ui/src/mockDev109.integration.test.ts#L1-L33`).
 
 ## Sources
 
@@ -110,7 +209,7 @@ browser token-capture flow as a canned phase timeline
 - `src-tauri/src/lib.rs::generate_handler`
 - `src-tauri/capabilities/default.json::permissions`
 - `src-tauri/capabilities/tray-panel.json::permissions`
-- `ui/src/api.ts::invoke`
+- `ui/src/api/commands.ts::invokeCommand`
 - `ui/mock-bridge.ts::handlers`
 - `scripts/command_surface_test.py::main`
 - `src-tauri/src/state/snapshot.rs::snapshot`

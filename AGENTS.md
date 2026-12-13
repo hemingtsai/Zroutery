@@ -37,7 +37,8 @@ reported as unverified. Never weaken a gate or use `--no-verify`.
 - `crates/zroutery-core/`: protocol codecs, routing, accounts, accounting, storage, optional ML.
 - `src-tauri/`: lifecycle, native integrations, credential store, IPC commands.
 - `crates/zroutery-headless/`: the same Core and desktop state without a GUI.
-- `ui/`: React/TypeScript frontend and typed mock bridge.
+- `ui/`: React/TS; mock groups, including local-history, use `ui/mock-runtime.ts::installMockRuntime`
+  (`ui/mock/handlers/usage-imports.ts::createUsageImportHandlers`, `ui/mock/handlers/takeover.ts::createTakeoverHandlers`, `ui/mock/handlers/migration.ts::createMigrationHandlers`, `ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`, `ui/mock/handlers/local-history.ts::createLocalHistoryHandlers`, `ui/mock/handlers/accounts.ts::createAccountHandlers`, `ui/mock/handlers/gateway.ts::createGatewayHandlers`, `ui/mock/handlers/newapi.ts::createNewapiHandlers`, `ui/mock/handlers/deep-link.ts::createDeepLinkHandlers`).
 - `docs/`: current documentation; `docs/archive/` is history, never current fact.
 
 ## Non-negotiables

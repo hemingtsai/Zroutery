@@ -1,0 +1,408 @@
+{
+  "fixtureCommands": [
+    "migration_apply",
+    "migration_previews",
+    "migration_rollback",
+    "migration_status"
+  ],
+  "trace": [
+    {
+      "command": "migration_status",
+      "args": {},
+      "outcome": "resolved",
+      "value": {
+        "state": "completed",
+        "interrupted": false,
+        "has_snapshot": true,
+        "snapshot_files": [
+          "C:\\Users\\operator\\.zroutery\\migration\\claude.settings.json.bak",
+          "C:\\Users\\operator\\.zroutery\\migration\\codex.config.toml.bak"
+        ],
+        "durable": true,
+        "persist_error": null,
+        "owned_processes": []
+      }
+    },
+    {
+      "command": "migration_previews",
+      "args": {},
+      "outcome": "resolved",
+      "value": [
+        {
+          "agent": "claude",
+          "config_path": "C:\\Users\\operator\\.claude\\settings.json",
+          "steps": [
+            {
+              "kind": "stop_external",
+              "description": "check whether Claude Code is still running",
+              "reversible": false,
+              "params": {
+                "subject": "Claude Code",
+                "port": null,
+                "path": null,
+                "url": null
+              }
+            },
+            {
+              "kind": "copy_config",
+              "description": "install the staged document over settings.json",
+              "reversible": true,
+              "params": {
+                "subject": null,
+                "port": null,
+                "path": "C:\\Users\\operator\\.claude\\settings.json",
+                "url": null
+              }
+            },
+            {
+              "kind": "verify_endpoint",
+              "description": "confirm http://127.0.0.1:8787 answers as Zroutery",
+              "reversible": false,
+              "params": {
+                "subject": null,
+                "port": null,
+                "path": null,
+                "url": "http://127.0.0.1:8787"
+              }
+            }
+          ],
+          "fingerprint": "mock-migration-claude-1",
+          "blocked_reason": null
+        },
+        {
+          "agent": "gemini",
+          "config_path": null,
+          "steps": [],
+          "fingerprint": "mock-migration-gemini-1",
+          "blocked_reason": "no Gemini CLI configuration to cut over"
+        }
+      ]
+    },
+    {
+      "command": "migration_apply",
+      "args": {
+        "agent": "claude",
+        "expectedFingerprint": "mock-migration-claude-1"
+      },
+      "outcome": "resolved",
+      "value": {
+        "state": "completed",
+        "steps_completed": 3,
+        "steps_total": 3,
+        "errors": [],
+        "warnings": [],
+        "duration_ms": 412,
+        "rolled_back": false,
+        "restored_files": [],
+        "failed_restores": []
+      }
+    },
+    {
+      "command": "migration_status",
+      "args": {},
+      "outcome": "resolved",
+      "value": {
+        "state": "completed",
+        "interrupted": false,
+        "has_snapshot": true,
+        "snapshot_files": [
+          "C:\\Users\\operator\\.zroutery\\migration\\claude.settings.json.bak",
+          "C:\\Users\\operator\\.zroutery\\migration\\codex.config.toml.bak"
+        ],
+        "durable": true,
+        "persist_error": null,
+        "owned_processes": []
+      }
+    },
+    {
+      "command": "migration_apply",
+      "args": {
+        "agent": "claude",
+        "expectedFingerprint": "stale-fingerprint"
+      },
+      "outcome": "resolved",
+      "value": {
+        "state": "completed",
+        "steps_completed": 3,
+        "steps_total": 3,
+        "errors": [],
+        "warnings": [],
+        "duration_ms": 412,
+        "rolled_back": false,
+        "restored_files": [],
+        "failed_restores": []
+      }
+    },
+    {
+      "command": "migration_apply",
+      "args": {
+        "agent": "gemini",
+        "expectedFingerprint": "mock-migration-gemini-1"
+      },
+      "outcome": "resolved",
+      "value": {
+        "state": "completed",
+        "steps_completed": 3,
+        "steps_total": 3,
+        "errors": [],
+        "warnings": [],
+        "duration_ms": 412,
+        "rolled_back": false,
+        "restored_files": [],
+        "failed_restores": []
+      }
+    },
+    {
+      "command": "migration_apply",
+      "args": {
+        "agent": "codex",
+        "expectedFingerprint": null
+      },
+      "outcome": "resolved",
+      "value": {
+        "state": "completed",
+        "steps_completed": 3,
+        "steps_total": 3,
+        "errors": [],
+        "warnings": [],
+        "duration_ms": 412,
+        "rolled_back": false,
+        "restored_files": [],
+        "failed_restores": []
+      }
+    },
+    {
+      "command": "migration_rollback",
+      "args": {},
+      "outcome": "resolved",
+      "value": {
+        "state": "rolled_back",
+        "steps_completed": 3,
+        "steps_total": 3,
+        "errors": [],
+        "warnings": [],
+        "duration_ms": 261,
+        "rolled_back": true,
+        "restored_files": [
+          "C:\\Users\\operator\\.claude\\settings.json",
+          "C:\\Users\\operator\\.codex\\config.toml"
+        ],
+        "failed_restores": []
+      }
+    },
+    {
+      "command": "migration_status",
+      "args": {},
+      "outcome": "resolved",
+      "value": {
+        "state": "completed",
+        "interrupted": false,
+        "has_snapshot": true,
+        "snapshot_files": [
+          "C:\\Users\\operator\\.zroutery\\migration\\claude.settings.json.bak",
+          "C:\\Users\\operator\\.zroutery\\migration\\codex.config.toml.bak"
+        ],
+        "durable": true,
+        "persist_error": null,
+        "owned_processes": []
+      }
+    },
+    {
+      "command": "migration_previews",
+      "args": {},
+      "outcome": "resolved",
+      "value": [
+        {
+          "agent": "claude",
+          "config_path": "C:\\Users\\operator\\.claude\\settings.json",
+          "steps": [
+            {
+              "kind": "stop_external",
+              "description": "check whether Claude Code is still running",
+              "reversible": false,
+              "params": {
+                "subject": "Claude Code",
+                "port": null,
+                "path": null,
+                "url": null
+              }
+            },
+            {
+              "kind": "copy_config",
+              "description": "install the staged document over settings.json",
+              "reversible": true,
+              "params": {
+                "subject": null,
+                "port": null,
+                "path": "C:\\Users\\operator\\.claude\\settings.json",
+                "url": null
+              }
+            },
+            {
+              "kind": "verify_endpoint",
+              "description": "confirm http://127.0.0.1:8787 answers as Zroutery",
+              "reversible": false,
+              "params": {
+                "subject": null,
+                "port": null,
+                "path": null,
+                "url": "http://127.0.0.1:8787"
+              }
+            }
+          ],
+          "fingerprint": "mock-migration-claude-1",
+          "blocked_reason": null
+        },
+        {
+          "agent": "gemini",
+          "config_path": null,
+          "steps": [],
+          "fingerprint": "mock-migration-gemini-1",
+          "blocked_reason": "no Gemini CLI configuration to cut over"
+        }
+      ]
+    },
+    {
+      "command": "migration_status",
+      "args": {},
+      "outcome": "resolved",
+      "value": {
+        "state": "completed",
+        "interrupted": false,
+        "has_snapshot": true,
+        "snapshot_files": [
+          "C:\\Users\\operator\\.zroutery\\migration\\claude.settings.json.bak",
+          "C:\\Users\\operator\\.zroutery\\migration\\codex.config.toml.bak"
+        ],
+        "durable": true,
+        "persist_error": null,
+        "owned_processes": []
+      }
+    },
+    {
+      "command": "migration_previews",
+      "args": {},
+      "outcome": "resolved",
+      "value": [
+        {
+          "agent": "claude",
+          "config_path": "C:\\Users\\operator\\.claude\\settings.json",
+          "steps": [
+            {
+              "kind": "stop_external",
+              "description": "check whether Claude Code is still running",
+              "reversible": false,
+              "params": {
+                "subject": "Claude Code",
+                "port": null,
+                "path": null,
+                "url": null
+              }
+            },
+            {
+              "kind": "copy_config",
+              "description": "install the staged document over settings.json",
+              "reversible": true,
+              "params": {
+                "subject": null,
+                "port": null,
+                "path": "C:\\Users\\operator\\.claude\\settings.json",
+                "url": null
+              }
+            },
+            {
+              "kind": "verify_endpoint",
+              "description": "confirm http://127.0.0.1:8787 answers as Zroutery",
+              "reversible": false,
+              "params": {
+                "subject": null,
+                "port": null,
+                "path": null,
+                "url": "http://127.0.0.1:8787"
+              }
+            }
+          ],
+          "fingerprint": "mock-migration-claude-1",
+          "blocked_reason": null
+        },
+        {
+          "agent": "gemini",
+          "config_path": null,
+          "steps": [],
+          "fingerprint": "mock-migration-gemini-1",
+          "blocked_reason": "no Gemini CLI configuration to cut over"
+        }
+      ]
+    },
+    {
+      "command": "migration_apply",
+      "args": {
+        "agent": "opencode",
+        "expectedFingerprint": "ignored"
+      },
+      "outcome": "resolved",
+      "value": {
+        "state": "completed",
+        "steps_completed": 3,
+        "steps_total": 3,
+        "errors": [],
+        "warnings": [],
+        "duration_ms": 412,
+        "rolled_back": false,
+        "restored_files": [],
+        "failed_restores": []
+      }
+    },
+    {
+      "command": "migration_rollback",
+      "args": {},
+      "outcome": "resolved",
+      "value": {
+        "state": "rolled_back",
+        "steps_completed": 3,
+        "steps_total": 3,
+        "errors": [],
+        "warnings": [],
+        "duration_ms": 261,
+        "rolled_back": true,
+        "restored_files": [
+          "C:\\Users\\operator\\.claude\\settings.json",
+          "C:\\Users\\operator\\.codex\\config.toml"
+        ],
+        "failed_restores": []
+      }
+    },
+    {
+      "command": "not_a_migration_fixture",
+      "args": {},
+      "outcome": "rejected",
+      "value": "mock-bridge: no fixture for not_a_migration_fixture"
+    }
+  ],
+  "freshValues": {
+    "migration_status": true,
+    "migration_status.snapshot_files": true,
+    "migration_status.owned_processes": true,
+    "migration_previews": true,
+    "migration_previews.0": true,
+    "migration_previews.0.steps": true,
+    "migration_previews.0.steps.0": true,
+    "migration_previews.0.steps.0.params": true,
+    "migration_previews.0.steps.1": true,
+    "migration_previews.0.steps.1.params": true,
+    "migration_previews.0.steps.2": true,
+    "migration_previews.0.steps.2.params": true,
+    "migration_previews.1": true,
+    "migration_previews.1.steps": true,
+    "migration_apply": true,
+    "migration_apply.errors": true,
+    "migration_apply.warnings": true,
+    "migration_apply.restored_files": true,
+    "migration_apply.failed_restores": true,
+    "migration_rollback": true,
+    "migration_rollback.errors": true,
+    "migration_rollback.warnings": true,
+    "migration_rollback.restored_files": true,
+    "migration_rollback.failed_restores": true
+  }
+}

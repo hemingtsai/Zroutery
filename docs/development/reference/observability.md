@@ -49,6 +49,27 @@ records held only in memory are not recovered
 `crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`,
 `crates/zroutery-core/src/runtime_store/history.rs::query_usage`).
 
+History pages, day charts, attempt details and exports use the runtime store's
+separate read-only WAL connection; accounting writes and short stats refreshes
+use the other connection. A long report therefore does not own the connection
+mutex needed by settlement or by a stats refresh holding its in-memory lock
+(`crates/zroutery-core/src/runtime_store.rs::RuntimeStore`,
+`crates/zroutery-core/src/runtime_store/history.rs::RuntimeStore::usage_days`,
+`crates/zroutery-core/src/runtime_store/attempts.rs::RuntimeStore::usage_attempts`).
+
+The Activity page shares in-flight report reads across navigation remounts and
+keeps completed results for ten seconds. It schedules its next refresh ten
+seconds after both reports finish, pauses while hidden, and invalidates the
+shared results after an import, clear or standby selection
+(`ui/src/pages/activity/usageReports.ts::createReportReader`,
+`ui/src/pages/activity/usageReports.ts::USAGE_REFRESH_MS`,
+`ui/src/pages/Activity.tsx::Activity`).
+Its imported-history scoped clear previews the backend-supported source,
+instance and client scope and count before confirmation; provider, model, date
+and the other browse facets do not narrow that deletion
+(`ui/src/pages/activity/importClear.ts::importedClearConfirmation`,
+`crates/zroutery-core/src/history_import/mod.rs::ImportClearScope`).
+
 ## Health and latency
 
 - `StatsStore` holds the EWMA, percentile rings and per-provider/model failure
@@ -136,6 +157,10 @@ closed failure class, impact bits and HTTP status cross the boundary. The
 - `crates/zroutery-core/src/stats.rs::Stats::record`
 - `crates/zroutery-core/src/stats.rs::Stats::summary`
 - `crates/zroutery-core/src/stats.rs::StatsSummary`
+- `crates/zroutery-core/src/stats.rs::UsageDay`
+- `crates/zroutery-core/src/stats.rs::merge_imported_days`
+- `crates/zroutery-core/src/stats/days.rs::UsageDay`
+- `crates/zroutery-core/src/stats/days.rs::merge_imported_days`
 - `crates/zroutery-core/src/stats.rs::Stats::clear_history`
 - `crates/zroutery-core/src/stats.rs::Stats::attach_store`
 - `crates/zroutery-core/src/stats.rs::Stats::refresh_history`
@@ -149,6 +174,8 @@ closed failure class, impact bits and HTTP status cross the boundary. The
 - `crates/zroutery-core/src/observation.rs::HealthState`
 - `crates/zroutery-core/src/server/projection_log.rs::ProjectionLog`
 - `src-tauri/src/state/budget.rs::Desktop::activity`
+- `ui/src/pages/activity/importClear.ts::importedClearConfirmation`
+- `crates/zroutery-core/src/history_import/mod.rs::ImportClearScope`
 - `crates/zroutery-core/src/observability.rs::CorrelationKeys`
 - `crates/zroutery-core/src/observability.rs::AttemptProjection`
 - `crates/zroutery-core/src/session.rs::SessionStore`

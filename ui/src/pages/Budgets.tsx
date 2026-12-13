@@ -35,6 +35,7 @@ export default function Budgets({ snapshot, save, busy }: {
     }
   >
     <ConfirmDialog request={confirm} onClose={() => setConfirm(null)} />
+    <p className="field-hint">{t("budget.preconditions_hint")}</p>
     <div className="table-scroll"><table className="table">
       <caption className="table-caption">{t("settings.budgets")}</caption>
       <thead><tr>
@@ -54,7 +55,9 @@ export default function Budgets({ snapshot, save, busy }: {
           onConfirm: () => void save((config) => { config.budgets = config.budgets.filter((item) => item.id !== budget.id); return config; }) })}>{t("common.delete")}</Button></td>
       </tr>)}</tbody>
     </table></div>
-    {adding && <div className="controls">
+    {adding && <>
+      <p className="field-hint">{t("budget.create_hint")}</p>
+      <div className="controls">
       <Field label={t("budget.covers")}><Select value={draft.scope} onChange={(scope) => setDraft({ ...draft, scope })} ariaLabel={t("budget.covers")}
         options={[{ value: "global", label: t("scope.global") }, ...TIERS.map((tier) => ({ value: `tier:${tier}`, label: tierName(tier, t) })), ...snapshot.config.providers.map((provider) => ({ value: `provider:${provider.id}`, label: provider.name }))]} /></Field>
       <Field label={t("budget.window")}><Select value={draft.period} onChange={(period) => setDraft({ ...draft, period })} ariaLabel={t("budget.window")}
@@ -65,7 +68,8 @@ export default function Budgets({ snapshot, save, busy }: {
         config.budgets.push({ id: "", scope: scope(draft.scope), period: draft.period, limit: { amount: draft.amount, currency: draft.currency.trim() }, on_exceeded: { action: "reject" }, enabled: true });
         return config;
       }).then((ok) => { if (ok) { setDraft({ ...draft, amount: 0 }); setAdding(false); } })}>{t("budget.add")}</Button></div>
-    </div>}
+      </div>
+    </>}
   </Section>;
 }
 

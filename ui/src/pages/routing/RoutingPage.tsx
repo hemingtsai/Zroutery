@@ -310,11 +310,12 @@ export default function Routing({
             type="checkbox"
             aria-label={t("rectifier.enable")}
             checked={rectifier.enabled}
-            onChange={(e) =>
+            onChange={(e) => {
+              const enabled = e.currentTarget.checked;
               patchRectifier((r) => {
-                r.enabled = e.currentTarget.checked;
-              })
-            }
+                r.enabled = enabled;
+              });
+            }}
           />
         </div>
       </div>
@@ -330,11 +331,12 @@ export default function Routing({
                 type="checkbox"
                 aria-label={t(row.label)}
                 checked={rectifier[row.field]}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const checked = e.currentTarget.checked;
                   patchRectifier((r) => {
-                    r[row.field] = e.currentTarget.checked;
-                  })
-                }
+                    r[row.field] = checked;
+                  });
+                }}
               />
             </div>
           </div>

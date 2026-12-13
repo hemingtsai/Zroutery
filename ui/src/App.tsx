@@ -1,8 +1,9 @@
 /**
  * The application shell: one screen, one configuration, one save queue.
  *
- * The wiring lives here; the pieces live beside it — `shell/` holds the nav,
- * the main-bar menus, the banner stack and the effect-shaped behaviours, and
+ * The wiring lives here; the pieces live beside it — `shell/` holds the
+ * frame (the `.shell` grid the pages render inside), the nav, the main-bar
+ * menus, the banner stack and the effect-shaped behaviours, and
  * `components/` holds the shared primitives. This file keeps only what is
  * genuinely entangled: the state, the save pipeline, and the page routing.
  */
@@ -26,9 +27,9 @@ import { applyTheme, loadThemePref, storeThemePref, type ThemePref } from "./the
 import { taskFor, type Page } from "./navigation";
 import { Accounts, Activity, Cutover, Models, Overview, Providers, Routing, Settings, Takeover } from "./shell/pages";
 import { NAV } from "./shell/nav";
-import { Sidebar } from "./shell/Sidebar";
-import { AppearanceMenu, GatewayMenu, toggleGateway } from "./shell/menus";
+import { toggleGateway } from "./shell/menus";
 import { BannerStack } from "./shell/BannerStack";
+import { ShellFrame } from "./shell/ShellFrame";
 import {
   useActivityPolling,
   useAltDigitNav,
@@ -334,119 +335,85 @@ function Shell() {
 
   if (!snapshot) {
     return (
-      <main className="loading">
-        <p>{error ? describeBackendError(t, error) : t("common.loading")}</p>
+      <main className="loading" aria-busy={!error}>
+        <p role={error ? "alert" : "status"}>{error ? describeBackendError(t, error) : t("common.loading")}</p>
       </main>
     );
   }
-
-  const { server } = snapshot;
 
   return (
     <ModeContext.Provider value={mode}>
     <SkinContext.Provider value={skin}>
     <SaveStatusContext.Provider value={saveStatus}>
     <SaveFeedbackResetContext.Provider value={resetSaveFeedback}>
-    <div className="shell">
-      <Sidebar snapshot={snapshot} taskPage={taskPage} unclassified={unclassified} onNavigate={navigate} />
+    <ShellFrame
+      snapshot={snapshot}
+      taskPage={taskPage}
+      unclassified={unclassified}
+      onNavigate={navigate}
+      busy={busy}
+      headingRef={heading}
+      onGatewayToggle={onGatewayToggle}
+      themePref={themePref}
+      onThemePref={changeThemePref}
+    >
+      <BannerStack
+        error={error}
+        onDismissError={() => setError(null)}
+        pollError={pollError}
+        onDismissPollError={() => setPollError(null)}
+        snapshot={snapshot}
+        onNavigate={setPage}
+      />
 
-      <div className="main">
-        <header className="mainbar">
-          {busy && (
-            /*
-             * A progress bar that announces itself. `aria-hidden` was the old
-             * answer: the line is visible, but a screen-reader user had no way
-             * to know the application was waiting on a save. `role=progressbar`
-             * with an indeterminate value says "working" without claiming a
-             * percentage nobody can know.
-             */
-            <div
-              className="busybar"
-              role="progressbar"
-              aria-busy="true"
-              aria-label={t("common.working")}
-            />
-          )}
-          {/*
-            * The page's name is a heading, so a screen-reader user can navigate
-            * by it. Everything else about it — the size, the weight, the
-            * uppercase — is in the stylesheet, and a heading's only other
-            * difference is a margin the user agent would add.
-            */}
-          <h1 ref={heading} tabIndex={-1} className="page-title">{t(NAV.find((n) => n.id === taskPage)!.labelKey)}</h1>
-          <div className="mainbar-right">
-            {/* The gateway lives here, not in a bottom strip: top of the
-                window is where a desktop app keeps global state. */}
-            <GatewayMenu server={server} onToggle={onGatewayToggle} />
-
-            {/* Appearance: a half-moon reads as "Appearance", not "dark
-                mode", and the three-way choice includes following the OS. */}
-            <AppearanceMenu themePref={themePref} onThemePref={changeThemePref} />
-          </div>
-        </header>
-
-        <main className="content">
-          <div className="page">
-            <BannerStack
-              error={error}
-              onDismissError={() => setError(null)}
-              pollError={pollError}
-              onDismissPollError={() => setPollError(null)}
-              snapshot={snapshot}
-              onNavigate={setPage}
-            />
-
-            <Suspense fallback={<p className="empty" role="status">{t("common.loading")}</p>}>
-            {page === "overview" && (
-              <Overview
-                snapshot={snapshot}
-                onNavigate={setPage}
-                // The pool drags on the simple home save through the same
-                // queue as every page. The add-models hand-off navigates only;
-                // the mode is a Settings preference and stays out of the way.
-                save={save}
-                run={run}
-                busy={busy}
-              />
-            )}
-            {taskPage === "models" && <Tabs value={page} onChange={(next) => setPage(next as Page)} ariaLabel={t("task.models")}
-              tabs={[
-                { value: "models", label: t("task.catalogue"), content: <Models snapshot={snapshot} save={save} run={run} busy={busy} /> },
-                { value: "routing", label: t("task.rules"), content: <Routing snapshot={snapshot} save={save} run={run} busy={busy} /> },
-              ]} />}
-            {taskPage === "providers" && <Tabs
-              value={page}
-              onChange={(next) => setPage(next as Page)}
-              ariaLabel={t("task.providers")}
-              tabs={[
-                { value: "providers", label: t("task.connections"), content: <Providers snapshot={snapshot} save={save} run={run} busy={busy} /> },
-                { value: "accounts", label: t("task.accounts"), content: <Accounts snapshot={snapshot} run={run} busy={busy} /> },
-              ]} />}
-            {taskPage === "takeover" && <Tabs value={page} onChange={(next) => setPage(next as Page)} ariaLabel={t("task.clients")}
-              tabs={[
-                { value: "takeover", label: t("task.connect"), content: <Takeover /> },
-                { value: "cutover", label: t("task.migrate"), content: <Cutover /> },
-              ]} />}
-            {page === "activity" && <Activity snapshot={snapshot} run={run} save={save} busy={busy} />}
-            {page === "settings" && (
-              <Settings
-                snapshot={snapshot}
-                save={save}
-                run={run}
-                busy={busy}
-                themePref={themePref}
-                onThemePref={changeThemePref}
-                skin={skin}
-                onSkinChange={changeSkin}
-                mode={mode}
-                onModeChange={applyMode}
-              />
-            )}
-            </Suspense>
-          </div>
-        </main>
-      </div>
-    </div>
+      <Suspense fallback={<p className="empty" role="status">{t("common.loading")}</p>}>
+      {page === "overview" && (
+        <Overview
+          snapshot={snapshot}
+          onNavigate={setPage}
+          // The pool drags on the simple home save through the same
+          // queue as every page. The add-models hand-off navigates only;
+          // the mode is a Settings preference and stays out of the way.
+          save={save}
+          run={run}
+          busy={busy}
+        />
+      )}
+      {taskPage === "models" && <Tabs value={page} onChange={(next) => setPage(next as Page)} ariaLabel={t("task.models")}
+        tabs={[
+          { value: "models", label: t("task.catalogue"), content: <Models snapshot={snapshot} save={save} run={run} busy={busy} /> },
+          { value: "routing", label: t("task.rules"), content: <Routing snapshot={snapshot} save={save} run={run} busy={busy} /> },
+        ]} />}
+      {taskPage === "providers" && <Tabs
+        value={page}
+        onChange={(next) => setPage(next as Page)}
+        ariaLabel={t("task.providers")}
+        tabs={[
+          { value: "providers", label: t("task.connections"), content: <Providers snapshot={snapshot} save={save} run={run} busy={busy} /> },
+          { value: "accounts", label: t("task.accounts"), content: <Accounts snapshot={snapshot} run={run} refresh={refresh} busy={busy} /> },
+        ]} />}
+      {taskPage === "takeover" && <Tabs value={page} onChange={(next) => setPage(next as Page)} ariaLabel={t("task.clients")}
+        tabs={[
+          { value: "takeover", label: t("task.connect"), content: <Takeover /> },
+          { value: "cutover", label: t("task.migrate"), content: <Cutover /> },
+        ]} />}
+      {page === "activity" && <Activity snapshot={snapshot} run={run} save={save} busy={busy} />}
+      {page === "settings" && (
+        <Settings
+          snapshot={snapshot}
+          save={save}
+          run={run}
+          busy={busy}
+          themePref={themePref}
+          onThemePref={changeThemePref}
+          skin={skin}
+          onSkinChange={changeSkin}
+          mode={mode}
+          onModeChange={applyMode}
+        />
+      )}
+      </Suspense>
+    </ShellFrame>
     </SaveFeedbackResetContext.Provider>
     </SaveStatusContext.Provider>
     </SkinContext.Provider>

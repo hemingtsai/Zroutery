@@ -102,6 +102,52 @@ Two paths exist, and they are not the same claim:
   (`src-tauri/src/checkin/cdp.rs::resume_page`).
 - **HTTP check-in** performs the panel's own API call without a browser
   (`src-tauri/src/checkin_commands.rs::api_checkin`).
+- **Sub2API** is selected by `probe_kind: sub2api`, independently of the
+  inference protocol. Its stored dashboard access token verifies the remote
+  identity at `/api/v1/user/profile`; inference API keys are refused
+  (`crates/zroutery-core/src/config/binding.rs::AccountProbeKind`,
+  `crates/zroutery-core/src/account/adapters/sub2api/mod.rs::Sub2ApiAdapter::new`,
+  `crates/zroutery-core/src/account/adapters/sub2api/mod.rs::Sub2ApiAdapter::verify_identity`).
+- Sub2API discovery reads the redeem-checkin status, user-checkin status and
+  legacy user-checkin route in order, advancing only for a missing route. A
+  validated enabled/not-completed status authorizes at most one POST; malformed
+  state, expired authentication and provider failures stop the attempt
+  (`crates/zroutery-core/src/account/adapters/sub2api/checkin.rs::ROUTES`,
+  `crates/zroutery-core/src/account/adapters/sub2api/checkin.rs::Sub2ApiAdapter::checkin_observed`).
+- Sub2API rewards are wallet USD amounts, including decimal-string `amount`
+  responses. An already-completed attempt records no new credit, and an accepted
+  response without an amount is observed again on the same status route
+  (`crates/zroutery-core/src/account/adapters/sub2api/checkin.rs::mutation_amount`,
+  `crates/zroutery-core/src/account/adapters/sub2api/checkin.rs::already_completed`,
+  `crates/zroutery-core/src/account/adapters/sub2api/checkin.rs::Sub2ApiAdapter::checkin_observed`).
+- Manual and scheduled Sub2API calls share `api_checkin_once`, which records the
+  resource event and settles the schedule; the scheduler fixture verifies the
+  account's token, USD reward and interval without opening a browser
+  (`src-tauri/src/checkin_commands.rs::api_checkin_once`,
+  `src-tauri/src/checkin/scheduler.rs::sub2api_checkin_uses_its_panel_token_and_settles_the_schedule`).
+- Sub2API HTTP attempts reserve the account against another HTTP attempt,
+  browser check-in or capture; dropping an aborted attempt releases its reserve.
+  Binding, panel, credential and enablement are checked again under the
+  configuration-publication lock before any result, event or schedule is stored
+  (`src-tauri/src/checkin/mod.rs::CheckinRuntime::begin_api`,
+  `src-tauri/src/checkin/mod.rs::ApiAttemptGuard`,
+  `src-tauri/src/checkin/sub2api.rs::run`).
+- Browser-result observation takes the same reservation: the account cannot
+  start another check-in or capture while the panel is read; a rebind discards
+  the result before any event or view is recorded, and abort or failure releases
+  the reservation (`src-tauri/src/checkin/sub2api.rs::observe_browser`, `src-tauri/src/checkin/mod.rs::CheckinRuntime::begin_api`).
+- Inherited provider-token writes and deletes take that publication lock until
+  credential I/O finishes; the HTTP adapter uses the same captured token as the
+  binding comparison. A stale Sub2API result never selects browser fallback
+  (`src-tauri/src/commands/accounts.rs::Desktop::write_provider_key`,
+  `src-tauri/src/checkin/sub2api.rs::run`,
+  `src-tauri/src/checkin/scheduler.rs::run`).
+- A lost POST response is read back without resubmission or attribution of an
+  earlier reward. Unconfirmed completion reports `ObservationTimeout`, whose
+  message explains that the check-in may have succeeded; a missing nested
+  reward triggers the same status read as other accepted responses
+  (`crates/zroutery-core/src/account/adapters/sub2api/checkin.rs::Sub2ApiAdapter::read_back`,
+  `crates/zroutery-core/src/account/adapters/sub2api/checkin.rs::unconfirmed`).
 - **Relay panels that grant at sign-in** are driven by one executor for the
   manual command and the scheduler alike: the driver detects the relay's panel
   root, walks the panel's own sign-in flow in the account's browser session,
@@ -115,6 +161,36 @@ Two paths exist, and they are not the same claim:
   and a login older than the attempt's start is never accepted as a new reward
   (`src-tauri/src/checkin/agentrouter.rs::observe_expression`,
   `src-tauri/src/checkin/agentrouter.rs::parse`).
+- After a fresh login, the relay probe requests the account's `type=4` system
+  log in the attempt's time window and reads array and `items` pagination shapes.
+  It accepts a positive structured quota or a positive dollar amount in check-in
+  text, rejecting stale or future rows, another account and explicit non-system
+  types; log text and unrelated response fields remain in the page
+  (`src-tauri/src/checkin/agentrouter.rs::observe_expression`,
+  `src-tauri/src/checkin/agentrouter.rs::parse`).
+- A structured log quota confirms a measured reward; a dollar amount recovered
+  from system-log text is shown with source `event_content`, ahead of a balance
+  difference, without confirming a measured credit. The account event retains
+  the system type, provider time and numeric text evidence, and the driver logs
+  the observed quota and amount without copying provider text
+  (`src-tauri/src/checkin/agentrouter.rs::report`,
+  `src-tauri/src/checkin/agentrouter.rs::system_log_event`,
+  `src-tauri/src/checkin/agentrouter.rs::apply_observed_reward`,
+  `src-tauri/src/checkin/agentrouter.rs::drive_with_limits`).
+- During a verification challenge or OAuth human step, the relay driver keeps
+  watching the same browser until the attempt's deadline and continues when it
+  clears. A newly opened `https://agentrouter.org/console/token` page is treated
+  as the OAuth callback even when it is not a child target of the original page;
+  the driver binds to that page and still requires a fresh matching login time
+  and identity-checked server result before success. Authorization is not replayed (`src-tauri/src/checkin/agentrouter.rs::drive_with_limits`,
+  `src-tauri/src/checkin/agentrouter.rs::user_progress`,
+  `src-tauri/src/checkin_commands.rs::resume_checkin`).
+- A human step that never completes reaches a failed result and closes the
+  isolated browser at its deadline rather than leaving an unobserved login pause
+  (`src-tauri/src/checkin/agentrouter.rs::drive_with_limits`).
+- Accounts refreshes after browser start, resume and cancellation. While a check-in is running,
+  waiting or cancelling, the 1500 ms timer skips hidden documents and overlapping reads;
+  cleanup removes the timer and listener (`ui/src/pages/Accounts.tsx::Accounts`, `ui/src/accountCheckin.ts::hasLiveCheckin`).
 
 A browser check-in reports its phase and a readable failure; it never logs the
 panel credential.
@@ -160,26 +236,15 @@ only the minted durable token is stored.
 
 ## Sources
 
-- `crates/zroutery-core/src/config/registry.rs::AccountConfig`
-- `crates/zroutery-core/src/config/registry.rs::InferenceKeyConfig`
-- `crates/zroutery-core/src/config/registry.rs::MaintenanceConfig`
-- `crates/zroutery-core/src/account/store.rs::AccountStore`
-- `crates/zroutery-core/src/account/types.rs::AccountStatus`
-- `src-tauri/src/account_binding.rs::BindingPreview`
-- `src-tauri/src/account_binding.rs::stage_account_binding`
-- `src-tauri/src/account_binding.rs::publish_account_binding`
-- `src-tauri/src/checkin_commands.rs::start_checkin`
-- `src-tauri/src/checkin_commands.rs::resume_checkin`
-- `src-tauri/src/checkin_commands.rs::cancel_checkin`
-- `src-tauri/src/checkin_commands.rs::get_checkin_status`
-- `src-tauri/src/checkin_commands.rs::api_checkin`
-- `src-tauri/src/checkin/agentrouter.rs::is_panel`
-- `src-tauri/src/checkin/agentrouter.rs::parse`
-- `src-tauri/src/checkin/cdp.rs::resume_page`
-- `src-tauri/src/token_capture/mod.rs::CapturePhase`
-- `src-tauri/src/token_capture/mod.rs::start_token_capture`
-- `src-tauri/src/token_capture/mod.rs::complete_token_capture`
-- `src-tauri/src/token_capture/mod.rs::TokenCaptureView`
+- Declaration: `crates/zroutery-core/src/config/registry.rs::AccountConfig`, `crates/zroutery-core/src/config/registry.rs::InferenceKeyConfig`, `crates/zroutery-core/src/config/registry.rs::MaintenanceConfig`
+- State: `crates/zroutery-core/src/account/store.rs::AccountStore`, `crates/zroutery-core/src/account/types.rs::AccountStatus`
+- Binding: `src-tauri/src/account_binding.rs::BindingPreview`, `src-tauri/src/account_binding.rs::stage_account_binding`, `src-tauri/src/account_binding.rs::publish_account_binding`
+- Browser actions: `src-tauri/src/checkin_commands.rs::start_checkin`, `src-tauri/src/checkin_commands.rs::resume_checkin`, `src-tauri/src/checkin_commands.rs::cancel_checkin`
+- Status and HTTP: `src-tauri/src/checkin_commands.rs::get_checkin_status`, `src-tauri/src/checkin_commands.rs::api_checkin`
+- Observation: `src-tauri/src/checkin/agentrouter.rs::is_panel`, `src-tauri/src/checkin/agentrouter.rs::observe_expression`, `src-tauri/src/checkin/agentrouter.rs::parse`
+- Progress: `src-tauri/src/checkin/agentrouter.rs::drive_with_limits`, `src-tauri/src/checkin/agentrouter.rs::user_progress`, `src-tauri/src/checkin/cdp.rs::resume_page`
+- View: `ui/src/pages/Accounts.tsx::Accounts`
+- Capture: `src-tauri/src/token_capture/mod.rs::CapturePhase`, `src-tauri/src/token_capture/mod.rs::start_token_capture`, `src-tauri/src/token_capture/mod.rs::complete_token_capture`, `src-tauri/src/token_capture/mod.rs::TokenCaptureView`
 - `crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`
 - `src-tauri/src/plugins/bindings.rs`
 

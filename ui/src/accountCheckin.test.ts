@@ -3,6 +3,7 @@ import type { CheckinView, Maintenance, Provider } from "./api";
 import {
   browserCheckinMissing,
   checkinAllTargets,
+  hasLiveCheckin,
   isLoginSettledCheckin,
 } from "./accountCheckin";
 
@@ -40,6 +41,25 @@ describe("login-settled browser check-in", () => {
     expect(browserCheckinMissing(generic, maintenance({ checkin_path: "/console/personal" }))).toBe("selector");
     expect(browserCheckinMissing(generic, maintenance({ checkin_path: "/console/personal",
       checkin_trigger_selector: "button.checkin" }))).toBeNull();
+  });
+});
+
+describe("live check-in snapshots", () => {
+  it("refreshes while a browser check-in is running or waiting for the operator", () => {
+    expect(hasLiveCheckin(undefined)).toBe(false);
+    expect(hasLiveCheckin([
+      { provider_id: "p", account_id: "a", phase: "running" },
+    ] as CheckinView[])).toBe(true);
+    expect(hasLiveCheckin([
+      { provider_id: "p", account_id: "a", phase: "waiting_for_user" },
+    ] as CheckinView[])).toBe(true);
+  });
+
+  it("stops polling once every check-in is terminal", () => {
+    expect(hasLiveCheckin([
+      { provider_id: "p", account_id: "a", phase: "succeeded" },
+      { provider_id: "p", account_id: "b", phase: "failed" },
+    ] as CheckinView[])).toBe(false);
   });
 });
 

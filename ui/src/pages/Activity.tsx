@@ -3,8 +3,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type MouseEvent,
-  type ReactNode,
 } from "react";
 import {
   api,
@@ -18,7 +16,6 @@ import {
   type BudgetScope,
   type RequestKind,
   type RequestRecord,
-  type ClientTotals,
   type Snapshot,
   type UsageDay,
   type UsageImportOutcome,
@@ -27,7 +24,6 @@ import {
   type ImportedUsageView,
   type ImportedHistoryQuery,
   type ImportedHistoryPage,
-  type ImportClearScope,
   type UsageSourcesView,
   type AppConfig,
 } from "../api";
@@ -41,20 +37,20 @@ import {
   useToast,
   type ConfirmRequest,
 } from "../components";
-import { useI18n } from "../i18n";
+import { describeBackendError, useI18n } from "../i18n";
 import {
   Badge,
   Drawer,
   Segment,
   Select,
-  Disclosure,
   num,
   Section,
 } from "../components";
 import { useMode } from "../mode";
-import UsageCharts, { HEATMAP_DAYS, type Metric as ChartMetric } from "./UsageCharts";
+import UsageCharts, { type Metric as ChartMetric } from "./UsageCharts";
 import Budgets from "./Budgets";
 import { Kpi } from "./activity/Kpi";
+import { ActivityLedger } from "./activity/Ledger";
 import { RequestDrawer } from "./activity/RequestDrawer";
 import { TimelineRow } from "./activity/TimelineRow";
 import {
@@ -62,6 +58,8 @@ import {
   selectSourceRecords,
   selectSourceSummary,
 } from "./activity/select";
+import { usageReports, USAGE_REFRESH_MS } from "./activity/usageReports";
+import { importedClearConfirmation } from "./activity/importClear";
 
 /**
  * stats.rs (`UNRESOLVED_MODEL_KEY`) files every request that never resolved
@@ -96,9 +94,6 @@ type AttributedRecord = RequestRecord & { client?: { client_id?: string } };
 const recordClientId = (record: RequestRecord): string | null =>
   (record as AttributedRecord).client?.client_id ?? null;
 
-/** An id this long does not fit a cell; the full value rides on the title. */
-const truncateId = (id: string) => (id.length > 24 ? `${id.slice(0, 23)}…` : id);
-
 /**
  * A bare `YYYY-MM-DD` day in the reader's own date style.
  *
@@ -124,90 +119,6 @@ const shortPath = (path: string) => {
   const cut = Math.max(path.lastIndexOf("\\"), path.lastIndexOf("/"));
   return cut >= 0 ? `…${path.slice(cut)}` : path;
 };
-
-/*
- * A ledger row is clickable — clicking it filters the stream below to that
- * row's requests — but the buttons inside it are not part of the row's click:
- * clearing a client must not also filter the stream to it, and each name cell
- * is a button of its own for the keyboard. So the row's handler stands down
- * for anything that is itself a control.
- */
-const rowActivate =
-  (toggle: () => void) =>
-  (event: MouseEvent<HTMLTableRowElement>): void => {
-    if ((event.target as HTMLElement).closest("button, a")) return;
-    toggle();
-  };
-
-/**
- * One ledger row's clickable name: the keyboard's way into the row.
- *
- * The row is the pointer's target; this button is what Tab and a screen
- * reader meet. Its pressed state IS the stream's filter — the same grammar as
- * the KPI cells that drive the chart's measure — so a control's state is the
- * fact it claims to control, never a memory of having been clicked.
- */
-function LedgerName({
-  pressed,
-  onToggle,
-  title,
-  children,
-}: {
-  pressed: boolean;
-  onToggle: () => void;
-  /** The raw id, for hover, when the label is a resolved name. */
-  title?: string;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      className="ledger-name"
-      aria-pressed={pressed}
-      title={title}
-      onClick={onToggle}
-    >
-      {children}
-    </button>
-  );
-}
-
-/**
- * How a client renders wherever it appears in the ledger.
- *
- * A named client reads "name · id". Two ways to be unnamed: the field is
- * empty, or the backend filled it with the raw id itself (a user-agent the
- * attribution could not name) — either way a naive fallback renders the same
- * string twice. An unknown client says what it is once, with the full id on
- * hover. One rendering, used by the main table and the stray drawer alike, so
- * the two tables cannot grow different ideas of what a client looks like.
- */
-function ClientNameCell({
-  client,
-  pressed,
-  onToggle,
-}: {
-  client: ClientTotals;
-  pressed: boolean;
-  onToggle: () => void;
-}) {
-  const { t } = useI18n();
-  if (client.client_name && client.client_name !== client.client_id) {
-    return (
-      <LedgerName pressed={pressed} onToggle={onToggle}>
-        <span className="mono">{client.client_name}</span>
-        <span className="muted"> · {client.client_id}</span>
-      </LedgerName>
-    );
-  }
-  return (
-    <LedgerName pressed={pressed} onToggle={onToggle} title={client.client_id}>
-      <span className="muted">
-        {t("activity.client_unknown")} <span className="mono">{truncateId(client.client_id)}</span>
-      </span>
-    </LedgerName>
-  );
-}
 
 /**
  * The usage page as one question — where did the usage and the money go —
@@ -252,10 +163,14 @@ export default function Activity({
    * look absent.
    *
    * `null` means not following, which is the distinction the button draws. It is
-   * not an empty log: a log that cannot be read arrives as `[]` from `loadLogs`,
-   * so "stopped following" and "there is nothing logged" never render the same.
+    * not an empty log. A failed read keeps the last lines and a separate error,
+    * so stopping, an empty log and a failed read remain distinct.
    */
   const [logs, setLogs] = useState<string[] | null>(null);
+  const [logError, setLogError] = useState<string | null>(null);
+  const logGeneration = useRef(0);
+  const logPending = useRef<number | null>(null);
+  useEffect(() => () => { logGeneration.current++; }, []);
   const [history, setHistory] = useState<"export" | "import" | "imported" | null>(null);
   const [archive, setArchive] = useState("");
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -317,56 +232,50 @@ export default function Activity({
   const [exportedPath, setExportedPath] = useState<string | null>(null);
   const notify = useToast();
 
-  /*
-   * The chart's series, loaded once and then refreshed at most every ten
-   * seconds. The counters poll every two seconds; a year of history is a
-   * different weight of read, and a trend a few seconds behind is still a
-   * trend. Resetting the counters changes `summary.requests`, which is what
-   * brings the chart back in step with the table.
-   */
+  // A slow report finishes before its next refresh is scheduled. The shared
+  // readers also coalesce StrictMode and navigation remounts, while the shell's
+  // lightweight counters keep their independent refresh interval.
   const [usageDays, setUsageDays] = useState<UsageDay[] | null>(null);
-  const usageLoadedAt = useRef(0);
-  useEffect(() => {
-    if (Date.now() - usageLoadedAt.current < 10_000) return;
-    usageLoadedAt.current = Date.now();
-    api
-      .usageSources(HEATMAP_DAYS)
-      .then((sources) => {
-        usageSourcesRef.current = sources;
-        setUsageSources(sources);
-        setUsageSourceError(null);
-      })
-      .catch((error) => {
-        setUsageSourceError(String(error));
-        if (!usageSourcesRef.current) {
-          api.usageDays(HEATMAP_DAYS).then(setUsageDays).catch(() => setUsageDays([]));
-        }
-      });
-  }, [localSummary.requests, usageSource, usageRefresh]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setUsageRefresh((value) => value + 1), 10_000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  /*
-   * Imported history is a separate store, so it is read separately, and a
-   * backend from before the import commands simply rejects the call. In that
-   * case the card stays absent: "nothing was imported" and "this build cannot
-   * import" are different claims, and only the first one is a measurement.
-   */
   useEffect(() => {
     let live = true;
-    api
-      .importedUsage(HEATMAP_DAYS)
-      .then((view) => {
-        if (live) setImported(view);
-      })
-      .catch(() => {
-        if (live) setImported(null);
-      });
+    let running = false;
+    let timer: number | undefined;
+    const refresh = async () => {
+      if (!live || document.hidden || running) return;
+      running = true;
+      await Promise.all([
+        usageReports.sources.read().then((sources) => {
+          if (!live) return;
+          usageSourcesRef.current = sources;
+          setUsageSources(sources);
+          setUsageSourceError(null);
+        }).catch(async (error) => {
+          if (!live) return;
+          setUsageSourceError(String(error));
+          if (!usageSourcesRef.current) {
+            const days = await usageReports.days.read().catch(() => []);
+            if (live) setUsageDays(days);
+          }
+        }),
+        usageReports.imported.read().then((view) => {
+          if (live) setImported(view);
+        }).catch(() => {
+          if (live) setImported(null);
+        }),
+      ]);
+      running = false;
+      if (live && !document.hidden) timer = window.setTimeout(refresh, USAGE_REFRESH_MS);
+    };
+    const onVisibility = () => {
+      window.clearTimeout(timer);
+      if (!document.hidden) void refresh();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    void refresh();
     return () => {
       live = false;
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [usageRefresh]);
 
@@ -458,6 +367,8 @@ export default function Activity({
     // the task is an observation here: it claims no "saved" anywhere.
     const ok = await run(() => api.importUsageHistory(archive), "observe");
     if (ok) {
+      usageReports.invalidate();
+      setUsageRefresh((value) => value + 1);
       setHistory(null);
       setArchive("");
     }
@@ -589,14 +500,11 @@ export default function Activity({
     setImportError(null);
     try {
       const outcome = await api.commitUsageHistoryImport(runId, importSource.preview.fingerprint);
+      usageReports.invalidate();
       if (epoch !== importEpoch.current) return;
       setImportReport(outcome);
       setImportSource(null);
       setPendingImports((items) => items.filter((item) => item.run_id !== runId));
-      // The merged curve is read from the same command the poll uses, and the
-      // poll is throttled to ten seconds. An import is exactly the moment the
-      // throttle must not hide its own result, so the next read is not skipped.
-      usageLoadedAt.current = 0;
       setUsageRefresh((value) => value + 1);
       if (!outcome.cancelled) {
         notify("info", t("activity.imported_rows", { n: num(outcome.inserted + outcome.updated) }));
@@ -645,6 +553,7 @@ export default function Activity({
     setImportBusy(false);
     setImportPhase(null);
     setImportCancelling(false);
+    setBrowseLoading(false);
     setHistory(null);
     setImportReport(null);
     setImportError(null);
@@ -657,7 +566,7 @@ export default function Activity({
       setImportReport(null);
       setImportSource(null);
       setPendingImports([]);
-      usageLoadedAt.current = 0;
+      usageReports.invalidate();
       setUsageRefresh((value) => value + 1);
       notify("info", t("activity.import_cleared", { n: num(removed) }));
     } catch (error) {
@@ -695,34 +604,37 @@ export default function Activity({
     }
   };
 
-  const clearFilteredImported = () => {
+  const clearImportedScope = async () => {
     const hasScope = Boolean(browseFilters.source || browseFilters.instance || browseFilters.client);
     if (!hasScope) {
       setBrowseError(t("activity.import_browse_scope_hint"));
       return;
     }
-    setConfirm({
-      title: t("activity.import_browse_clear_scope"),
-      body: t("activity.import_browse_clear_scope_body"),
-      confirmLabel: t("activity.import_browse_clear_scope"),
-      danger: true,
-      onConfirm: () => void (async () => {
+    const epoch = importEpoch.current;
+    setBrowseLoading(true);
+    setBrowseError(null);
+    try {
+      const request = await importedClearConfirmation(browseFilters, t, (scope) => void (async () => {
         setBrowseError(null);
+        setBrowseLoading(true);
         try {
-          const scope: ImportClearScope = {};
-          if (browseFilters.source) scope.source = browseFilters.source;
-          if (browseFilters.instance) scope.instance = browseFilters.instance;
-          if (browseFilters.client) scope.client = browseFilters.client;
           const removed = await api.clearImportedUsageScoped(scope);
-          usageLoadedAt.current = 0;
+          usageReports.invalidate();
           setUsageRefresh((value) => value + 1);
           notify("info", t("activity.import_browse_clear_scope_done", { n: num(removed) }));
           await loadImportedBrowse({ page: 1 });
         } catch (error) {
           setBrowseError(String(error));
+        } finally {
+          setBrowseLoading(false);
         }
-      })(),
-    });
+      })());
+      if (epoch === importEpoch.current) setConfirm(request);
+    } catch (error) {
+      if (epoch === importEpoch.current) setBrowseError(String(error));
+    } finally {
+      if (epoch === importEpoch.current) setBrowseLoading(false);
+    }
   };
 
   const importedRows =
@@ -753,15 +665,28 @@ export default function Activity({
       body: t("activity.clear_client_body", { name: client_name || client_id }),
       confirmLabel: t("activity.clear_client"),
       danger: true,
-      onConfirm: () =>
-        void run(() => api.clearClientUsage(client_id), "observe"),
+      onConfirm: () => void (async () => {
+        if (await run(() => api.clearClientUsage(client_id), "observe")) {
+          usageReports.invalidate();
+          setUsageRefresh((value) => value + 1);
+        }
+      })(),
     });
 
   const loadLogs = useCallback(async () => {
+    // Only the latest read may publish, including retries between polling ticks.
+    const generation = ++logGeneration.current;
+    logPending.current = generation;
     try {
-      setLogs(await api.logs());
-    } catch {
-      setLogs([]);
+      const next = await api.logs();
+      if (generation !== logGeneration.current) return;
+      setLogs(next);
+      setLogError(null);
+    } catch (error) {
+      if (generation !== logGeneration.current) return;
+      setLogError(String(error));
+    } finally {
+      if (logPending.current === generation) logPending.current = null;
     }
   }, []);
 
@@ -771,7 +696,11 @@ export default function Activity({
   const logsStreaming = logs !== null;
   useEffect(() => {
     if (!logsStreaming) return;
-    const timer = setInterval(loadLogs, 1500);
+    const timer = setInterval(() => {
+      // Let a slow current read finish; explicit retries still supersede it.
+      if (logPending.current === logGeneration.current) return;
+      void loadLogs();
+    }, 1500);
     return () => clearInterval(timer);
   }, [logsStreaming, loadLogs]);
 
@@ -818,30 +747,6 @@ export default function Activity({
   const open = recent.find((r) => r.id === openId) ?? null;
 
   /*
-   * The ledger records every client that ever reached the gateway, and one
-   * stray probe (a scanner, a misconfigured tool, a single request that
-   * failed outright) would otherwise sit in the table beside OpenCode's
-   * million tokens with equal billing. A client is a stray when it made one
-   * request, failed it, and spent nothing: it gets its own folded table,
-   * clear button included — junk is exactly what one wants to clear.
-   */
-  const isStray = (client: ClientTotals) =>
-    client.requests <= 1 && client.failures >= client.requests && Object.keys(client.cost).length === 0;
-  /*
-   * Both cuts read biggest first. The backend hands the dimensions over in
-   * map order, which churns as the two-second counters poll; a table the
-   * reader is asked to click must hold still between polls, and "where did
-   * it go" is answered loudest-first anyway.
-   */
-  const majorClients = activeSummary.per_client
-    .filter((c) => !isStray(c))
-    .sort((a, b) => b.requests - a.requests || a.client_id.localeCompare(b.client_id));
-  const strayClients = activeSummary.per_client.filter(isStray);
-  const ledgerModels = [...activeSummary.per_model].sort(
-    (a, b) => b.requests - a.requests || a.model_id.localeCompare(b.model_id),
-  );
-
-  /*
    * The model cut resolves ids to the names every other part of this page
    * uses. An id this config no longer knows — a model removed since it
    * served — falls back to the id itself; the requests still happened.
@@ -852,7 +757,7 @@ export default function Activity({
   };
 
   /* The strip names the subject in words, the same two ways to be unnamed. */
-  const clientLabel = (client: ClientTotals) =>
+  const clientLabel = (client: Snapshot["summary"]["per_client"][number]) =>
     client.client_name && client.client_name !== client.client_id
       ? client.client_name
       : t("activity.client_unknown");
@@ -868,18 +773,6 @@ export default function Activity({
       : scope.kind === "tier"
         ? tierName(scope.tier, t)
         : snapshot.config.providers.find((p) => p.id === scope.id)?.name ?? scope.id;
-
-  /*
-   * Health joins the model cut by id, once per render. A model with no
-   * health record draws no dot: the circuit breaker has never tripped and
-   * the model has never failed — the absence of a mark is itself the
-   * healthy reading, and a row of green dots saying so row after row is
-   * furniture, the very thing that made the old health section feel like a
-   * "no data" stall parked mid-page.
-   */
-  const healthByModel = new Map(
-    (usageSource === "local" ? health : []).map((item) => [item.model_id, item]),
-  );
 
   /*
    * The request list is a window over a much longer ledger, so it reads a
@@ -979,7 +872,7 @@ export default function Activity({
       const path = await api.chooseStandbyUsageDatabase();
       if (path) {
         setStandbyPath(path);
-        usageLoadedAt.current = 0;
+        usageReports.invalidate();
         setUsageRefresh((value) => value + 1);
         setUsageSource("standby");
       }
@@ -1072,243 +965,24 @@ export default function Activity({
 
   const logPane = (
     <Section title={t("activity.log_section")} hint={t("activity.log_hint")}>
+      {logError && <p className="field-error" role="alert">{describeBackendError(t, logError)}</p>}
       {logs === null ? (
         <Button kind="ghost" onClick={loadLogs}>
           {t("activity.show_log")}
         </Button>
       ) : (
         <>
-          <pre className="log-view">{logs.join("\n")}</pre>
-          <Button kind="ghost" onClick={() => setLogs(null)}>
+          {logs.length === 0
+            ? <p className="empty" role="status">{t("activity.nothing")}</p>
+            : <pre className="log-view">{logs.join("\n")}</pre>}
+          <Button kind="ghost" onClick={() => { logGeneration.current++; setLogs(null); setLogError(null); }}>
             {t("activity.stop_follow")}
           </Button>
+          {logError && <Button kind="ghost" onClick={loadLogs}>{t("activity.show_log")}</Button>}
         </>
       )}
     </Section>
   );
-
-  /*
-   * The client cut: the ledger's durable dimension, keyed the way clearance
-   * is keyed — `clear_client_usage` can erase a client's recorded history,
-   * and that lever exists per client and nowhere else, so this is the only
-   * view whose rows carry a Clear button. The model rows have no such
-   * backend ability and do not pretend to.
-   */
-  const clientCut = (
-    <>
-      {activeSummary.per_client.length === 0 ? (
-        <p className="empty">{t("activity.nothing")}</p>
-      ) : (
-        <>
-          {majorClients.length > 0 && (
-            <div className="table-scroll">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th scope="col">{t("activity.client")}</th>
-                    <th scope="col">{t("models.requests")}</th>
-                    <th scope="col">{t("field.input")} / {t("field.output")}</th>
-                    <th scope="col">{t("activity.spend")}</th>
-                    {usageSource === "local" && <th scope="col">{t("common.actions")}</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {majorClients.map((client) => (
-                    <tr
-                      key={client.client_id}
-                      className={`selectable${streamClient === client.client_id ? " selected" : ""}`}
-                      onClick={rowActivate(() => toggleStreamClient(client.client_id))}
-                    >
-                      {usageSource === "local" && <td>
-                        <ClientNameCell
-                          client={client}
-                          pressed={streamClient === client.client_id}
-                          onToggle={() => toggleStreamClient(client.client_id)}
-                        />
-                      </td>}
-                      <td className="mono nowrap">
-                        {num(client.requests)}
-                        {client.failures > 0 && (
-                          <Badge tone="danger">{t("activity.n_failed", { n: client.failures })}</Badge>
-                        )}
-                      </td>
-                      <td className="muted mono">
-                        {num(client.input_tokens)} / {num(client.output_tokens)}
-                      </td>
-                      <td className="mono nowrap">{totalsText(client.cost)}</td>
-                      {usageSource === "local" && (
-                        <td>
-                          <Button
-                            kind="ghost"
-                            ariaLabel={t("activity.clear_client_named", {
-                              name: client.client_name || client.client_id,
-                            })}
-                            onClick={() => clearClient(client.client_id, client.client_name)}
-                          >
-                            {t("activity.clear_client")}
-                          </Button>
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {strayClients.length > 0 && (
-            <Disclosure title={t("activity.minor_clients", { n: strayClients.length })}>
-              <div className="table-scroll">
-                <table className="table">
-                  <tbody>
-                    {strayClients.map((client) => (
-                      <tr
-                        key={client.client_id}
-                        className={`selectable${streamClient === client.client_id ? " selected" : ""}`}
-                        onClick={rowActivate(() => toggleStreamClient(client.client_id))}
-                      >
-                        {usageSource === "local" && <td>
-                          <ClientNameCell
-                            client={client}
-                            pressed={streamClient === client.client_id}
-                            onToggle={() => toggleStreamClient(client.client_id)}
-                          />
-                        </td>}
-                        <td className="mono nowrap">
-                          {num(client.requests)}
-                          {client.failures > 0 && (
-                            <Badge tone="danger">{t("activity.n_failed", { n: client.failures })}</Badge>
-                          )}
-                        </td>
-                        <td className="muted mono">
-                          {num(client.input_tokens)} / {num(client.output_tokens)}
-                        </td>
-                        <td className="mono nowrap">{totalsText(client.cost)}</td>
-                        <td>
-                          <Button
-                            kind="ghost"
-                            ariaLabel={t("activity.clear_client_named", {
-                              name: client.client_name || client.client_id,
-                            })}
-                            onClick={() => clearClient(client.client_id, client.client_name)}
-                          >
-                            {t("activity.clear_client")}
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Disclosure>
-          )}
-        </>
-      )}
-    </>
-  );
-
-  /*
-   * The model cut: the routing dimension, where the ledger meets the circuit
-   * breaker. The health dot is joined from snapshot.health per row — cool-
-   * down warns, failures outnumbering successes marks danger, everything
-   * else is the quiet ok. No clear button: there is no per-model clearance
-   * in the backend, and a row that cannot clear must not wear the button
-   * that says so.
-   */
-  const modelCut =
-    ledgerModels.length > 0 ? (
-      <div className="table-scroll">
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">{t("field.model_name")}</th>
-              <th scope="col">{t("models.requests")}</th>
-              <th scope="col">{t("field.input")} / {t("field.output")}</th>
-              <th scope="col">{t("activity.spend")}</th>
-              <th scope="col">{t("activity.health_col")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ledgerModels.map((m) => {
-              const health = healthByModel.get(m.model_id);
-              /*
-               * The dot's words, for the pointer and for the screen reader at
-               * once: the ok/failed counts, the cooling state when one is
-               * running, the last error when there is one. The old section
-               * spent a whole row per model saying this; a mark that cannot
-               * answer "why" on hover is a colour, and a colour is invisible
-               * to exactly the reader who needs it most.
-               */
-              const healthState = health
-                ? [
-                    health.total_success + health.total_failure > 0
-                      ? t("activity.ok_failed", {
-                          ok: num(health.total_success),
-                          failed: num(health.total_failure),
-                        })
-                      : null,
-                    health.cooldown_remaining_secs > 0
-                      ? t(
-                          (health.rate_limit_remaining_secs ?? 0) > 0
-                            ? "activity.rate_cooling"
-                            : "activity.cooling",
-                          { n: health.cooldown_remaining_secs },
-                        )
-                      : null,
-                    health.last_error,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")
-                : undefined;
-              return (
-                <tr
-                  key={m.model_id}
-                  className={`selectable${streamModel === m.model_id ? " selected" : ""}`}
-                  onClick={rowActivate(() => toggleStreamModel(m.model_id))}
-                >
-                  <td>
-                    <LedgerName
-                      pressed={streamModel === m.model_id}
-                      onToggle={() => toggleStreamModel(m.model_id)}
-                      title={m.model_id}
-                    >
-                      <span className="mono">{modelLabel(m.model_id)}</span>
-                    </LedgerName>
-                  </td>
-                  <td className="mono nowrap">
-                    {num(m.requests)}
-                    {m.failures > 0 && (
-                      <Badge tone="danger">{t("activity.n_failed", { n: m.failures })}</Badge>
-                    )}
-                  </td>
-                  <td className="muted mono">
-                    {num(m.input_tokens)} / {num(m.output_tokens)}
-                  </td>
-                  <td className="mono nowrap">{totalsText(m.cost)}</td>
-                  <td>
-                    {health && (
-                      <span title={healthState}>
-                        <StatusDot
-                          tone={
-                            health.cooldown_remaining_secs > 0
-                              ? "warn"
-                              : health.total_failure > health.total_success
-                                ? "danger"
-                                : "ok"
-                          }
-                          state={healthState}
-                        />
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    ) : (
-      <p className="empty">{t("activity.nothing")}</p>
-    );
 
   const usagePane = (
     <>
@@ -1368,65 +1042,25 @@ export default function Activity({
        * from the second level to the third.
        */}
       {(activeSummary.per_client.length > 0 || activeSummary.per_model.length > 0) && (
-        <Section
-          title={t("activity.ledger")}
-          hint={t("activity.ledger_hint")}
-          actions={
-            <div className="row gap">
-              {/*
-               * The segment that switches the table's cut sits beside the
-               * export/import verbs it shares the head with — one control
-               * choosing what the table counts, two verbs administering the
-               * records underneath. Both are head furniture; the body is
-               * only ever the table.
-               */}
-              <Segment<"client" | "model">
-                ariaLabel={t("activity.ledger_cut")}
-                value={ledgerDim}
-                onChange={(next) => setLedgerDim(next)}
-                options={[
-                  { value: "client", label: t("activity.by_client") },
-                  { value: "model", label: t("activity.by_model") },
-                ]}
-              />
-              {usageSource === "local" && (
-                <>
-                  <button type="button" className="linky" onClick={() => void openExport()}>
-                    {t("activity.export_history")}
-                  </button>
-                  <button type="button" className="linky" onClick={openImport}>
-                    {t("activity.import_history")}
-                  </button>
-                </>
-              )}
-            </div>
-          }
-        >
-          {historyError && <p className="field-error">{historyError}</p>}
-          {/*
-            The headline and the curve carry imported history; this split does
-            not. The imported store records no request kind and no attribution
-            evidence, so a row built from it would claim a family and a
-            confidence it never had. Saying which cut is local is cheaper than
-            inventing the columns, and it keeps a reader who adds the rows up
-            from concluding the page disagrees with itself.
-          */}
-          {usageSource === "local" && importedRows > 0 && (
-            <p className="field-hint">{t("activity.ledger_local_only")}</p>
-          )}
-          {/*
-            Where the last native export landed. The toast is the moment's
-            confirmation; this line is the record — the short form in the
-            text, the full path on the title, because "which folder was it"
-            is asked long after three seconds have passed.
-          */}
-          {exportedPath && (
-            <p className="field-hint" title={exportedPath}>
-              {t("activity.exported_to", { path: shortPath(exportedPath) })}
-            </p>
-          )}
-          {ledgerDim === "client" ? clientCut : modelCut}
-        </Section>
+        <ActivityLedger
+          summary={activeSummary}
+          health={health}
+          usageSource={usageSource}
+          dimension={ledgerDim}
+          onDimensionChange={setLedgerDim}
+          streamClient={streamClient}
+          streamModel={streamModel}
+          onToggleClient={toggleStreamClient}
+          onToggleModel={toggleStreamModel}
+          onClearClient={clearClient}
+          modelLabel={modelLabel}
+          historyError={historyError}
+          importedRows={importedRows}
+          exportedPath={exportedPath}
+          shortPath={shortPath}
+          onExport={() => void openExport()}
+          onImport={openImport}
+        />
       )}
 
       {/*
@@ -1600,7 +1234,12 @@ export default function Activity({
                   danger: true,
                   // Clearing counters touches the usage store, not the
                   // configuration, so it claims no save.
-                  onConfirm: () => void run(api.clearStats, "observe"),
+                  onConfirm: () => void (async () => {
+                    if (await run(api.clearStats, "observe")) {
+                      usageReports.invalidate();
+                      setUsageRefresh((value) => value + 1);
+                    }
+                  })(),
                 })
               }
             >
@@ -1923,7 +1562,7 @@ export default function Activity({
                     <Button kind="ghost" onClick={() => void exportFilteredImported()} disabled={browseLoading}>
                       {t("activity.import_browse_export")}
                     </Button>
-                    <Button kind="ghost" onClick={() => clearFilteredImported()} disabled={browseLoading || !(browseFilters.source || browseFilters.instance || browseFilters.client)}>
+                    <Button kind="ghost" onClick={() => void clearImportedScope()} disabled={browseLoading || !(browseFilters.source || browseFilters.instance || browseFilters.client)}>
                       {t("activity.import_browse_clear_scope")}
                     </Button>
                     {importedRows > 0 && (
@@ -2163,6 +1802,7 @@ export default function Activity({
                 {history === "export" ? t("activity.export_hint") : t("activity.import_hint")}
               </p>
               <textarea
+                aria-label={history === "export" ? t("activity.export_history") : t("activity.import_history")}
                 className="text-input"
                 style={{ width: "100%", minHeight: 280, fontFamily: "var(--font-mono)" }}
                 value={archive}
@@ -2188,4 +1828,3 @@ export default function Activity({
     </>
   );
 }
-

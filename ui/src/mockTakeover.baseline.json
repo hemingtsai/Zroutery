@@ -1,0 +1,663 @@
+{
+  "fixtureCommands": [
+    "takeover_status",
+    "takeover_adopt",
+    "takeover_release",
+    "client_setup_preview",
+    "client_setup_apply"
+  ],
+  "trace": [
+    {
+      "command": "takeover_status",
+      "outcome": "resolved",
+      "value": [
+        {
+          "agent": "claude",
+          "status": {
+            "state": "active",
+            "config_path": "C:\\Users\\operator\\.claude\\settings.json",
+            "generation": 3
+          }
+        },
+        {
+          "agent": "codex",
+          "status": {
+            "state": "ready",
+            "config_path": "C:\\Users\\operator\\.codex\\config.toml",
+            "proposal": {
+              "managed_fields": [
+                "env.ANTHROPIC_BASE_URL",
+                "env.ANTHROPIC_AUTH_TOKEN"
+              ],
+              "changes": [
+                {
+                  "field_path": "env.ANTHROPIC_BASE_URL",
+                  "current": "https://relay.example.com",
+                  "managed": "http://127.0.0.1:8787"
+                },
+                {
+                  "field_path": "env.ANTHROPIC_AUTH_TOKEN",
+                  "current": "sk-relay-token",
+                  "managed": "zr-mock-gateway-token"
+                }
+              ],
+              "fingerprint": "mock-takeover-1"
+            }
+          }
+        },
+        {
+          "agent": "opencode",
+          "status": {
+            "state": "not_detected",
+            "searched": [
+              "C:\\Users\\operator\\.config\\opencode\\opencode.json",
+              "C:\\Users\\operator\\opencode.json"
+            ],
+            "reason": "no opencode configuration found"
+          }
+        },
+        {
+          "agent": "gemini",
+          "status": {
+            "state": "not_detected",
+            "searched": [
+              "C:\\Users\\operator\\.gemini\\settings.json",
+              "C:\\Users\\operator\\AppData\\Roaming\\Gemini\\settings.json"
+            ],
+            "reason": "no gemini configuration found"
+          }
+        }
+      ]
+    },
+    {
+      "command": "client_setup_preview",
+      "outcome": "resolved",
+      "value": {
+        "agent": "codex",
+        "classes": [
+          {
+            "model": "fast-class",
+            "display_name": "Zroutery \u00b7 fast",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured shared pool"
+          },
+          {
+            "model": "standard-class",
+            "display_name": "Zroutery \u00b7 standard",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured shared pool"
+          },
+          {
+            "model": "reasoning-class",
+            "display_name": "Zroutery \u00b7 reasoning",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured shared pool"
+          },
+          {
+            "model": "frontier-class",
+            "display_name": "Zroutery \u00b7 frontier",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured shared pool"
+          },
+          {
+            "model": "relay-main-claude-sonnet-4-5",
+            "display_name": "Aurora Relay \u00b7 claude-sonnet-4-5",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": true,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured exact provider/model"
+          },
+          {
+            "model": "relay-main-claude-opus-4-1",
+            "display_name": "Aurora Relay \u00b7 claude-opus-4-1",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured exact provider/model"
+          },
+          {
+            "model": "relay-main-claude-haiku-4-5",
+            "display_name": "Aurora Relay \u00b7 claude-haiku-4-5",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured exact provider/model"
+          },
+          {
+            "model": "relay-main-glm-4.6",
+            "display_name": "Aurora Relay \u00b7 glm-4.6",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured exact provider/model"
+          },
+          {
+            "model": "dsk-deepseek-chat",
+            "display_name": "DeepSeek \u00b7 deepseek-chat",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured exact provider/model"
+          },
+          {
+            "model": "dsk-deepseek-reasoner",
+            "display_name": "DeepSeek \u00b7 deepseek-reasoner",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured exact provider/model"
+          }
+        ],
+        "unavailable_classes": [],
+        "catalogue_fingerprint": "mock-catalogue-1",
+        "proposal": {
+          "managed_fields": [
+            "env.ANTHROPIC_BASE_URL",
+            "env.ANTHROPIC_AUTH_TOKEN"
+          ],
+          "changes": [
+            {
+              "field_path": "env.ANTHROPIC_BASE_URL",
+              "current": "https://relay.example.com",
+              "managed": "http://127.0.0.1:8787"
+            },
+            {
+              "field_path": "env.ANTHROPIC_AUTH_TOKEN",
+              "current": "sk-relay-token",
+              "managed": "zr-mock-gateway-token"
+            }
+          ],
+          "fingerprint": "mock-setup-codex-keep-8787"
+        },
+        "config_path": "C:\\Users\\operator\\.codex\\config.toml",
+        "gateway_url": "http://127.0.0.1:8787",
+        "notes": []
+      }
+    },
+    {
+      "command": "client_setup_preview",
+      "outcome": "rejected",
+      "value": "default model is not offered by the gateway"
+    },
+    {
+      "command": "client_setup_apply",
+      "outcome": "rejected",
+      "value": "the client's configuration changed since the preview; preview again"
+    },
+    {
+      "command": "client_setup_apply",
+      "outcome": "resolved",
+      "value": {
+        "agent": "codex",
+        "status": {
+          "state": "active",
+          "config_path": "C:\\Users\\operator\\.codex\\config.toml",
+          "generation": 1
+        }
+      }
+    },
+    {
+      "command": "takeover_status",
+      "outcome": "resolved",
+      "value": [
+        {
+          "agent": "claude",
+          "status": {
+            "state": "active",
+            "config_path": "C:\\Users\\operator\\.claude\\settings.json",
+            "generation": 3
+          }
+        },
+        {
+          "agent": "codex",
+          "status": {
+            "state": "active",
+            "config_path": "C:\\Users\\operator\\.codex\\config.toml",
+            "generation": 1
+          }
+        },
+        {
+          "agent": "opencode",
+          "status": {
+            "state": "not_detected",
+            "searched": [
+              "C:\\Users\\operator\\.config\\opencode\\opencode.json",
+              "C:\\Users\\operator\\opencode.json"
+            ],
+            "reason": "no opencode configuration found"
+          }
+        },
+        {
+          "agent": "gemini",
+          "status": {
+            "state": "not_detected",
+            "searched": [
+              "C:\\Users\\operator\\.gemini\\settings.json",
+              "C:\\Users\\operator\\AppData\\Roaming\\Gemini\\settings.json"
+            ],
+            "reason": "no gemini configuration found"
+          }
+        }
+      ]
+    },
+    {
+      "command": "takeover_adopt",
+      "outcome": "resolved",
+      "value": {
+        "agent": "claude",
+        "status": {
+          "state": "active",
+          "config_path": "C:\\Users\\operator\\.claude\\settings.json",
+          "generation": 4
+        }
+      }
+    },
+    {
+      "command": "takeover_adopt",
+      "outcome": "resolved",
+      "value": {
+        "agent": "gemini",
+        "status": {
+          "state": "not_detected",
+          "searched": [
+            "C:\\Users\\operator\\.gemini\\settings.json",
+            "C:\\Users\\operator\\AppData\\Roaming\\Gemini\\settings.json"
+          ],
+          "reason": "no gemini configuration found"
+        }
+      }
+    },
+    {
+      "command": "client_setup_preview",
+      "outcome": "resolved",
+      "value": {
+        "agent": "opencode",
+        "classes": [
+          {
+            "model": "fast-class",
+            "display_name": "Zroutery \u00b7 fast",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured shared pool"
+          },
+          {
+            "model": "standard-class",
+            "display_name": "Zroutery \u00b7 standard",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured shared pool"
+          },
+          {
+            "model": "reasoning-class",
+            "display_name": "Zroutery \u00b7 reasoning",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured shared pool"
+          },
+          {
+            "model": "frontier-class",
+            "display_name": "Zroutery \u00b7 frontier",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured shared pool"
+          },
+          {
+            "model": "relay-main-claude-sonnet-4-5",
+            "display_name": "Aurora Relay \u00b7 claude-sonnet-4-5",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": true,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured exact provider/model"
+          },
+          {
+            "model": "relay-main-claude-opus-4-1",
+            "display_name": "Aurora Relay \u00b7 claude-opus-4-1",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured exact provider/model"
+          },
+          {
+            "model": "relay-main-claude-haiku-4-5",
+            "display_name": "Aurora Relay \u00b7 claude-haiku-4-5",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured exact provider/model"
+          },
+          {
+            "model": "dsk-deepseek-chat",
+            "display_name": "DeepSeek \u00b7 deepseek-chat",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": false,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured exact provider/model"
+          },
+          {
+            "model": "dsk-deepseek-reasoner",
+            "display_name": "DeepSeek \u00b7 deepseek-reasoner",
+            "effort_levels": [],
+            "capabilities": {
+              "vision": false,
+              "tools": true,
+              "thinking": true,
+              "structured_output": false,
+              "audio": false,
+              "video": false,
+              "files": false
+            },
+            "context_window": 200000,
+            "max_output_tokens": 8192,
+            "capability_source": "configured exact provider/model"
+          }
+        ],
+        "unavailable_classes": [],
+        "catalogue_fingerprint": "mock-catalogue-1",
+        "proposal": {
+          "managed_fields": [
+            "model"
+          ],
+          "changes": [
+            {
+              "field_path": "model",
+              "current": "previous-model",
+              "managed": "zroutery/standard-class"
+            }
+          ],
+          "fingerprint": "mock-setup-opencode-standard-class-8788"
+        },
+        "config_path": "C:\\Users\\operator\\.config\\opencode\\opencode.json",
+        "gateway_url": "http://127.0.0.1:8788",
+        "notes": []
+      }
+    },
+    {
+      "command": "client_setup_apply",
+      "outcome": "resolved",
+      "value": {
+        "agent": "opencode",
+        "status": {
+          "state": "not_detected",
+          "searched": [
+            "C:\\Users\\operator\\.config\\opencode\\opencode.json",
+            "C:\\Users\\operator\\opencode.json"
+          ],
+          "reason": "no opencode configuration found"
+        }
+      }
+    },
+    {
+      "command": "takeover_release",
+      "outcome": "resolved",
+      "value": {
+        "agent": "codex",
+        "report": {
+          "strategy": "keep_external",
+          "kept_external": [
+            "env.ANTHROPIC_BASE_URL"
+          ],
+          "overwritten": [
+            "env.ANTHROPIC_AUTH_TOKEN"
+          ],
+          "skipped": []
+        },
+        "conflicts": [],
+        "status": {
+          "state": "released",
+          "config_path": "C:\\Users\\operator\\.codex\\config.toml",
+          "generation": 2
+        }
+      }
+    },
+    {
+      "command": "takeover_release",
+      "outcome": "resolved",
+      "value": {
+        "agent": "codex",
+        "report": {
+          "strategy": "overwrite_with_managed",
+          "kept_external": [],
+          "overwritten": [
+            "env.ANTHROPIC_BASE_URL",
+            "env.ANTHROPIC_AUTH_TOKEN"
+          ],
+          "skipped": []
+        },
+        "conflicts": [],
+        "status": {
+          "state": "released",
+          "config_path": "C:\\Users\\operator\\.codex\\config.toml",
+          "generation": 3
+        }
+      }
+    },
+    {
+      "command": "takeover_release",
+      "outcome": "resolved",
+      "value": {
+        "agent": "codex",
+        "report": {
+          "strategy": "skip",
+          "kept_external": [
+            "env.ANTHROPIC_BASE_URL"
+          ],
+          "overwritten": [
+            "env.ANTHROPIC_BASE_URL",
+            "env.ANTHROPIC_AUTH_TOKEN"
+          ],
+          "skipped": [
+            "env.ANTHROPIC_BASE_URL",
+            "env.ANTHROPIC_AUTH_TOKEN"
+          ]
+        },
+        "conflicts": [],
+        "status": {
+          "state": "released",
+          "config_path": "C:\\Users\\operator\\.codex\\config.toml",
+          "generation": 4
+        }
+      }
+    },
+    {
+      "command": "takeover_release",
+      "outcome": "resolved",
+      "value": {
+        "agent": "gemini",
+        "report": {
+          "strategy": "skip",
+          "kept_external": [],
+          "overwritten": [],
+          "skipped": []
+        },
+        "conflicts": [],
+        "status": {
+          "state": "not_detected",
+          "searched": [
+            "C:\\Users\\operator\\.gemini\\settings.json",
+            "C:\\Users\\operator\\AppData\\Roaming\\Gemini\\settings.json"
+          ],
+          "reason": "no configuration found"
+        }
+      }
+    },
+    {
+      "command": "not_a_takeover_fixture",
+      "outcome": "rejected",
+      "value": "mock-bridge: no fixture for not_a_takeover_fixture"
+    }
+  ]
+}

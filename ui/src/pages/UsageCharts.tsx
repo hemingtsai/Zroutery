@@ -44,7 +44,7 @@ export type Metric = "requests" | "tokens" | "cache";
 type RangeKey = "7" | "30" | "90" | "365";
 
 /** A day under the pointer, and where the pointer is, in viewport pixels. */
-type ChartHover = { day: UsageDay; x: number; y: number };
+type ChartHover = { day: string; x: number; y: number };
 
 /** The one signature all three drawings use to feed the hover card. */
 type OnHover = (day: UsageDay, x: number, y: number) => void;
@@ -150,12 +150,11 @@ export default function UsageCharts({
    * figures. (The comparison in mind is CC Switch's floating card, which
    * reads the way this card does.)
    *
-   * Keyboard: the cells stay unfocusable, as they were under the title. Tab
-   * stops on up to 371 read-only rects would flood the order, and the svg's
-   * aria-label already carries the series summary, so exact per-day readings
-   * remain pointer-only — the same reach the native title had.
+   * The figure is one keyboard stop. Arrow keys read individual days through
+   * the same card; a live caption carries that reading to assistive tools.
    */
-  const [hover, setHover] = useState<ChartHover | null>(null);
+  const [pointer, setPointer] = useState<ChartHover | null>(null);
+  const [keyboard, setKeyboard] = useState<ChartHover | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
 
   /*
@@ -166,20 +165,7 @@ export default function UsageCharts({
    * before the paint instead of a frame after; the inline style on the card
    * holds the same preference unclamped, for the first render to refine.
    */
-  useLayoutEffect(() => {
-    const el = cardRef.current;
-    if (!hover || !el) return;
-    const { width, height } = viewport();
-    const margin = 8;
-    let left = hover.x + 12;
-    let top = hover.y + 14;
-    if (left + el.offsetWidth > width - margin) left = hover.x - el.offsetWidth - 12;
-    if (top + el.offsetHeight > height - margin) top = hover.y - el.offsetHeight - 12;
-    el.style.left = `${Math.max(margin, left)}px`;
-    el.style.top = `${Math.max(margin, top)}px`;
-  }, [hover]);
-
-  const onHover: OnHover = (day, x, y) => setHover({ day, x, y });
+  const onHover: OnHover = (day, x, y) => setPointer({ day: day.day, x, y });
 
   /*
    * One window rule per chart kind. Bars and the line follow the range
@@ -193,6 +179,32 @@ export default function UsageCharts({
     return style === "heatmap" ? days : days.slice(-Number(range));
   }, [days, range, style]);
 
+  // Resolve the selected date against the latest report instead of retaining
+  // an old UsageDay object after the next polling response.
+  const anchor = keyboard ?? pointer;
+  const selected = window?.find((day) => day.day === anchor?.day)
+    ?? (keyboard ? window?.at(-1) : undefined);
+  const hover = selected && anchor ? { ...anchor, day: selected } : null;
+  // Keep the fallback date so an expired selection cannot return when the
+  // report or range expands again.
+  useLayoutEffect(() => {
+    if (keyboard && keyboard.day !== selected?.day) {
+      setKeyboard(selected ? { ...keyboard, day: selected.day } : null);
+    }
+  }, [keyboard, selected]);
+  useLayoutEffect(() => {
+    const el = cardRef.current;
+    if (!hover || !el) return;
+    const { width, height } = viewport();
+    const margin = 8;
+    let left = hover.x + 12;
+    let top = hover.y + 14;
+    if (left + el.offsetWidth > width - margin) left = hover.x - el.offsetWidth - 12;
+    if (top + el.offsetHeight > height - margin) top = hover.y - el.offsetHeight - 12;
+    el.style.left = `${Math.max(margin, left)}px`;
+    el.style.top = `${Math.max(margin, top)}px`;
+  }, [hover]);
+
   const weeks = useMemo(
     () => (window && style === "heatmap" ? heatmapWeeks(window) : null),
     [window, style],
@@ -200,6 +212,13 @@ export default function UsageCharts({
 
   const total = window ? window.reduce((sum, day) => sum + measure(day, metric), 0) : 0;
   const quiet = window !== null && total === 0;
+  const chartVisible = window !== null && !quiet;
+  useLayoutEffect(() => {
+    if (!chartVisible) {
+      setKeyboard(null);
+      setPointer(null);
+    }
+  }, [chartVisible]);
   const cell = heatCell(weeks?.length ?? 0, available);
   const canvas = chartSize(style, weeks?.length ?? 0, cell);
   const metricLabel =
@@ -293,7 +312,23 @@ export default function UsageCharts({
       ) : quiet ? (
         <p className="empty">{t("activity.chart_none")}</p>
       ) : (
-        <figure className="chart-figure">
+        <figure className="chart-figure" tabIndex={0} role="group" aria-label={t("activity.chart_keyboard")}
+            onMouseLeave={() => setPointer(null)}
+            onFocus={(event) => {
+              const box = event.currentTarget.getBoundingClientRect();
+              setKeyboard({ day: window[window.length - 1].day, x: box.left, y: box.top });
+            }}
+            onBlur={() => { setKeyboard(null); setPointer(null); }}
+            onKeyDown={(event) => {
+              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+              event.preventDefault();
+              const current = window.findIndex((day) => day.day === hover?.day.day);
+              const next = event.key === "Home" ? 0 : event.key === "End" ? window.length - 1
+                : Math.max(0, Math.min(window.length - 1, current + (event.key === "ArrowLeft" ? -1 : 1)));
+              const box = event.currentTarget.getBoundingClientRect();
+              setKeyboard({ day: window[next].day, x: box.left, y: box.top });
+            }}
+        >
           <svg
             className="usage-chart"
             width={canvas.width}
@@ -305,7 +340,6 @@ export default function UsageCharts({
               days: window.length,
               total: num(total),
             })}
-            onMouseLeave={() => setHover(null)}
           >
             {weeks ? (
               <Heatmap weeks={weeks} metric={metric} onHover={onHover} cell={cell} />
@@ -315,6 +349,9 @@ export default function UsageCharts({
               <Line days={window} metric={metric} onHover={onHover} />
             )}
           </svg>
+          <figcaption className="field-hint" role="status">
+            {hover ? `${hover.day.day} · ${metricLabel}: ${num(measure(hover.day, metric))}` : t("activity.chart_keyboard")}
+          </figcaption>
         </figure>
       )}
 

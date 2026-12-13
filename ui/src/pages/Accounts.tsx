@@ -21,7 +21,7 @@
  * account: the serving path resolves one credential per provider, which the
  * lede says rather than hides.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n, describeBackendError, type TKey } from "../i18n";
 import { BrowserTokenButton } from "../BrowserTokenButton";
 import { Badge, Button, Empty, PageHead, Section, useToast } from "../components";
@@ -38,7 +38,7 @@ import {
   type Snapshot,
 } from "../api";
 import type { TaskKind } from "../saveQueue";
-import { browserCheckinMissing, checkinAllTargets, isLoginSettledCheckin } from "../accountCheckin";
+import { browserCheckinMissing, checkinAllTargets, hasLiveCheckin, isLoginSettledCheckin } from "../accountCheckin";
 
 /** A whole number of seconds, as a short relative phrase. */
 function ago(unix_secs: number): string {
@@ -52,10 +52,12 @@ function ago(unix_secs: number): string {
 export default function Accounts({
   snapshot,
   run,
+  refresh,
   busy,
 }: {
   snapshot: Snapshot;
   run: (task: () => Promise<Snapshot>, kind?: TaskKind) => Promise<boolean>;
+  refresh: () => Promise<void>;
   busy: boolean;
 }) {
   const { t } = useI18n();
@@ -71,6 +73,31 @@ export default function Accounts({
   const [checking, setChecking] = useState<string | null>(null);
   // A bulk browser check-in is walking the accounts one by one.
   const [startingAll, setStartingAll] = useState(false);
+
+  const liveCheckin = hasLiveCheckin(snapshot.checkin);
+  useEffect(() => {
+    if (!liveCheckin) return;
+    let disposed = false;
+    let pending = false;
+    const tick = async () => {
+      if (disposed || pending || document.visibilityState === "hidden") return;
+      pending = true;
+      try {
+        await refresh();
+      } finally {
+        pending = false;
+      }
+    };
+    const timer = window.setInterval(() => void tick(), 1500);
+    const onVisibility = () => void tick();
+    document.addEventListener("visibilitychange", onVisibility);
+    void tick();
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [liveCheckin, refresh]);
 
   // Offered only when the build actually contains the account subsystem. A
   // command that was never registered looks exactly like one that failed, so the
@@ -259,13 +286,13 @@ export default function Accounts({
                     account.maintenance,
                     notify,
                     t,
-                  )
+                  ).then(refresh)
                 }
                 onBrowserResume={() =>
-                  void resumeBrowser(provider.id, account.account_id, notify, t)
+                  void resumeBrowser(provider.id, account.account_id, notify, t).then(refresh)
                 }
                 onBrowserCancel={() =>
-                  void cancelBrowser(provider.id, account.account_id, notify, t)
+                  void cancelBrowser(provider.id, account.account_id, notify, t).then(refresh)
                 }
               />
             ))}

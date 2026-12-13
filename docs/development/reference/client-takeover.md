@@ -168,6 +168,11 @@ The preview and conflict views mask client values and the gateway credential
 Adoption and release are explicit operator actions. There is no background
 takeover and no automatic retry after a failed write.
 
+The takeover page keeps the release confirmation tied to the selected agent,
+while rebuilding its strategy control and confirmation callback from current
+state; changing the strategy before confirmation therefore changes the
+strategy sent to release (`ui/src/pages/Takeover.tsx::Takeover`).
+
 ## Failure modes
 
 | Symptom | Cause | Handling |
@@ -191,6 +196,7 @@ takeover and no automatic retry after a failed write.
 ## Sources
 
 - `crates/zroutery-core/src/agent_takeover/clients.rs::AgentType`
+- `crates/zroutery-core/src/agent_takeover/clients.rs::ManagedField`
 - `crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipState`
 - `crates/zroutery-core/src/agent_takeover/ownership.rs::ConflictResolution`
 - `crates/zroutery-core/src/agent_takeover/ownership.rs::TakeoverProposal`
@@ -198,6 +204,7 @@ takeover and no automatic retry after a failed write.
 - `crates/zroutery-core/src/agent_takeover/ownership.rs::extract_field_values`
 - `crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter`
 - `crates/zroutery-core/src/agent_takeover/fs.rs::patch_file`
+- `crates/zroutery-core/src/agent_takeover/fs.rs::release_file`
 - `crates/zroutery-plugin-api/src/provider.rs::ClientSetup`
 - `crates/zroutery-plugin-api/src/provider.rs::ClientSetup::validate`
 - `src-tauri/src/takeover_commands.rs::takeover_status`
@@ -205,3 +212,4 @@ takeover and no automatic retry after a failed write.
 - `src-tauri/src/takeover_commands.rs::client_setup_apply`
 - `src-tauri/src/takeover_commands.rs::takeover_adopt`
 - `src-tauri/src/takeover_commands.rs::takeover_release`
+- `ui/src/pages/Takeover.tsx::Takeover`

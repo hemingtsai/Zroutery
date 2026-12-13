@@ -183,7 +183,7 @@ export default function Models({
       }
 
       let changed = 0;
-      await save((current) => {
+      const saved = await save((current) => {
         const next = structuredClone(current);
         for (const model of next.models) {
           const found = byModel.get(`${model.provider_id}\u0000${model.upstream_model}`);
@@ -214,8 +214,10 @@ export default function Models({
         return changed > 0 ? next : null;
       });
 
-      if (changed > 0) notify("ok", t("models.synced", { n: changed }));
-      else notify("ok", t("models.sync_none"));
+      if (saved) {
+        if (changed > 0) notify("ok", t("models.synced", { n: changed }));
+        else notify("ok", t("models.sync_none"));
+      }
       if (failures.length > 0) {
         notify("error", t("models.sync_failed", { names: failures.join(", ") }));
       }

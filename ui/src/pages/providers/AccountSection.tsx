@@ -395,7 +395,7 @@ export function AccountSection({
                 <div className="controls">
                   <TextField
                     label={t("accounts.key_label")}
-                    hint={t("accounts.key_hint")}
+                    hint={t(a.probe_kind === "sub2api" ? "accounts.sub2api_token_hint" : "accounts.key_hint")}
                     value={keyDraft}
                     password
                     onCommit={(v) => {
@@ -415,8 +415,8 @@ export function AccountSection({
                 </div>
               )}
               <Field label={t("binding.probe_kind")}><Select ariaLabel={t("binding.probe_kind")} value={a.probe_kind ?? "new_api"}
-                options={[{ value: "none", label: t("binding.probe_none") }, { value: "new_api", label: t("binding.probe_newapi") }]}
-                onChange={(kind) => edit(a.account_id, (account) => { account.probe_kind = kind as "none" | "new_api"; })} /></Field>
+                options={[{ value: "none", label: t("binding.probe_none") }, { value: "new_api", label: t("binding.probe_newapi") }, { value: "sub2api", label: t("binding.probe_sub2api") }]}
+                onChange={(kind) => edit(a.account_id, (account) => { account.probe_kind = kind as Account["probe_kind"]; })} /></Field>
               {/*
                 * Chat credentials, separate from the panel token above. The
                 * list is edited by command rather than by the config save, so
@@ -649,7 +649,7 @@ export function AccountSection({
                   onChange={(enabled) => edit(a.account_id, (d) => { d.enabled = enabled; })}
                 />
                 <Toggle
-                  label={t("accounts.checkin")}
+                  label={t(a.probe_kind === "sub2api" ? "accounts.sub2api_checkin" : "accounts.checkin")}
                   checked={a.maintenance.checkin_enabled}
                   onChange={(v) =>
                     edit(a.account_id, (d) => {
@@ -658,7 +658,9 @@ export function AccountSection({
                         // NewAPI's dominant layout. Filled only when the field
                         // is empty so an operator's correction is never
                         // overwritten by turning the toggle off and on again.
-                        if (isLoginSettledCheckin(provider, d.maintenance)) {
+                        if (d.probe_kind === "sub2api") {
+                          d.maintenance.login_path ??= "/login";
+                        } else if (isLoginSettledCheckin(provider, d.maintenance)) {
                           d.maintenance.login_path ??= "/login";
                         } else {
                           d.maintenance.checkin_path ??= "/console/personal";

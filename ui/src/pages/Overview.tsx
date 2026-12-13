@@ -382,14 +382,14 @@ export default function Overview({
                   <span className="timeline-time">
                     {new Date(r.at).toLocaleTimeString([], { hour12: false })}
                   </span>
-                  <span className="timeline-kind">
-                    {isSideKind(r.kind) ? t("kind.review") : t("kind.main")}
-                  </span>
-                  <span className="timeline-main-cell">
+                  <span className="timeline-kind timeline-outcome">
+                    <span>{isSideKind(r.kind) ? t("kind.review") : t("kind.main")}</span>
                     <StatusDot
                       tone={r.ok ? "ok" : "danger"}
-                      state={r.ok ? t("status.succeeded") : t("status.failed")}
+                      label={r.ok ? t("status.succeeded") : t("status.failed")}
                     />
+                  </span>
+                  <span className="timeline-main-cell">
                     <span className="timeline-model">
                       {r.model_name ?? (rows.find((row) => row.id === r.resolved_model) ? modelName(rows.find((row) => row.id === r.resolved_model)!.model) : r.resolved_model ?? r.requested_model)}
                     </span>

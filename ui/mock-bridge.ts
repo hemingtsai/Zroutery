@@ -46,6 +46,18 @@
  * fixture carrying only the happy path leaves three of them unverified.
  */
 
+import { composeMockHandlers, installMockRuntime, type MockHandlers } from "./mock-runtime";
+import { createMlHandlers } from "./mock/handlers/ml";
+import { createPluginHandlers } from "./mock/handlers/plugins";
+import { createUsageImportHandlers } from "./mock/handlers/usage-imports";
+import { createTakeoverHandlers } from "./mock/handlers/takeover";
+import { createMigrationHandlers } from "./mock/handlers/migration";
+import { createTokenCaptureHandlers } from "./mock/handlers/token-capture";
+import { createLocalHistoryHandlers } from "./mock/handlers/local-history";
+import { createAccountHandlers } from "./mock/handlers/accounts";
+import { createGatewayHandlers } from "./mock/handlers/gateway";
+import { createNewapiHandlers } from "./mock/handlers/newapi";
+
 type Json = unknown;
 
 /**
@@ -62,8 +74,6 @@ import type {
   AppConfig,
   BalanceConfig,
   BalancePreset,
-  ClientSetupOptions,
-  ClientSetupPreview,
   ClientTotals,
   CostTotals,
   KindTotals,
@@ -77,24 +87,12 @@ import type {
   ProviderQuirks,
   RequestRecord,
   StatsSummary,
-  TakeoverAgent,
-  TakeoverView,
   TraySnapshot,
   UsageDay,
   UsageSourceView,
   UsageSourcesView,
-  UsageImportOutcome,
-  UsageImportPreview,
-  UsageHistorySourceOffer,
-  ImportedUsageView,
-  UsageHistoryPage,
-  UsageHistoryQuery,
   UsageAttempt,
-  PluginInstallation,
-  PluginUiView,
-  TokenCaptureView,
 } from "./src/api";
-import type { PermissionRequest } from "../docs/development/plugin-api-v1";
 
 /**
  * Stress fixture mode — MEASUREMENT ONLY, never a product path.
@@ -751,133 +749,7 @@ const statsSummaryFor = (records: RequestRecord[]): StatsSummary => {
   };
 };
 
-/**
- * The learned model's state.
- *
- * One promote in the history is what makes the rollback button available, and
- * two candidates that the deterministic plan never reaches is what makes the
- * blind-spot warning appear. A fixture without either leaves those branches
- * unrendered.
- */
-function mlStatusFixture() {
-  return {
-    routing_enabled: true,
-    durable_state: true,
-    traces_open: true,
-    model_store_open: true,
-    active: {
-      model_id: "ranker-2026-10-15",
-      commit_id: "a91f3c2",
-      verdict: "promoted",
-      dataset_fingerprint: "ds-7f21",
-      fitted_partition_fingerprint: "fp-4c0e",
-      gate_config_identity: "gate-v3",
-      required_baseline: "ranker-2026-10-02",
-      paired_requests: 1_842,
-      holdout_loss: 0.214,
-      promoted_at: NOW_SECS - 2 * 86_400,
-    },
-    active_decision: {
-      verdict: "promoted",
-      candidate_commit: "a91f3c2",
-      model_id: "ranker-2026-10-15",
-      learning_event_count: 18_402,
-      dataset_fingerprint: "ds-7f21",
-      fitted_partition_fingerprint: "fp-4c0e",
-      holdout_loss: 0.214,
-      gate_config_identity: "gate-v3",
-      criteria: [
-        /*
-         * The nine names, their order and their shapes are copied from
-         * `PromotionGate::evaluate`, including which two carry no figure at all
-         * — `baseline_present` and `dataset_identity` pass `None` for both
-         * fields, because each is a fact rather than a measurement.
-         *
-         * An invented name here is not cosmetic: it renders as an untranslated
-         * identifier, which is indistinguishable from a criterion a newer
-         * backend added that this build has no translation for.
-         */
-        { name: "baseline_present", held: true, measured: null, threshold: null, reason: "paired against 'ranker-2026-10-02'" },
-        { name: "paired_evidence", held: true, measured: 1842, threshold: 1000, reason: "" },
-        { name: "holdout_quality", held: true, measured: 0.214, threshold: 0.05, reason: "" },
-        { name: "routing_utility", held: true, measured: 0.044, threshold: 0.01, reason: "" },
-        { name: "selection_safety", held: true, measured: 0, threshold: 0, reason: "" },
-        { name: "success_regression", held: true, measured: 3, threshold: 20, reason: "" },
-        { name: "cost_regression", held: true, measured: -0.0012, threshold: 0.05, reason: "" },
-        { name: "latency_regression", held: true, measured: 12.4, threshold: 250, reason: "" },
-        { name: "dataset_identity", held: true, measured: null, threshold: null, reason: "both name source body ds-7f21 (fitted partition fp-4c0e)" },
-      ],
-      baseline: "ranker-2026-10-02",
-      paired_requests: 1_842,
-      decided_at: NOW_SECS - 2 * 86_400,
-      revision: "rev-31",
-    },
-    history: [
-      {
-        action: "promote",
-        commit_id: "a91f3c2",
-        gate_identity: "gate-v3",
-        verdict: "promoted",
-        at: NOW_SECS - 2 * 86_400,
-        note: "beat baseline on the held-out split",
-      },
-      {
-        action: "promote",
-        commit_id: "5b0e7d1",
-        gate_identity: "gate-v3",
-        verdict: "promoted",
-        at: NOW_SECS - 16 * 86_400,
-        note: "first learned model in the routing path",
-      },
-      {
-        action: "rollback",
-        commit_id: "5b0e7d1",
-        gate_identity: "gate-v3",
-        verdict: "rejected",
-        at: NOW_SECS - 12 * 86_400,
-        note: "held-out accuracy regressed after promotion",
-      },
-    ],
-    routing: { rankings: 4_812, fallbacks: 96, explorations: 41, blind_explorations: 7, attached: true },
-    exploration_probability: 0,
-    exploration_seed: 0,
-    blind_candidates: [
-      { model_id: exposed[6], provider_id: "codex" },
-      { model_id: exposed[3], provider_id: "relay-main" },
-    ],
-    dataset: {
-      ingested: 18_402,
-      samples: 17_980,
-      no_decision_time_input: 0,
-      rejected: 422,
-      evicted_by_count: 1_204,
-      evicted_by_age: 640,
-      faults: 0,
-    },
-    traces: { appended: 18_402, nothing: 312, refused: 9, io_errors: 0 },
-    shadow: { enabled: true, decisions_recorded: 2_140, faults: 3 },
-    read_at: NOW_SECS,
-  };
-}
-
 let running = true;
-
-/**
- * What the last simulated import stored.
- *
- * Importing is a sequence — pick, preview, commit, report, clear — so the mock
- * remembers the committed totals instead of answering every call from a
- * constant. `null` means nothing has been imported, which is the state the
- * usage card has to render without inventing a zero.
- */
-let importedHistory: { requests: number } | null = null;
-const pendingImports = new Map<string, UsageImportPreview>(
-  JSON.parse(sessionStorage.getItem("zroutery-mock-imports") ?? "[]"),
-);
-const cancelledImports = new Set<string>();
-const importReports = new Map<string, UsageImportOutcome>();
-const savePendingImports = () =>
-  sessionStorage.setItem("zroutery-mock-imports", JSON.stringify([...pendingImports]));
 
 /**
  * The config the bridge hands out, as state rather than a fresh `appConfig()`
@@ -949,18 +821,18 @@ const snapshot = (): Json => ({
     host: "127.0.0.1",
     port: 8787,
     require_auth: true,
-    token_hint: "zr-…7c41",
+    token_hint: gateway.tokenHint(),
     // The mock always listens on loopback, so it is never exposed. The old
     // hardcoded `true` pinned a logically self-contradictory banner over
     // every mock page ("listening on 127.0.0.1 exposes the gateway to your
     // network") — a real backend only sets this for non-loopback binds.
     exposed: false,
   },
-  keys: { "relay-main": true, dsk: true, codex: false },
+  keys: accountFixtures.keys(),
   // Snapshot.wallet_holds is a required field in api.ts; omitting it crashed
   // the providers page with "reading 'length'" — the fixture-drift trap this
   // file's header warns about.
-  wallet_holds: [],
+  wallet_holds: gateway.walletHolds(),
   health: modelHealth(),
   summary: statsSummary(),
   recent: recent(),
@@ -1006,9 +878,10 @@ const snapshot = (): Json => ({
   ml_available: true,
   account_maintenance_available: true,
   account_available: true,
+  newapi_available: true,
   api_checkin_available: true,
   token_capture_available: true,
-  checkin: [
+  checkin: accountFixtures.checkins([
     {
       provider_id: "relay-main",
       account_id: "acct-0",
@@ -1041,7 +914,7 @@ const snapshot = (): Json => ({
       last_completed_at: null,
       schedule: { decision: "disabled", next_due_at: null, last_settled_at: null },
     },
-  ],
+  ]),
   account_events: [
     {
       provider_id: "relay-main",
@@ -1153,281 +1026,29 @@ function checkin(phase: string, held: boolean) {
   };
 }
 
-/* ============================================================================
-   The takeover state machine.
+/* ============================================================================ */
+let nextCallback = 1;
+const allocateCallbackId = () => nextCallback++;
 
-   The page's two mutations (adopt, release) and the menu-sync drawer's two
-   calls (preview, apply) all answer from one per-agent phase, persisted in
-   sessionStorage: a mock whose adopt answered with a constant was undone by
-   the very next 3-second poll, and the mutation read as a no-op — the exact
-   dishonesty this bridge exists to avoid. The phase is `held` (active/
-   degraded/conflict collapse to active here; the real backend's field-level
-   states need a real filesystem to be honest about), `offerable` (ready) or
-   `undetected`. OpenCode and Gemini stay undetected through every mutation:
-   there is no config to write, and pretending otherwise would fake a flow
-   the real backend refuses.
-   ========================================================================== */
-
-const CONFIG_PATH: Record<TakeoverAgent, string> = {
-  claude: "C:\\Users\\operator\\.claude\\settings.json",
-  codex: "C:\\Users\\operator\\.codex\\config.toml",
-  opencode: "C:\\Users\\operator\\.config\\opencode\\opencode.json",
-  gemini: "C:\\Users\\operator\\.gemini\\settings.json",
-};
-
-const UNDETECTED: Partial<Record<TakeoverAgent, string[]>> = {
-  opencode: [
-    "C:\\Users\\operator\\.config\\opencode\\opencode.json",
-    "C:\\Users\\operator\\opencode.json",
-  ],
-  gemini: [
-    "C:\\Users\\operator\\.gemini\\settings.json",
-    "C:\\Users\\operator\\AppData\\Roaming\\Gemini\\settings.json",
-  ],
-};
-
-const MANAGED_FIELDS: Partial<Record<TakeoverAgent, string[]>> = {
-  claude: ["env.ANTHROPIC_BASE_URL", "env.ANTHROPIC_AUTH_TOKEN"],
-  codex: ["env.ANTHROPIC_BASE_URL", "env.ANTHROPIC_AUTH_TOKEN"],
-};
-
-type AgentPhase = { phase: "held" | "offerable" | "undetected"; generation: number };
-
-const TAKEOVER_STORE_KEY = "zroutery-mock-takeover";
-
-/** claude held (3 generations), codex offerable with the real diff, the two
- * undetectable ones undetected — four rows, four truths. */
-const INITIAL_PHASES: Record<TakeoverAgent, AgentPhase> = {
-  claude: { phase: "held", generation: 3 },
-  codex: { phase: "offerable", generation: 0 },
-  opencode: { phase: "undetected", generation: 0 },
-  gemini: { phase: "undetected", generation: 0 },
-};
-
-const mockPhases = (): Record<TakeoverAgent, AgentPhase> => {
-  const stored = sessionStorage.getItem(TAKEOVER_STORE_KEY);
-  if (stored) {
-    try {
-      return { ...INITIAL_PHASES, ...(JSON.parse(stored) as Record<TakeoverAgent, AgentPhase>) };
-    } catch {
-      sessionStorage.removeItem(TAKEOVER_STORE_KEY);
-    }
-  }
-  return { ...INITIAL_PHASES };
-};
-
-const saveMockPhases = (phases: Record<TakeoverAgent, AgentPhase>) =>
-  sessionStorage.setItem(TAKEOVER_STORE_KEY, JSON.stringify(phases));
-
-const mockPhase = (agent: TakeoverAgent): AgentPhase => mockPhases()[agent];
-
-const adoptMockAgent = (agent: TakeoverAgent) => {
-  const phases = mockPhases();
-  const phase = phases[agent];
-  if (phase.phase === "undetected") return;
-  phases[agent] = { phase: "held", generation: phase.generation + 1 };
-  saveMockPhases(phases);
-};
-
-const releaseMockAgent = (agent: TakeoverAgent) => {
-  const phases = mockPhases();
-  const phase = phases[agent];
-  if (phase.phase === "undetected") return;
-  phases[agent] = { phase: "offerable", generation: phase.generation + 1 };
-  saveMockPhases(phases);
-};
-
-const takeoverViewFor = (agent: TakeoverAgent): TakeoverView => {
-  const { phase, generation } = mockPhase(agent);
-  if (phase === "undetected") {
-    return {
-      agent,
-      status: {
-        state: "not_detected",
-        searched: UNDETECTED[agent] ?? [],
-        reason: `no ${agent} configuration found`,
-      },
-    };
-  }
-  if (phase === "offerable") {
-    return {
-      agent,
-      status: {
-        state: "ready",
-        config_path: CONFIG_PATH[agent],
-        proposal: {
-          managed_fields: MANAGED_FIELDS[agent] ?? [],
-          changes: (MANAGED_FIELDS[agent] ?? []).map((field, index) => ({
-            field_path: field,
-            current: index === 0 ? "https://relay.example.com" : "sk-relay-token",
-            managed: index === 0 ? "http://127.0.0.1:8787" : "zr-mock-gateway-token",
-          })),
-          fingerprint: "mock-takeover-1",
-        },
-      },
-    };
-  }
-  return { agent, status: { state: "active", config_path: CONFIG_PATH[agent], generation } };
-};
-
-const setupFingerprint = (agent: TakeoverAgent, options: ClientSetupOptions): string =>
-  `mock-setup-${agent}-${options.default_class ?? "keep"}-${options.standby ? "8788" : "8787"}`;
-
-/** The menu offers conservative usage pools and exact enabled model ids. */
-const setupPreviewFor = (agent: TakeoverAgent, options: ClientSetupOptions): ClientSetupPreview => {
-  const port = options.standby ? 8788 : 8787;
-  const url = `http://127.0.0.1:${port}`;
-  const tiers: ModelTier[] = ["fast", "standard", "reasoning", "frontier"];
-  const available = models.filter((model) => model.enabled && providers.some(
-    (provider) => provider.id === model.provider_id && provider.enabled && provider.kind !== "decision",
-  ));
-  const classes: ClientSetupPreview["classes"] = tiers.flatMap((tier) => {
-    const members = available.filter((model) => model.tier === tier);
-    const first = members[0];
-    if (!first) return [];
-    const capabilities = { ...first.capabilities };
-    for (const key of Object.keys(capabilities) as (keyof typeof capabilities)[]) {
-      capabilities[key] = members.every((model) => model.capabilities[key]);
-    }
-    const sharedLimit = (key: "context_window" | "max_output_tokens") =>
-      members.every((model) => model[key] !== null)
-        ? Math.min(...members.map((model) => model[key]!)) : null;
-    return [{
-      model: `${tier}-class`, display_name: `Zroutery · ${tier}`,
-      effort_levels: first.effort_levels.filter((level) => members.every((model) => model.effort_levels.includes(level))),
-      capabilities, context_window: sharedLimit("context_window"),
-      max_output_tokens: sharedLimit("max_output_tokens"), capability_source: "configured shared pool",
-    }];
-  });
-  for (const model of available) {
-    const id = `${model.provider_id.trim()}-${model.upstream_model.trim()}`.replace(/[^a-zA-Z0-9._-]/g, "-");
-    if ((agent === "opencode" && id.includes(".")) || classes.some((entry) => entry.model === id)) continue;
-    classes.push({
-      model: id, display_name: `${providers.find((provider) => provider.id === model.provider_id)!.name} · ${model.display_name ?? model.upstream_model}`,
-      effort_levels: model.effort_levels, capabilities: model.capabilities,
-      context_window: model.context_window, max_output_tokens: model.max_output_tokens,
-      capability_source: "configured exact provider/model",
-    });
-  }
-  if (options.default_class !== null && !classes.some((entry) => entry.model === options.default_class)) {
-    throw new Error("default model is not offered by the gateway");
-  }
-  const proposal = {
-    managed_fields: MANAGED_FIELDS[agent] ?? [],
-    changes: (MANAGED_FIELDS[agent] ?? []).map((field, index) => ({
-      field_path: field,
-      current: index === 0 ? "https://relay.example.com" : "sk-relay-token",
-      managed: index === 0 ? url : "zr-mock-gateway-token",
-    })),
-    fingerprint: setupFingerprint(agent, options),
-  };
-  if (options.default_class !== null) {
-    proposal.managed_fields = [...proposal.managed_fields, "model"];
-    proposal.changes.push({ field_path: "model", current: "previous-model",
-      managed: agent === "opencode" ? `zroutery/${options.default_class}` : options.default_class });
-  }
-  return {
-    agent,
-    classes,
-    unavailable_classes: tiers.filter((tier) => !classes.some((entry) => entry.model === `${tier}-class`)).map((tier) => `${tier}-class`),
-    catalogue_fingerprint: "mock-catalogue-1",
-    proposal,
-    config_path: CONFIG_PATH[agent],
-    gateway_url: url,
-    notes: [],
-  };
-};
-
-const handlers: Record<string, (args: any) => Json | Promise<Json>> = {
-  list_plugins: (): PluginInstallation[] => mockPlugins,
-  instantiate_plugin_provider: (args: { installationId?: string; contributionId?: string; name?: string }) => {
-    const installation = mockPlugins.find((p) => p.installation_id === args.installationId);
-    if (!installation || !installation.enabled) throw new Error("permission_denied");
-    const provider = installation.manifest.contributions.providers?.find((p) => p.id === args.contributionId);
-    if (!provider) throw new Error("permission_denied");
-    const id = `plugin-${Math.random().toString(36).slice(2, 10)}`;
-    const next = structuredClone(currentConfig);
-    next.schema_version = Math.max(next.schema_version ?? 1, 2);
-    next.plugin_instances = [...(next.plugin_instances ?? []), {
-      id, name: args.name ?? provider.name.en, installation_id: installation.installation_id,
-      contribution_id: args.contributionId ?? provider.id, package_digest: installation.package_digest,
-      enabled: true, credentials: [], accounts: [],
-    }];
-    currentConfig = next;
-    sessionStorage.setItem(CONFIG_STORE_KEY, JSON.stringify(currentConfig));
-    return snapshot();
+const configContext = {
+  getConfig: () => currentConfig,
+  setConfig: (config: AppConfig) => {
+    sessionStorage.setItem(CONFIG_STORE_KEY, JSON.stringify(config));
+    currentConfig = config;
+    accountFixtures.configPublished(config);
   },
-  store_plugin_credential: () => snapshot(),
-  clear_plugin_credential: () => snapshot(),
-  get_plugin_credential_status: () => ({ present: false, state: "missing" }),
-  get_plugin_themes: () => [],
-  inspect_plugin_package: () => null,
-  install_plugin_package: () => { throw new Error("invalid_manifest"); },
-  activate_plugin: (args: { installationId?: string; packageDigest?: string; permissions?: PermissionRequest[] }) => {
-    const plugin = mockPlugins.find((p) => p.installation_id === args.installationId);
-    if (!plugin || plugin.package_digest !== args.packageDigest) throw new Error("stale_revision");
-    if (plugin.manifest.runtime && !plugin.sandbox_available && !(plugin.manifest.contributions.providers?.length || plugin.manifest.contributions.themes?.length)) {
-      throw new Error("sandbox_unavailable");
-    }
-    plugin.enabled = true;
-    plugin.permissions = args.permissions ?? [...plugin.manifest.permissions];
-    plugin.grant_epoch = String(Number(plugin.grant_epoch) + 1);
-    return structuredClone(plugin);
-  },
-  disable_plugin: (args: { installationId?: string }) => {
-    const plugin = mockPlugins.find((p) => p.installation_id === args.installationId);
-    if (!plugin) throw new Error("permission_denied");
-    plugin.enabled = false;
-    plugin.grant_epoch = String(Number(plugin.grant_epoch) + 1);
-    return structuredClone(plugin);
-  },
-  remove_plugin: (args: { installationId?: string }) => {
-    const index = mockPlugins.findIndex((p) => p.installation_id === args.installationId);
-    if (index < 0) throw new Error("permission_denied");
-    mockPlugins.splice(index, 1);
-    return null;
-  },
-  update_plugin: () => { throw new Error("invalid_manifest"); },
-  rollback_plugin: () => { throw new Error("stale_revision"); },
-  render_plugin_ui: (args: { installationId?: string; contributionId?: string }) => {
-    const plugin = mockPlugins.find((p) => p.installation_id === args.installationId && p.enabled);
-    if (!plugin) throw new Error("permission_denied");
-    const contribution = plugin.manifest.contributions.ui?.find((u) => u.id === args.contributionId);
-    if (!contribution) throw new Error("permission_denied");
-    const revision = `mock:${plugin.package_digest}:${Date.now()}`;
-    const token = `mock-action-${Math.random().toString(36).slice(2)}`;
-    mockPluginActions.set(token, { installationId: plugin.installation_id, contributionId: contribution.id, revision, actionId: (plugin.manifest.contributions.actions?.[0] as any)?.id ?? "action" });
-    return {
-      installation_id: plugin.installation_id,
-      contribution_id: contribution.id,
-      revision,
-      node: contribution.title ? { kind: "stack", children: [{ kind: "text", text: contribution.title.en }, { kind: "notice", text: "Mock plugin UI", tone: "info" }] } : { kind: "stack", children: [{ kind: "notice", text: "Mock plugin UI", tone: "info" }] },
-      actions: {},
-    } satisfies PluginUiView;
-  },
-  invoke_plugin_ui_action: (args: { installationId?: string; action?: string; revision?: string }) => {
-    const pending = mockPluginActions.get(args.action ?? "");
-    if (!pending || pending.installationId !== args.installationId || pending.revision !== args.revision) throw new Error("stale_revision");
-    mockPluginActions.delete(args.action ?? "");
-    return null;
-  },
-  reset_plugin_options: (args: { installationId?: string }) => {
-    const plugin = mockPlugins.find((p) => p.installation_id === args.installationId);
-    if (!plugin) throw new Error("permission_denied");
-    if (!plugin.manifest.options_schema) throw new Error("invalid_result");
-    return null;
-  },
-  enter_safe_appearance: () => {
-    document.documentElement.dataset.safeAppearance = "true";
-    document.getElementById("zroutery-plugin-theme")?.remove();
-    delete document.documentElement.dataset.pluginTheme;
-    return null;
-  },
-  // Tauri events go through the event plugin rather than a command name, and
-  // `listen` is called on mount, so a missing pair here shows up as an
-  // unhandled rejection on every page.
-  "plugin:event|listen": () => nextCallback++,
-  "plugin:event|unlisten": () => null,
+};
+const accountFixtures = createAccountHandlers({ ...configContext, snapshot, now: NOW_SECS });
+const gateway = createGatewayHandlers(() => currentConfig, snapshot, NOW_SECS);
+
+const handlers: MockHandlers = composeMockHandlers(
+  accountFixtures.handlers,
+  createPluginHandlers({ ...configContext, snapshot }),
+  createUsageImportHandlers(),
+  createTakeoverHandlers(models, providers),
+  // The runtime adapter supplies callback-bound event/deep-link fixtures.
+  gateway.handlers,
+  createNewapiHandlers(() => currentConfig), {
 
   get_snapshot: () => snapshot(),
   get_activity: () => ({ health: modelHealth(), summary: statsSummary(), recent: recent() }),
@@ -1479,161 +1100,10 @@ const handlers: Record<string, (args: any) => Json | Promise<Json>> = {
     };
   },
   choose_standby_usage_database: () => "C:\\Users\\operator\\AppData\\Local\\Zroutery\\standby-8788\\runtime.sqlite3",
-  discover_usage_history_sources: (): UsageHistorySourceOffer[] => [
-    {
-      source: "ccswitch",
-      label: "CC Switch",
-      path: "C:\\Users\\operator\\.cc-switch\\cc-switch.db",
-      recent: true,
-    },
-    {
-      source: "claudecode",
-      label: "Claude Code",
-      path: "C:\\Users\\operator\\.claude\\projects",
-      recent: false,
-    },
-  ],
-  pick_usage_history_source: (args: { kind?: string } = {}) =>
-    args.kind === "folder"
-      ? "C:\\Users\\operator\\.claude\\projects"
-      : "C:\\Users\\operator\\.cc-switch\\cc-switch.db",
-  /*
-   * The preview is deliberately not a clean total: it carries day totals, a
-   * suspected duplicate and unpriced rows, so the confirmation screen is
-   * exercised against the states that actually need explaining. A folder is a
-   * transcripts copy, and transcripts carry no price and no failures.
-   */
-  preview_usage_history_import: (args: {
-    path?: string;
-    instance?: string | null;
-    runId: string;
-    range?: { from?: string | null; until?: string | null };
-  }): UsageImportPreview => {
-    const folder = (args.path ?? "").endsWith("projects");
-    const preview: UsageImportPreview = {
-      source: folder ? "claudecode" : "ccswitch",
-      instance: args.instance ?? (folder ? "projects" : "cc-switch"),
-      source_version: folder ? 0 : 21,
-      requests: folder ? 86 : 412,
-      aggregates: folder ? 0 : 7,
-      suspected: folder ? 0 : 3,
-      covered_totals: folder ? 0 : 12,
-      priced: folder ? 0 : 398,
-      unpriced: folder ? 86 : 14,
-      failures: folder ? 0 : 6,
-      days: [],
-      warnings: [],
-      run_id: args.runId,
-      fingerprint: `mock-${args.runId}`,
-      range: args.range ?? {},
-      cancelled: cancelledImports.has(args.runId),
-    };
-    if (!preview.cancelled) {
-      pendingImports.set(args.runId, preview);
-      savePendingImports();
-    }
-    return preview;
-  },
-  commit_usage_history_import: (args: { runId: string; fingerprint: string }): UsageImportOutcome => {
-    const saved = importReports.get(args.runId);
-    if (saved) return saved;
-    if (cancelledImports.has(args.runId)) {
-      return { inserted: 0, updated: 0, unchanged: 0, revision: 0, cancelled: true };
-    }
-    const preview = pendingImports.get(args.runId);
-    if (!preview || preview.fingerprint !== args.fingerprint) throw new Error("Import preview is stale");
-    importedHistory = { requests: preview.requests + preview.aggregates - preview.suspected };
-    const outcome = {
-      inserted: preview.requests + preview.aggregates,
-      updated: 0, unchanged: 0, revision: 419, cancelled: false,
-    };
-    pendingImports.delete(args.runId);
-    savePendingImports();
-    importReports.set(args.runId, outcome);
-    return outcome;
-  },
-  pending_usage_history_imports: () => [...pendingImports.values()],
   // Legacy fixture has no sub-inference metadata; optional usage_iterations and
   // iteration_pricing stay absent rather than inventing measured empty arrays.
   get_usage_attempts: (): UsageAttempt[] => [],
   import_newapi_pricing: () => snapshot(),
-  cancel_usage_history_import: (args: { runId: string }) => {
-    if (importReports.has(args.runId)) return false;
-    cancelledImports.add(args.runId);
-    pendingImports.delete(args.runId);
-    savePendingImports();
-    return true;
-  },
-  get_imported_usage: (): ImportedUsageView =>
-    importedHistory === null
-      ? {
-          totals: {
-            requests: 0,
-            failures: 0,
-            input_tokens: 0,
-            output_tokens: 0,
-            cache_read_tokens: 0,
-            cache_write_tokens: 0,
-            unpriced_requests: 0,
-            suspected_requests: 0,
-            aggregate_requests: 0,
-            cost: {},
-          },
-          first_day: null,
-          days: [],
-        }
-      : {
-          totals: {
-            requests: importedHistory.requests,
-            failures: 6,
-            input_tokens: 1_284_000,
-            output_tokens: 96_400,
-            cache_read_tokens: 812_000,
-            cache_write_tokens: 24_000,
-            unpriced_requests: 14,
-            suspected_requests: 3,
-            aggregate_requests: 7,
-            cost: { USD: 12.75 },
-          },
-          first_day: "2025-10-31",
-          /*
-           * Two days, oldest first, summing to the totals above. The page
-           * reads the first as the period's start: imported history extends
-           * the page's coverage further back than this device's own ledger,
-           * and the lede has to say so.
-           */
-          days: [
-            {
-              day: "2025-10-31",
-              requests: 208,
-              failures: 3,
-              cache_read_tokens: 401_000,
-              cache_write_tokens: 12_000,
-              input_tokens: 612_000,
-              output_tokens: 48_200,
-              unpriced_requests: 7,
-              cost: { USD: 6.4 },
-            },
-            {
-              day: "2025-11-01",
-              requests: 208,
-              failures: 3,
-              cache_read_tokens: 411_000,
-              cache_write_tokens: 12_000,
-              input_tokens: 672_000,
-              output_tokens: 48_200,
-              unpriced_requests: 7,
-              cost: { USD: 6.35 },
-            },
-          ],
-        },
-  clear_imported_usage: () => {
-    importedHistory = null;
-    for (const id of pendingImports.keys()) cancelledImports.add(id);
-    pendingImports.clear();
-    savePendingImports();
-    return 419;
-  },
   get_tray_snapshot: () => traySnapshot(),
   tray_set_provider_enabled: (args: { providerId?: string; enabled?: boolean }) => {
     const providerId = args.providerId ?? "";
@@ -1705,154 +1175,14 @@ const handlers: Record<string, (args: any) => Json | Promise<Json>> = {
     }
     return rows;
   },
-  query_usage_history: async (args: { query?: UsageHistoryQuery }): Promise<UsageHistoryPage> => {
-    const query = args.query ?? {};
-    const revision = 1;
-    const parseBound = (name: "from" | "until", value: string | null | undefined) => {
-      if (value == null) return null;
-      const parsed = Date.parse(value);
-      if (!Number.isFinite(parsed)) throw new Error(`invalid usage history ${name} timestamp`);
-      return parsed;
-    };
-    const from = parseBound("from", query.from);
-    const until = parseBound("until", query.until);
-    if (from !== null && until !== null && from >= until) {
-      throw new Error("history start must precede its exclusive end");
-    }
-    for (const value of [query.client_id, query.provider_id, query.model_id]) {
-      if (value != null && new TextEncoder().encode(value).byteLength > 512) {
-        throw new Error("history filter exceeds 512 bytes");
-      }
-    }
-    if (query.expected_revision != null && query.expected_revision < 0) {
-      throw new Error("history revision cannot be negative");
-    }
-    if (query.expected_revision != null && query.expected_revision !== revision) {
-      throw new Error("usage history changed; refresh from the first page");
-    }
-    const records = recent()
-      .filter((record) => {
-        const at = Date.parse(record.at);
-        return (
-          (query.client_id == null || record.client?.client_id === query.client_id) &&
-          (query.provider_id == null || record.provider_id === query.provider_id) &&
-          (query.model_id == null || record.resolved_model === query.model_id) &&
-          (!query.failures_only || !record.ok) &&
-          (from === null || at >= from) &&
-          (until === null || at < until)
-        );
-      })
-      .sort((left, right) => {
-        const byTime = right.at.localeCompare(left.at);
-        return byTime !== 0 ? byTime : right.id.localeCompare(left.id);
-      });
-    const pageSize = Math.min(200, Math.max(1, Math.trunc(query.page_size ?? 50)));
-    const lastPage = Math.max(1, Math.ceil(records.length / pageSize));
-    const requestedPage = Math.max(1, Math.trunc(query.page ?? 1));
-    const page = Math.min(requestedPage, lastPage);
-    const offset = (page - 1) * pageSize;
-    return {
-      records: records.slice(offset, offset + pageSize),
-      page,
-      page_size: pageSize,
-      total: records.length,
-      revision,
-    };
-  },
+  }, createLocalHistoryHandlers(recent, snapshot, NOW), {
   get_logs: () => [
     `${ago(4_000)}  INFO zroutery: gateway listening on 127.0.0.1:8787`,
     `${ago(9_000)}  WARN zroutery: upstream 529 from DeepSeek, retrying`,
     `${ago(12_000)}  INFO zroutery: election held, standard -> relay-main:claude-sonnet-4-5`,
   ],
 
-  get_ml_status: () => mlStatusFixture(),
-  get_ml_shadow: () => ({
-    traces_read: 2_140,
-    commit_id: "a91f3c2",
-    reason: null,
-    analysis: {
-      dataset_fingerprint: "ds-7f21",
-      records: 2_140,
-      decision_records: 1_986,
-      prediction_only_records: 154,
-      agreements: 1_604,
-      disagreements: 382,
-      disagreements_measured: 318,
-      agreement_rate: 0.834,
-      measured_alternative_rate: 0.913,
-      alternative_selections: { "dsk:deepseek-chat": 604, "relay-main:glm-4.6": 412 },
-      mean_estimated_utility_delta: 0.031,
-      mean_observed_utility_delta: 0.044,
-      mean_regret: 0.018,
-      harmful_alternatives: 27,
-      helpful_alternatives: 355,
-      gaps: {
-        alternative_unmeasured: 64,
-        agreement: 1_604,
-        no_alternative: 154,
-        no_candidates: 318,
-      },
-      produced_at: NOW_SECS,
-    },
-  }),
-  get_ml_traces: () => ({
-    records: 18_402,
-    bytes_on_disk: 41_928_012,
-    path: "C:\\Users\\operator\\.zroutery\\ml\\traces.log",
-    counters: { appended: 18_402, nothing: 312, refused: 9, io_errors: 0 },
-    error: null,
-  }),
-  clear_ml_traces: () => ({ cleared: true, removed_bytes: 41_928_012, error: null }),
-  rollback_ml_model: () => ({ outcome: "reloaded", status: mlStatusFixture() }),
-  run_ml_promotion_round: () => ({
-    round: {
-      traces_read: 2_140,
-      candidate_commit: "c77be04",
-      // Rejected, so the gate panel shows a criterion that did not hold rather
-      // than only satisfied ones.
-      decision: {
-        verdict: "rejected",
-        candidate_commit: "c77be04",
-        model_id: "ranker-2026-10-16",
-        learning_event_count: 2_140,
-        dataset_fingerprint: "ds-8820",
-        fitted_partition_fingerprint: "fp-1a77",
-        holdout_loss: 0.271,
-        gate_config_identity: "gate-v3",
-        criteria: [
-          { name: "baseline_present", held: true, measured: null, threshold: null, reason: "paired against 'ranker-2026-10-15'" },
-          { name: "paired_evidence", held: true, measured: 1986, threshold: 1000, reason: "" },
-          {
-            // The one check the round was rejected on, kept failing so the
-            // panel exercises the reason-and-warn-tone branch rather than nine
-            // green rows.
-            name: "holdout_quality",
-            held: false,
-            measured: 0.271,
-            threshold: 0.05,
-            reason: "holdout log loss 0.2710 did not beat an uninformed model by the required 0.0500",
-          },
-          { name: "routing_utility", held: true, measured: 0.019, threshold: 0.01, reason: "" },
-          { name: "selection_safety", held: true, measured: 0, threshold: 0, reason: "" },
-          { name: "success_regression", held: true, measured: 6, threshold: 20, reason: "" },
-          { name: "cost_regression", held: true, measured: 0.0004, threshold: 0.05, reason: "" },
-          { name: "latency_regression", held: true, measured: 22.1, threshold: 250, reason: "" },
-          { name: "dataset_identity", held: true, measured: null, threshold: null, reason: "both name source body ds-8820 (fitted partition fp-1a77)" },
-        ],
-        baseline: "ranker-2026-10-15",
-        paired_requests: 1_986,
-        decided_at: NOW_SECS,
-        revision: "rev-32",
-      },
-      analysis: null,
-      policy_choices: { "dsk:deepseek-chat": 1_220, "relay-main:glm-4.6": 766 },
-      installed: null,
-      reload: "unchanged",
-      reason: null,
-      error: null,
-    },
-    status: mlStatusFixture(),
-  }),
+  }, createMlHandlers(NOW_SECS, exposed), {
 
   /**
    * All four `AccountSyncOutcome` variants.
@@ -1887,190 +1217,8 @@ const handlers: Record<string, (args: any) => Json | Promise<Json>> = {
       context: 128_000,
     },
   ],
-  /*
-   * The takeover page, one state per agent — and stateful, because a mock
-   * whose adopt/release answered with a constant flipped the row straight
-   * back on the next poll, making the two mutations read as no-ops. The
-   * per-agent phase (held / offerable / undetected) and its generation live
-   * in sessionStorage, the same honest stand-in the saved config uses.
-   *
-   * Four agents, four different truths in the initial state: `active` for the
-   * one already held, `ready` with a real diff for the one that can be
-   * adopted now, `not_detected` for the two whose config does not exist. One
-   * state repeated four times would render one AgentRow four times and leave
-   * three branches unverified — the same trap the reconcile_accounts fixture
-   * exists to avoid.
-   */
-  takeover_status: () =>
-    (["claude", "codex", "opencode", "gemini"] as TakeoverAgent[]).map((agent) =>
-      takeoverViewFor(agent),
-    ),
+  }, createMigrationHandlers(), {
 
-  takeover_adopt: ({ agent }: { agent: TakeoverAgent }) => {
-    adoptMockAgent(agent);
-    return takeoverViewFor(agent);
-  },
-
-  takeover_release: ({ agent, strategy }: { agent: TakeoverAgent; strategy: string }) => {
-    const previous = mockPhase(agent);
-    releaseMockAgent(agent);
-    // The report splits the managed fields by what the strategy would do to
-    // them; the fixture keeps the same two fields the claude/codex configs
-    // carry, and an undetected agent has nothing to report.
-    const fields = MANAGED_FIELDS[agent] ?? [];
-    const kept = strategy === "overwrite_with_managed" ? [] : fields.slice(0, 1);
-    const overwritten = strategy === "keep_external" ? fields.slice(1) : fields;
-    const skipped = strategy === "skip" ? fields : [];
-    return {
-      agent,
-      report: { strategy, kept_external: kept, overwritten, skipped },
-      conflicts: [],
-      status: {
-        state: previous.phase === "undetected" ? "not_detected" : "released",
-        ...(previous.phase === "undetected"
-          ? { searched: UNDETECTED[agent] ?? [], reason: "no configuration found" }
-          : { config_path: CONFIG_PATH[agent], generation: mockPhase(agent).generation }),
-      },
-    };
-  },
-
-  /*
-   * The model-menu drawer's two calls. The preview derives its fingerprint
-   * from the agent and the options, so the apply's guard is real in mock too:
-   * an apply whose fingerprint does not match the current option set is
-   * refused, exactly as a file that moved between preview and click is.
-   */
-  client_setup_preview: ({ agent, options }: { agent: TakeoverAgent; options: ClientSetupOptions }) =>
-    setupPreviewFor(agent, options),
-
-  client_setup_apply: ({ agent, options, expectedFingerprint }: {
-    agent: TakeoverAgent;
-    options: ClientSetupOptions;
-    expectedFingerprint: string;
-  }) => {
-    if (expectedFingerprint !== setupFingerprint(agent, options)) {
-      throw new Error("the client's configuration changed since the preview; preview again");
-    }
-    adoptMockAgent(agent);
-    return takeoverViewFor(agent);
-  },
-
-  /*
-   * The cutover page: a settled record, and previews where one agent is
-   * blocked so the page's blocked rendering is on screen too.
-   */
-  migration_status: () => ({
-    state: "completed",
-    interrupted: false,
-    has_snapshot: true,
-    snapshot_files: [
-      "C:\\Users\\operator\\.zroutery\\migration\\claude.settings.json.bak",
-      "C:\\Users\\operator\\.zroutery\\migration\\codex.config.toml.bak",
-    ],
-    durable: true,
-    persist_error: null,
-    owned_processes: [],
-  }),
-  migration_previews: () => [
-    {
-      agent: "claude",
-      config_path: "C:\\Users\\operator\\.claude\\settings.json",
-      steps: [
-        {
-          kind: "stop_external",
-          description: "check whether Claude Code is still running",
-          reversible: false,
-          params: {
-            subject: "Claude Code",
-            port: null,
-            path: null,
-            url: null,
-          },
-        },
-        {
-          kind: "copy_config",
-          description: "install the staged document over settings.json",
-          reversible: true,
-          params: {
-            subject: null,
-            port: null,
-            path: "C:\\Users\\operator\\.claude\\settings.json",
-            url: null,
-          },
-        },
-        {
-          kind: "verify_endpoint",
-          description: "confirm http://127.0.0.1:8787 answers as Zroutery",
-          reversible: false,
-          params: {
-            subject: null,
-            port: null,
-            path: null,
-            url: "http://127.0.0.1:8787",
-          },
-        },
-      ],
-      fingerprint: "mock-migration-claude-1",
-      blocked_reason: null,
-    },
-    {
-      agent: "gemini",
-      config_path: null,
-      steps: [],
-      fingerprint: "mock-migration-gemini-1",
-      blocked_reason: "no Gemini CLI configuration to cut over",
-    },
-  ],
-  migration_apply: () => ({
-    state: "completed",
-    steps_completed: 3,
-    steps_total: 3,
-    errors: [],
-    warnings: [],
-    duration_ms: 412,
-    rolled_back: false,
-    restored_files: [],
-    failed_restores: [],
-  }),
-  migration_rollback: () => ({
-    state: "rolled_back",
-    steps_completed: 3,
-    steps_total: 3,
-    errors: [],
-    warnings: [],
-    duration_ms: 261,
-    rolled_back: true,
-    restored_files: [
-      "C:\\Users\\operator\\.claude\\settings.json",
-      "C:\\Users\\operator\\.codex\\config.toml",
-    ],
-    failed_restores: [],
-  }),
-
-  // The durable-history commands. export returns a portable JSON archive
-  // string (the real backend hands back exactly that, for the textarea);
-  // import answers with the whole snapshot like every other mutating
-  // command; clearing a client is the same story.
-  export_usage_history: () =>
-    JSON.stringify(
-      { version: 1, exported_at: ago(0), records: recent() },
-      null,
-      2,
-    ),
-  // Stands in for a completed native save-dialog choice and durable write. The
-  // command accepts no target pathname from the webview, and the file name is
-  // what the real dialog pre-fills: zroutery-usage-<local %Y%m%d-%H%M%S>.json.
-  export_usage_history_file: () => {
-    const stamp = new Date(NOW);
-    const two = (n: number) => String(n).padStart(2, "0");
-    const name =
-      `${stamp.getFullYear()}${two(stamp.getMonth() + 1)}${two(stamp.getDate())}` +
-      `-${two(stamp.getHours())}${two(stamp.getMinutes())}${two(stamp.getSeconds())}`;
-    return `C:\\Users\\operator\\Downloads\\zroutery-usage-${name}.json`;
-  },
-  import_usage_history: () => snapshot(),
-  clear_client_usage: () => snapshot(),
-  reveal_token: () => "zr-0123456789abcdef7c41",
   copy_text: () => null,
   copy_token: () => null,
   tray_panel_ready: () => null,
@@ -2080,8 +1228,8 @@ const handlers: Record<string, (args: any) => Json | Promise<Json>> = {
   quit_app: () => null,
   start_checkin: () => checkin("running", true),
   resume_checkin: () => checkin("running", true),
-  cancel_checkin: () => checkin("idle", false),
-  get_checkin_status: () => checkin("succeeded", false),
+  cancel_checkin: (args: { providerId: string; accountId: string }) => accountFixtures.checkinStatus(args) ?? checkin("idle", false),
+  get_checkin_status: (args: { providerId: string; accountId: string }) => accountFixtures.checkinStatus(args) ?? accountFixtures.checkins([checkin("succeeded", false)]).find((view) => view.provider_id === args.providerId && view.account_id === args.accountId),
   start_proxy: () => {
     running = true;
     return snapshot();
@@ -2104,13 +1252,15 @@ const handlers: Record<string, (args: any) => Json | Promise<Json>> = {
     ) {
       throw new Error("configuration changed; refresh before saving");
     }
+    let next = currentConfig;
     if (args.config) {
-      currentConfig = structuredClone(args.config);
+      next = structuredClone(args.config);
       // Defensive parity with Rust serde: this bridge-only field is not part of
       // the backend config schema even when a caller bypasses api.saveConfig.
-      delete currentConfig.__config_revision;
+      delete next.__config_revision;
+      next = accountFixtures.prepareConfig(next);
     }
-    sessionStorage.setItem(CONFIG_STORE_KEY, JSON.stringify(currentConfig));
+    configContext.setConfig(next);
     return snapshot();
   },
   set_provider_enabled: (args: { providerId?: string; enabled?: boolean }) => {
@@ -2134,118 +1284,9 @@ const handlers: Record<string, (args: any) => Json | Promise<Json>> = {
   refresh_balances: () => snapshot(),
   run_election: () => snapshot(),
   reset_model_health: () => snapshot(),
+  trip_model_health: () => Promise.reject(new Error("mock-bridge: trip_model_health is not supported")),
   ccswitch_import: () => snapshot(),
-  start_token_capture: (args: { providerId?: string; accountId?: string }) => {
-    const key = `${args.providerId ?? ""}\u0000${args.accountId ?? ""}`;
-    const existing = mockCaptures.get(key);
-    if (existing && ["opening", "waiting", "captured"].includes(existing.phase)) {
-      return captureView(args.providerId, args.accountId);
-    }
-    mockCaptures.set(key, { polls: 0, phase: "opening", message: null });
-    return captureView(args.providerId, args.accountId);
-  },
-  get_token_capture_status: (args: { providerId?: string; accountId?: string }) => {
-    const key = `${args.providerId ?? ""}\u0000${args.accountId ?? ""}`;
-    const capture = mockCaptures.get(key);
-    if (capture) {
-      capture.polls += 1;
-      if (capture.phase === "opening") capture.phase = "waiting";
-      else if (capture.phase === "waiting") capture.phase = "captured";
-      else if (capture.phase === "captured") capture.phase = "stored";
-    }
-    return captureView(args.providerId, args.accountId);
-  },
-  cancel_token_capture: (args: { providerId?: string; accountId?: string }) => {
-    const key = `${args.providerId ?? ""}\u0000${args.accountId ?? ""}`;
-    const capture = mockCaptures.get(key);
-    if (capture && capture.phase !== "stored") {
-      capture.phase = "cancelled";
-      capture.message = null;
-    }
-    return captureView(args.providerId, args.accountId);
-  },
-  complete_token_capture: (args: { providerId?: string; accountId?: string; confirmIdentityChange?: boolean }) => {
-    const key = `${args.providerId ?? ""}\u0000${args.accountId ?? ""}`;
-    const capture = mockCaptures.get(key);
-    if (!capture || capture.phase !== "stored") throw new Error("capture_not_stored");
-    const next = structuredClone(currentConfig);
-    next.schema_version = Math.max(next.schema_version ?? 1, 2);
-    const provider = (next.providers ?? []).find((p: { id?: string }) => p.id === args.providerId);
-    const account = provider?.accounts?.find((a: { account_id?: string }) => a.account_id === args.accountId);
-    if (!account) throw new Error("unknown_account");
-    account.key_ref = `zroutery/capture/${args.accountId}`;
-    currentConfig = next;
-    sessionStorage.setItem(CONFIG_STORE_KEY, JSON.stringify(currentConfig));
-    mockCaptures.delete(key);
-    return captureView(args.providerId, args.accountId, "idle");
-  },
-};
+  }, createTokenCaptureHandlers(configContext),
+);
 
-const mockPlugins: PluginInstallation[] = [];
-const mockPluginActions = new Map<string, { installationId: string; contributionId: string; revision: string; actionId: string }>();
-
-const mockCaptures = new Map<string, { polls: number; phase: string; message: string | null }>();
-
-/*
- * One canned capture flow per provider/account pair: each status poll moves it
- * one step (opening → waiting → captured → stored), so a preview can walk the
- * Accounts page through every phase it renders without a real browser. The
- * secret itself never exists anywhere — mirroring the production contract, the
- * only durable effect is complete_token_capture pointing the account's key_ref
- * at the credential the "capture" stored.
- */
-function captureView(
-  providerId: string | undefined,
-  accountId: string | undefined,
-  phase?: string,
-): TokenCaptureView {
-  const key = `${providerId ?? ""}\u0000${accountId ?? ""}`;
-  const capture = mockCaptures.get(key);
-  const current = phase ?? capture?.phase ?? "idle";
-  return {
-    provider_id: providerId ?? "",
-    account_id: accountId ?? "",
-    phase: current,
-    message: capture?.message ?? null,
-    username: current === "captured" || current === "stored" ? "mock-user" : null,
-    browser_held: current === "opening" || current === "waiting" || current === "needs_verification",
-  };
-}
-
-const callbacks = new Map<number, (payload: any) => void>();
-let nextCallback = 1;
-
-(window as any).__TAURI_INTERNALS__ = {
-  invoke(cmd: string, args?: any): Promise<Json> {
-    const handler = handlers[cmd];
-    if (!handler) {
-      // Loud rather than silent: a command the bridge does not model is a gap
-      // in the fixtures, and returning null would let it read as "this build
-      // does not have that feature", which is a different claim entirely.
-      console.warn("[mock-bridge] no fixture for", cmd, args);
-      return Promise.reject(new Error(`mock-bridge: no fixture for ${cmd}`));
-    }
-    return Promise.resolve(handler(args ?? {}));
-  },
-  transformCallback(cb: (payload: any) => void): number {
-    const id = nextCallback++;
-    callbacks.set(id, cb);
-    return id;
-  },
-  unregisterCallback(id: number): void {
-    callbacks.delete(id);
-  },
-  convertFileSrc(path: string): string {
-    return path;
-  },
-};
-
-(window as any).__TAURI_EVENT_PLUGIN_INTERNALS__ = {
-  unregisterListener() {
-    // StrictMode mounts effects twice, so this runs while a component is being
-    // torn down. The real plugin keeps a set per event name; nothing here
-    // reads it, and throwing here would fail the unmount rather than the mount.
-  },
-};
-
-console.info("[mock-bridge] installed; commands:", Object.keys(handlers).length);
+installMockRuntime(handlers, allocateCallbackId);

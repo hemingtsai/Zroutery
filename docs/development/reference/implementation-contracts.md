@@ -21,21 +21,76 @@ not restate them.
 - Configuration is declaration; runtime observations, credentials and historical
   accounting have separate owners (`crates/zroutery-core/src/config/app.rs::AppConfig`,
   `crates/zroutery-core/src/observation.rs::ObservationStore`,
-  `src-tauri/src/secrets.rs::KeychainSecrets`). A plugin slot secret whose
-  encoded form exceeds the platform's per-credential blob cap rides the chunked
-  layout the scoped path reassembles
-  (`src-tauri/src/secrets.rs::set_keyring_plugin`).
+  `src-tauri/src/secrets.rs::KeychainSecrets`). The scoped plugin path stores
+  slot secrets in keyring chunks small enough to fit the platform's
+  per-credential size limit and reassembles them when read
+  (`src-tauri/src/secrets.rs::set_keyring_plugin`,
+  `src-tauri/src/secrets.rs::get_keyring_plugin`).
 
 ## IPC
 
 - Define the `api.ts` contract, implement Rust, then synchronize
   `ui/mock-bridge.ts`; its fixtures model the browser token-capture flow as a
-  canned phase timeline (`ui/mock-bridge.ts::captureView`).
+   canned phase timeline (`ui/mock/handlers/token-capture.ts::captureView`).
+- The browser mock composes its command fixtures in `ui/mock-bridge.ts`; ML,
+  plugin, imported-usage, takeover, migration, token-capture and local-history handlers live in `ui/mock/handlers/`. The imported-
+  usage group owns source discovery and selection, preview/commit/cancel state,
+  pending runs and imported totals, while the bridge entry retains unrelated
+  command fixtures. It installs Tauri-compatible globals through a separate
+  adapter
+  (`ui/mock-bridge.ts::handlers`, `ui/mock/handlers/ml.ts::createMlHandlers`,
+  `ui/mock/handlers/plugins.ts::createPluginHandlers`,
+  `ui/mock/handlers/usage-imports.ts::createUsageImportHandlers`,
+  `ui/mock/handlers/takeover.ts::createTakeoverHandlers`,
+  `ui/mock/handlers/migration.ts::createMigrationHandlers`,
+  `ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`,
+  `ui/mock/handlers/local-history.ts::createLocalHistoryHandlers`,
+  `ui/mock-runtime.ts::installMockRuntime`).
+- The takeover group keeps its per-agent status, adoption/release transitions,
+  client-menu preview and fingerprint-checked apply together; its real-entry
+  integration test records full responses and both resolved and rejected calls
+  (`ui/mock/handlers/takeover.ts::createTakeoverHandlers`,
+  `ui/src/mockTakeover.integration.test.ts#L125-L132`).
+- The migration group returns fresh canned status, previews, apply and rollback
+  responses; apply ignores its inputs, rollback always succeeds, and the status
+  stays completed. Its real-entry baseline test checks full responses and fresh
+  references without claiming Rust refusal or state-transition coverage
+  (`ui/mock/handlers/migration.ts::createMigrationHandlers`,
+  `ui/src/mockMigration.integration.test.ts::FIXTURE_COMMANDS`,
+  `ui/src/mockMigration.baseline.json::trace`,
+  `ui/src/mockMigration.baseline.json::freshValues`).
+- The token-capture group owns the per-account canned timeline and completion
+  cleanup, reading and persisting configuration through the bridge's callbacks.
+  Its pinned legacy test compares complete responses, refusals, cancellation,
+  restarts, account isolation, configuration publication and fresh references
+  against the baseline; it does not cover the current entry, browser or credential store
+  (`ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`,
+  `ui/src/mockTokenCapture.integration.test.ts::FIXTURE_COMMANDS`,
+  `ui/src/mockTokenCapture.baseline.json::trace`,
+  `ui/src/mockTokenCapture.baseline.json::configs`).
+- Import preview ranges project only valid `from` and `until` fields. Existing
+  primary and legacy pending previews are sanitized before reads or later writes;
+  legacy previews still cannot publish facts that were never stored
+  (`ui/mock/handlers/usage-imports.ts::projectImportRange`,
+  `ui/mock/handlers/usage-imports.ts::migrated`,
+  `ui/src/mockP1Boundaries.integration.test.ts#L35-L78`).
+- Synthetic check-in observations belong to an account generation, identity
+  revision and probe kind. The shared configuration writer invalidates removed
+  or changed scopes only after storage succeeds; switching probes leaves the
+  backend-owned binding unchanged and does not reuse the previous check-in as a
+  new success (`ui/mock/handlers/accounts.ts::checkinScope`,
+  `ui/mock/handlers/accounts.ts::configPublished`,
+  `ui/mock-bridge.ts::configContext`,
+  `ui/src/mockP1Boundaries.integration.test.ts#L80-L135`).
 - Register commands in both the handler and the app manifest
   (`src-tauri/src/lib.rs::generate_handler`,
   `src-tauri/build.rs::APP_COMMANDS`).
 - Grant only the required capabilities
   (`src-tauri/capabilities/default.json::permissions`).
+
+The dev browser mock registers `trip_model_health` as an explicitly unsupported
+operation: its fixed refusal performs no health mutation and logs no arguments
+(`ui/mock-bridge.ts::handlers`, `ui/src/mockDev109.integration.test.ts#L1-L33`).
 
 ## Request lifecycle
 
@@ -94,7 +149,7 @@ not restate them.
 - A model-health action is a router runtime action, not a configuration write:
   `trip_model_health` and `reset_model_health` return a fresh snapshot through
   the `run(..., "observe")` path instead of the config-save queue
-  (`ui/src/pages/Models.tsx`, `ui/src/api.ts::tripHealth`,
+  (`ui/src/pages/Models.tsx`, `ui/src/api/commands.ts::tripHealth`,
   `src-tauri/src/commands/routing.rs::trip_model_health`).
 - UI changes follow the design system
   (`docs/development/reference/ui-design-system.md`); keep English, Simplified
@@ -123,6 +178,8 @@ not restate them.
 - `crates/zroutery-core/Cargo.toml::default`
 - `src-tauri/Cargo.toml::default`
 - `ui/src/api.ts`
+- `ui/mock-bridge.ts::handlers`
+- `ui/mock-runtime.ts::installMockRuntime`
 - `src-tauri/src/lib.rs::generate_handler`
 - `src-tauri/build.rs::APP_COMMANDS`
 - `src-tauri/capabilities/default.json::permissions`

@@ -12,6 +12,28 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   compiled per theme and override tokens — for example `--control-h` comes from
   the pack's `metrics.control_height` (24-40px)
   (`ui/src/themes/compiler.ts::compileTheme`, `ui/vite.config.ts`).
+- The shell skeleton is measured once, as tokens in the base `:root`, outside
+  the pack surface: `--sidebar-w` is the `.shell` grid's 200px first column and
+  `--sidebar-w-narrow` its 160px track below the 900px window width,
+  `--mainbar-h` is the 38px top bar, `--content-pad` the content inset,
+  `--page-max` the 1080px page measure and `--page-gap` the 32px page rhythm
+  (`ui/src/industrial.css::--sidebar-w`,
+  `ui/src/industrial.css::--sidebar-w-narrow`, `ui/src/industrial.css::--mainbar-h`,
+  `ui/src/industrial.css::--content-pad`, `ui/src/industrial.css::--page-max`,
+  `ui/src/industrial.css::--page-gap`). `compileTheme` emits `--font-sans` and
+  `--control-h` but not these; a pack styles the sidebar element itself through
+  the `shell.sidebar` part, whose selector is `.sidebar`
+  (`ui/src/themes/compiler.ts::compileTheme`, `ui/src/themes/parts.ts::THEME_PARTS`).
+- At 600px and below the same six navigation doors wrap above the page; setting rows,
+  route details and request rows stack while tables retain local scroll containers.
+  Both interface modes use these responsive rules
+  (`ui/src/shell/nav.ts::NAV`, `ui/src/industrial.css#L3615-L3632`,
+  `ui/src/industrial.css#L671-L680`).
+- Takeover's AgentRow allows its reading area and controls to wrap, with a 240px
+  flex basis for the reading area; this is not a minimum-width guarantee. At
+  600px and below the later 60% basis applies, while the controls retain their
+  DOM order (`ui/src/industrial.css#L855-L859`,
+  `ui/src/industrial.css#L3625-L3626`, `ui/src/pages/Takeover.tsx::AgentRow`).
 - A pack can express MD3 dynamic color as a `tonal` color expression — the
   system accent's hue re-toned per role, emitted as a relative `oklch(from …)`
   color the webview resolves at paint time — and a navigation-rail item
@@ -66,10 +88,21 @@ interaction coverage saves both settings without changing the model pool
   variables every key interpolates across the three dictionaries; a missing or
   extra one renders literal braces to the user
   (`ui/src/i18n.placeholder.test.ts::variables`).
+- Contiguous locale sections expand through a typed namespace helper, retaining
+  full lookup keys, entry order, values and placeholders; the helper's unit tests
+  check ordinary property descriptors and literal key/value types
+  (`ui/src/i18n/namespace.ts::namespace`, `ui/src/i18n/namespace.test.ts`).
 - The provider falls back to English for a missing key
   (`ui/src/i18n.tsx::I18nProvider`). A key added to one dictionary must be added
   to the other two; a missing key renders English, which is a silent regression
   for a Chinese reader.
+- The budget editor displays pricing and currency requirements above the enable
+  switches, including rejection below the limit when either requirement is unmet;
+  its expanded creation form states that saving enables the budget immediately
+  with rejection as the default action (`ui/src/pages/Budgets.tsx::Budgets`,
+  `ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`,
+  `ui/src/i18n.zhTW.ts::zhTW`). The admission requirements are defined by
+  `crates/zroutery-core/src/server/pipeline/credentials.rs::validate_budget_price`.
 - Plugin-contributed UI follows the system language, not the webview's: the
   worker locale maps the OS UI language to en, zh-CN or zh-TW and stays English
   for anything else until the composition layer passes an explicit per-view
@@ -121,7 +154,9 @@ interaction coverage saves both settings without changing the model pool
 6. A runtime action is placed beside the state it governs, not in the
    configuration section: the model drawer's trip/restore controls sit with the
    health readout they change and use the shared `Button`/`Select` primitives
-   (`ui/src/pages/models/ModelDrawer.tsx`).
+   (`ui/src/pages/models/ModelDrawer.tsx::ModelDrawer`). A decision model keeps
+   the trip duration picker but shows an explanation in place of a tier picker
+   (`ui/src/pages/models/ModelDrawer.tsx::ModelDrawer`).
 
 ## Failure modes
 

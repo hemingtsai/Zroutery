@@ -97,7 +97,6 @@ export default function Cutover() {
       );
       setLoadError(null);
     } catch (e) {
-      notify("error", describeBackendError(t, errorText(e)));
       // The empty list is kept, but the failure is remembered as one. A page
       // that cannot read the record must not render as though there were
       // nothing to read: "this build knows no external agent" and "the call
@@ -177,8 +176,10 @@ export default function Cutover() {
   return (
     <>
       <Section title={t("cutover.state.section")}>
-        {status === null ? (
-          <Empty>{t("common.loading")}</Empty>
+        {loadError ? (
+          <p className="empty">{t("cutover.load_failed", { err: loadError })}</p>
+        ) : status === null ? (
+          <p className="empty" role="status">{t("common.loading")}</p>
         ) : (
           <RecordRow
             status={status}
@@ -204,7 +205,7 @@ export default function Cutover() {
 
       <Section title={t("cutover.plans.section")} hint={t("cutover.plans.hint")}>
         {loadError ? (
-          <Empty>{t("cutover.load_failed", { err: loadError })}</Empty>
+          <p className="empty" role="alert">{t("cutover.load_failed", { err: loadError })}</p>
         ) : previews === null ? (
           <Empty>{t("common.loading")}</Empty>
         ) : previews.length === 0 ? (
