@@ -140,6 +140,10 @@ only the minted durable token is stored.
   not production acceptance.
 - No automatic identity-change confirmation; it is an operator decision.
 - No token value in any view, diagnostic or report.
+- No Sub2API password login or access-token renewal; an expired dashboard token
+  requires replacement, and deployments outside the discovered route contracts
+  remain unsupported (`crates/zroutery-core/src/account/adapters/sub2api/mod.rs::Sub2ApiAdapter::request`,
+  `crates/zroutery-core/src/account/adapters/sub2api/checkin.rs::ROUTES`).
 
 ## Sources
 

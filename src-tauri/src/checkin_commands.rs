@@ -123,9 +123,14 @@ pub(crate) async fn api_checkin_once(
     if agentrouter::is_panel(&panel_root(desktop, provider_id, account_id)?) {
         return launch_attempt(desktop, provider_id, account_id).await;
     }
-    let (adapter, _rate) = desktop.panel_adapter(provider_id, account_id)?;
+    if desktop.panel_probe_kind(provider_id, account_id)?
+        == zroutery_core::config::AccountProbeKind::Sub2Api
+    {
+        return crate::checkin::sub2api::run(desktop, provider_id, account_id).await;
+    }
     let account = zroutery_core::account::AccountId(account_id.to_string());
-    let report = match adapter.checkin_observed(&account).await {
+    let (adapter, _rate) = desktop.panel_adapter(provider_id, account_id)?;
+    let mut report = match adapter.checkin_observed(&account).await {
         Ok(report) => report,
         Err(e) => {
             // The attempt ended without a report the observation could build.
@@ -141,6 +146,10 @@ pub(crate) async fn api_checkin_once(
             return Err(e.to_string());
         }
     };
+    report.provider_id = provider_id.to_string();
+    if let Some(event) = zroutery_core::account::checkin::as_resource_event(&report) {
+        desktop.account_events.record(event);
+    }
     let waiting_for_user = report.phase.is_waiting_for_user();
     let view = view_from_report(provider_id, account_id, &report);
     desktop.record_checkin_view(view.clone());
@@ -359,6 +368,15 @@ pub async fn resume_checkin(
             ))
         }
         None => return Err("no check-in is open for this account".to_string()),
+    }
+
+    // The relay driver keeps observing its owned callback during a human step.
+    // A resume press must not take that browser or start a second driver.
+    if login_settled && desktop.checkin.is_being_driven(&key).await {
+        return desktop
+            .checkin_view(&provider_id, &account_id)
+            .await
+            .ok_or_else(|| format!("no account {account_id} on provider {provider_id}"));
     }
 
     desktop
@@ -1010,6 +1028,21 @@ async fn observe(
     account_id: &zroutery_core::account::AccountId,
     started_at: i64,
 ) -> Option<CheckinPhase> {
+    if desktop
+        .panel_probe_kind(&key.provider_id, &key.account_id)
+        .ok()?
+        == zroutery_core::config::AccountProbeKind::Sub2Api
+    {
+        // The observation reserves the account, re-reads the binding under the
+        // publication lock and publishes only a still-current result.
+        return super::checkin::sub2api::observe_browser(
+            desktop,
+            &key.provider_id,
+            &key.account_id,
+            started_at,
+        )
+        .await;
+    }
     let (adapter, quota_per_unit) = desktop
         .panel_adapter(&key.provider_id, &key.account_id)
         .map_err(|e| {

@@ -41,32 +41,48 @@
     ? body.data.checked_in : user.checked_in;
   const quota = typeof body.data.quota === 'number' && Number.isFinite(body.data.quota)
     ? Math.trunc(body.data.quota) : null;
-  // The panel's own log is the strongest source for the granted amount. Only a
-  // row created after this attempt started can be this check-in's reward, and
-  // only a positive quota is a grant; older or non-check-in rows are ignored.
+  // System rows can leave quota at zero and render the grant in their text.
+  // Keep that weaker amount separate from structured quota, and return no row
+  // content or other response fields across the page boundary.
   let logQuota = null;
+  let logUsd = null;
+  let logType = null;
   let logAt = null;
   if (checkedIn) {
     const now = Math.floor(Date.now() / 1000);
-    const logs = await get('/api/log/self?p=1&page_size=100' +
+    const logs = await get('/api/log/self?type=4&p=1&page_size=100' +
       `&start_timestamp=${__STARTED_AT__}&end_timestamp=${now}`);
-    const rows = Array.isArray(logs?.data) ? logs.data
-      : Array.isArray(logs?.data?.data) ? logs.data.data : [];
+    const data = logs?.success === true ? logs.data : null;
+    const rows = Array.isArray(data) ? data
+      : Array.isArray(data?.items) ? data.items
+      : Array.isArray(data?.data) ? data.data : [];
     for (const row of rows) {
       const at = Number(row?.created_at);
-      const value = typeof row?.quota === 'number' && Number.isFinite(row.quota)
-        ? Math.trunc(row.quota) : null;
-      if (!Number.isSafeInteger(at) || at < __STARTED_AT__) continue;
-      if (value === null || value <= 0) continue;
-      const content = `${row?.content ?? ''} ${row?.type ?? ''}`;
-      if (!/签到|check[\s_-]?in|每日|daily/i.test(content)) continue;
-      if (logAt === null || at < logAt) {
+      if (!Number.isSafeInteger(at) || at < __STARTED_AT__ || at > now) continue;
+      if (row?.user_id != null && String(row.user_id) !== userId) continue;
+      // Older panel responses omit type; an explicit different type is never
+      // evidence of a system grant, even if its content mentions check-in.
+      if (row?.type != null && Number(row.type) !== 4) continue;
+      const content = typeof row?.content === 'string' ? row.content : '';
+      if (!/签到|\b(?:check|sign)[\s_-]?in\b/i.test(content)) continue;
+      const quota = Number.isSafeInteger(row?.quota) && row.quota > 0 ? row.quota : null;
+      const rendered = content.match(/[＄$]\s*([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?![\d.,eE])/);
+      const amount = rendered ? Number(rendered[1].replaceAll(',', '')) : NaN;
+      const usd = Number.isFinite(amount) && amount > 0 && amount <= Number.MAX_SAFE_INTEGER
+        ? amount : null;
+      if (quota === null && usd === null) continue;
+      // A structured amount outranks text; otherwise keep the first reward in
+      // this attempt rather than adding unrelated grants together.
+      if (logAt === null || (quota !== null && logQuota === null) ||
+          ((quota === null) === (logQuota === null) && at < logAt)) {
         logAt = at;
-        logQuota = value;
+        logQuota = quota;
+        logUsd = usd;
+        logType = row?.type == null ? null : 4;
       }
     }
   }
   return out({ state: 'signed_in', user_id: userId,
     last_login_time: user.last_login_time, checked_in: checkedIn,
-    quota, log_quota: logQuota, log_at: logAt });
+    quota, log_quota: logQuota, log_usd: logUsd, log_type: logType, log_at: logAt });
 })()

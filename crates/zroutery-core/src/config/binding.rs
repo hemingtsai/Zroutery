@@ -66,6 +66,8 @@ pub enum AccountProbeKind {
     #[default]
     None,
     NewApi,
+    #[serde(rename = "sub2api")]
+    Sub2Api,
 }
 
 /// Inference and panel roots are distinct. The exact AgentRouter redirect was

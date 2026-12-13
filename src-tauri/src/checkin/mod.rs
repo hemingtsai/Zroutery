@@ -38,9 +38,10 @@ pub mod profile;
 pub mod schedule;
 pub mod scheduler;
 pub mod state;
+pub(crate) mod sub2api;
 pub mod waf;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -104,6 +105,22 @@ impl SessionKey {
 pub struct CheckinRuntime {
     config_dir: PathBuf,
     registry: Arc<Mutex<HashMap<SessionKey, Arc<Mutex<LiveSession>>>>>,
+    api_attempts: Arc<std::sync::Mutex<HashSet<SessionKey>>>,
+}
+
+/// A synchronous drop releases an HTTP attempt even when its future is aborted.
+pub(crate) struct ApiAttemptGuard {
+    attempts: Arc<std::sync::Mutex<HashSet<SessionKey>>>,
+    key: SessionKey,
+}
+
+impl Drop for ApiAttemptGuard {
+    fn drop(&mut self) {
+        self.attempts
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .remove(&self.key);
+    }
 }
 
 impl CheckinRuntime {
@@ -116,6 +133,7 @@ impl CheckinRuntime {
         Self {
             config_dir,
             registry: Arc::new(Mutex::new(HashMap::new())),
+            api_attempts: Arc::new(std::sync::Mutex::new(HashSet::new())),
         }
     }
 
@@ -165,7 +183,14 @@ impl CheckinRuntime {
 
     /// The purpose of the browser currently held for this account, if any.
     pub async fn purpose(&self, key: &SessionKey) -> Option<SessionPurpose> {
-        let session = self.session(key).await?;
+        let Some(session) = self.session(key).await else {
+            return self
+                .api_attempts
+                .lock()
+                .unwrap_or_else(|error| error.into_inner())
+                .contains(key)
+                .then_some(SessionPurpose::Checkin);
+        };
         let purpose = session.lock().await.purpose;
         Some(purpose)
     }
@@ -212,6 +237,17 @@ impl CheckinRuntime {
         purpose: SessionPurpose,
     ) -> Result<(), StartError> {
         let mut guard = self.registry.lock().await;
+        if self
+            .api_attempts
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .contains(&key)
+        {
+            return Err(StartError::AlreadyExists {
+                state: State::Running,
+                purpose: SessionPurpose::Checkin,
+            });
+        }
         if let Some(existing) = guard.get(&key) {
             let session = existing.lock().await;
             return Err(StartError::AlreadyExists {
@@ -221,6 +257,32 @@ impl CheckinRuntime {
         }
         guard.insert(key, Arc::new(Mutex::new(LiveSession::new(purpose))));
         Ok(())
+    }
+
+    /// Exclude HTTP check-ins, browser check-ins and token capture for one account.
+    pub(crate) async fn begin_api(&self, key: SessionKey) -> Result<ApiAttemptGuard, StartError> {
+        let registry = self.registry.lock().await;
+        if let Some(session) = registry.get(&key) {
+            let session = session.lock().await;
+            return Err(StartError::AlreadyExists {
+                state: session.state,
+                purpose: session.purpose,
+            });
+        }
+        let mut attempts = self
+            .api_attempts
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        if !attempts.insert(key.clone()) {
+            return Err(StartError::AlreadyExists {
+                state: State::Running,
+                purpose: SessionPurpose::Checkin,
+            });
+        }
+        Ok(ApiAttemptGuard {
+            attempts: Arc::clone(&self.api_attempts),
+            key,
+        })
     }
 
     /// Apply an event to one account's state machine.
@@ -643,6 +705,45 @@ mod tests {
 
     fn key() -> SessionKey {
         SessionKey::new("relay", "main")
+    }
+
+    #[tokio::test]
+    async fn an_http_attempt_excludes_every_other_operation_until_its_guard_drops() {
+        let runtime = runtime();
+        let guard = runtime.begin_api(key()).await.unwrap();
+        assert!(runtime.begin_api(key()).await.is_err());
+        assert!(runtime.begin(key()).await.is_err());
+        assert!(runtime
+            .begin_for(key(), SessionPurpose::TokenCapture)
+            .await
+            .is_err());
+        assert_eq!(runtime.purpose(&key()).await, Some(SessionPurpose::Checkin));
+        assert!(!runtime.holds_browser(&key()).await);
+        drop(guard);
+        runtime
+            .begin_for(key(), SessionPurpose::TokenCapture)
+            .await
+            .unwrap();
+        assert!(runtime.begin_api(key()).await.is_err());
+        runtime.finish(&key()).await;
+        assert!(runtime.begin_api(key()).await.is_ok());
+    }
+
+    #[tokio::test]
+    async fn aborting_an_http_attempt_releases_its_reservation() {
+        let runtime = runtime();
+        let owned = runtime.clone();
+        let (started, waiting) = tokio::sync::oneshot::channel();
+        let task = tokio::spawn(async move {
+            let _guard = owned.begin_api(key()).await.unwrap();
+            started.send(()).unwrap();
+            std::future::pending::<()>().await;
+        });
+        waiting.await.unwrap();
+        assert!(runtime.begin_api(key()).await.is_err());
+        task.abort();
+        assert!(task.await.unwrap_err().is_cancelled());
+        assert!(runtime.begin_api(key()).await.is_ok());
     }
 
     #[tokio::test]

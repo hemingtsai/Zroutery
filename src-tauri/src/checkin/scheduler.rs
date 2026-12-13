@@ -287,6 +287,8 @@ pub async fn run(desktop: &Arc<Desktop>, now: i64) -> ScanOutcome {
         // real page.
         #[cfg(feature = "newapi")]
         if !login_settled && desktop.has_account_credential(&key.provider_id, &key.account_id) {
+            let sub2api = desktop.panel_probe_kind(&key.provider_id, &key.account_id)
+                == Ok(zroutery_core::config::AccountProbeKind::Sub2Api);
             match crate::checkin_commands::api_checkin_once(
                 desktop,
                 &key.provider_id,
@@ -315,15 +317,15 @@ pub async fn run(desktop: &Arc<Desktop>, now: i64) -> ScanOutcome {
                     outcome.api_started += 1;
                     continue;
                 }
-                Err(_) if browser_configured => {
+                Err(_) if browser_configured && !sub2api => {
                     // The HTTP attempt ended in a transport failure. The browser
                     // path may still be able to act, and if it can, it should:
                     // the panel being unreachable over one client is not proof
                     // it is unreachable over all.
                 }
                 Err(e) => {
-                    // Settled inside `api_checkin_once`; counted here so the
-                    // scan's summary says an attempt was made and lost.
+                    // Sub2API may have executed before a binding change made
+                    // publication stale. Never replay it through the browser.
                     outcome.refused += 1;
                     tracing::debug!(
                         provider = %key.provider_id,
@@ -957,6 +959,289 @@ mod tests {
         )
     }
 
+    #[tokio::test]
+    async fn sub2api_checkin_uses_its_panel_token_and_settles_the_schedule() {
+        use axum::routing::get;
+        use axum::{Json, Router};
+        use zroutery_core::config::AccountProbeKind;
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let root = format!("http://{}", listener.local_addr().unwrap());
+        let task = tokio::spawn(async move {
+            let app = Router::new()
+                .route("/api/v1/redeem/checkin/status", get(|| async {
+                    Json(serde_json::json!({"code": 0, "data": {"enabled": true, "checked_in_today": false}}))
+                }))
+                .route("/api/v1/redeem/checkin", axum::routing::post(|headers: axum::http::HeaderMap| async move {
+                    assert_eq!(headers.get("authorization").unwrap(), "Bearer sub2api-fixture-token");
+                    assert!(headers.get("new-api-user").is_none());
+                    Json(serde_json::json!({"code": 0, "data": {"reward_amount": 1.25}}))
+                }));
+            axum::serve(listener, app).await.unwrap();
+        });
+        let mut config = config_with(vec![account(
+            "a",
+            &MaintenanceConfig {
+                checkin_enabled: true,
+                checkin_interval_secs: Some(86_400),
+                panel_url: Some(root),
+                ..Default::default()
+            },
+        )]);
+        config.providers[0].accounts[0].probe_kind = Some(AccountProbeKind::Sub2Api);
+        config.providers[0].accounts[0].key_ref = "account:a".into();
+        let (desktop, store, _dir) = desktop_with_secrets(config);
+        store.set("provider:prov", "sk-inference-key").unwrap();
+        store.set("account:a", "sub2api-fixture-token").unwrap();
+
+        let outcome = run(&desktop, chrono::Utc::now().timestamp()).await;
+        assert_eq!(outcome.api_started, 1);
+        assert_eq!(outcome.started, 0);
+        let view = desktop.checkin_view("prov", "a").await.unwrap();
+        assert_eq!(view.phase, "succeeded");
+        assert_eq!(view.reward_amount, Some(1.25));
+        assert_eq!(view.reward_unit.as_deref(), Some("USD"));
+        assert_eq!(view.schedule.decision, "not_due");
+        assert!(desktop.checkin.keys().await.is_empty());
+        let events = desktop.account_events.recent(10);
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].provider_id, "prov");
+        assert!(!serde_json::to_string(&view)
+            .unwrap()
+            .contains("fixture-token"));
+        assert_eq!(
+            run(&desktop, chrono::Utc::now().timestamp())
+                .await
+                .api_started,
+            0
+        );
+        task.abort();
+    }
+
+    async fn sub2api_waiting_fixture() -> (
+        Arc<Desktop>,
+        Scratch,
+        tokio::task::JoinHandle<()>,
+        Arc<tokio::sync::Notify>,
+        Arc<tokio::sync::Notify>,
+        Arc<std::sync::atomic::AtomicUsize>,
+    ) {
+        use axum::{
+            routing::{get, post},
+            Json, Router,
+        };
+        use zroutery_core::config::{AccountBinding, AccountProbeKind};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let root = format!("http://{}", listener.local_addr().unwrap());
+        let entered = Arc::new(tokio::sync::Notify::new());
+        let release = Arc::new(tokio::sync::Notify::new());
+        let posts = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let started = entered.clone();
+        let resume = release.clone();
+        let count = posts.clone();
+        let app = Router::new()
+            .route("/api/v1/redeem/checkin/status", get(|| async {
+                Json(serde_json::json!({"code": 0, "data": {"enabled": true, "checked_in_today": false}}))
+            }))
+            .route("/api/v1/redeem/checkin", post(move || {
+                let entered = started.clone();
+                let release = resume.clone();
+                let count = count.clone();
+                async move {
+                    count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    entered.notify_one();
+                    release.notified().await;
+                    Json(serde_json::json!({"code": 0, "data": {"reward_amount": 1.25}}))
+                }
+            }));
+        let server = tokio::spawn(async move {
+            axum::serve(listener, app).await.unwrap();
+        });
+        let mut config = config_with(vec![account(
+            "a",
+            &MaintenanceConfig {
+                checkin_enabled: true,
+                checkin_interval_secs: Some(86_400),
+                panel_url: Some(root),
+                ..Default::default()
+            },
+        )]);
+        config.providers[0].accounts[0].probe_kind = Some(AccountProbeKind::Sub2Api);
+        config.providers[0].accounts[0].binding = Some(AccountBinding::fresh());
+        let (desktop, secrets, dir) = desktop_with_secrets(config);
+        secrets
+            .set("provider:prov", "sub2api-fixture-token")
+            .unwrap();
+        (desktop, dir, server, entered, release, posts)
+    }
+
+    #[tokio::test]
+    async fn sub2api_manual_and_scheduled_calls_cannot_overlap() {
+        let (desktop, _dir, server, entered, release, posts) = sub2api_waiting_fixture().await;
+        let owned = desktop.clone();
+        let first = tokio::spawn(async move {
+            crate::checkin_commands::api_checkin_once(&owned, "prov", "a").await
+        });
+        tokio::time::timeout(Duration::from_secs(5), entered.notified())
+            .await
+            .unwrap();
+        assert!(
+            crate::checkin_commands::api_checkin_once(&desktop, "prov", "a")
+                .await
+                .is_err()
+        );
+        let scan = run(&desktop, chrono::Utc::now().timestamp()).await;
+        assert_eq!(scan.skipped_busy, 1);
+        release.notify_one();
+        assert_eq!(first.await.unwrap().unwrap().phase, "succeeded");
+        assert_eq!(posts.load(std::sync::atomic::Ordering::SeqCst), 1);
+        assert_eq!(desktop.account_events.recent(10).len(), 1);
+        assert!(desktop
+            .checkin
+            .purpose(&SessionKey::new("prov", "a"))
+            .await
+            .is_none());
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn sub2api_result_cannot_publish_after_a_binding_or_panel_change() {
+        for change in ["binding", "panel", "credential", "disabled", "removed"] {
+            let (desktop, _dir, server, entered, release, _) = sub2api_waiting_fixture().await;
+            let owned = desktop.clone();
+            let first = tokio::spawn(async move {
+                crate::checkin_commands::api_checkin_once(&owned, "prov", "a").await
+            });
+            tokio::time::timeout(Duration::from_secs(5), entered.notified())
+                .await
+                .unwrap();
+            if change == "credential" {
+                desktop
+                    .write_provider_key("prov", Some("replacement-fixture-token"))
+                    .await
+                    .unwrap();
+            } else {
+                let _publication = desktop.migration.lock().await;
+                let mut config = (*desktop.core.config()).clone();
+                let account = &mut config.providers[0].accounts[0];
+                match change {
+                    "binding" => account.binding.as_mut().unwrap().credential_revision += 1,
+                    "panel" => {
+                        account.maintenance.panel_url = Some("https://another.example".into())
+                    }
+                    "disabled" => account.maintenance.checkin_enabled = false,
+                    "removed" => config.providers[0].accounts.clear(),
+                    _ => unreachable!(),
+                }
+                desktop.core.set_config(config);
+            }
+            release.notify_one();
+            assert!(
+                first
+                    .await
+                    .unwrap()
+                    .unwrap_err()
+                    .contains("binding changed"),
+                "{change}"
+            );
+            assert!(desktop.account_events.recent(10).is_empty(), "{change}");
+            assert_eq!(
+                desktop.checkin_schedule.last_settled_at("prov", "a"),
+                None,
+                "{change}"
+            );
+            if change != "removed" {
+                assert_eq!(
+                    desktop.checkin_view("prov", "a").await.unwrap().phase,
+                    "idle",
+                    "{change}"
+                );
+            }
+            server.abort();
+        }
+    }
+
+    #[tokio::test]
+    async fn sub2api_scheduler_never_falls_back_to_browser_after_a_stale_response() {
+        let (desktop, _dir, server, entered, release, posts) = sub2api_waiting_fixture().await;
+        let mut config = (*desktop.core.config()).clone();
+        let maintenance = &mut config.providers[0].accounts[0].maintenance;
+        maintenance.checkin_path = Some("/checkin".into());
+        maintenance.checkin_trigger_selector = Some("button.checkin".into());
+        // A fallback would fail launch and count a second refusal, so the test
+        // observes the erroneous path without opening a real browser.
+        maintenance.browser_executable = "Z:/missing/sub2api-browser.exe".into();
+        desktop.core.set_config(config);
+        let owned = desktop.clone();
+        let scan = tokio::spawn(async move { run(&owned, chrono::Utc::now().timestamp()).await });
+        tokio::time::timeout(Duration::from_secs(5), entered.notified())
+            .await
+            .unwrap();
+        {
+            let _publication = desktop.migration.lock().await;
+            let mut config = (*desktop.core.config()).clone();
+            config.providers[0].accounts[0]
+                .binding
+                .as_mut()
+                .unwrap()
+                .credential_revision += 1;
+            desktop.core.set_config(config);
+        }
+        release.notify_one();
+        let outcome = scan.await.unwrap();
+        assert_eq!(outcome.refused, 1);
+        assert_eq!(outcome.started, 0);
+        assert_eq!(posts.load(std::sync::atomic::Ordering::SeqCst), 1);
+        assert!(desktop.account_events.recent(10).is_empty());
+        assert!(desktop
+            .checkin_schedule
+            .last_settled_at("prov", "a")
+            .is_none());
+        // A fallback reaches `cdp::launch`, which creates the profile before it
+        // spawns the missing executable. Its absence is independent evidence:
+        // a failed fallback also ends with refused=1 and started=0.
+        assert!(!desktop
+            .checkin
+            .profile_dir(&SessionKey::new("prov", "a"))
+            .exists());
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn sub2api_inherited_credential_writes_share_the_publication_lock() {
+        use zroutery_core::config::SecretStore;
+        for clear in [false, true] {
+            let (desktop, _dir, server, _, _, _) = sub2api_waiting_fixture().await;
+            let publication = desktop.migration.lock().await;
+            let owned = desktop.clone();
+            let (started, ready) = tokio::sync::oneshot::channel();
+            let writer = tokio::spawn(async move {
+                started.send(()).unwrap();
+                owned
+                    .write_provider_key("prov", (!clear).then_some("replacement-fixture-token"))
+                    .await
+            });
+            ready.await.unwrap();
+            assert!(
+                tokio::time::timeout(Duration::from_millis(100), desktop.migration.lock())
+                    .await
+                    .is_err()
+            );
+            assert_eq!(
+                desktop.secrets.get("provider:prov").as_deref(),
+                Some("sub2api-fixture-token")
+            );
+            assert!(!writer.is_finished());
+            drop(publication);
+            writer.await.unwrap().unwrap();
+            assert_eq!(
+                desktop.secrets.get("provider:prov").as_deref(),
+                (!clear).then_some("replacement-fixture-token")
+            );
+            server.abort();
+        }
+    }
+
     #[test]
     fn a_fresh_account_with_a_credential_is_due_now() {
         // "Signed in, so it signs in": the first HTTP run needs no window and no
@@ -1094,5 +1379,151 @@ mod tests {
                 "{id} must not stay held after its attempt ended"
             );
         }
+    }
+
+    // ── reserved browser observation ────────────────────────────────────
+
+    /// A Sub2API panel whose status read blocks until the test releases it.
+    async fn sub2api_observation_fixture() -> (
+        Arc<Desktop>,
+        Scratch,
+        tokio::task::JoinHandle<()>,
+        Arc<tokio::sync::Notify>,
+        Arc<tokio::sync::Notify>,
+    ) {
+        use axum::{routing::get, Json, Router};
+        use zroutery_core::config::{AccountBinding, AccountProbeKind};
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let root = format!("http://{}", listener.local_addr().unwrap());
+        let entered = Arc::new(tokio::sync::Notify::new());
+        let release = Arc::new(tokio::sync::Notify::new());
+        let started = entered.clone();
+        let resume = release.clone();
+        let app = Router::new().route(
+            "/api/v1/redeem/checkin/status",
+            get(move || {
+                let entered = started.clone();
+                let release = resume.clone();
+                async move {
+                    entered.notify_one();
+                    release.notified().await;
+                    Json(serde_json::json!({
+                        "code": 0,
+                        "data": {"enabled": true, "checked_in_today": true}
+                    }))
+                }
+            }),
+        );
+        let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let mut config = config_with(vec![account(
+            "a",
+            &MaintenanceConfig {
+                checkin_enabled: true,
+                checkin_interval_secs: Some(86_400),
+                panel_url: Some(root),
+                ..Default::default()
+            },
+        )]);
+        config.providers[0].accounts[0].probe_kind = Some(AccountProbeKind::Sub2Api);
+        config.providers[0].accounts[0].binding = Some(AccountBinding::fresh());
+        let (desktop, secrets, dir) = desktop_with_secrets(config);
+        secrets
+            .set("provider:prov", "sub2api-fixture-token")
+            .unwrap();
+        (desktop, dir, server, entered, release)
+    }
+
+    #[tokio::test]
+    async fn sub2api_browser_observation_drops_its_result_after_a_rebind() {
+        let (desktop, _dir, server, entered, release) = sub2api_observation_fixture().await;
+        let owned = desktop.clone();
+        let task = tokio::spawn(async move {
+            crate::checkin::sub2api::observe_browser(
+                &owned,
+                "prov",
+                "a",
+                chrono::Utc::now().timestamp(),
+            )
+            .await
+        });
+        tokio::time::timeout(Duration::from_secs(5), entered.notified())
+            .await
+            .unwrap();
+        {
+            let _publication = desktop.migration.lock().await;
+            let mut config = (*desktop.core.config()).clone();
+            config.providers[0].accounts[0]
+                .binding
+                .as_mut()
+                .unwrap()
+                .credential_revision += 1;
+            desktop.core.set_config(config);
+        }
+        release.notify_one();
+        assert!(task.await.unwrap().is_none());
+        assert!(desktop.account_events.recent(10).is_empty());
+        assert_eq!(
+            desktop.checkin_view("prov", "a").await.unwrap().phase,
+            "idle"
+        );
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn sub2api_browser_observation_releases_its_reservation_on_cancel() {
+        let (desktop, _dir, server, entered, _release) = sub2api_observation_fixture().await;
+        let owned = desktop.clone();
+        let task = tokio::spawn(async move {
+            crate::checkin::sub2api::observe_browser(
+                &owned,
+                "prov",
+                "a",
+                chrono::Utc::now().timestamp(),
+            )
+            .await
+        });
+        tokio::time::timeout(Duration::from_secs(5), entered.notified())
+            .await
+            .unwrap();
+        let key = SessionKey::new("prov", "a");
+        assert!(desktop.checkin.begin_api(key.clone()).await.is_err());
+        task.abort();
+        assert!(task.await.unwrap_err().is_cancelled());
+        assert!(desktop.checkin.begin_api(key).await.is_ok());
+        assert!(desktop.account_events.recent(10).is_empty());
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn sub2api_browser_observation_refuses_a_second_start() {
+        let (desktop, _dir, server, entered, release) = sub2api_observation_fixture().await;
+        let owned = desktop.clone();
+        let task = tokio::spawn(async move {
+            crate::checkin::sub2api::observe_browser(
+                &owned,
+                "prov",
+                "a",
+                chrono::Utc::now().timestamp(),
+            )
+            .await
+        });
+        tokio::time::timeout(Duration::from_secs(5), entered.notified())
+            .await
+            .unwrap();
+        assert!(
+            crate::checkin_commands::api_checkin_once(&desktop, "prov", "a")
+                .await
+                .is_err()
+        );
+        release.notify_one();
+        assert!(task.await.unwrap().is_some());
+        assert_eq!(desktop.account_events.recent(10).len(), 1);
+        assert!(desktop
+            .checkin
+            .purpose(&SessionKey::new("prov", "a"))
+            .await
+            .is_none());
+        server.abort();
     }
 }

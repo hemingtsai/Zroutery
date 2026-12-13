@@ -92,6 +92,8 @@ async fn the_actual_page_probe_rejects_old_login_and_never_returns_secrets() {
             checked_in: true,
             quota_after: Some(50_000_000),
             log_quota: None,
+            log_usd: None,
+            log_type: None,
             log_at: None,
         })
     );
@@ -116,6 +118,8 @@ async fn the_actual_page_probe_rejects_old_login_and_never_returns_secrets() {
             checked_in: false,
             quota_after: Some(50_000_000),
             log_quota: None,
+            log_usd: None,
+            log_type: None,
             log_at: None,
         })
     );

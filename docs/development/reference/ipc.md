@@ -117,3 +117,5 @@ browser token-capture flow as a canned phase timeline
 - `src-tauri/src/plugins/commands.rs`
 - `src-tauri/src/plugins/credentials.rs`
 - `src-tauri/src/plugins/views.rs`
+
+The check-in command selects the account panel adapter before publishing the result (`src-tauri/src/checkin_commands.rs::api_checkin_once`).

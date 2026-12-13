@@ -143,6 +143,45 @@ async fn two_distinct_users_bind_without_overwriting_a_shared_legacy_reference()
 }
 
 #[tokio::test]
+async fn sub2api_binding_verifies_profile_without_a_newapi_header() {
+    let (desktop, directory, old_task, _) = fixture().await;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let root = format!("http://{}", listener.local_addr().unwrap());
+    let task = tokio::spawn(async move {
+        let app = axum::Router::new().route("/api/v1/user/profile", get(|headers: axum::http::HeaderMap| async move {
+            assert_eq!(headers.get("authorization").unwrap(), "Bearer sub2api-fixture-token");
+            assert!(headers.get("new-api-user").is_none());
+            axum::Json(json!({"code": 0, "data": {"id": 42, "username": "fixture", "status": "active", "balance": 12.5}}))
+        }));
+        axum::serve(listener, app).await.unwrap();
+    });
+    let mut config = (*desktop.core.config()).clone();
+    config.providers[0].accounts[0].probe_kind = Some(AccountProbeKind::Sub2Api);
+    config.providers[0].accounts[0].maintenance.panel_url = Some(root.clone());
+    desktop.core.set_config(config);
+
+    let preview = desktop
+        .stage_account_binding("p", "a", "sub2api-fixture-token", None, None, None)
+        .await
+        .unwrap();
+    assert_eq!(preview.verification, BindingVerification::Verified);
+    assert_eq!(preview.identity.as_ref().unwrap().user_id, "42");
+    assert_eq!(preview.identity.as_ref().unwrap().panel_root, root);
+    desktop
+        .publish_account_binding(&preview.publication_id, false)
+        .await
+        .unwrap();
+    assert!(desktop.core.config().providers[0].accounts[0]
+        .maintenance
+        .new_api_user
+        .is_none());
+    task.abort();
+    old_task.abort();
+    drop(desktop);
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+#[tokio::test]
 async fn identity_switch_requires_confirmation_and_stale_preview_is_refused() {
     let (desktop, directory, task, _) = fixture().await;
     let a = desktop

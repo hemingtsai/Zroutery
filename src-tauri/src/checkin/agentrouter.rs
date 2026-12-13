@@ -6,8 +6,8 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 use zroutery_core::account::{
-    AccountId, CheckinConfirmation, CheckinPhase, CheckinReport, CheckinReward, ResourceAmount,
-    RewardSource,
+    AccountId, CheckinConfirmation, CheckinPhase, CheckinReport, CheckinReward,
+    ObservedResourceEvent, ResourceAmount, ResourceEventSource, RewardSource,
 };
 
 pub const ORIGIN: &str = "https://agentrouter.org";
@@ -88,13 +88,16 @@ impl Attempt {
 /// What the panel's own surfaces established about the completed login.
 ///
 /// Only amounts are carried; the access token, cookie and password stay in the
-/// page. `log_quota` is a structured field of the panel's log row, and
-/// `quota_after` is the structured `quota` of `/api/user/self`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// page. `log_quota` is a structured field of the panel's log row, while
+/// `log_usd` is a weaker dollar amount read from its text. No log text leaves
+/// the page. `quota_after` is the structured `quota` of `/api/user/self`.
+#[derive(Debug, Clone, PartialEq)]
 pub struct Settlement {
     pub checked_in: bool,
     pub quota_after: Option<i64>,
     pub log_quota: Option<i64>,
+    pub log_usd: Option<f64>,
+    pub log_type: Option<i64>,
     pub log_at: Option<i64>,
 }
 
@@ -104,12 +107,14 @@ impl Settlement {
             checked_in,
             quota_after: None,
             log_quota: None,
+            log_usd: None,
+            log_type: None,
             log_at: None,
         }
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Probe {
     Pending,
     Prepared { quota: Option<i64> },
@@ -164,6 +169,13 @@ pub fn parse(value: &Value, attempt: &Attempt) -> Probe {
                 checked_in,
                 quota_after: value.get("quota").and_then(Value::as_i64),
                 log_quota: value.get("log_quota").and_then(Value::as_i64),
+                log_usd: value
+                    .get("log_usd")
+                    .and_then(Value::as_f64)
+                    .filter(|amount| {
+                        amount.is_finite() && *amount > 0.0 && *amount <= 9_007_199_254_740_991.0
+                    }),
+                log_type: value.get("log_type").and_then(Value::as_i64),
                 log_at: value.get("log_at").and_then(Value::as_i64),
             })
         }
@@ -199,6 +211,28 @@ pub fn observe_expression(attempt: &Attempt) -> String {
 fn page(info: &Value) -> Option<(&str, &str)> {
     (info.get("type")?.as_str()? == "page")
         .then_some((info.get("targetId")?.as_str()?, info.get("url")?.as_str()?))
+}
+
+/// AgentRouter can complete OAuth in a newly opened `/console/token` page,
+/// separate from the GitHub authorization popup. Only consider a target that
+/// did not exist before this attempt; the page probe still verifies identity and
+/// a fresh login before it can settle the check-in.
+fn callback_target(infos: &[Value], attempt: &Attempt) -> Option<String> {
+    let mut candidates = infos.iter().filter_map(page).filter(|(id, location)| {
+        if attempt
+            .previous_targets
+            .iter()
+            .any(|previous| previous == id)
+        {
+            return false;
+        }
+        url::Url::parse(location).is_ok_and(|url| {
+            url.origin().ascii_serialization() == ORIGIN
+                && url.path().trim_end_matches('/') == "/console/token"
+        })
+    });
+    let target = candidates.next()?.0.to_string();
+    candidates.next().is_none().then_some(target)
 }
 
 /// Only a new child target of the page that initiated this OAuth may be adopted.
@@ -243,6 +277,39 @@ fn on_panel(infos: &[Value], target: &str) -> bool {
     })
 }
 
+/// A human step is visible in the state machine while this driver keeps watching
+/// the owned page. Finishing a challenge does not require taking the browser away
+/// from its driver or starting another authorization request.
+async fn user_progress(
+    runtime: &CheckinRuntime,
+    desktop: &Desktop,
+    key: &SessionKey,
+    waiting: bool,
+) {
+    let events: &[Event] = match (runtime.phase(key).await, waiting) {
+        (Some(super::state::State::Running), true) => &[Event::WafBlocked, Event::AwaitingUser],
+        (Some(super::state::State::WaitingForUser), false) => {
+            &[Event::UserResumed, Event::OperationRunning]
+        }
+        _ => return,
+    };
+    for &event in events {
+        if runtime.advance(key, event).await.is_err() {
+            return;
+        }
+    }
+    let mut view = CheckinView::idle(&key.provider_id, &key.account_id);
+    view.phase = if waiting {
+        "waiting_for_user"
+    } else {
+        "running"
+    }
+    .into();
+    view.browser_held = true;
+    view.awaiting_user = waiting;
+    desktop.record_checkin_view(view);
+}
+
 /// Drive exactly one login. A pause retains preparation, popup ownership and
 /// the original start time, so resume cannot sign out or launch OAuth again.
 pub(crate) async fn drive(
@@ -272,25 +339,17 @@ async fn drive_with_limits(
         .get_or_insert_with(|| binding.target_id.clone());
     let started = Instant::now();
     let deadline = started + limits.timeout;
-    // The person's half of the flow gets its own, longer window: GitHub's
-    // password, 2FA and consent cannot be completed inside the automatic
-    // deadline, and treating that as a stall is what left a browser parked
-    // forever.
-    let human_deadline = started + limits.human;
+    // Start the human window when a human step actually appears, not when the
+    // browser launches. Time spent on a slow panel load should not eat the
+    // operator's sign-in or challenge window.
+    let mut human_deadline = attempt.oauth_started.then_some(started + limits.human);
     let mut completed = None;
     let mut problem = None;
     let mut cancelled = false;
-    let mut pause = false;
     let mut transient_errors = 0;
     let mut unconfirmed = false;
 
-    while Instant::now()
-        < if attempt.oauth_started {
-            human_deadline
-        } else {
-            deadline
-        }
-    {
+    while Instant::now() < human_deadline.unwrap_or(deadline) {
         if runtime.is_cancel_requested(&key).await
             || runtime.purpose(&key).await != Some(super::SessionPurpose::Checkin)
         {
@@ -318,10 +377,13 @@ async fn drive_with_limits(
                 Ok(evidence)
                     if super::waf::classify(&evidence) == super::waf::Verdict::Challenge =>
                 {
-                    pause = true;
-                    break;
+                    human_deadline.get_or_insert_with(|| Instant::now() + limits.human);
+                    user_progress(&runtime, &desktop, &key, true).await;
+                    tokio::time::sleep(limits.poll).await;
+                    continue;
                 }
                 Ok(evidence) if super::waf::classify(&evidence) == super::waf::Verdict::Clear => {
+                    user_progress(&runtime, &desktop, &key, false).await;
                     browser
                         .evaluate(&binding, &prepare_expression(&attempt))
                         .await
@@ -361,6 +423,7 @@ async fn drive_with_limits(
             // Record before the side effect: a protocol timeout may lose the
             // reply after the page already opened OAuth. Resume must only watch.
             attempt.oauth_started = true;
+            human_deadline.get_or_insert_with(|| Instant::now() + limits.human);
             browser
                 .evaluate_user_action(&binding, &oauth_expression(&attempt))
                 .await
@@ -372,21 +435,18 @@ async fn drive_with_limits(
                     break;
                 }
             };
-            if attempt
-                .popup_target
-                .as_deref()
-                .is_some_and(|owned| !infos.iter().filter_map(page).any(|(id, _)| id == owned))
-            {
-                // The last owned callback is gone. Do not replace that evidence
-                // with the opener's shared storage or silently start OAuth again.
-                problem = Some("the OAuth callback page closed before its check-in result was confirmed; verify the account on the panel before retrying".into());
-                break;
-            }
+            // Snapshot the opener before any rebinding below: `binding` is
+            // reassigned in this branch, so borrowing its target id would not
+            // compile and would silently change meaning after the first bind.
             let opener = attempt
                 .login_target
-                .as_deref()
-                .unwrap_or(&binding.target_id);
-            if let Some(target) = popup_target(&infos, opener, &attempt) {
+                .clone()
+                .unwrap_or_else(|| binding.target_id.clone());
+            // Prefer the panel's known OAuth completion route. It can be a
+            // separate page without the original popup's opener relationship.
+            let target = callback_target(&infos, &attempt)
+                .or_else(|| popup_target(&infos, &opener, &attempt));
+            if let Some(target) = target {
                 attempt.popup_target = Some(target.clone());
                 if on_panel(&infos, &target) && binding.target_id != target {
                     match browser.bind_page(target).await {
@@ -398,17 +458,52 @@ async fn drive_with_limits(
                     }
                 }
             }
-            // Shared localStorage is not callback ownership. An unrelated or
-            // stale callback tab must not finish this attempt from the opener.
-            if attempt.popup_target.as_deref() != Some(binding.target_id.as_str())
-                || !on_panel(&infos, &binding.target_id)
-            {
+            let popup = attempt
+                .popup_target
+                .as_deref()
+                .and_then(|owned| infos.iter().filter_map(page).find(|(id, _)| *id == owned));
+            if let Some((target, _)) = popup.filter(|(_, location)| {
+                url::Url::parse(location)
+                    .is_ok_and(|url| url.origin().ascii_serialization() == ORIGIN)
+            }) {
+                if binding.target_id != target {
+                    match browser.bind_page(target.to_string()).await {
+                        Ok(page) => binding = page,
+                        Err(_) => {
+                            tokio::time::sleep(limits.poll).await;
+                            continue;
+                        }
+                    }
+                }
+                user_progress(&runtime, &desktop, &key, false).await;
+                browser
+                    .evaluate(&binding, &observe_expression(&attempt))
+                    .await
+            } else if popup.is_none() && on_panel(&infos, &opener) {
+                // The callback may commit the session and close its popup between
+                // target snapshots. Probe the original panel page, but keep the
+                // UI waiting until the probe confirms this attempt's fresh login
+                // and identity-checked server result.
+                if binding.target_id != opener {
+                    match browser.bind_page(opener.clone()).await {
+                        Ok(page) => binding = page,
+                        Err(_) => {
+                            tokio::time::sleep(limits.poll).await;
+                            continue;
+                        }
+                    }
+                }
+                user_progress(&runtime, &desktop, &key, true).await;
+                browser
+                    .evaluate(&binding, &observe_expression(&attempt))
+                    .await
+            } else {
+                // An open GitHub popup still needs the person. Do not treat the
+                // opener's old shared storage as proof of a completed callback.
+                user_progress(&runtime, &desktop, &key, true).await;
                 tokio::time::sleep(limits.poll).await;
                 continue;
             }
-            browser
-                .evaluate(&binding, &observe_expression(&attempt))
-                .await
         };
         let probe = match result {
             Ok(value) => {
@@ -440,19 +535,25 @@ async fn drive_with_limits(
                     break;
                 }
             }
-            Probe::Started => attempt.oauth_started = true,
+            Probe::Started => {
+                attempt.oauth_started = true;
+                human_deadline.get_or_insert_with(|| Instant::now() + limits.human);
+            }
             Probe::SignedIn(settlement) => {
                 completed = Some(settlement);
                 break;
             }
             Probe::NeedsUser => {
-                // The OAuth request may have succeeded even if popup creation
-                // was blocked. Never blindly fetch another state on resume.
+                // A missing window handle does not establish that the popup
+                // failed: the browser may create or reveal its target after
+                // this evaluation returns. Keep watching this same attempt so
+                // a late callback can settle without a manual resume. Never
+                // fetch another OAuth state or replay the authorization action.
                 if attempt.prepared {
                     attempt.oauth_started = true;
                 }
-                pause = true;
-                break;
+                human_deadline.get_or_insert_with(|| Instant::now() + limits.human);
+                user_progress(&runtime, &desktop, &key, true).await;
             }
             Probe::Failed(message) => {
                 problem = Some(message.to_string());
@@ -467,11 +568,10 @@ async fn drive_with_limits(
     if completed.is_none() && problem.is_none() && !cancelled {
         if unconfirmed {
             problem = Some("the panel did not report a fresh, matching login time and check-in flag; the result remains unconfirmed, so verify it before retrying".into());
-        } else if attempt.oauth_started && attempt.popup_target.is_some() {
-            // The person is still on GitHub. Keep this same browser for a
-            // resume, but the scheduler bounds how long any login pause may
-            // hold a profile (see `scheduler::expire_login_pauses`).
-            pause = true;
+        } else if human_deadline.is_some() {
+            problem = Some(
+                "the sign-in or verification did not finish before the check-in's human-time limit; the check-in browser was closed".into(),
+            );
         } else if attempt.oauth_started {
             problem = Some(
                 "the GitHub sign-in window was blocked or closed before the callback arrived; the check-in browser was closed".into(),
@@ -482,28 +582,9 @@ async fn drive_with_limits(
             );
         }
     }
-    if pause && !cancelled {
-        let _ = runtime.advance(&key, Event::WafBlocked).await;
-        let _ = runtime.advance(&key, Event::AwaitingUser).await;
-        browser.login_attempt = Some(attempt.clone());
-        let mut view = CheckinView::idle(&key.provider_id, &key.account_id);
-        view.phase = "waiting_for_user".into();
-        view.browser_held = true;
-        view.awaiting_user = true;
-        view.failure = Some(
-            "finish GitHub sign-in or verification in the open browser, then resume this check-in; an unattended pause is closed automatically"
-                .into(),
-        );
-        desktop.record_checkin_view(view);
-        match runtime.park_browser(&key, browser).await {
-            Ok(()) => return,
-            Err(returned) => {
-                browser = *returned;
-                cancelled = true;
-            }
-        }
+    if !cancelled {
+        user_progress(&runtime, &desktop, &key, false).await;
     }
-
     let mut cleanup_notice = None;
     // The browser on this profile was launched by this flow, so a terminal
     // attempt closes it entirely. Closing only "owned" tabs used to leave the
@@ -549,7 +630,21 @@ async fn drive_with_limits(
                 &key.account_id,
                 report,
             );
-            apply_observed_delta(&mut view, &attempt, settlement);
+            apply_observed_reward(&mut view, &attempt, settlement);
+            tracing::info!(
+                provider = %view.provider_id,
+                account = %view.account_id,
+                checked_in = settlement.checked_in,
+                reward_usd = view.reward_amount,
+                reward_source = ?view.reward_source,
+                quota_before = attempt.quota_before,
+                quota_after = settlement.quota_after,
+                log_quota = settlement.log_quota,
+                log_usd = settlement.log_usd,
+                log_type = settlement.log_type,
+                log_at = settlement.log_at,
+                "AgentRouter check-in quota observed"
+            );
             view
         }
         _ => {
@@ -577,8 +672,14 @@ async fn drive_with_limits(
         == Some(attempt.binding_version.as_str());
     if still_bound {
         if let Some(report) = report.as_ref() {
-            if let Some(event) = zroutery_core::account::checkin::as_resource_event(report) {
-                desktop.account_events.record(event);
+            if report.observed_events.is_empty() {
+                if let Some(event) = zroutery_core::account::checkin::as_resource_event(report) {
+                    desktop.account_events.record(event);
+                }
+            } else {
+                for event in &report.observed_events {
+                    desktop.account_events.record(event.clone());
+                }
             }
         }
         desktop.record_checkin_view(view);
@@ -621,8 +722,8 @@ pub fn report(
         AccountId(account_id.to_string()),
         attempt.started_at,
     );
-    let reward = log_reward(settlement);
-    if settlement.checked_in {
+    let reward = log_reward(attempt, settlement, observed_at);
+    report = if settlement.checked_in {
         report.confirmation = Some(match reward.clone() {
             Some(reward) => CheckinConfirmation::Confirmed { reward },
             None => CheckinConfirmation::Completed {
@@ -640,14 +741,62 @@ pub fn report(
     } else {
         report.confirmation = Some(CheckinConfirmation::AlreadyCompleted { reward: None });
         report.settle(CheckinPhase::AlreadyCompleted, observed_at)
+    };
+    if let Some(event) = system_log_event(&report, attempt, settlement, observed_at) {
+        report.reward_event = Some(event.clone());
+        report.observed_events.push(event);
     }
+    report
+}
+
+fn log_in_window(attempt: &Attempt, settlement: &Settlement, observed_at: i64) -> bool {
+    settlement.checked_in
+        && settlement
+            .log_at
+            .is_some_and(|at| at >= attempt.started_at && at <= observed_at)
+        && settlement.log_type.is_none_or(|kind| kind == 4)
+}
+
+/// Preserve the system row's type, time and numeric evidence without copying
+/// provider text. A text amount remains metadata, never a measured credit.
+fn system_log_event(
+    report: &CheckinReport,
+    attempt: &Attempt,
+    settlement: &Settlement,
+    observed_at: i64,
+) -> Option<ObservedResourceEvent> {
+    if !log_in_window(attempt, settlement, observed_at) || settlement.log_type != Some(4) {
+        return None;
+    }
+    let mut event = zroutery_core::account::checkin::as_resource_event(report)?;
+    event.source = ResourceEventSource::AccountLog;
+    event.raw_type = Some(4);
+    event.observed_at = settlement.log_at?;
+    if let Some(amount) = settlement.log_usd {
+        if report.reward().is_none() {
+            event
+                .metadata
+                .insert("checkin_source".into(), "event_content".into());
+        }
+        event
+            .metadata
+            .insert("newapi.system.display_amount".into(), amount.to_string());
+        event
+            .metadata
+            .insert("newapi.system.display_symbol".into(), "$".into());
+    }
+    Some(event)
 }
 
 /// The reward a fresh, structured log row establishes. `None` when the row is
 /// absent, non-positive or older than this attempt: an old check-in's grant is
 /// not this check-in's reward.
-fn log_reward(settlement: &Settlement) -> Option<CheckinReward> {
-    if !settlement.checked_in {
+fn log_reward(
+    attempt: &Attempt,
+    settlement: &Settlement,
+    observed_at: i64,
+) -> Option<CheckinReward> {
+    if !log_in_window(attempt, settlement, observed_at) {
         return None;
     }
     let quota = settlement.log_quota.filter(|quota| *quota > 0)?;
@@ -667,26 +816,24 @@ fn observed_delta(attempt: &Attempt, settlement: &Settlement) -> Option<f64> {
     (delta > 0).then_some(delta as f64 / QUOTA_PER_USD)
 }
 
-fn apply_observed_delta(view: &mut CheckinView, attempt: &Attempt, settlement: &Settlement) {
+fn apply_observed_reward(view: &mut CheckinView, attempt: &Attempt, settlement: &Settlement) {
     if view.reward_amount.is_some() || !settlement.checked_in {
         return;
     }
-    let Some(delta) = observed_delta(attempt, settlement) else {
-        return;
-    };
-    tracing::info!(
-        provider = %view.provider_id,
-        account = %view.account_id,
-        delta_usd = delta,
-        quota_before = attempt.quota_before,
-        quota_after = settlement.quota_after,
-        log_quota = settlement.log_quota,
-        log_at = settlement.log_at,
-        "AgentRouter check-in quota observed"
-    );
-    view.reward_amount = Some((delta * 100.0).round() / 100.0);
-    view.reward_unit = Some("USD".into());
-    view.reward_source = Some("balance_delta".into());
+    let text_amount = view.last_completed_at.and_then(|at| {
+        log_in_window(attempt, settlement, at)
+            .then_some(settlement.log_usd)
+            .flatten()
+    });
+    if let Some(amount) = text_amount {
+        view.reward_amount = Some(amount);
+        view.reward_unit = Some("USD".into());
+        view.reward_source = Some("event_content".into());
+    } else if let Some(delta) = observed_delta(attempt, settlement) {
+        view.reward_amount = Some((delta * 100.0).round() / 100.0);
+        view.reward_unit = Some("USD".into());
+        view.reward_source = Some("balance_delta".into());
+    }
 }
 
 #[cfg(test)]
@@ -811,6 +958,7 @@ mod tests {
             quota_after: Some(50_000_000),
             log_quota: None,
             log_at: None,
+            ..Settlement::signed_in(true)
         };
         let report = report("p", "a", &attempt(), &settlement, 102);
         assert_eq!(report.phase, CheckinPhase::Completed);
@@ -826,6 +974,7 @@ mod tests {
             quota_after: Some(62_500_000),
             log_quota: Some(12_500_000),
             log_at: Some(101),
+            ..Settlement::signed_in(true)
         };
         let report = report("p", "a", &attempt(), &settlement, 102);
         assert_eq!(report.phase, CheckinPhase::Confirmed);
@@ -845,8 +994,12 @@ mod tests {
                 quota_after: Some(50_000_000),
                 log_quota,
                 log_at: Some(99),
+                ..Settlement::signed_in(true)
             };
-            assert!(log_reward(&settlement).is_none(), "{log_quota:?}");
+            assert!(
+                log_reward(&attempt(), &settlement, 102).is_none(),
+                "{log_quota:?}"
+            );
         }
     }
 
@@ -859,13 +1012,14 @@ mod tests {
             quota_after: Some(50_000_000),
             log_quota: None,
             log_at: None,
+            ..Settlement::signed_in(true)
         };
         let report = report("p", "a", &attempt, &settlement, 102);
         assert_eq!(report.phase, CheckinPhase::Completed);
         assert!(report.reward().is_none(), "a delta alone cannot confirm");
 
         let mut view = crate::checkin_commands::view_from_report("p", "a", &report);
-        apply_observed_delta(&mut view, &attempt, &settlement);
+        apply_observed_reward(&mut view, &attempt, &settlement);
         assert_eq!(view.reward_amount, Some(25.0));
         assert_eq!(view.reward_unit.as_deref(), Some("USD"));
         assert_eq!(view.reward_source.as_deref(), Some("balance_delta"));
@@ -880,12 +1034,95 @@ mod tests {
             quota_after: Some(50_000_000),
             log_quota: Some(12_500_000),
             log_at: Some(101),
+            ..Settlement::signed_in(true)
         };
         let report = report("p", "a", &attempt, &settlement, 102);
         let mut view = crate::checkin_commands::view_from_report("p", "a", &report);
-        apply_observed_delta(&mut view, &attempt, &settlement);
+        apply_observed_reward(&mut view, &attempt, &settlement);
         assert_eq!(view.reward_amount, Some(25.0));
         assert_eq!(view.reward_source.as_deref(), Some("provider_record"));
+    }
+
+    #[test]
+    fn a_system_text_reward_is_observed_without_claiming_a_measured_credit() {
+        let value = Value::String(
+            json!({"state":"signed_in", "user_id":"7",
+            "last_login_time":101, "checked_in":true, "log_type":4,
+            "log_at":101, "log_usd":25.0, "content":"must-not-leave-the-page"})
+            .to_string(),
+        );
+        let Probe::SignedIn(settlement) = parse(&value, &attempt()) else {
+            panic!("fresh login must settle");
+        };
+        let report = report("p", "a", &attempt(), &settlement, 102);
+        assert_eq!(report.phase, CheckinPhase::Completed);
+        assert!(report.reward().is_none(), "text is not standalone evidence");
+        let event = report.reward_event.as_ref().unwrap();
+        assert_eq!(event.raw_type, Some(4));
+        assert_eq!(event.observed_at, 101);
+        assert_eq!(event.source, ResourceEventSource::AccountLog);
+        assert!(event.resource_effect.amount().is_none());
+        assert_eq!(
+            event.metadata_value("newapi.system.display_amount"),
+            Some("25")
+        );
+        assert!(!serde_json::to_string(&report)
+            .unwrap()
+            .contains("must-not-leave"));
+        let mut view = crate::checkin_commands::view_from_report("p", "a", &report);
+        apply_observed_reward(&mut view, &attempt(), &settlement);
+        assert_eq!(view.reward_amount, Some(25.0));
+        assert_eq!(view.reward_source.as_deref(), Some("event_content"));
+    }
+
+    #[test]
+    fn stale_future_and_non_system_logs_do_not_supply_reward_evidence() {
+        for (log_at, log_type) in [(99, 4), (103, 4), (101, 2)] {
+            let settlement = Settlement {
+                log_at: Some(log_at),
+                log_type: Some(log_type),
+                log_quota: Some(12_500_000),
+                log_usd: Some(25.0),
+                ..Settlement::signed_in(true)
+            };
+            let report = report("p", "a", &attempt(), &settlement, 102);
+            assert_eq!(report.phase, CheckinPhase::Completed);
+            assert!(report.observed_events.is_empty());
+            let mut view = crate::checkin_commands::view_from_report("p", "a", &report);
+            apply_observed_reward(&mut view, &attempt(), &settlement);
+            assert!(view.reward_amount.is_none());
+        }
+    }
+
+    #[test]
+    fn text_reward_precedes_balance_delta_but_not_structured_quota() {
+        let mut attempt = attempt();
+        attempt.quota_before = Some(37_000_000);
+        for log_quota in [None, Some(10_000_000)] {
+            let settlement = Settlement {
+                quota_after: Some(50_000_000),
+                log_quota,
+                log_usd: Some(25.0),
+                log_type: Some(4),
+                log_at: Some(101),
+                ..Settlement::signed_in(true)
+            };
+            let report = report("p", "a", &attempt, &settlement, 102);
+            let mut view = crate::checkin_commands::view_from_report("p", "a", &report);
+            apply_observed_reward(&mut view, &attempt, &settlement);
+            assert_eq!(
+                view.reward_amount,
+                Some(if log_quota.is_some() { 20.0 } else { 25.0 })
+            );
+            assert_eq!(
+                view.reward_source.as_deref(),
+                Some(if log_quota.is_some() {
+                    "provider_record"
+                } else {
+                    "event_content"
+                })
+            );
+        }
     }
 
     #[test]

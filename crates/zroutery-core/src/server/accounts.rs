@@ -446,6 +446,31 @@ fn newapi_adapter(
             crate::config::AccountProbeKind::None
         }
     });
+    if kind == crate::config::AccountProbeKind::Sub2Api {
+        use crate::account::adapters::sub2api::{Sub2ApiAdapter, Sub2ApiConfig};
+        return match Sub2ApiAdapter::new(Sub2ApiConfig {
+            base_url: crate::config::account_panel_root(
+                &provider.base_url,
+                declaration.maintenance.panel_override(),
+            ),
+            access_token: credential.to_string(),
+            connect_timeout_secs: provider.connect_timeout_secs.max(1),
+            request_timeout_secs: provider.timeout_secs.max(1),
+        }) {
+            Ok(adapter) => Box::new(adapter),
+            Err(error) => Box::new(UnreachableProvider::construction_failed(
+                &provider.id,
+                AccountCapabilities {
+                    supports_refresh: true,
+                    supports_quota: true,
+                    supports_checkin: true,
+                    supports_health_check: true,
+                    ..Default::default()
+                },
+                error.safe_message(),
+            )),
+        };
+    }
     if kind != crate::config::AccountProbeKind::NewApi {
         return Box::new(UnreachableProvider::no_backend(&provider.id));
     }

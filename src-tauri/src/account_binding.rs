@@ -155,6 +155,30 @@ impl Desktop {
                 reason = Some("this build cannot verify NewAPI identity".into());
                 Ok(None)
             }
+        } else if probe_kind == AccountProbeKind::Sub2Api {
+            #[cfg(feature = "newapi")]
+            {
+                use zroutery_core::account::adapters::sub2api::{Sub2ApiAdapter, Sub2ApiConfig};
+                match Sub2ApiAdapter::new(Sub2ApiConfig {
+                    base_url: panel_root,
+                    access_token: token.into(),
+                    request_timeout_secs: 20,
+                    ..Default::default()
+                }) {
+                    Ok(adapter) => adapter
+                        .verify_identity()
+                        .await
+                        .map(Some)
+                        .map_err(|error| error.safe_message()),
+                    Err(error) => Err(error.safe_message()),
+                }
+            }
+            #[cfg(not(feature = "newapi"))]
+            {
+                let _ = (panel_root, browser_identity);
+                reason = Some("this build cannot verify Sub2API identity".into());
+                Ok(None)
+            }
         } else {
             let _ = (panel_root, browser_identity);
             reason =
@@ -282,7 +306,12 @@ impl Desktop {
         }
         account.key_ref = publication.staged_ref.clone();
         account.binding = Some(publication.binding.clone());
-        if let Some(identity) = &publication.binding.identity {
+        if let Some(identity) = publication
+            .binding
+            .identity
+            .as_ref()
+            .filter(|_| account.probe_kind != Some(AccountProbeKind::Sub2Api))
+        {
             account.maintenance.new_api_user = Some(identity.user_id.clone());
         } else {
             // A new unverified token must not inherit an old verified user header.

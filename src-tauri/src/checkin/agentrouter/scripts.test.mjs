@@ -126,7 +126,7 @@ test('new checked_in true and false are returned only with accepted self identit
       password: 'never-return-this' }, responses: { '/api/user/self': { body: self } } });
     const result = await page.run('observe');
     assert.deepEqual(result, { state: 'signed_in', user_id: '7', last_login_time: 101,
-      checked_in, quota: 50_000_000, log_quota: null, log_at: null });
+      checked_in, quota: 50_000_000, log_quota: null, log_usd: null, log_type: null, log_at: null });
     assert.equal(page.requests[0].init.credentials, 'same-origin');
     assert.equal(page.requests[0].init.headers['New-Api-User'], '7');
     assert.equal(JSON.stringify(result).includes('password'), false);
@@ -202,4 +202,107 @@ test('neither a lookalike nor OAuth origin receives panel operations', async () 
     assert.equal(page.requests.length, 0);
     assert.equal(page.opened.length, 0);
   }
+});
+
+test('system check-in rows read dollar amounts from content even when quota is zero', async () => {
+  for (const content of ['每日签到成功，增加额度 ＄25.000000 额度',
+    '用户签到，获得额度 $25.00', 'Daily sign-in reward: $25.000000']) {
+    const page = browser({ user: { id: 7, checked_in: true, last_login_time: 101 }, responses: {
+      '/api/user/self': { body: self },
+      '/api/log/self': { body: { success: true, data: { items: [
+        { type: 4, user_id: 7, created_at: 101, quota: 0, content,
+          access_token: 'must-stay-in-page', other: 'cookie=must-stay-in-page' },
+      ] } } },
+    } });
+    const result = await page.run('observe');
+    assert.equal(result.log_usd, 25);
+    assert.equal(result.log_quota, null);
+    assert.equal(result.log_type, 4);
+    assert.equal(result.log_at, 101);
+    const request = new URL(page.requests[1].path, origin);
+    assert.equal(request.searchParams.get('type'), '4');
+    assert.equal(request.searchParams.get('start_timestamp'), '100');
+    assert.equal(page.requests[1].init.headers['New-Api-User'], '7');
+    assert.equal(JSON.stringify(result).includes(content), false);
+    assert.equal(JSON.stringify(result).includes('must-stay-in-page'), false);
+  }
+});
+
+test('all supported log page shapes preserve a structured system reward', async () => {
+  const rows = [{ type: 4, created_at: 101, quota: 12_500_000, content: '每日签到' }];
+  for (const data of [rows, { data: rows }, { items: rows }]) {
+    const page = browser({ user: { id: 7, checked_in: true, last_login_time: 101 }, responses: {
+      '/api/user/self': { body: self }, '/api/log/self': { body: { success: true, data } },
+    } });
+    const result = await page.run('observe');
+    assert.equal(result.log_quota, 12_500_000);
+    assert.equal(result.log_type, 4);
+  }
+});
+
+test('stale, future, foreign, non-system and unrelated grants cannot become this reward', async () => {
+  const row = { type: 4, user_id: 7, created_at: 101, quota: 0,
+    content: '每日签到成功，增加额度 ＄25.000000 额度' };
+  for (const change of [
+    { created_at: 99 }, { created_at: Math.floor(Date.now() / 1000) + 3600 },
+    { user_id: 8 }, { type: 2, quota: 12_500_000 }, { type: 1 },
+    { content: '新用户注册赠送额度 ＄25.000000' },
+    { content: '邀请奖励 ＄25.000000' }, { content: 'daily usage $25.000000' },
+    { content: 'assigning quota $25.000000' },
+  ]) {
+    const page = browser({ user: { id: 7, checked_in: true, last_login_time: 101 }, responses: {
+      '/api/user/self': { body: self },
+      '/api/log/self': { body: { success: true, data: { items: [{ ...row, ...change }] } } },
+    } });
+    const result = await page.run('observe');
+    assert.equal(result.log_quota, null, JSON.stringify(change));
+    assert.equal(result.log_usd, null, JSON.stringify(change));
+    assert.equal(result.log_at, null, JSON.stringify(change));
+  }
+});
+
+test('failed log responses never supply a reward or discard verified completion', async () => {
+  for (const reply of [
+    { status: 401, body: { success: false } },
+    { body: { success: false, data: { items: [
+      { type: 4, created_at: 101, quota: 12_500_000, content: '每日签到' },
+    ] } } },
+  ]) {
+    const page = browser({ user: { id: 7, checked_in: true, last_login_time: 101 }, responses: {
+      '/api/user/self': { body: self }, '/api/log/self': reply,
+    } });
+    const result = await page.run('observe');
+    assert.equal(result.state, 'signed_in');
+    assert.equal(result.log_quota, null);
+    assert.equal(result.log_usd, null);
+  }
+});
+
+test('text amounts require positive dollar values without converting other currencies', async () => {
+  for (const amount of ['＄0', '$-25', '$+0', '¥25.000000', '€25.000000', '25000 点额度',
+    '$NaN', '$Infinity', '$9007199254740992']) {
+    const page = browser({ user: { id: 7, checked_in: true, last_login_time: 101 }, responses: {
+      '/api/user/self': { body: self },
+      '/api/log/self': { body: { success: true, data: { items: [
+        { type: 4, created_at: 101, quota: 0, content: `用户签到，获得额度 ${amount}` },
+      ] } } },
+    } });
+    assert.equal((await page.run('observe')).log_usd, null, amount);
+  }
+});
+
+
+test('a structured reward outranks earlier text and grants are never summed', async () => {
+  const page = browser({ user: { id: 7, checked_in: true, last_login_time: 101 }, responses: {
+    '/api/user/self': { body: self },
+    '/api/log/self': { body: { success: true, data: { items: [
+      { type: 4, created_at: 100, quota: 0, content: '签到成功 ＄30.000000' },
+      { type: 4, created_at: 102, quota: 10_000_000, content: '签到成功' },
+      { type: 4, created_at: 103, quota: 12_500_000, content: '签到成功' },
+    ] } } },
+  } });
+  const result = await page.run('observe');
+  assert.equal(result.log_quota, 10_000_000);
+  assert.equal(result.log_usd, null);
+  assert.equal(result.log_at, 102);
 });

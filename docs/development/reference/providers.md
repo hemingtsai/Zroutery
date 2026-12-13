@@ -55,6 +55,15 @@ Panel response shapes are parsed into typed values
 missing user-id header can make a valid personal token look expired on some
 panels, which is why the panel binding carries the user id.
 
+Sub2API account observation is an explicit `sub2api` probe kind, separate from
+the provider's inference dialect. It reads the dashboard profile's wallet and
+identity using a dashboard access token; the same adapter provides the daily
+check-in extensions described in [Accounts](accounts.md)
+(`crates/zroutery-core/src/config/binding.rs::AccountProbeKind`,
+`crates/zroutery-core/src/server/accounts.rs::newapi_adapter`,
+`crates/zroutery-core/src/account/adapters/sub2api/provider.rs::refresh`,
+`crates/zroutery-core/src/account/adapters/sub2api/mod.rs::Sub2ApiAdapter::verify_identity`).
+
 ## OpenCode Zen
 
 OpenCode has two upstream kinds, and both variants are unconditional

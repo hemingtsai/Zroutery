@@ -261,6 +261,29 @@ impl Desktop {
             .unwrap_or(false)
     }
 
+    #[cfg(feature = "account-maint")]
+    pub(crate) fn panel_probe_kind(
+        &self,
+        provider_id: &str,
+        account_id: &str,
+    ) -> Result<zroutery_core::config::AccountProbeKind, String> {
+        self.core
+            .config()
+            .provider(provider_id)
+            .and_then(|provider| {
+                provider
+                    .accounts
+                    .iter()
+                    .find(|account| account.account_id == account_id)
+            })
+            .map(|account| {
+                account
+                    .probe_kind
+                    .unwrap_or(zroutery_core::config::AccountProbeKind::NewApi)
+            })
+            .ok_or_else(|| format!("no account `{account_id}` on provider `{provider_id}`"))
+    }
+
     /// A NewAPI panel adapter for one account, built from its stored credential.
     ///
     /// Returns `Err` — rather than an adapter with no credential — when no usable
