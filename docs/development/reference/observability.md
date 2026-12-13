@@ -21,9 +21,18 @@ A request record is metadata, not content:
   `crates/zroutery-core/src/stats.rs::Stats::record`,
   `crates/zroutery-core/src/stats.rs::Stats::summary`,
   `crates/zroutery-core/src/stats.rs::StatsSummary`);
-- the in-memory ring is bounded by the configured `log_limit` and is not
-  restored on restart
-  (`crates/zroutery-core/src/stats.rs::Stats::clear_history`).
+- the in-memory ring is bounded by the configured `log_limit`; attaching a
+  runtime store repopulates it with the newest persisted usage records up to
+  that capacity
+  (`crates/zroutery-core/src/stats.rs::Stats::attach_store`,
+  `crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`).
+
+The local-day usage DTO and imported-day merge stay behind the `stats` facade;
+their implementation lives in `stats/days.rs`
+(`crates/zroutery-core/src/stats.rs::UsageDay`,
+`crates/zroutery-core/src/stats.rs::merge_imported_days`,
+`crates/zroutery-core/src/stats/days.rs::UsageDay`,
+`crates/zroutery-core/src/stats/days.rs::merge_imported_days`).
 
 A prompt or response body is never stored in a record.
 
@@ -32,8 +41,9 @@ The ring is not the only copy of a request: when a runtime store is attached,
 step with every usage write inside the same transaction and paired with the
 revision it describes — and re-adds only the records that are not durable yet.
 A summary that a foreign writer left behind is rebuilt from the table once and
-stored back; the store serves paged history to the UI, so a restart loses the
-recent view but not the usage history
+stored back; the store serves paged history to the UI. After a restart,
+attaching the store repopulates the bounded recent view from persisted usage;
+records held only in memory are not recovered
 (`crates/zroutery-core/src/stats.rs::Stats::attach_store`,
 `crates/zroutery-core/src/stats.rs::Stats::refresh_history`,
 `crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`,

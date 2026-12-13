@@ -27,7 +27,12 @@ pub use usage_reader::UsageReader;
 
 #[derive(Debug)]
 pub struct RuntimeStore {
+    /// Short reads and durable writes. A report must never hold this mutex:
+    /// request accounting also uses it before sending to an upstream.
     db: Mutex<Connection>,
+    /// History scans and exports run on their own WAL reader. In particular,
+    /// stats refreshes must not queue behind a chart while holding Stats.inner.
+    reports: Mutex<Connection>,
 }
 
 /// What a stats refresh needs, read in one snapshot.
@@ -56,20 +61,16 @@ impl RuntimeStore {
         db.busy_timeout(Duration::from_secs(5))
             .map_err(|e| e.to_string())?;
         schema::migrate(&mut db)?;
-        Ok(Self { db: Mutex::new(db) })
+        let reports = read_connection(path)?;
+        Ok(Self {
+            db: Mutex::new(db),
+            reports: Mutex::new(reports),
+        })
     }
 
     /// Open an existing runtime database without migration or write capability.
     pub fn open_read_only(path: &Path) -> Result<Self, String> {
-        let db = Connection::open_with_flags(
-            path,
-            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
-        )
-        .map_err(|error| error.to_string())?;
-        db.busy_timeout(Duration::from_secs(2))
-            .map_err(|error| error.to_string())?;
-        db.pragma_update(None, "query_only", "ON")
-            .map_err(|error| error.to_string())?;
+        let db = read_connection(path)?;
         let version: i64 = db
             .pragma_query_value(None, "user_version", |row| row.get(0))
             .map_err(|error| error.to_string())?;
@@ -95,7 +96,11 @@ impl RuntimeStore {
             |_| Ok(()),
         )
         .map_err(|error| format!("runtime usage index is unavailable: {error}"))?;
-        Ok(Self { db: Mutex::new(db) })
+        let reports = read_connection(path)?;
+        Ok(Self {
+            db: Mutex::new(db),
+            reports: Mutex::new(reports),
+        })
     }
 
     pub fn usage_revision(&self) -> Result<i64, String> {
@@ -280,7 +285,7 @@ impl RuntimeStore {
         &self,
         revision: Option<i64>,
     ) -> Result<Option<(i64, Vec<RequestRecord>)>, String> {
-        let mut db = crate::sync::lock(&self.db);
+        let mut db = crate::sync::lock(&self.reports);
         let tx = db.transaction().map_err(|e| e.to_string())?;
         let current = tx
             .query_row(
@@ -397,6 +402,19 @@ impl RuntimeStore {
         }
         Ok(balances)
     }
+}
+
+fn read_connection(path: &Path) -> Result<Connection, String> {
+    let db = Connection::open_with_flags(
+        path,
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )
+    .map_err(|error| error.to_string())?;
+    db.busy_timeout(Duration::from_secs(2))
+        .map_err(|error| error.to_string())?;
+    db.pragma_update(None, "query_only", "ON")
+        .map_err(|error| error.to_string())?;
+    Ok(db)
 }
 
 /// A fixed-width UTC index key retains nanoseconds and sorts chronologically.

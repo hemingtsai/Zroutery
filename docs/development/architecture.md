@@ -259,3 +259,5 @@ compiled but not requested stays inert.
 - [Current state](current-state.md)
 - [Documentation standard](../DOCUMENTATION.md)
 - [Decision records](decisions/)
+
+History reports use a separate read-only connection from short accounting reads and writes (`crates/zroutery-core/src/runtime_store.rs::RuntimeStore`).

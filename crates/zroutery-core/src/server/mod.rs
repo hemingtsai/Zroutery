@@ -22,6 +22,7 @@ mod accounts;
 // imports it needs; each child carries its own.
 use std::net::SocketAddr;
 use std::sync::Arc;
+use std::time::Duration;
 
 use tokio::net::TcpListener;
 use tokio::sync::oneshot;
@@ -35,6 +36,9 @@ pub use shadow_candidate::{
     ShadowCandidate, ShadowCandidateArtifact, ShadowCandidateError, SHADOW_CANDIDATE_ARTIFACT,
     SHADOW_CANDIDATE_ENVELOPE_VERSION,
 };
+
+/// Bound the graceful drain so an unfinished request cannot block a rebind.
+const STOP_GRACE: Duration = Duration::from_secs(30);
 
 /// A running server plus its shutdown handle.
 pub struct ServerHandle {
@@ -88,11 +92,23 @@ impl ServerHandle {
         })
     }
 
-    pub async fn stop(mut self) {
+    pub async fn stop(self) {
+        self.stop_within(STOP_GRACE).await;
+    }
+
+    /// Stop accepting first, then wait for in-flight work. Aborting the serve
+    /// task ends the wait, not every connection task spawned by axum.
+    async fn stop_within(mut self, grace: Duration) {
         if let Some(tx) = self.shutdown.take() {
             let _ = tx.send(());
         }
-        let _ = self.join.await;
+        if tokio::time::timeout(grace, &mut self.join).await.is_err() {
+            self.join.abort();
+            // abort() only schedules cancellation. Wait for the listener to
+            // be dropped before the desktop can bind the same address again.
+            let _ = self.join.await;
+            tracing::warn!(?grace, "gateway stopped waiting for active connections");
+        }
     }
 }
 mod accessors;

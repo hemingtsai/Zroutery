@@ -230,7 +230,7 @@ impl RuntimeStore {
     /// scans require a new snapshot; their last entity is progress, not a safe
     /// source cursor.
     pub fn pending_imports(&self) -> Result<Vec<ImportPreview>, String> {
-        let db = crate::sync::lock(&self.db);
+        let db = crate::sync::lock(&self.reports);
         let mut statement = db.prepare(
             "SELECT preview FROM import_run WHERE state = 'ready' ORDER BY created_at DESC, id LIMIT 50"
         ).map_err(|error| error.to_string())?;
@@ -361,7 +361,7 @@ impl RuntimeStore {
         source: &str,
         instance: &str,
     ) -> Result<Option<ImportRun>, String> {
-        let db = crate::sync::lock(&self.db);
+        let db = crate::sync::lock(&self.reports);
         let id: Option<String> = db
             .query_row(
                 "SELECT id FROM import_run
@@ -392,7 +392,7 @@ impl RuntimeStore {
     /// edge. Suspected duplicates are excluded, because a row kept out of the
     /// totals must not move the period those totals are reported over.
     pub fn imported_first_day(&self) -> Result<Option<String>, String> {
-        crate::sync::lock(&self.db)
+        crate::sync::lock(&self.reports)
             .query_row(
                 "SELECT MIN(day) FROM imported_fact WHERE duplicate = 'none'",
                 [],
@@ -412,7 +412,7 @@ impl RuntimeStore {
     ) -> Result<ImportTotals, String> {
         let from = from.map(|at| usage_timestamp(&at));
         let until = until.map(|at| usage_timestamp(&at));
-        let mut db = crate::sync::lock(&self.db);
+        let mut db = crate::sync::lock(&self.reports);
         let tx = db.transaction().map_err(|error| error.to_string())?;
         let mut totals = tx
             .query_row(
@@ -463,7 +463,7 @@ impl RuntimeStore {
         today: NaiveDate,
     ) -> Result<Vec<UsageDay>, String> {
         let mut days: BTreeMap<String, UsageDay> = BTreeMap::new();
-        let mut db = crate::sync::lock(&self.db);
+        let mut db = crate::sync::lock(&self.reports);
         let tx = db.transaction().map_err(|error| error.to_string())?;
         let mut statement = tx
             .prepare(
@@ -553,7 +553,7 @@ impl RuntimeStore {
         query: &crate::history_import::ImportedHistoryQuery,
     ) -> Result<crate::history_import::ImportedHistoryPage, String> {
         query.validate()?;
-        let mut db = crate::sync::lock(&self.db);
+        let mut db = crate::sync::lock(&self.reports);
         let tx = db.transaction().map_err(|error| error.to_string())?;
         let revision: i64 = tx
             .query_row(
@@ -659,7 +659,7 @@ impl RuntimeStore {
         export.page_size = u32::MAX;
         export.expected_revision = None;
         export.validate()?;
-        let mut db = crate::sync::lock(&self.db);
+        let mut db = crate::sync::lock(&self.reports);
         let tx = db.transaction().map_err(|error| error.to_string())?;
         let revision: i64 = tx
             .query_row(

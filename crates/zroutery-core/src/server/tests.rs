@@ -802,3 +802,91 @@ async fn a_contended_scope_stays_exclusive_and_still_drains() {
         "two requests were inside one budget scope at once, so the overshoot bound is not real"
     );
 }
+
+async fn start_test_server() -> ServerHandle {
+    let mut config = AppConfig::default();
+    config.server.port = 0;
+    let state = Arc::new(AppState::new(
+        config,
+        Arc::new(crate::config::MemorySecretStore::new()),
+    ));
+    ServerHandle::start(state).await.expect("the gateway binds")
+}
+
+#[tokio::test]
+async fn an_idle_stop_releases_the_port_without_consuming_the_grace() {
+    let server = start_test_server().await;
+    let addr = server.addr;
+    tokio::time::timeout(Duration::from_secs(2), server.stop())
+        .await
+        .expect("an idle server should observe the shutdown signal immediately");
+    let _rebound = TcpListener::bind(addr)
+        .await
+        .expect("idle port is reusable");
+}
+
+/// An unfinished request head must not hold the desktop's rebind indefinitely.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_stop_ends_within_the_grace_while_a_client_never_finishes_its_request() {
+    use tokio::io::AsyncWriteExt as _;
+
+    let server = start_test_server().await;
+    let addr = server.addr;
+    let mut stream = tokio::net::TcpStream::connect(addr)
+        .await
+        .expect("the client connects");
+    // The head is deliberately left unterminated: hyper waits for the rest of
+    // it with nothing to dispatch and no timeout of its own, so the connection
+    // is active for exactly as long as this socket lives.
+    stream
+        .write_all(b"POST /v1/messages HTTP/1.1\r\nhost: localhost\r\n")
+        .await
+        .expect("the partial head is written");
+    // A response on a second connection confirms the accept loop has run.
+    let response = reqwest::Client::builder()
+        .no_proxy()
+        .timeout(Duration::from_secs(5))
+        .build()
+        .unwrap()
+        .get(format!("http://{addr}/health"))
+        .header("connection", "close")
+        .send()
+        .await
+        .expect("the gateway served a later connection");
+    assert_eq!(response.status(), StatusCode::OK);
+    response.bytes().await.unwrap();
+
+    let started = std::time::Instant::now();
+    tokio::time::timeout(
+        Duration::from_secs(7),
+        server.stop_within(Duration::from_secs(2)),
+    )
+    .await
+    .expect("the graceful drain must be bounded");
+    let elapsed = started.elapsed();
+
+    // The grace is consumed rather than skipped: a stop with nothing in flight
+    // would have returned immediately, and this test would be blind to the
+    // drain it is supposed to cover.
+    assert!(
+        elapsed >= Duration::from_secs(2),
+        "the unfinished request kept the graceful drain busy for the whole grace: {elapsed:?}"
+    );
+    // And the deadline holds: before the bound this wait had no end at all.
+    assert!(
+        elapsed < Duration::from_secs(7),
+        "the stop must end near the grace, not hang: {elapsed:?}"
+    );
+
+    // The listener went down with the stop, so a fresh connection is refused
+    // even though the stalled connection itself is still being served. This is
+    // the refusal every client saw during the incident.
+    assert!(
+        tokio::net::TcpStream::connect(addr).await.is_err(),
+        "the listener is closed once the stop returned"
+    );
+    let _rebound = TcpListener::bind(addr)
+        .await
+        .expect("the same port can be bound while the stalled peer is still open");
+    drop(stream);
+}

@@ -18,6 +18,13 @@ clears the durable trace log explicitly.
 These are not interchangeable. A request record is not a training sample; an
 imported day total is not a local request.
 
+The local calendar-day usage view remains exposed through `stats`; its DTO and
+merge implementation are in `stats/days.rs`
+(`crates/zroutery-core/src/stats.rs::UsageDay`,
+`crates/zroutery-core/src/stats.rs::merge_imported_days`,
+`crates/zroutery-core/src/stats/days.rs::UsageDay`,
+`crates/zroutery-core/src/stats/days.rs::merge_imported_days`).
+
 ## Routing traces
 
 - A trace is built from the decision-time input, not from a later
@@ -40,12 +47,23 @@ imported day total is not a local request.
   re-import updates what changed and recognises what did not
   (`crates/zroutery-core/src/history_import/mod.rs::ImportedFact`).
 - A revision detects a changed row without trusting source timestamps.
+- A source-native session id is kept as provenance only when the source states
+  it; an absent id is omitted from the stored record rather than guessed, so an
+  old record keeps its shape and revision
+  (`crates/zroutery-core/src/history_import/mod.rs::ImportedFact`).
 - Duplicates are stored with a `duplicate` marker and are excluded from totals by
   their own column; the evidence is kept without inflating the number.
 - The import is preview/commit; `ImportPreview` carries the counts and samples
   the operator confirms (`crates/zroutery-core/src/history_import/mod.rs::ImportPreview`).
 - The runtime store writes facts in one transaction
   (`crates/zroutery-core/src/runtime_store/imports.rs::commit_import`).
+- Imported totals, day series, history pages and exports use a separate read-only
+  WAL connection; their scans do not hold the connection mutex used for request
+  accounting (`crates/zroutery-core/src/runtime_store.rs::RuntimeStore`,
+  `crates/zroutery-core/src/runtime_store/imports.rs::RuntimeStore::imported_totals`,
+  `crates/zroutery-core/src/runtime_store/imports.rs::RuntimeStore::imported_days`,
+  `crates/zroutery-core/src/runtime_store/imports.rs::RuntimeStore::query_imported_history`,
+  `crates/zroutery-core/src/runtime_store/imports.rs::RuntimeStore::export_imported_facts`).
 
 ## Privacy boundary
 
@@ -82,6 +100,10 @@ imported day total is not a local request.
 - `crates/zroutery-core/src/history_import/mod.rs::ImportPreview`
 - `crates/zroutery-core/src/runtime_store/imports.rs::commit_import`
 - `crates/zroutery-core/src/stats.rs::Stats`
+- `crates/zroutery-core/src/stats.rs::UsageDay`
+- `crates/zroutery-core/src/stats.rs::merge_imported_days`
+- `crates/zroutery-core/src/stats/days.rs::UsageDay`
+- `crates/zroutery-core/src/stats/days.rs::merge_imported_days`
 - `crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`
 - `crates/zroutery-core/src/runtime_store/history.rs::query_usage`
 

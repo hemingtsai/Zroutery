@@ -9,7 +9,7 @@ impl RuntimeStore {
         if request_id.is_empty() || request_id.len() > 256 {
             return Err("invalid usage request id".into());
         }
-        let db = crate::sync::lock(&self.db);
+        let db = crate::sync::lock(&self.reports);
         let mut statement = db
             .prepare(
                 "SELECT record FROM attempt_facts WHERE request_id = ?1 ORDER BY id LIMIT 1001",

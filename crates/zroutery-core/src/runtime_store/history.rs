@@ -15,7 +15,7 @@ impl RuntimeStore {
         &self,
         visit: &mut impl FnMut(RequestRecord) -> Result<(), String>,
     ) -> Result<(), String> {
-        let db = crate::sync::lock(&self.db);
+        let db = crate::sync::lock(&self.reports);
         let mut statement = db
             .prepare("SELECT record FROM usage ORDER BY at, id")
             .map_err(|error| error.to_string())?;
@@ -31,7 +31,7 @@ impl RuntimeStore {
 
     pub fn query_usage(&self, query: &UsageHistoryQuery) -> Result<UsageHistoryPage, String> {
         query.validate()?;
-        let mut db = crate::sync::lock(&self.db);
+        let mut db = crate::sync::lock(&self.reports);
         let tx = db.transaction().map_err(|error| error.to_string())?;
         let revision: i64 = tx
             .query_row(
@@ -140,7 +140,7 @@ impl RuntimeStore {
             .and_hms_opt(0, 0, 0)
             .unwrap()
             .and_utc();
-        let db = crate::sync::lock(&self.db);
+        let db = crate::sync::lock(&self.reports);
         let mut statement = db
             .prepare("SELECT record FROM usage WHERE at >= ?1 AND at < ?2 ORDER BY at, id")
             .map_err(|error| error.to_string())?;
@@ -249,5 +249,83 @@ mod tests {
         );
         let plan: String = db.query_row("EXPLAIN QUERY PLAN SELECT record FROM usage WHERE at >= '2026' AND at < '2027' ORDER BY at, id", [], |row| row.get(3)).unwrap();
         assert!(plan.contains("usage_time"), "{plan}");
+    }
+
+    #[test]
+    fn a_paused_history_scan_keeps_its_snapshot_without_blocking_accounting() {
+        use std::sync::{mpsc, Arc};
+        use std::time::Duration;
+
+        use crate::accounting::{SettlementFact, SETTLEMENT_SCHEMA_VERSION};
+        use crate::budget::Ledger;
+        use crate::stats::{Stats, UsageHistoryQuery};
+
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(RuntimeStore::open(&dir.path().join("history.db")).unwrap());
+        store
+            .append_usage(&[record("old", "2026-10-31T00:00:00Z")])
+            .unwrap();
+        store.initialize_accounting(&Ledger::new(), "test").unwrap();
+        let stats = Arc::new(Stats::new(10));
+        stats.attach_store(Arc::clone(&store)).unwrap();
+        let (reading, started) = mpsc::channel();
+        let (release, resume) = mpsc::channel();
+        let scanning = Arc::clone(&store);
+        let reader = std::thread::spawn(move || {
+            let mut ids = Vec::new();
+            scanning
+                .visit_usage(&mut |row| {
+                    ids.push(row.id);
+                    reading.send(()).unwrap();
+                    resume.recv().unwrap();
+                    Ok(())
+                })
+                .unwrap();
+            ids
+        });
+        started.recv_timeout(Duration::from_secs(5)).unwrap();
+
+        let writing = Arc::clone(&store);
+        let projecting = Arc::clone(&stats);
+        let (done, finished) = mpsc::channel();
+        let writer = std::thread::spawn(move || {
+            let fact = SettlementFact {
+                schema_version: SETTLEMENT_SCHEMA_VERSION,
+                request: record("new", "2026-10-31T00:00:01Z"),
+                attempts: Vec::new(),
+            };
+            let commit = writing.settle(&fact).unwrap();
+            projecting.record_committed(
+                fact.request.clone(),
+                commit.usage_before,
+                commit.usage_after,
+                commit.inserted,
+            );
+            // A second refresh also uses the short-read connection, rather
+            // than queueing behind the scan while holding Stats.inner.
+            projecting.refresh_history().unwrap();
+            assert_eq!(projecting.summary().requests, 2);
+            assert!(!writing.settle(&fact).unwrap().inserted);
+            done.send(()).unwrap();
+        });
+        let completed_while_reading = finished.recv_timeout(Duration::from_secs(5));
+        release.send(()).unwrap();
+        let scanned = reader.join().unwrap();
+        writer.join().unwrap();
+        completed_while_reading
+            .expect("settlement and stats must complete while the report is paused");
+        assert_eq!(
+            scanned,
+            ["old"],
+            "the report retains its original WAL snapshot"
+        );
+        let page = store.query_usage(&UsageHistoryQuery::default()).unwrap();
+        assert_eq!(page.total, 2);
+        assert_eq!(page.records[0].id, "new");
+        let reports = crate::sync::lock(&store.reports);
+        assert!(
+            reports.execute("DELETE FROM usage", []).is_err(),
+            "reports cannot write"
+        );
     }
 }

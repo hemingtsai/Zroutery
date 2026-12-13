@@ -128,6 +128,10 @@ store's durable usage summary — replacing the contribution of any provisional
 row it superseded — so the aggregate a dashboard reads is updated by the same
 commit that made it
 (`crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`).
+Long history reports use a separate read-only WAL connection, leaving the
+accounting connection mutex available for attempt and settlement transactions
+(`crates/zroutery-core/src/runtime_store.rs::RuntimeStore`,
+`crates/zroutery-core/src/runtime_store/history.rs::a_paused_history_scan_keeps_its_snapshot_without_blocking_accounting`).
 The desktop writes the spend projection through `flush_ledger` and `save_ledger`
 (`src-tauri/src/state/budget.rs::flush_ledger`,
 `src-tauri/src/store.rs::save_ledger`).
