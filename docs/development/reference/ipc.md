@@ -9,10 +9,16 @@ pair of files below and the command-surface gate.
 ## What it does
 
 - The frontend calls a command by name through the typed wrapper
-  (`ui/src/api/commands.ts::invokeCommand`).
+  (`ui/src/api/commands.ts::invokeCommand`). Its public `api.ts` facade
+  re-exports command, event, helper and wire types
+  (`ui/src/api.ts#L1-L5`, `ui/src/api/commands.ts::api`).
 - Rust registers command handlers in one `generate_handler!` list
   (`src-tauri/src/lib.rs::generate_handler`) and declares the same names in the
   build-time app manifest (`src-tauri/build.rs::APP_COMMANDS`).
+- The `commands` namespace re-exports handlers from its private domain modules,
+  keeping the handler paths flat
+  (`src-tauri/src/commands/mod.rs::usage`,
+  `src-tauri/src/lib.rs::generate_handler`).
 - Tauri turns each declared command into an `allow-<command>` permission; the
   capability files grant them per window
   (`src-tauri/capabilities/default.json::permissions`,
@@ -25,9 +31,9 @@ pair of files below and the command-surface gate.
 ## Invariants
 
 1. **The handler list and the app manifest are kept equal by hand.** A command
-   registered but not declared is refused at the IPC boundary; a declaration
-   with no handler is a surface wider than the tree. No script compares the two
-   lists (`src-tauri/build.rs::APP_COMMANDS`,
+   registered but not declared is refused at the IPC boundary; a command
+   declared without a registered handler has no implementation to invoke. No
+   script compares the two lists (`src-tauri/build.rs::APP_COMMANDS`,
    `src-tauri/src/lib.rs::generate_handler`); the gate covers the frontend
    contract and the capability grants instead
    (`scripts/command_surface_test.py::main`).
@@ -48,16 +54,20 @@ pair of files below and the command-surface gate.
    (`src-tauri/src/plugins/credentials.rs`,
    `src-tauri/src/plugins/views.rs::PluginInstallation`,
    `src-tauri/src/plugins/commands.rs`).
-5. **Argument names keep their side.** JavaScript object keys are camelCase;
-   Rust command parameters stay snake_case and Tauri maps between them. Do not
+5. **JavaScript argument keys use camelCase; Rust command parameters use
+   snake_case.** Tauri maps between these naming conventions. Do not
    rename one side without the other
-   (`ui/src/api/commands.ts::startCheckin`, `src-tauri/src/commands/desktop.rs::get_snapshot`).
-6. **Secrets do not cross the bridge.** The snapshot strips the gateway token and
-   reports only a hint; explicit reveal/copy commands are the only token path
-   (`src-tauri/src/state/snapshot.rs::snapshot`).
-7. **Errors are values, not provider bodies.** A command returns a typed error
-   string; upstream bodies stay in the activity record
-   (`src-tauri/src/commands/desktop.rs::get_snapshot`).
+   (`ui/src/api/commands.ts::api`,
+   `src-tauri/src/commands/accounts.rs::set_provider_enabled`).
+6. **The snapshot omits the gateway token.** It reports only a hint; explicit
+   commands reveal the token or copy it directly to the clipboard
+   (`src-tauri/src/state/snapshot.rs::snapshot`,
+   `src-tauri/src/commands/desktop.rs::reveal_token`,
+   `src-tauri/src/commands/desktop.rs::copy_token`).
+7. **Errors are strings.** The shared command result uses `String` for its error
+   type; for example, the activity command maps a blocking task join failure to
+   that type (`src-tauri/src/commands/mod.rs::Cmd`,
+   `src-tauri/src/commands/usage.rs::get_activity`).
 
 ## Command groups
 
@@ -76,6 +86,19 @@ pair of files below and the command-surface gate.
 | Migration and takeover | `migration_previews`, `migration_apply`, `takeover_adopt` | file-writing; preview and fingerprint required |
 | Plugins | `list_plugins`, `reload_plugins`, `inspect_plugin_package`, `install_plugin_package`, `activate_plugin`, `disable_plugin`, `remove_plugin`, `update_plugin`, `rollback_plugin`, `get_plugin_themes`, `render_plugin_ui`, `invoke_plugin_ui_action`, `enter_safe_appearance`, `instantiate_plugin_provider`, `store_plugin_credential`, `clear_plugin_credential`, `get_plugin_credential_status` | registered and granted unconditionally; lifecycle commands work without the `plugin` feature; the instance and credential commands in `credentials.rs` answer `unsupported_host_service` in that build; `reload_plugins` re-runs worker discovery, the sandbox probe and one AppContainer ledger sweep in-process (`src-tauri/src/plugins/views.rs::reload_state`) |
 | Tray panel | `get_tray_snapshot`, `tray_set_gateway_running` | second capability file, minimal surface |
+
+The command-surface gate scans the `api.ts` facade and recursively scans its
+TypeScript modules, so splitting the bridge does not narrow command,
+feature-guard, or ACL checks (`scripts/command_surface_test.py::api_sources`,
+`scripts/command_surface_test.py::audit`).
+
+The account wire type accepts `probe_kind: sub2api`; direct check-in retains the
+existing provider/account arguments and command, selecting the adapter from the
+saved account declaration (`ui/src/api/types/accounts.ts::Account`,
+`src-tauri/src/checkin_commands.rs::api_checkin_once`).
+Provider-key set and clear retain their command arguments and serialize native
+credential writes with account-result publication
+(`src-tauri/src/commands/accounts.rs::Desktop::write_provider_key`).
 
 Auto server review adds no command or window capability: configuration uses
 the existing typed save path with `server_review` and the total review timeout,
@@ -211,6 +234,14 @@ operation: its fixed refusal performs no health mutation and logs no arguments
 - `src-tauri/capabilities/tray-panel.json::permissions`
 - `ui/src/api/commands.ts::invokeCommand`
 - `ui/mock-bridge.ts::handlers`
+- `ui/mock/handlers/usage-imports.ts::createUsageImportHandlers`
+- `ui/src/mockUsageImports.integration.test.ts#L45-L45`
+- `ui/src/mockUsageImports.integration.test.ts#L232-L238`
+- `ui/src/mockUsageImports.integration.test.ts#L60-L230`
+- `ui/src/api/types/usage.ts::UsageImportPreview`
+- `src-tauri/src/commands/imports.rs::preview_usage_history_import`
+- `ui/src/pages/Activity.tsx::Activity`
+- `ui/mock-runtime.ts::installMockRuntime`
 - `scripts/command_surface_test.py::main`
 - `src-tauri/src/state/snapshot.rs::snapshot`
 - `src-tauri/src/plugins/commands.rs`

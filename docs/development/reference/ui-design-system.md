@@ -59,7 +59,17 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
 - An addressable helper page opens through its owning door first, then through
   its tab: the interaction harness maps the stable route names to their doors
   instead of treating them as doors themselves
-  (`scripts/ui_interaction_test.py::open_page`).
+  (`scripts/ui_interaction/driver.py::open_page`).
+- The shell skeleton is one component: `ShellFrame` renders the `.shell` grid
+  — the sidebar door, the main bar, the page column — and owns the frame's
+  DOM names (`.shell`, `.main`, `.mainbar`, `.content`, `.page`), which are
+  compatibility boundaries rather than styling details: a pack styles the
+  sidebar element through the `shell.sidebar` part, whose selector is
+  `.sidebar`, and the harnesses drive `.page-title` and `.busybar` by selector
+  (`ui/src/shell/ShellFrame.tsx::ShellFrame`,
+  `ui/src/themes/parts.ts::THEME_PARTS`, `scripts/ui_layout_test.py::main`,
+  `scripts/ui_interaction_test.py::main`). The state behind the frame —
+  navigation, the save pipeline, page routing — stays in `App.tsx`.
 - `Tabs` is a real tablist: arrow keys, Home/End, roving tabindex, and only the
   selected panel is mounted (`ui/src/components/tabs.tsx::Tabs`).
 - `Drawer` is the overlay for editing; it restores focus to its opener and keeps
@@ -67,6 +77,31 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   (`ui/src/components/drawer.tsx::Drawer`).
 - Save feedback is carried by the save queue, not by a page-local spinner
   (`ui/src/saveQueue.ts::createSaveQueue`).
+- Provider and routing inputs capture values before enqueueing writes; the regression clears
+  the event target before running queued edits (`ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`,
+  `ui/src/pages/routing/RoutingPage.tsx::Routing`, `ui/src/pages/deferredEventRead.test.ts::change`,
+  `ui/src/pages/deferredEventRead.test.ts#L121-L162`).
+- Overview's recent requests show the outcome as localized words below the
+  request kind, using the shared `StatusDot` label; both modes derive success
+  or failure from `ok`, including a failed stream with HTTP 200
+  (`ui/src/pages/Overview.tsx::Overview`,
+  `ui/src/components/atoms.tsx::StatusDot`,
+  `scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`).
+- Activity adds a local timestamp and outcome words. Its chart has one keyboard stop;
+  arrows move by day and Home/End select endpoints. The live caption follows the current
+  report; removing the figure clears pointer and keyboard state
+  (`ui/src/pages/activity/TimelineRow.tsx::TimelineRow`, `ui/src/pages/UsageCharts.tsx::UsageCharts`,
+  `ui/src/pages/UsageCharts.tsx#L213-L221`, `ui/src/pages/UsageCharts.tsx#L310-L355`, `scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`).
+- Imported-history clearing previews the source, instance, client and estimated count,
+  and identifies filters that cannot narrow deletion (`ui/src/pages/Activity.tsx::Activity`, `ui/src/pages/activity/importClear.ts::importedClearConfirmation`).
+- Startup, takeover and migration distinguish loading from a failed read. Models reports
+  synchronization only after the save succeeds (`ui/src/App.tsx::Shell`, `ui/src/pages/Takeover.tsx::Takeover`,
+  `ui/src/pages/Cutover.tsx::Cutover`, `ui/src/pages/Models.tsx::Models`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
+- The accounts page refreshes snapshots while check-ins are running or waiting
+  for the operator, then stops polling after they settle
+  (`ui/src/pages/Accounts.tsx::Accounts`, `ui/src/accountCheckin.ts::hasLiveCheckin`);
+  its browser regression changes only the fake backend and checks completion
+  without a focus event (`scripts/checkin_status_test.py::completed_without_focus`).
 - Plugin-contributed UI is data-only: the host renders declared components, and
   privileged prompts are isolated under `[data-host-security]`
   (`ui/src/styles.css`, `ui/src/components/confirm.tsx`,
@@ -74,13 +109,17 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
 
 ## Language
 
+The account editor's Sub2API choice, check-in toggle and dashboard-token hint
+use the same three locale dictionaries and existing Select/Toggle/TextField
+controls (`ui/src/pages/providers/AccountSection.tsx::AccountSection`).
+
 The Auto review drawer uses the shared Toggle/NumberField controls for embedded
 review and its total timeout, with localized labels, explicit data-sharing/cost
 text and stable accessible names. Layout coverage requires both number inputs;
 interaction coverage saves both settings without changing the model pool
 (`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`,
 `scripts/ui_layout_test.py::SURFACES`,
-`scripts/ui_interaction_test.py::case_ui2_candidate_priority`).
+`scripts/ui_interaction/config_models.py::case_ui2_candidate_priority`).
 
 - English, Simplified Chinese and Traditional Chinese dictionaries are separate
   modules (`ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`,

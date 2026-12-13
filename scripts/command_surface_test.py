@@ -41,7 +41,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI_API = os.path.join(ROOT, "ui", "src", "api.ts")
+UI_API = os.path.join(ROOT, "ui", "src", "api")
+UI_API_FACADE = os.path.join(ROOT, "ui", "src", "api.ts")
 BACKEND = os.path.join(ROOT, "src-tauri", "src")
 CAPABILITIES = os.path.join(ROOT, "src-tauri", "capabilities")
 
@@ -66,6 +67,21 @@ def read(path: str) -> str:
         return handle.read()
 
 
+def api_sources() -> dict[str, str]:
+    sources = {}
+    if os.path.isfile(UI_API_FACADE):
+        sources[os.path.relpath(UI_API_FACADE, ROOT)] = read(UI_API_FACADE)
+    for root, dirs, files in os.walk(UI_API):
+        dirs.sort()
+        for name in sorted(files):
+            if name.endswith(".ts") or name.endswith(".tsx"):
+                path = os.path.join(root, name)
+                sources[os.path.relpath(path, ROOT)] = read(path)
+    if not sources:
+        raise SystemExit("no TypeScript API sources found under ui/src/api")
+    return sources
+
+
 def calls_in_api(source: str) -> list[tuple[str, str]]:
     """Every command the interface calls, with the documentation above it.
 
@@ -75,7 +91,7 @@ def calls_in_api(source: str) -> list[tuple[str, str]]:
     lines = source.split("\n")
     found: list[tuple[str, str]] = []
     for index, line in enumerate(lines):
-        match = re.search(r'invoke(?:<[^>]*>)?\(\s*"([a-z0-9_]+)"', line)
+        match = re.search(r'invoke(?:Command)?(?:<[^>]*>)?\(\s*"([a-z0-9_]+)"', line)
         if not match:
             continue
         name = match.group(1)
@@ -227,6 +243,12 @@ def audit(api_source: str, backend: dict[str, tuple[str, str | None]]) -> list[s
     return problems
 
 
+def audit_sources(
+    sources: dict[str, str], backend: dict[str, tuple[str, str | None]]
+) -> list[str]:
+    return [problem for source in sources.values() for problem in audit(source, backend)]
+
+
 def self_test() -> int:
     """Prove the gate can see a failure.
 
@@ -234,29 +256,40 @@ def self_test() -> int:
     never measured, which is how this project's failing test names were lost
     five times.
     """
-    api = read(UI_API)
+    sources = api_sources()
     backend = commands_in_backend()
     handlers = registered_handlers()
     granted = granted_permissions()
 
     # The real thing must be clean, in both halves.
-    problems = audit(api, backend) + audit_capabilities(handlers, granted)
+    problems = audit_sources(sources, backend) + audit_capabilities(handlers, granted)
     if problems:
         print("self-test: the real tree is not clean:")
         for problem in problems:
             print("  %s" % problem)
         return 1
 
-    # And a command with no registration must be seen.
-    broken = api.replace('invoke<Snapshot>("get_snapshot")', 'invoke<Snapshot>("get_snapshotx")')
-    if not audit(broken, backend):
+    # And a command with no registration must be seen in any API module.
+    command_path = next(
+        (path for path, source in sources.items() if '"get_snapshot")' in source),
+        None,
+    )
+    if command_path is None:
+        print("self-test: the get_snapshot wrapper was NOT found in the API tree")
+        return 1
+    broken = dict(sources)
+    broken[command_path] = broken[command_path].replace('"get_snapshot")', '"get_snapshotx")')
+    if not audit_sources(broken, backend):
         print("self-test: a command with no registration was NOT seen")
         return 1
 
     # And a feature-gated call with no guard must be seen.
-    guarded = audit(api, backend)
-    stripped = api.replace("`snapshot.ml_available`", "`nothing`")
-    found = audit(stripped, backend)
+    guarded = audit_sources(sources, backend)
+    stripped = {
+        path: source.replace("`snapshot.ml_available`", "`nothing`")
+        for path, source in sources.items()
+    }
+    found = audit_sources(stripped, backend)
     if len(found) <= len(guarded):
         print("self-test: a feature-gated call with no guard was NOT seen")
         return 1
@@ -284,17 +317,17 @@ def main() -> int:
     if args.self_test:
         return self_test()
 
-    api = read(UI_API)
+    sources = api_sources()
     backend = commands_in_backend()
     handlers = registered_handlers()
     granted = granted_permissions()
-    calls = calls_in_api(api)
+    calls = [call for source in sources.values() for call in calls_in_api(source)]
     print(
         "the interface calls %d commands; the backend registers %d; %d are in "
         "the handler"
         % (len({name for name, _ in calls}), len(backend), len(handlers))
     )
-    problems = audit(api, backend) + audit_capabilities(handlers, granted)
+    problems = audit_sources(sources, backend) + audit_capabilities(handlers, granted)
     if problems:
         print()
         print("FAIL: %d problem(s)" % len(problems))

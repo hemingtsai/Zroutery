@@ -520,6 +520,16 @@ SNAPSHOT = {
     "newapi_available": False,
 }
 
+# A failed request may have received HTTP 200 before its stream failed. Outcome
+# labels must follow `ok`, rather than inferring success from the status code.
+SNAPSHOT["recent"].append({
+    **SNAPSHOT["recent"][0],
+    "id": "req_failed",
+    "ok": False,
+    "error": "stream interrupted",
+    "status": 200,
+})
+
 # The page script. It installs the Tauri stub before the bundle runs and then
 # exposes one measurement function; the Python side drives the browser and calls
 # it. Nothing is asserted in here, so a broken measurement cannot pass by
@@ -1203,6 +1213,19 @@ def measure_surfaces(devtools: DevTools) -> dict[str, dict]:
                 "Simple overview",
             )
             devtools.wait_for("document.querySelector('.flow-row') !== null", "Simple route pools")
+            outcomes = devtools.evaluate("""[...document.querySelectorAll('.timeline-outcome .dot-label')].map(el => {
+              const box = el.getBoundingClientRect();
+              const row = el.closest('.timeline-item').getBoundingClientRect();
+              return {text: el.textContent.trim(), visible: !el.querySelector('.visually-hidden') &&
+                box.width > 0 && box.height > 0 && box.left >= row.left && box.right <= row.right};
+            })""")
+            expected_outcomes = {
+                "en": ["Succeeded", "Failed"],
+                "zh": ["成功", "失败"],
+                "zh-TW": ["成功", "失敗"],
+            }.get(devtools.evaluate("document.documentElement.lang"))
+            if [item["text"] for item in outcomes] != expected_outcomes or any(not item["visible"] for item in outcomes):
+                raise ProtocolError("Overview must show both request outcomes in words: %r" % outcomes)
             measured[surface.id] = devtools.evaluate(
                 "window.__zrScan(%s, %s)" % (json.dumps(surface.scope), json.dumps(surface.id))
             )

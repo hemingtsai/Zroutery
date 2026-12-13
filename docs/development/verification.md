@@ -44,7 +44,13 @@ dependency versions. The Rust pins live in
 `crates/zroutery-plugin-host/Cargo.toml::dependencies` and
 `src-tauri/Cargo.toml::dependencies`. The packaging gate removes the NSIS
 install-location key before the MSI install so the check measures a fresh
-machine (`.github/workflows/packaging.yml::installer`).
+machine (`.github/workflows/packaging.yml::installer`). The three browser
+gates (layout, interaction, overflow) launch a Chromium-based browser the
+harness locates on the PATH or in the standard install locations, headless
+(`scripts/ui_layout_test.py::find_chromium`,
+`scripts/ui_layout_test.py::chromium_candidates`,
+`scripts/ui_layout_test.py::main`,
+`scripts/ui_interaction_test.py::launch`).
 
 ## Tier 1 — blocking, every change
 
@@ -58,7 +64,7 @@ does not leave them green is not ready.
 | tests | `cargo +<v> test --workspace --all-features --locked` | behaviour |
 | frontend build | `pnpm --dir ui build` | `tsc --noEmit` plus the production bundle |
 | frontend tests | `pnpm --dir ui test` | component and helper behaviour |
-| command surface | `python3 -B scripts/command_surface_test.py` | `api.ts` ↔ Rust ↔ capabilities (`scripts/command_surface_test.py::main`) |
+| command surface | `python3 -B scripts/command_surface_test.py` | `ui/src/api.ts` + `ui/src/api/**` ↔ Rust ↔ capabilities (`scripts/command_surface_test.py::api_sources`, `scripts/command_surface_test.py::main`) |
 | documentation | `python3 -B scripts/docs_contracts.py --base <base> --head HEAD` | every documentation contract, including freshness and state |
 | whitespace | `git diff --check` | trailing damage |
 
@@ -86,6 +92,20 @@ surface they cover; the "CI" column says whether the pipeline runs them.
 A budget or layout ceiling is a ratchet, not a policy number: a raise must
 carry its measured justification as a comment beside the constant
 (`scripts/ui_budget_test.py::CSS_TOTAL_MAX`).
+
+Overview requires localized outcome words (`scripts/ui_layout_test.py::measure_surfaces`).
+UI-32 checks both modes, HTTP 200 stream failures, read-only rendering and All activity,
+then clears both fixtures in `finally` and restores Geek mode
+(`scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`, `scripts/ui_interaction/activity.py::OVERVIEW_RECENT`).
+
+UI-28 checks read-only standby usage; UI-33 checks failed reads and recovery
+(`scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
+UI-34 exercises chart keyboard navigation using a DOM focus walker, not native Tab
+or screen-reader behavior (`scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`, `scripts/ui_interaction/bridge.py#L874-L899`).
+
+After building the UI, `python3 -B scripts/sub2api_ui_test.py` uses the isolated mock
+to check saved panel type, HTTP-only check-in without NewAPI browser defaults and
+direct-command account IDs (`scripts/sub2api_ui_test.py::case_sub2api_account`).
 
 ## What CI actually runs
 
@@ -124,8 +144,11 @@ Consequences, stated rather than discovered:
 - `ui_layout_test.py` and `ui_interaction_test.py` are local gates. A green CI
   run says nothing about them. The interaction harness opens addressable helper
   pages through their owning door before their tab
-  (`scripts/ui_interaction_test.py::open_page`), so a navigation re-shape that
+  (`scripts/ui_interaction/driver.py::open_page`), so a navigation re-shape that
   renames doors or tabs is a harness change too.
+- UI-19 requires `Trip duration` to be the only enabled combobox in the
+  decision model drawer and checks that the missing tier is explained
+  (`scripts/ui_interaction/config_models.py::case_ui19_a_decision_provider_offers_its_own_settings`).
 - The CI clippy row is not `--all-targets` and not workspace-wide. Tier 1 is the
   stricter contract.
 - The advisory job is allowed to be red on a pull request by design; a red

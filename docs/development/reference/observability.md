@@ -96,6 +96,38 @@ stats summary and the newest 200 records; it is a read, not a second store
 log is a separate mechanism and is not the Activity feed
 (`crates/zroutery-core/src/server/projection_log.rs::ProjectionLog`).
 
+The interaction fixture tracks rejected and unmodeled names in the current
+document separately from the resettable log. The default branch omits arguments
+and masks arbitrary keys (`scripts/ui_interaction/bridge.py#L193-L198`,
+`scripts/ui_interaction/bridge.py#L717-L720`, `scripts/ui_interaction/bridge.py#L833-L840`,
+`scripts/command_surface_test.py::registered_handlers`). Import previews and
+cancellations use prototype-free tables; missing or stale commits reject and
+cancelled attempts do not log arguments (`scripts/ui_interaction/bridge.py#L95-L96`,
+`scripts/ui_interaction/bridge.py#L200-L203`, `scripts/ui_interaction/bridge.py#L406-L408`,
+`scripts/ui_interaction/bridge.py#L435-L460`).
+The stub rejects unsupported IPC. Its `copy_text` checks the string argument
+and returns a simulated unit reply without clipboard access or text retention
+(`scripts/ui_interaction/bridge.py#L708-L720`, `ui/src/api/commands.ts#L514`,
+`src-tauri/src/commands/desktop.rs::copy_text`).
+
+The Activity ledger keeps client identity and its keyboard filter visible for
+both local and standby sources; clear actions exist only for the local source,
+including the folded minor-client rows
+(`ui/src/pages/activity/Ledger.tsx::ActivityLedger`,
+`scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`). Request
+rows show a local date and time and localized success/failure words derived from
+`ok`, so an HTTP 200 stream failure remains visibly failed
+(`ui/src/pages/activity/TimelineRow.tsx::TimelineRow`,
+`scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`). A failed following
+read keeps the last lines, retry and Stop actions. Each read increments a generation,
+so only the latest-started read can publish lines or an error; Stop and unmount
+invalidate pending reads. While following, a 1500 ms interval skips an automatic
+read when the current generation is pending; explicit Show or retry can supersede
+it, and only the owning read clears its pending marker
+(`ui/src/pages/Activity.tsx::Activity`, `ui/src/pages/Activity.tsx::loadLogs`,
+`ui/src/pages/Activity.tsx::logPane`). UI-33 checks retry and Stop with a delayed
+read (`scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
+
 ## Sessions and response retention
 
 - `SessionStore` keeps routing sessions and continuation bindings
