@@ -51,20 +51,20 @@ pair of files below and the command-surface gate.
 5. **Argument names keep their side.** JavaScript object keys are camelCase;
    Rust command parameters stay snake_case and Tauri maps between them. Do not
    rename one side without the other
-   (`ui/src/api.ts::startCheckin`, `src-tauri/src/commands.rs::get_snapshot`).
+   (`ui/src/api.ts::startCheckin`, `src-tauri/src/commands/desktop.rs::get_snapshot`).
 6. **Secrets do not cross the bridge.** The snapshot strips the gateway token and
    reports only a hint; explicit reveal/copy commands are the only token path
    (`src-tauri/src/state/snapshot.rs::snapshot`).
 7. **Errors are values, not provider bodies.** A command returns a typed error
    string; upstream bodies stay in the activity record
-   (`src-tauri/src/commands.rs::get_snapshot`).
+   (`src-tauri/src/commands/desktop.rs::get_snapshot`).
 
 ## Command groups
 
 | Group | Examples | Notes |
 |---|---|---|
-| Snapshot and activity | `get_snapshot`, `get_activity` | dashboard polling; the activity read runs on the blocking pool so the two-second poll never occupies the main thread (`src-tauri/src/commands.rs::get_activity`) |
-| Model health | `reset_model_health`, `trip_model_health` | router runtime actions, not configuration writes: `trip_model_health` takes a bounded `cooldownSecs` (60–604800) and refuses the model until the window expires; `reset_model_health` releases the trip and any breaker state early (`src-tauri/src/commands.rs::trip_model_health`, `src-tauri/src/commands.rs::reset_model_health`) |
+| Snapshot and activity | `get_snapshot`, `get_activity` | dashboard polling; the activity read runs on the blocking pool so the two-second poll never occupies the main thread (`src-tauri/src/commands/usage.rs::get_activity`) |
+| Model health | `reset_model_health`, `trip_model_health` | router runtime actions, not configuration writes: `trip_model_health` takes a bounded `cooldownSecs` (60–604800) and refuses the model until the window expires; `reset_model_health` releases the trip and any breaker state early (`src-tauri/src/commands/routing.rs::trip_model_health`, `src-tauri/src/commands/routing.rs::reset_model_health`) |
 | Usage and imported history | `query_usage_history`, `query_imported_history`, `export_imported_history` | paginated; imported history is separate from local usage |
 | Credentials and configuration | `save_config`, `set_provider_key`, `clear_provider_key` | keys go to the credential store, not the document |
 | Learning stack | `get_ml_status`, `get_ml_shadow`, `run_ml_promotion_round` | feature `ml`; gated by `ml_available` |

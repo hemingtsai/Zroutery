@@ -98,7 +98,7 @@ That is the model; hiding the token from the same user is not a goal.
   rejects a cooldown outside 60–604800 seconds before touching router state, so
   a webview call cannot latch a model permanently or express a meaningless
   window; neither health command accepts a secret
-  (`src-tauri/src/commands.rs::trip_model_health`).
+  (`src-tauri/src/commands/routing.rs::trip_model_health`).
 - Plugin-contributed UI is rendered only through host components, and the tray
   exposes safe appearance as a containment path
   (`crates/zroutery-plugin-api/src/ui.rs`, `src-tauri/src/tray.rs`).

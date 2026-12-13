@@ -87,7 +87,7 @@ log is a separate mechanism and is not the Activity feed
   decision summary, status, failure class, planned/last-attempted/served labels,
   usage, costs and the inert recorded clock
   (`crates/zroutery-core/src/observability.rs::RequestProjection`);
-- `CorrelationKeys` names the three request-scoped ids (`out_`, `req_`, `dec_`)
+- `CorrelationKeys` names the three request-scoped ids (`out_`, `req_`, `dec-`)
   (`crates/zroutery-core/src/observability.rs::CorrelationKeys`); the attempt id
   (`att_`) lives on the attempt projection
   (`crates/zroutery-core/src/observability.rs::AttemptProjection`).

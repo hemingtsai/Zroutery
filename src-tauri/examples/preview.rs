@@ -319,8 +319,8 @@ async fn dispatch(preview: &Arc<Preview>, command: &str, args: &Value) -> Result
         // The guards mirror the ones on the `Desktop` methods in `state/ml.rs`:
         // a build without a capability has no command for it either, and the
         // dashboard is expected to ask `ml_available` / `account_available` on
-        // the snapshot before calling. These arms are the fact that absence
-        // stands for, stated the way `commands.rs` states it.
+        // the snapshot before calling. The preview explains the absence with
+        // an explicit error instead.
         #[cfg(feature = "ml")]
         "get_ml_status" => to_value(desktop.ml_status()),
         #[cfg(not(feature = "ml"))]

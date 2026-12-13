@@ -2,10 +2,7 @@
 
 > Authority: reference · Owner: backend · Last verified: 2026-11-28 · Verified by: `cargo test --workspace --all-features --locked`
 
-This page covers the provider kinds that are not the plain Anthropic/OpenAI
-upstream: NewAPI account panels, OpenCode Zen, and the CC Switch import. It does
-not claim real-panel acceptance; current status is in
-[current-state.md](../current-state.md).
+This reference covers provider surfaces without claiming real upstream acceptance (`current-state.md`).
 
 A plugin provider is a manifest operation (`host.protocol.*`) bound to a
 `PluginBinding`: it maps onto `Anthropic`/`OpenAICompatible` with the native

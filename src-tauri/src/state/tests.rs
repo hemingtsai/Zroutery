@@ -1381,7 +1381,7 @@ fn account_balances_appear_for_every_declared_account() {
 }
 
 #[tokio::test]
-// `account`, not `newapi`, for the reason given on the caller in commands.rs:
+// `account`, not `newapi`, for the reason given in `commands/accounts.rs`:
 // the method under test is gated on `account`, and `newapi` does not enable
 // that in this crate even though it does in zroutery-core.
 #[cfg(feature = "account")]

@@ -18,13 +18,11 @@
 //! sibling names it, so a failed save leaves the previous credential exactly
 //! as the configuration served it.
 
-use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use tauri::{AppHandle, State};
-use zroutery_core::config::AppConfig;
 
-use crate::commands::{refreshed, Cmd};
+use crate::commands::{forget_unreferenced, refreshed, Cmd};
 use crate::state::Desktop;
 
 mod publication;
@@ -65,44 +63,6 @@ fn validated_key_id(key_id: &str) -> Result<String, String> {
         return Err("the inference key id cannot contain `:` or whitespace".into());
     }
     Ok(key_id.to_string())
-}
-
-/// Delete the candidate references nothing in `remaining` names any more.
-///
-/// Warnings rather than failures: the configuration change has already landed,
-/// and a credential left behind is something the operator can remove by hand.
-/// Reverting the change to delete a secret would be the worse trade.
-pub(crate) async fn forget_unreferenced(
-    desktop: &Desktop,
-    candidates: &[String],
-    remaining: &AppConfig,
-) -> Vec<String> {
-    let live = crate::secret_refs::referenced_secrets(remaining);
-    let orphans: Vec<String> = candidates
-        .iter()
-        .filter(|key_ref| !key_ref.is_empty() && !live.contains(*key_ref))
-        .cloned()
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .collect();
-    if orphans.is_empty() {
-        return Vec::new();
-    }
-    let secrets = Arc::clone(&desktop.secrets);
-    match tauri::async_runtime::spawn_blocking(move || {
-        let mut warnings = Vec::new();
-        for key_ref in orphans {
-            if let Err(e) = secrets.delete(&key_ref) {
-                warnings.push(format!("`{key_ref}` could not be removed ({e})"));
-            }
-        }
-        warnings
-    })
-    .await
-    {
-        Ok(warnings) => warnings,
-        Err(e) => vec![format!("the credential store task failed ({e})")],
-    }
 }
 
 fn store(warnings: &[String], desktop: &Desktop) {

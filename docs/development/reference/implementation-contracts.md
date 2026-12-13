@@ -95,7 +95,7 @@ not restate them.
   `trip_model_health` and `reset_model_health` return a fresh snapshot through
   the `run(..., "observe")` path instead of the config-save queue
   (`ui/src/pages/Models.tsx`, `ui/src/api.ts::tripHealth`,
-  `src-tauri/src/commands.rs::trip_model_health`).
+  `src-tauri/src/commands/routing.rs::trip_model_health`).
 - UI changes follow the design system
   (`docs/development/reference/ui-design-system.md`); keep English, Simplified
   Chinese and Traditional Chinese keys — and the placeholder variables each key
