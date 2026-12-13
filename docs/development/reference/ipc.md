@@ -247,7 +247,3 @@ operation: its fixed refusal performs no health mutation and logs no arguments
 - `src-tauri/src/plugins/commands.rs`
 - `src-tauri/src/plugins/credentials.rs`
 - `src-tauri/src/plugins/views.rs`
-
-The check-in command selects the account panel adapter before publishing the result (`src-tauri/src/checkin_commands.rs::api_checkin_once`).
-
-Imported history carries an optional source session identifier separately from its accounting identity (`crates/zroutery-core/src/history_import/mod.rs::ImportedFact`).

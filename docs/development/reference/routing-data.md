@@ -106,5 +106,3 @@ merge implementation are in `stats/days.rs`
 - `crates/zroutery-core/src/stats/days.rs::merge_imported_days`
 - `crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`
 - `crates/zroutery-core/src/runtime_store/history.rs::query_usage`
-
-Imported session provenance is optional and separate from the source record identity (`crates/zroutery-core/src/history_import/mod.rs::ImportedFact`).

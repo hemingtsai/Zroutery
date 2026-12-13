@@ -297,5 +297,3 @@ Local recovery establishes no Xingchi hard-limit bypass (`crates/zroutery-core/t
 - Accounts: `crates/zroutery-core/src/config/binding.rs::panel_root`, `crates/zroutery-core/src/config/registry.rs::AccountConfig`, `crates/zroutery-core/src/account/adapters/newapi/mod.rs::NewApiAdapter`, `crates/zroutery-core/src/account/adapters/newapi/types.rs::NewApiStatus`
 - OpenCode: `crates/zroutery-core/src/opencode/mod.rs::request_id`, `crates/zroutery-core/src/opencode/console.rs::resolve`, `crates/zroutery-core/src/opencode/console.rs::discover`
 - Import: `crates/zroutery-core/src/history_import/ccswitch.rs::CcSwitchSource::open`, `crates/zroutery-core/src/history_import/ccswitch.rs::SOURCE`, `src-tauri/src/ccswitch/read.rs::read_providers`
-
-The chat ingress passes the decoded request to planning before execution (`crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`).

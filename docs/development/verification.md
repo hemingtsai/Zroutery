@@ -173,16 +173,9 @@ Consequences, stated rather than discovered:
   must require the `contracts` job (its documentation step is named
   `Documentation contracts`); a required status check keys on the job, not on a
   step name. `--no-range` is for local diagnosis only, never for CI.
-- Every validator that compares document and ledger paths joins them
-  POSIX-style, so the same key matches on every platform
-  (`scripts/docs_sources.py::reverse_index`,
-  `scripts/docs_verified.py::expected`, `scripts/docs_check.py::check_redirects`,
-  `scripts/coverage_check.py::validate`).
-- The verified-ledger source hashes and the review content hashes hash the
-  checkout's bytes normalized to the POSIX form git stores, so a windows
-  checkout records the same values a linux run verifies
-  (`scripts/docs_verified.py::source_hash`,
-  `scripts/docs_review.py::document_sha`).
+- Validators use POSIX paths for portable document and ledger keys (`scripts/docs_sources.py::reverse_index`,
+  `scripts/docs_verified.py::expected`, `scripts/docs_check.py::check_redirects`, `scripts/coverage_check.py::validate`).
+- Source and review hashes normalize CRLF to LF across platforms (`scripts/docs_verified.py::source_hash`, `scripts/docs_review.py::document_sha`).
 - `markdown_check.py` enforces fenced-code closure and table structure without
   a third-party parser.
 - `docs_sources.py --check` resolves every `path::symbol` and `path#Lx` anchor in
@@ -225,14 +218,14 @@ Consequences, stated rather than discovered:
   arbitrary substrings. A Rust anchor of the form `path::Type::item` must
   resolve inside that type's `impl`/`enum`/`mod` block, and a URL on the line no
   longer hides the anchors beside it.
-- `docs_verified.py` derives the cited source set and hashes into
-  `docs/verified.json`; `--check` requires exact coverage and current hashes.
-- `docs_review.py` records `reviewed_by`, `reviewed_at`, `reviewed_note`,
-  `reviewed_sha` and a deterministic 3-5 sentence `sample` per verified document
-  (including bullet items). The reviewer is a session other than the author's;
-  `--note` records the agent, model and session. Recording is per document
-  (`--doc`); a document edited after its review fails until it is recorded again;
-  a reviewer equal to the last author fails.
+- `docs_verified.py --write` refreshes all source hashes and `verified_at` dates in `docs/verified.json`; `--check` requires exact citation coverage and current hashes
+  (`scripts/docs_verified.py::write`, `scripts/docs_verified.py::check`, `scripts/docs_verified_test.py::VerifiedWriterTests`).
+- A non-author session uses `docs_review.py --record` with `--doc` and `--note` (agent, model, session). Only selected review fields change:
+  `reviewed_by`, `reviewed_at`, `reviewed_note`, `reviewed_sha` and a deterministic 3-5 sentence `sample` drawn from prose and bullets. Edits invalidate review;
+  the last author cannot review (`scripts/docs_review.py::record`, `scripts/docs_review.py::_review_bytes`, `scripts/docs_review.py::sample`, `scripts/docs_review.py::check`).
+- Both writers take the same nonblocking lock before reading and through atomic replacement. Contention fails; retry from fresh data.
+  Unchanged results preserve bytes and mtime (`scripts/docs_ledger_lock.py::locked_ledger`, `scripts/docs_ledger_lock.py::commit_bytes`,
+  `scripts/docs_ledger_lock.py::_commit_ledger`, `scripts/docs_review_test.py::ReviewWriterTests`, `scripts/docs_verified_test.py::VerifiedWriterTests`).
 - `docs_rules.py` checks that every `docs/rules.json` machine rule names an
   executed `docs_contracts.py` step, and that every gated step is registered.
   The pre-commit hook counts as executable through its committed disk bits on
@@ -302,5 +295,3 @@ for focused tests and R1-R7 regressions (`scripts/godfile_report_test.py::Review
 - [Workflow](WORKFLOW.md)
 - [Current state](current-state.md)
 - [Documentation standard](../DOCUMENTATION.md)
-
-Source and review ledger writers share one nonblocking exclusion boundary (`scripts/docs_ledger_lock.py::locked_ledger`).

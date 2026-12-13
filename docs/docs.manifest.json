@@ -18,6 +18,7 @@
         "src-tauri/build.rs",
         "src-tauri/capabilities/**",
         "ui/src/api.ts",
+        "ui/src/api/**",
         "ui/mock-bridge.ts"
       ]
     },
@@ -250,7 +251,7 @@
       ],
       "status": "active",
       "owner": "backend",
-      "summary": "Provider kinds, NewAPI panels, OpenCode Zen shaping and the CC Switch import.",
+      "summary": "Provider kinds, NewAPI panels, OpenCode Zen, CC Switch and plugin transport boundaries.",
       "max_lines": 300
     },
     {
@@ -303,7 +304,7 @@
       ],
       "status": "active",
       "owner": "docs",
-      "summary": "Start, stop, diagnose, release and roll back Zroutery."
+      "summary": "Start, stop, diagnose, release, recover Xingchi history policy and roll back Zroutery."
     },
     {
       "path": "docs/development/reference/migration.md",
@@ -557,7 +558,8 @@
     "plugins/theme-fluent/DESIGN.md",
     "ui/DESIGN.md",
     ".arts/**",
-    ".codeartsdoer/**"
+    ".codeartsdoer/**",
+    "plugins/trae-relay/README.md"
   ],
   "triggers": {
     ".github/workflows/**": [
@@ -585,6 +587,9 @@
       "AGENTS.md"
     ],
     "ui/src/api.ts": [
+      "AGENTS.md"
+    ],
+    "ui/src/api/**": [
       "AGENTS.md"
     ],
     "ui/mock-bridge.ts": [

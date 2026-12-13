@@ -126,7 +126,9 @@ That is the model; hiding the token from the same user is not a goal.
   sole authority and the plugin hook only adds errors, a refused or failing
   save keeps the previous envelope, and the stored document carries its schema
   version so a package update migrates once at activation while a rollback
-  reads as absent (`crates/zroutery-plugin-api/src/options.rs::OptionsSchemaV1`,
+  becomes inactive. Only NotFound reads are absent; other read errors return a
+  failure kind and log no option values, paths or OS error text
+  (`crates/zroutery-plugin-api/src/options.rs::OptionsSchemaV1`,
   `src-tauri/src/plugins/options.rs::load`,
   `src-tauri/src/plugins/commands.rs::invoke_plugin_ui_action`).
 
@@ -223,5 +225,3 @@ permissions and filesystem/network containment remain separate boundaries
 - `crates/zroutery-plugin-host/src/sandbox.rs::probe`
 - `src-tauri/src/plugins/commands.rs`
 - `crates/zroutery-core/src/upstream/errors.rs::truncate`
-
-Chat ingress retains request-local native error recovery before returning the client response (`crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`).

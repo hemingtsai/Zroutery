@@ -176,7 +176,6 @@ MIT (see the `license` field in `Cargo.toml`).
 - Bundle targets: `src-tauri/tauri.conf.json::bundle`.
 - Config file and gateway token: `src-tauri/src/store.rs::FILE_NAME`, `src-tauri/src/store.rs::generate_token`.
 - Linux credential dependency: `src-tauri/Cargo.toml::keyring`.
-- Data locations: `src-tauri/src/platform.rs::default_config_dir`, `crates/zroutery-core/src/runtime_store.rs::RuntimeStore`.
 - Server auto review: `crates/zroutery-core/src/server/pipeline/safeguards/mod.rs::ReviewContext`, `ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`.
 - Data locations: `src-tauri/src/platform.rs::default_config_dir`, `crates/zroutery-core/src/runtime_store.rs::RuntimeStore`, `crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`.
 

@@ -44,12 +44,14 @@ This file is generated from `docs/docs.manifest.json`. Do not edit it.
 | [ADR-0008: Nothing Random Decides](development\decisions\0008-nothing-random-decides.md) | adr | normative | docs | `split_samples` now carries each sample's index alongside it and orders by |
 | [ADR-0009: User Documentation Scope](development\decisions\0009-user-docs-scope.md) | adr | normative | docs | Do not expand the README with those sections in this round. Keep it as the |
 | [ADR-0010: native messages and gateway owned auto review](development\decisions\0010-native-messages-and-gateway-owned-auto-review.md) | adr | normative | docs | Preserve the native Messages envelope and all native review results, including |
+| [ADR-0011: Retain unresolved flaky reviews with an evidence deadline](development\decisions\0011-retain-unresolved-flaky-reviews-with-an-evidence-deadline.md) | adr | normative | docs | Retain both unresolved flaky entries and require original-environment evidence by 2026-12-07. |
+| [ADR-0012: Use a closed native Responses history policy](development\decisions\0012-use-a-closed-native-responses-history-policy.md) | adr | normative | docs | Extend the closed service options with an optional typed Responses history policy. |
 | [Archive](archive\README.md) | index | index | docs | Index of archived audits, plans, records, history and node snapshots; not current fact. |
-| [Provider Surfaces Reference](development\reference\providers.md) | reference | reference | backend | Provider kinds, NewAPI panels, OpenCode Zen shaping and the CC Switch import. |
+| [Provider Surfaces Reference](development\reference\providers.md) | reference | reference | backend | Provider kinds, NewAPI panels, OpenCode Zen, CC Switch and plugin transport boundaries. |
 | [UI Design System Reference](development\reference\ui-design-system.md) | reference | reference | frontend | Tokens, skins, shell primitives, languages and the frontend gates. |
 | [Routing Data Reference](development\reference\routing-data.md) | reference | reference | backend | Local usage, routing traces and imported history: identity, privacy and retention. |
 | [Zroutery (Traditional Chinese)](..\README.zh-TW.md) | guide | guide | docs | Traditional Chinese mirror of README.md. |
-| [Runbook](development\runbook.md) | guide | guide | docs | Start, stop, diagnose, release and roll back Zroutery. |
+| [Runbook](development\runbook.md) | guide | guide | docs | Start, stop, diagnose, release, recover Xingchi history policy and roll back Zroutery. |
 | [Migration Reference](development\reference\migration.md) | reference | reference | backend | Client cutover: plan, fingerprint, snapshot, execution and rollback. |
 | [Accounts Reference](development\reference\accounts.md) | reference | reference | backend | Account declarations, panel-token binding, inference keys, check-in and token capture. |
 | [Protocol Reference](development\reference\protocol.md) | reference | reference | backend | Canonical IR, dialect encode/decode, SSE, usage normalisation, reasoning and media. |
@@ -84,11 +86,11 @@ Findings are reported to the user in the conversation. GitHub Issues are opened 
 
 ## Health
 
-- active documents: 48
-- source-anchored (non-ADR): 32
-- hash-ledgered: 32
+- active documents: 50
+- source-anchored (non-ADR): 33
+- hash-ledgered: 33
 - guides: 5
-- ADRs: 10 (7 with code anchors; decision records, not machine-verified)
+- ADRs: 12 (9 with code anchors; decision records, not machine-verified)
 - entry: 1
 - generated/fact: 1
 - index: 4

@@ -247,5 +247,3 @@ only the minted durable token is stored.
 - Capture: `src-tauri/src/token_capture/mod.rs::CapturePhase`, `src-tauri/src/token_capture/mod.rs::start_token_capture`, `src-tauri/src/token_capture/mod.rs::complete_token_capture`, `src-tauri/src/token_capture/mod.rs::TokenCaptureView`
 - `crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`
 - `src-tauri/src/plugins/bindings.rs`
-
-Account and inference credential cleanup share the domain helper after a configuration change (`src-tauri/src/commands/credentials.rs::forget_unreferenced`).

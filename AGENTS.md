@@ -59,8 +59,8 @@ reported as unverified. Never weaken a gate or use `--no-verify`.
 - Respect ownership: `crates/` and `src-tauri/` are backend; `ui/` is frontend.
 - Shared files need coordination: `AGENTS.md`, `docs/development/verification.md`,
   `docs/INDEX.md`, `docs/development/state.json`, `docs/verified.json`, the
-  manifests, `Cargo.lock`, `ui/src/api.ts`, `ui/mock-bridge.ts`, the three i18n
-  dictionaries and fixtures.
+  manifests, `Cargo.lock`, `ui/src/api.ts` and `ui/src/api/`, `ui/mock-bridge.ts`,
+  the three i18n dictionaries and fixtures.
 - Re-read a shared file immediately before patching it; stage explicit paths; one
   owner publishes commits at a time. Delegate only when authorized.
 
