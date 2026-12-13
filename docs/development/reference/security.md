@@ -215,3 +215,5 @@ permissions and filesystem/network containment remain separate boundaries
 - `crates/zroutery-plugin-host/src/sandbox.rs::probe`
 - `src-tauri/src/plugins/commands.rs`
 - `crates/zroutery-core/src/upstream/errors.rs::truncate`
+
+Chat ingress retains request-local native error recovery before returning the client response (`crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`).

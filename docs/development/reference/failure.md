@@ -41,7 +41,11 @@ The error's `classified` method is the single mapping from an error to a
 is tried, or the failure is returned
 (`crates/zroutery-core/src/upstream/errors.rs::retry_advice`):
 
-- a session-binding invalidation is never retried;
+- `retry_advice` never retries a session-binding invalidation; the separate
+  pipeline recovery may renew a binding once per candidate when rectification is
+  enabled and retry/time budgets permit
+  (`crates/zroutery-core/src/server/pipeline/retry.rs::buffered_upstream`,
+  `crates/zroutery-core/src/server/pipeline/session_binding.rs::BindingAttempt::refresh`);
 - the total retry count is capped by `MAX_TOTAL_RETRIES`
   (`crates/zroutery-core/src/upstream/errors.rs::MAX_TOTAL_RETRIES`);
 - when another candidate is available, failover wins over waiting: one account's
@@ -50,8 +54,11 @@ is tried, or the failure is returned
   `Retry-After` is returned to the caller as a floor, never violated;
 - authentication, quota/budget exhaustion, a malformed request and a
   deterministic content rejection are returned immediately;
-- a history/resource error can be a legitimate retry despite a 400
-  (`crates/zroutery-core/src/failure.rs::upstream_payload_status`).
+- a recognized cross-resource HTTP 400 can be retried within the history-resource
+  delay class when no failover candidate is available; this is separate from the
+  30013 session-binding renewal path
+  (`crates/zroutery-core/src/upstream/errors.rs::retry_advice`,
+  `crates/zroutery-core/src/upstream/errors.rs::is_history_resource_error`).
 
 A provider that rejects the gateway's translated body is `ProviderRejected`: it
 is fallbackable (another candidate may accept the shape) but not retryable
@@ -101,9 +108,13 @@ classified as the interrupted class by
 ## Session binding
 
 Some relays invalidate a session's model binding (code `30013`). The gateway maps
-that to a client error with a new-session instruction, rather than retrying the
-same binding (`crates/zroutery-core/src/failure.rs::is_session_binding_invalidated_value`,
-`crates/zroutery-core/src/error.rs::is_session_binding_invalidated`).
+that to a client error if dedicated binding renewal cannot recover it. The
+ordinary retry policy never replays the invalid binding; rectifier recovery may
+renew once per candidate within its retry/time budgets
+(`crates/zroutery-core/src/failure.rs::is_session_binding_invalidated_value`,
+`crates/zroutery-core/src/error.rs::is_session_binding_invalidated`,
+`crates/zroutery-core/src/server/pipeline/retry.rs::buffered_upstream`,
+`crates/zroutery-core/src/server/pipeline/session_binding.rs::BindingAttempt::refresh`).
 
 ## Failure modes
 
@@ -111,7 +122,7 @@ same binding (`crates/zroutery-core/src/failure.rs::is_session_binding_invalidat
 |---|---|---|
 | the class is missing | unknown upstream shape | `Unknown`, never success (`crates/zroutery-core/src/failure.rs::FailureClass`) |
 | one candidate is rate-limited | provider 429 | fail over to a sibling; do not sleep (`crates/zroutery-core/src/upstream/errors.rs::retry_advice`) |
-| a session binding is invalid | relay code `30013` | return a new-session error; never retry (`crates/zroutery-core/src/error.rs::is_session_binding_invalidated`) |
+| a session binding is invalid | relay code `30013` | general retry does not reuse it; dedicated rectifier renewal may recover once per candidate, otherwise return a new-session error (`crates/zroutery-core/src/server/pipeline/retry.rs::buffered_upstream`, `crates/zroutery-core/src/server/pipeline/session_binding.rs::BindingAttempt::refresh`) |
 
 ## Not implemented
 

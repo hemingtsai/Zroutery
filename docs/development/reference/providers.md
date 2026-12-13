@@ -227,3 +227,5 @@ merges them under the same precedence as native `extra_headers`
 - `crates/zroutery-core/src/history_import/ccswitch.rs::CcSwitchSource::open`
 - `crates/zroutery-core/src/history_import/ccswitch.rs::SOURCE`
 - `src-tauri/src/ccswitch/read.rs::read_providers`
+
+The chat ingress passes the decoded request to planning before execution (`crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`).

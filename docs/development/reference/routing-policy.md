@@ -54,8 +54,9 @@ The router builds the ordered candidates: `plan` for a bare plan,
 5. drop candidates whose breaker refuses;
 6. order the survivors by the configured strategy.
 
-The pipeline passes the capabilities it derived from the request
-(`crates/zroutery-core/src/server/pipeline/mod.rs::handle_chat`), so a direct id
+Planning passes capabilities derived at ingress to the router
+(`crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`,
+`crates/zroutery-core/src/server/pipeline/planning.rs::plan_request`), so a direct id
 and a tier see the same hard gate, except that a direct same-dialect request
 with an explicit effort level drops only the automatic thinking requirement
 (`crates/zroutery-core/src/server/pipeline/effort.rs::direct_requirements`;

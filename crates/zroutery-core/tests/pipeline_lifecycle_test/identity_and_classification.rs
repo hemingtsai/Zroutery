@@ -267,11 +267,43 @@ async fn an_unusable_candidate_is_the_last_attempt_without_poisoning_health() {
 /// its own.
 #[test]
 fn the_pipeline_has_no_second_failure_classifier() {
-    // `pipeline/mod.rs` is now a directory: the orchestration and its children. A
+    // The pipeline spans a facade and its orchestration modules. A
     // fence reading only the barrel would stop seeing a write the day it moved,
     // which is indistinguishable from the write not existing.
     const PIPELINE_SOURCES: &[(&str, &str)] = &[
         ("mod.rs", include_str!("../../src/server/pipeline/mod.rs")),
+        (
+            "continuation.rs",
+            include_str!("../../src/server/pipeline/continuation.rs"),
+        ),
+        (
+            "entry.rs",
+            include_str!("../../src/server/pipeline/entry.rs"),
+        ),
+        (
+            "execution.rs",
+            include_str!("../../src/server/pipeline/execution.rs"),
+        ),
+        (
+            "planning.rs",
+            include_str!("../../src/server/pipeline/planning.rs"),
+        ),
+        (
+            "prepare.rs",
+            include_str!("../../src/server/pipeline/prepare.rs"),
+        ),
+        (
+            "rejection.rs",
+            include_str!("../../src/server/pipeline/rejection.rs"),
+        ),
+        (
+            "retry.rs",
+            include_str!("../../src/server/pipeline/retry.rs"),
+        ),
+        (
+            "transport.rs",
+            include_str!("../../src/server/pipeline/transport.rs"),
+        ),
         (
             "codex_auto.rs",
             include_str!("../../src/server/pipeline/codex_auto.rs"),

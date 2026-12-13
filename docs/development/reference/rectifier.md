@@ -36,7 +36,7 @@ shape, then sends again.
 - A native-only Messages request skips media/signature rewrites; its inspection
   projection does not own the original signed conversation
   (`crates/zroutery-core/src/server/pipeline/repair.rs::try_rectify_buffered`,
-  `crates/zroutery-core/src/server/pipeline/mod.rs::shape_for_candidate`).
+  `crates/zroutery-core/src/server/pipeline/prepare.rs::shape_for_candidate`).
 - An explicit pre-output `safeguards` rejection can recover once by removing
   that review field and its beta pair, retaining system/tools/history and all
   other beta values; the gateway then supplies real review results
@@ -115,8 +115,8 @@ attempt marked degraded. It is visible in the route decision, never silent.
 ## Not implemented
 
 - No arbitrary request rewrite; each repair is keyed to a provider signature.
-- No guarantee a repair fixes the request; a second rejection falls through to
-  ordinary failover.
+- No guarantee a repair fixes the request; each rectifier resends at most three times
+  before the next is tried; ordinary failover follows only after all are exhausted.
 - No rectifier retry counted against provider health.
 
 ## Sources

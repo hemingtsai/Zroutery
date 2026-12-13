@@ -44,11 +44,10 @@ broker (`src-tauri/src/plugins/mod.rs`).
 
 ```text
 ingress handler
-  -> protocol::decode_request        (wire dialect -> ChatRequest)
-  -> server::pipeline::handle_chat   (identity, policy, budget, plan)
-  -> Router::plan                    (eligibility, health, failover order)
-  -> Upstream::send / stream         (one provider attempt)
-  -> protocol encoder                (IR -> client dialect)
+  -> pipeline::handle_chat           (decode, identity, continuation)
+  -> planning                        (admission, policy, candidate plan)
+  -> execution                       (prepare, send, retry or fail over)
+  -> buffered reply or SSE handoff   (encode for the client)
   -> RequestLifecycle                (one terminal settlement)
 ```
 
@@ -86,7 +85,7 @@ ingress handler
 ## 3. Invariants
 
 These are the properties a change must not break. Each is enforced by code or a
-test; the evidence table below marks the two that are source-only.
+test; the evidence table below has 14 test-backed entries and one marked `untested`.
 
 1. **Eligibility is authoritative.** A candidate rejected by a capability or
    policy requirement is not reintroduced by a direct model id. The pipeline

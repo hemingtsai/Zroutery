@@ -134,8 +134,16 @@ bindings require full-history reconstruction; bindings are process-local
 Native token counting forwards the original shape with the routed model and
 version, performs no inference settlement, and uses estimation only when no
 native route or a 404/405 optional endpoint is available
-(`crates/zroutery-core/src/server/pipeline/mod.rs::native_count_tokens`,
+(`crates/zroutery-core/src/server/pipeline/entry.rs::native_count_tokens`,
 `crates/zroutery-core/src/upstream/json.rs::Upstream::count_messages_tokens`).
+
+## Responses continuation
+
+A stored `previous_response_id` chain is replayed before routing requirements
+are computed. Unknown local history is an error unless the request requires
+a native Responses route and a native candidate can carry the reference
+(`crates/zroutery-core/src/server/pipeline/continuation.rs::expand_continuation`,
+`crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`).
 
 ## Usage normalisation
 
@@ -163,8 +171,9 @@ zero by `crates/zroutery-core/src/ir/mod.rs::Usage::fresh_input_tokens`, never w
   redacted one) and builds the Responses reasoning item; deciding whether the
   target dialect accepts it is the caller's job
   (`crates/zroutery-core/src/protocol/reasoning_bridge.rs::encode_thinking_block`).
-- An explicit client disable clears thinking; the pipeline does not re-enable it
-  for a candidate (`crates/zroutery-core/src/server/pipeline/mod.rs::handle_chat`).
+- On a cross-dialect attempt, shaping clears the explicit reasoning disable
+  and legacy thinking field before applying any configured effort-to-budget
+  mapping (`crates/zroutery-core/src/server/pipeline/prepare.rs::shape_for_candidate`).
 - Gemini thinking round-trips: `thought` parts decode into thinking blocks and
   encode back, and `thoughtSignature` is forwarded only for Gemini-origin
   history; streaming emits thinking deltas with their signature
@@ -186,7 +195,7 @@ zero by `crates/zroutery-core/src/ir/mod.rs::Usage::fresh_input_tokens`, never w
 - Without a configured vision target, each image slot is replaced with the
   configured text placeholder and the request is sent: the content is not
   silently dropped, but the request is not refused either
-  (`crates/zroutery-core/src/server/pipeline/mod.rs::apply_vision_fallback_inner`).
+  (`crates/zroutery-core/src/server/pipeline/prepare.rs::apply_vision_fallback_inner`).
 
 ## Failure modes
 
@@ -230,7 +239,7 @@ zero by `crates/zroutery-core/src/ir/mod.rs::Usage::fresh_input_tokens`, never w
 - `crates/zroutery-core/src/media/collect.rs::collect`
 - `crates/zroutery-core/src/media/vision.rs::resolve`
 - `crates/zroutery-core/src/media/transform.rs::replace`
-- `crates/zroutery-core/src/server/pipeline/mod.rs::apply_vision_fallback_inner`
+- `crates/zroutery-core/src/server/pipeline/prepare.rs::apply_vision_fallback_inner`
 - `crates/zroutery-core/src/error.rs::safe_message`
 - `crates/zroutery-core/src/error.rs::stream_payload`
 - `crates/zroutery-core/src/config/provider.rs::ApiSurface`

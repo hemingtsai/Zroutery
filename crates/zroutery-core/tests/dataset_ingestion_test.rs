@@ -202,13 +202,39 @@ fn request_sample<'a>(
 /// for the exact candidate the attempt used.
 /// Every file of the request pipeline, spelled out.
 ///
-/// `pipeline/mod.rs` is the barrel plus the orchestration that stays in it; the
-/// marked blocks and the terminal transition now live in children. A tripwire
+/// `pipeline/mod.rs` is the facade; orchestration, marked blocks and the
+/// terminal transition live in children. A tripwire
 /// that scanned only the barrel would find nothing and pass vacuously, which is
 /// the one failure this fence must not have. Adding a file here is the cost of
 /// keeping it honest.
 const PIPELINE_SOURCES: &[(&str, &str)] = &[
     ("mod.rs", include_str!("../src/server/pipeline/mod.rs")),
+    (
+        "continuation.rs",
+        include_str!("../src/server/pipeline/continuation.rs"),
+    ),
+    ("entry.rs", include_str!("../src/server/pipeline/entry.rs")),
+    (
+        "execution.rs",
+        include_str!("../src/server/pipeline/execution.rs"),
+    ),
+    (
+        "planning.rs",
+        include_str!("../src/server/pipeline/planning.rs"),
+    ),
+    (
+        "prepare.rs",
+        include_str!("../src/server/pipeline/prepare.rs"),
+    ),
+    (
+        "rejection.rs",
+        include_str!("../src/server/pipeline/rejection.rs"),
+    ),
+    ("retry.rs", include_str!("../src/server/pipeline/retry.rs")),
+    (
+        "transport.rs",
+        include_str!("../src/server/pipeline/transport.rs"),
+    ),
     ("sse.rs", include_str!("../src/server/pipeline/sse.rs")),
     (
         "budget.rs",

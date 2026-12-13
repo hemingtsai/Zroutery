@@ -772,11 +772,22 @@ async fn the_dataset_is_never_read_back_by_production() {
     // The decision path ends where the request is handed to `stream_chat` or
     // `buffered_chat`. Nothing at or before that point may read the store.
     //
-    // `pipeline/mod.rs` became a directory, so "at or before that point" is now
-    // a list of files rather than a prefix of one. Naming every child is what
-    // keeps this honest: a file absent from DECISION_SIDE is a file this
-    // assertion cannot see, which is the failure mode it exists to prevent.
+    // "At or before that point" is the entry prefix plus decision modules.
+    // Keep the files visited by the old source scan covered after moving code.
     const DECISION_SIDE: &[(&str, &str)] = &[
+        ("mod.rs", include_str!("../src/server/pipeline/mod.rs")),
+        (
+            "continuation.rs",
+            include_str!("../src/server/pipeline/continuation.rs"),
+        ),
+        (
+            "planning.rs",
+            include_str!("../src/server/pipeline/planning.rs"),
+        ),
+        (
+            "rejection.rs",
+            include_str!("../src/server/pipeline/rejection.rs"),
+        ),
         (
             "budget.rs",
             include_str!("../src/server/pipeline/budget.rs"),
@@ -799,10 +810,25 @@ async fn the_dataset_is_never_read_back_by_production() {
         ),
         ("sse.rs", include_str!("../src/server/pipeline/sse.rs")),
     ];
+    const EXECUTION_SIDE: &[(&str, &str)] = &[
+        (
+            "execution.rs",
+            include_str!("../src/server/pipeline/execution.rs"),
+        ),
+        (
+            "prepare.rs",
+            include_str!("../src/server/pipeline/prepare.rs"),
+        ),
+        ("retry.rs", include_str!("../src/server/pipeline/retry.rs")),
+        (
+            "transport.rs",
+            include_str!("../src/server/pipeline/transport.rs"),
+        ),
+    ];
     const READERS: [&str; 3] = ["training_slice(", "legacy_training_slice(", ".dataset()"];
 
-    let pipeline = include_str!("../src/server/pipeline/mod.rs");
-    let (before_dispatch, _) = pipeline
+    let entry = include_str!("../src/server/pipeline/entry.rs");
+    let (before_dispatch, _) = entry
         .split_once("if req.stream {")
         .expect("the pipeline still dispatches both response shapes");
     for reader in READERS {
@@ -856,7 +882,8 @@ async fn the_dataset_is_never_read_back_by_production() {
         .iter()
         .copied()
         .chain(std::iter::once(("lifecycle.rs", settlement)))
-        .chain(std::iter::once(("mod.rs", pipeline)))
+        .chain(std::iter::once(("entry.rs", entry)))
+        .chain(EXECUTION_SIDE.iter().copied())
     {
         for line in source.lines() {
             if line.contains(".dataset()") {

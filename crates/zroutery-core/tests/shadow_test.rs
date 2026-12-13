@@ -1161,13 +1161,39 @@ fn shadow_respects_coordinator_semantics() {
 
 /// Every source file the shadow path can live in.
 ///
-/// The pipeline is now a module with a barrel and a child. `include_str!` needs
+/// The pipeline spans its facade and child modules. `include_str!` needs
 /// a literal, so the list is written out — and that is the point: a tripwire
 /// that read only the barrel would silently stop seeing a shadow block the day
 /// one moved into a child, which is indistinguishable from the tripwire not
 /// existing. Adding a file here is the cost of keeping it honest.
 const PIPELINE_SOURCES: &[(&str, &str)] = &[
     ("mod.rs", include_str!("../src/server/pipeline/mod.rs")),
+    (
+        "continuation.rs",
+        include_str!("../src/server/pipeline/continuation.rs"),
+    ),
+    ("entry.rs", include_str!("../src/server/pipeline/entry.rs")),
+    (
+        "execution.rs",
+        include_str!("../src/server/pipeline/execution.rs"),
+    ),
+    (
+        "planning.rs",
+        include_str!("../src/server/pipeline/planning.rs"),
+    ),
+    (
+        "prepare.rs",
+        include_str!("../src/server/pipeline/prepare.rs"),
+    ),
+    (
+        "rejection.rs",
+        include_str!("../src/server/pipeline/rejection.rs"),
+    ),
+    ("retry.rs", include_str!("../src/server/pipeline/retry.rs")),
+    (
+        "transport.rs",
+        include_str!("../src/server/pipeline/transport.rs"),
+    ),
     ("sse.rs", include_str!("../src/server/pipeline/sse.rs")),
     (
         "budget.rs",

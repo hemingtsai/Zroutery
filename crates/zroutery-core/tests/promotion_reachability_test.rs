@@ -126,6 +126,38 @@ const SERVER_SOURCES: &[(&str, &str)] = &[
         include_str!("../src/server/pipeline/mod.rs"),
     ),
     (
+        "server/pipeline/continuation.rs",
+        include_str!("../src/server/pipeline/continuation.rs"),
+    ),
+    (
+        "server/pipeline/entry.rs",
+        include_str!("../src/server/pipeline/entry.rs"),
+    ),
+    (
+        "server/pipeline/execution.rs",
+        include_str!("../src/server/pipeline/execution.rs"),
+    ),
+    (
+        "server/pipeline/planning.rs",
+        include_str!("../src/server/pipeline/planning.rs"),
+    ),
+    (
+        "server/pipeline/prepare.rs",
+        include_str!("../src/server/pipeline/prepare.rs"),
+    ),
+    (
+        "server/pipeline/rejection.rs",
+        include_str!("../src/server/pipeline/rejection.rs"),
+    ),
+    (
+        "server/pipeline/retry.rs",
+        include_str!("../src/server/pipeline/retry.rs"),
+    ),
+    (
+        "server/pipeline/transport.rs",
+        include_str!("../src/server/pipeline/transport.rs"),
+    ),
+    (
         "server/pipeline/sse.rs",
         include_str!("../src/server/pipeline/sse.rs"),
     ),
