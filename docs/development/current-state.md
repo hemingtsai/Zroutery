@@ -2,7 +2,7 @@
 
 # Current state
 
-as of `2026-11-28` · branch `dev` · verified code head `4d35945`
+as of `2026-12-13` · branch `dev` · verified code head `394bd3a`
 
 ## Gates
 
@@ -15,26 +15,26 @@ as of `2026-11-28` · branch `dev` · verified code head `4d35945`
 | frontend build | **pass** | asserted | `pnpm --dir ui build` |  |
 | frontend tests | **pass** | asserted | `pnpm --dir ui test` | 106 passed |
 | command surface | **pass** | asserted | `python3 -B scripts/command_surface_test.py` | the interface calls 108 commands; the backend registers 302; 108 are in the handler |
-| documentation sources | **pass** | recorded | `python3 -B scripts/docs_sources.py --check` | docs-sources: 1298 anchor(s) resolved in 36 active document(s) (4d35945) |
-| markdown structure | **pass** | recorded | `python3 -B scripts/markdown_check.py` | markdown-check: fenced blocks and tables are well formed (4d35945) |
-| documentation check | **pass** | recorded | `python3 -B scripts/docs_check.py` | docs-check: 48 active document(s), 0 pending, 0 warning(s), all checks passed (4d35945) |
-| documentation parity | **pass** | recorded | `python3 -B scripts/docs_parity.py --check` | docs-parity: the three READMEs have matching headings, fences, images and source anchors (4d35945) |
-| module coverage | **pass** | recorded | `python3 -B scripts/coverage_check.py` | coverage-check: 38 top-level modules (36 owned, 1 covered elsewhere, 1 unowned) (4d35945) |
-| rendered state | **pass** | recorded | `python3 -B scripts/current_state.py --check` | current-state: clean (4d35945) |
-| invariant evidence | **pass** | recorded | `python3 -B scripts/invariant_check.py` | invariant-check: 15 invariants, 14 with test anchors, 1 explicitly untested (4d35945) |
-| state schema | **pass** | recorded | `python3 -B scripts/state_check.py` | state-check: 27 gates (13 recorded, 14 asserted), 4 blockers; schema and blockers valid (4d35945) |
+| documentation sources | **pass** | recorded | `python3 -B scripts/docs_sources.py --check` | docs-sources: 1775 anchor(s) resolved in 36 active document(s) (4b05b99) |
+| markdown structure | **pass** | recorded | `python3 -B scripts/markdown_check.py` | markdown-check: fenced blocks and tables are well formed (4b05b99) |
+| documentation check | **pass** | recorded | `python3 -B scripts/docs_check.py` | docs-check: 50 active document(s), 0 pending, 0 warning(s), all checks passed (4b05b99) |
+| documentation parity | **pass** | recorded | `python3 -B scripts/docs_parity.py --check` | docs-parity: the three READMEs have matching headings, fences, images and source anchors (4b05b99) |
+| module coverage | **pass** | recorded | `python3 -B scripts/coverage_check.py` | coverage-check: 38 top-level modules (36 owned, 1 covered elsewhere, 1 unowned) (4b05b99) |
+| rendered state | **pass** | recorded | `python3 -B scripts/current_state.py --check` | current-state: clean (4b05b99) |
+| invariant evidence | **pass** | recorded | `python3 -B scripts/invariant_check.py` | invariant-check: 15 invariants, 14 with test anchors, 1 explicitly untested (4b05b99) |
+| state schema | **pass** | recorded | `python3 -B scripts/state_check.py` | state-check: 27 gates (13 recorded, 14 asserted), 4 blockers; schema and blockers valid (4b05b99) |
 | whitespace | **pass** | asserted | `git diff --check` | no trailing whitespace damage |
 | orchestration docs (legacy) | **retired** | asserted | `scripts/orch_docs_test.py (not run)` | legacy node and evidence records are archived; validation retired |
 | UI budget | **pass** | asserted | `python3 -B scripts/ui_budget_test.py` | JavaScript 841,143 of 848,000; CSS 188,434 of 190,000; largest chunk 218,754 of 320,000 |
 | UI layout | **pass** | asserted | `python3 -B scripts/ui_layout_test.py` | 12 surfaces, 79 controls |
-| UI overflow | **unrun** | asserted | `python3 -B scripts/ui_overflow_test.py` | routing tab timeout; lazy page stuck on Helium 0.21.2 (quarantined by frontend until 2026-11-29) |
-| UI interaction | **unrun** | asserted | `python3 -B scripts/ui_interaction_test.py` | timed out after 900s on Helium 0.21.2; not a pass and not a product failure (quarantined by frontend until 2026-11-29) |
+| UI overflow | **pass** | asserted | `python3 -B scripts/ui_overflow_test.py` | Chrome 159.0.8154.58, 15d35de UI: 9/9 pages fit 820x560; the takeover table stayed inside its container. Helium remains unverified. |
+| UI interaction | **pass** | asserted | `python3 -B scripts/ui_interaction_test.py` | Chrome 159.0.8154.58, 15d35de UI: 30/31 before the UI-19 correction, 31/31 on the same build with script blob 8b61604 (Trip duration only). Helium remains unverified. |
 | Rust advisories | **pass** | asserted | `cargo audit --file Cargo.lock` | cargo audit --no-fetch: 0 vulnerabilities, 9 allowed warnings; locked tree on rebased dev |
 | frontend advisories | **pass** | asserted | `pnpm audit --prod` |  |
-| freshness | **pass** | recorded | `python3 -B scripts/freshness_report.py --check` | freshness: 32 documents; every post-review source change is covered by a same-change document edit (4d35945) |
-| rules registry | **pass** | recorded | `python3 -B scripts/docs_rules.py` | docs-rules: 17 rules; 16 machine, 13 executed gates covered (4d35945) |
-| verified ledger | **pass** | recorded | `python3 -B scripts/docs_verified.py --check` | docs-verified: ledger covers 32 document(s) (4d35945) |
-| review evidence | **pass** | recorded | `python3 -B scripts/docs_review.py --check` | docs-review: 32 document(s) have recorded review evidence (4d35945) |
+| freshness | **pass** | recorded | `python3 -B scripts/freshness_report.py --check` | freshness: 33 documents; every post-review source change is covered by a same-change document edit (4b05b99) |
+| rules registry | **pass** | recorded | `python3 -B scripts/docs_rules.py` | docs-rules: 17 rules; 16 machine, 13 executed gates covered (4b05b99) |
+| verified ledger | **pass** | recorded | `python3 -B scripts/docs_verified.py --check` | docs-verified: ledger covers 33 document(s) (4b05b99) |
+| review evidence | **pass** | recorded | `python3 -B scripts/docs_review.py --check` | docs-review: 33 document(s) have recorded review evidence (4b05b99) |
 
 ## Blockers
 
@@ -45,8 +45,8 @@ as of `2026-11-28` · branch `dev` · verified code head `4d35945`
 
 ## Known flaky
 
-- ui_overflow_test.py / ui_interaction_test.py: Helium 0.21.2 does not fetch modulepreload links after initial parse, so lazy pages stay on the loading fallback. (owner frontend, review by 2026-11-29)
-- clippy and tests / disconnect_cancels_the_buffered_attempt_without_replay: Fails on Linux CI in 2 of 3 runs of the same code (cargo test -p zroutery-core --all-features): passed on 79b1dcf, failed on 21614fe and 223b864, which differ only in documentation. Suspected timing in the buffered-attempt cancellation test; product behaviour not reproduced locally. (owner backend, review by 2026-11-29)
+- ui_overflow_test.py / ui_interaction_test.py: Helium 0.21.2 does not fetch modulepreload links after initial parse, so lazy pages stay on the loading fallback. Reviewed 2026-12-04: Node 22 frontend build, 116 UI tests, Chrome overflow on 9 pages and 31 interaction checks passed in the frontend owner's run. Helium 0.21.2 is unavailable; the original modulepreload scenario remains UNRUN and unresolved. Chrome results do not establish a fix. The 2026-12-07 deadline is limited to collecting original-environment evidence, with no automatic renewal. 2026-12-12：用户作为 owner 决定将原环境证据期限顺延至 2027-03-01；这不是自动续期，两条记录对应的原环境运行仍为 UNRUN 且问题未解决；本记录不表示修复或全绿。 (owner frontend, review by 2027-03-01)
+- clippy and tests / disconnect_cancels_the_buffered_attempt_without_replay: Fails on Linux CI in 2 of 3 runs of the same code (cargo test -p zroutery-core --all-features): passed on 79b1dcf, failed on 21614fe and 223b864, which differ only in documentation. Suspected timing in the buffered-attempt cancellation test; product behaviour not reproduced locally. Reviewed 2026-12-04: the G3 Windows targeted cancellation test (1 passed) and workspace all-target/all-feature clippy passed on the CI-matching 1.100.1 toolchain. A fresh Linux run remains UNRUN because WSL and container tools are unavailable. Read-only GitHub job metadata confirms the original Ubuntu clippy-and-tests job passed on 79b1dcf and failed at Tests on 21614fe and 223b864; job-log downloads returned HTTP 403, so the exact historical test output could not be re-read. The suspected Linux issue remains unresolved; Windows results do not establish a fix. The 2026-12-07 deadline is limited to collecting original-environment evidence, with no automatic renewal. 2026-12-12：用户作为 owner 决定将原环境证据期限顺延至 2027-03-01；这不是自动续期，两条记录对应的原环境运行仍为 UNRUN 且问题未解决；本记录不表示修复或全绿。 (owner backend, review by 2027-03-01)
 
 ## Last full green
 
