@@ -260,6 +260,10 @@ pub struct ImportedFact {
     pub day: String,
     /// The client application the source attributed the call to.
     pub client: Option<String>,
+    /// Source-native session/conversation identifier, when the source exposes one.
+    /// Kept as provenance for cross-source strong-ID correlation (never guessed).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session_id: Option<String>,
     pub provider_id: Option<String>,
     pub model: Option<String>,
     pub request_model: Option<String>,
@@ -703,6 +707,7 @@ mod tests {
             at: "2026-10-31T00:00:00Z".parse().unwrap(),
             day: "2026-10-31".into(),
             client: Some("claude".into()),
+            session_id: None,
             provider_id: Some("_session".into()),
             model: Some("claude-sonnet-4-5".into()),
             request_model: None,

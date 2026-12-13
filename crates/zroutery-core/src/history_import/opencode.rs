@@ -304,6 +304,7 @@ fn fact_from_metadata(
         at,
         day: local_day(at),
         client: Some("opencode".into()),
+        session_id: Some(session.to_string()),
         provider_id: value["providerID"]
             .as_str()
             .or_else(|| value["model"]["providerID"].as_str())

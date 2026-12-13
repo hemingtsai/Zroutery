@@ -396,6 +396,11 @@ impl ClaudeCodeSource {
             at,
             day: local_day(at),
             client: Some("claude".into()),
+            // `session` may be the file's first session id standing in for a
+            // line that has none. That fallback keeps the historical entity id
+            // stable, but it is not this record's native id and must not be
+            // reported as one.
+            session_id: line.session_id.clone().filter(|id| !id.trim().is_empty()),
             provider_id: None,
             model: model.clone(),
             request_model: model,
@@ -527,6 +532,17 @@ mod tests {
         )
     }
 
+    /// An assistant line that carries no session id of its own.
+    fn assistant_without_session(id: &str, at: &str, input: u64, output: u64) -> String {
+        format!(
+            "{{\"type\":\"assistant\",\"timestamp\":\"{at}\",\
+             \"message\":{{\"id\":\"{id}\",\"model\":\"claude-sonnet-4-5\",\
+             \"stop_reason\":\"end_turn\",\"usage\":{{\"input_tokens\":{input},\
+             \"output_tokens\":{output},\"cache_read_input_tokens\":0,\
+             \"cache_creation_input_tokens\":0}}}}}}"
+        )
+    }
+
     /// A transcript tree with the shapes that matter: a streamed duplicate, a
     /// subagent conversation, a turn with no usage, and noise.
     fn fixture() -> tempfile::TempDir {
@@ -650,6 +666,41 @@ mod tests {
         assert_eq!(totals.input_tokens, 140 + 47 + 60);
         assert_eq!(totals.output_tokens, 40 + 3 + 2);
         assert_eq!(totals.failures, 0);
+    }
+
+    #[test]
+    fn a_file_level_fallback_is_not_reported_as_a_native_session_id() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("projects/alpha/session.jsonl");
+        write(
+            &path,
+            &[
+                &assistant("msg_1", "2026-01-02T10:00:00Z", Some("end_turn"), 10, 2),
+                &assistant_without_session("msg_2", "2026-01-02T10:05:00Z", 7, 3),
+            ],
+        );
+        let source = ClaudeCodeSource::open(&dir.path().join("projects"), "laptop").unwrap();
+        let facts = source
+            .facts_in(
+                &path,
+                &range(),
+                &mut ScanReport::default(),
+                &ImportCancel::new(),
+            )
+            .unwrap();
+        let second = facts
+            .iter()
+            .find(|fact| fact.entity_id.contains("msg_2"))
+            .expect("the line without its own session id");
+        assert_eq!(
+            second.session_id, None,
+            "the file's first session id is not this record's native id"
+        );
+        assert!(
+            second.entity_id.starts_with("claude:s1:"),
+            "the historical entity id keeps the fallback: {}",
+            second.entity_id
+        );
     }
 
     #[test]

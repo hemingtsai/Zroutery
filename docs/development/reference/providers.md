@@ -130,9 +130,14 @@ CC Switch is a client provider database, imported read-only.
 - The source identity is the constant `ccswitch`
   (`crates/zroutery-core/src/history_import/ccswitch.rs::SOURCE`), so a re-import
   updates facts rather than duplicating them.
+- The session id is optional provenance: a source database from before
+  `proxy_request_logs.session_id` existed still imports, with the session
+  unknown rather than empty
+  (`crates/zroutery-core/src/history_import/ccswitch.rs::CcSwitchSource::open`).
 - The desktop finds the database at the tool's conventional location
-  (`src-tauri/src/ccswitch/read.rs::read_providers`); the import itself is
-  preview-then-commit, with a fingerprint and a duplicate/suspected count.
+  (`src-tauri/src/ccswitch/read.rs::read_providers`); provider configuration import
+  previews before commit, using key fingerprints to recognize configured accounts and skip duplicates
+  (`src-tauri/src/commands/ccswitch.rs::draft_preview`, `src-tauri/src/commands/ccswitch.rs::ccswitch_import`).
 - Imported facts are accounting metadata only: no prompt, response, credential or
   request body is stored.
 

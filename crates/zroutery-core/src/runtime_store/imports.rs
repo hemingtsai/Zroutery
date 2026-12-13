@@ -1093,7 +1093,7 @@ fn hash_bytes(hash: &mut u64, bytes: &[u8]) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::history_import::{Duplicate, ImportedFact, InputSemantics};
+    use crate::history_import::{Duplicate, ImportedFact, ImportedHistoryQuery, InputSemantics};
     use crate::ir::Usage;
 
     fn fact(entity: &str, amount: f64) -> ImportedFact {
@@ -1106,6 +1106,7 @@ mod tests {
             at: "2026-01-02T10:00:00Z".parse().unwrap(),
             day: "2026-01-02".into(),
             client: Some("claude".into()),
+            session_id: None,
             provider_id: Some("provider".into()),
             model: Some("claude-sonnet-4-5".into()),
             request_model: None,
@@ -1206,6 +1207,58 @@ mod tests {
         let totals = store.imported_totals(None, None).unwrap();
         assert_eq!(totals.requests, 2);
         assert_eq!(totals.cost.get("USD"), 0.35);
+    }
+
+    #[test]
+    fn an_old_record_round_trips_and_a_reimport_is_unchanged() {
+        let (_dir, store) = store();
+        let original = fact("a", 0.25);
+        let old_record = serde_json::to_string(&original).unwrap();
+        assert!(
+            !old_record.contains("session_id"),
+            "an absent session id leaves the record byte-identical to the pre-field format"
+        );
+        let old: ImportedFact = serde_json::from_str(&old_record).unwrap();
+        assert_eq!(old.session_id, None, "an old record reads as unknown");
+
+        let first = store.commit_import(std::slice::from_ref(&old)).unwrap();
+        let second = store
+            .commit_import(std::slice::from_ref(&original))
+            .unwrap();
+        assert_eq!(
+            second.unchanged, 1,
+            "an old-format record is recognised, not rewritten"
+        );
+        assert_eq!(second.revision, first.revision);
+
+        let (_revision, exported) = store
+            .export_imported_facts(&ImportedHistoryQuery::default())
+            .unwrap();
+        assert_eq!(
+            serde_json::to_string(&exported[0]).unwrap(),
+            old_record,
+            "what an archive writes for an old fact keeps its old shape"
+        );
+    }
+
+    #[test]
+    fn a_session_id_change_updates_the_row_instead_of_duplicating_it() {
+        let (_dir, store) = store();
+        let without = fact("a", 0.25);
+        let first = store.commit_import(std::slice::from_ref(&without)).unwrap();
+
+        let mut with = without;
+        with.session_id = Some("sess-1".into());
+        let second = store.commit_import(&[with]).unwrap();
+        assert_eq!(second.updated, 1);
+        assert_eq!(second.inserted, 0);
+        assert!(second.revision > first.revision);
+
+        let totals = store.imported_totals(None, None).unwrap();
+        assert_eq!(
+            totals.requests, 1,
+            "provenance changed, the request did not double"
+        );
     }
 
     #[test]

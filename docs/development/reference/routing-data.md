@@ -84,3 +84,5 @@ imported day total is not a local request.
 - `crates/zroutery-core/src/stats.rs::Stats`
 - `crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`
 - `crates/zroutery-core/src/runtime_store/history.rs::query_usage`
+
+Imported session provenance is optional and separate from the source record identity (`crates/zroutery-core/src/history_import/mod.rs::ImportedFact`).

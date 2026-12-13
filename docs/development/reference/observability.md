@@ -143,3 +143,5 @@ closed failure class, impact bits and HTTP status cross the boundary. The
 - `crates/zroutery-core/src/observability.rs::AttemptProjection`
 - `crates/zroutery-core/src/session.rs::SessionStore`
 - `crates/zroutery-core/src/ir/response.rs::ResponseStore`
+
+A source session identifier remains optional on an imported record; a missing identifier stays unknown (`crates/zroutery-core/src/history_import/mod.rs::ImportedFact`).

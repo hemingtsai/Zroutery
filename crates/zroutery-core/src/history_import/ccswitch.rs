@@ -51,6 +51,7 @@ pub struct CcSwitchSource {
     instance: String,
     version: i64,
     has_rollups: bool,
+    has_session_id: bool,
 }
 
 /// Counters gathered by one scan, used by both preview and import.
@@ -102,11 +103,15 @@ impl CcSwitchSource {
             return Err("this database has no proxy_request_logs table; it is not a cc-switch usage database".into());
         }
         let has_rollups = table_exists(&db, "usage_daily_rollups")?;
+        // The session id is provenance, not accounting: a source from before
+        // the column existed still imports, and its rows say "unknown".
+        let has_session_id = column_exists(&db, "proxy_request_logs", "session_id")?;
         Ok(Self {
             db,
             instance,
             version,
             has_rollups,
+            has_session_id,
         })
     }
 
@@ -262,18 +267,25 @@ impl CcSwitchSource {
             .from
             .map(|at| at.timestamp() - SESSION_PROXY_WINDOW_SECONDS);
         let until = range.until.map(|at| at.timestamp() + 1);
+        // The session id is appended to a fixed column list so every row index
+        // stays put; a source without the column selects NULL at that index.
+        let session_id = if self.has_session_id {
+            "session_id"
+        } else {
+            "NULL"
+        };
         let mut statement = self
             .db
-            .prepare(
+            .prepare(&format!(
                 "SELECT request_id, provider_id, app_type, model, request_model, pricing_model,
                         input_tokens, output_tokens, cache_read_tokens, cache_creation_tokens,
                         input_token_semantics, total_cost_usd, latency_ms, first_token_ms,
                         status_code, error_message, is_streaming, cost_multiplier, created_at,
-                        COALESCE(data_source, 'proxy')
+                        COALESCE(data_source, 'proxy'), {session_id}
                  FROM proxy_request_logs
                  WHERE (?1 IS NULL OR created_at >= ?1) AND (?2 IS NULL OR created_at < ?2)
-                 ORDER BY created_at, request_id",
-            )
+                 ORDER BY created_at, request_id"
+            ))
             .map_err(|error| error.to_string())?;
         let mut rows = statement
             .query(rusqlite::params![from, until])
@@ -440,6 +452,7 @@ impl CcSwitchSource {
         let streaming = count(row, 16)?;
         let multiplier = optional_text(row, 17)?.as_deref().and_then(finite);
         let data_source = text(row, 19)?;
+        let session_id = optional_text(row, 20)?.filter(|s| !s.trim().is_empty());
         let priced_amount = reported.filter(|amount| *amount > 0.0);
         Ok(Some(ImportedFact {
             source: SOURCE.into(),
@@ -450,6 +463,7 @@ impl CcSwitchSource {
             at,
             day: local_day(at),
             client: Some(app),
+            session_id,
             provider_id: optional_text(row, 1)?,
             model: optional_text(row, 3)?,
             request_model: optional_text(row, 4)?,
@@ -523,6 +537,7 @@ fn rollup_fact(instance: &str, row: &rusqlite::Row<'_>) -> Result<Option<Importe
         at,
         day,
         client: Some(app),
+        session_id: None,
         provider_id: optional_text(row, 2)?,
         model: optional_text(row, 3)?,
         request_model: optional_text(row, 4)?,
@@ -726,6 +741,17 @@ fn table_exists(db: &Connection, name: &str) -> Result<bool, String> {
     .map_err(|error| error.to_string())
 }
 
+fn column_exists(db: &Connection, table: &str, column: &str) -> Result<bool, String> {
+    db.query_row(
+        "SELECT 1 FROM pragma_table_info(?1) WHERE name = ?2",
+        rusqlite::params![table, column],
+        |_| Ok(()),
+    )
+    .optional()
+    .map(|row| row.is_some())
+    .map_err(|error| error.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -752,8 +778,15 @@ mod tests {
         }
 
         fn db(&self) -> Connection {
+            self.db_with_session(true)
+        }
+
+        /// The same source table with or without the session column: a
+        /// cc-switch database from before that column existed must still import.
+        fn db_with_session(&self, session: bool) -> Connection {
+            let session_column = if session { "session_id TEXT," } else { "" };
             let db = Connection::open(self.path()).unwrap();
-            db.execute_batch(
+            db.execute_batch(&format!(
                 "CREATE TABLE IF NOT EXISTS proxy_request_logs (
                     request_id TEXT PRIMARY KEY,
                     provider_id TEXT NOT NULL,
@@ -776,7 +809,7 @@ mod tests {
                     duration_ms INTEGER,
                     status_code INTEGER NOT NULL,
                     error_message TEXT,
-                    session_id TEXT,
+                    {session_column}
                     provider_type TEXT,
                     is_streaming INTEGER NOT NULL DEFAULT 0,
                     cost_multiplier TEXT NOT NULL DEFAULT '1.0',
@@ -801,7 +834,7 @@ mod tests {
                     avg_latency_ms INTEGER NOT NULL DEFAULT 0,
                     PRIMARY KEY (date, app_type, provider_id, model, request_model, pricing_model)
                 );",
-            )
+            ))
             .unwrap();
             db.pragma_update(None, "user_version", 21i64).unwrap();
             db
@@ -1204,6 +1237,73 @@ mod tests {
         assert_eq!(store.imported_totals(None, None).unwrap().requests, 0);
         assert_eq!(store.imported_revision().unwrap(), 0);
         assert!(store.active_import_run(SOURCE, "copy").unwrap().is_none());
+    }
+
+    #[test]
+    fn a_source_without_a_session_column_still_imports() {
+        let fixture = Fixture::new();
+        let db = fixture.db_with_session(false);
+        insert_detail(
+            &db,
+            DAY,
+            Detail {
+                id: "session:no-column",
+                app: "claude",
+                model: "claude-sonnet-4-5",
+                input: 100,
+                output: 20,
+                read: 30,
+                write: 10,
+                semantics: 2,
+                cost: "0.25",
+                status: 200,
+                offset: 3600,
+                data_source: "proxy",
+            },
+        );
+        drop(db);
+
+        let source = CcSwitchSource::open(&fixture.path(), "laptop").unwrap();
+        let preview = source.preview(&range(), 1).unwrap();
+        assert_eq!(preview.requests, 1, "the row is still read");
+        assert_eq!(
+            preview.samples[0].session_id, None,
+            "a missing column is unknown, not an empty id"
+        );
+    }
+
+    #[test]
+    fn a_native_session_id_is_read_when_the_source_has_it() {
+        let fixture = Fixture::new();
+        let db = fixture.db();
+        insert_detail(
+            &db,
+            DAY,
+            Detail {
+                id: "session:with-id",
+                app: "claude",
+                model: "claude-sonnet-4-5",
+                input: 100,
+                output: 20,
+                read: 30,
+                write: 10,
+                semantics: 2,
+                cost: "0.25",
+                status: 200,
+                offset: 3600,
+                data_source: "proxy",
+            },
+        );
+        db.execute(
+            "UPDATE proxy_request_logs SET session_id = 'sess-42' WHERE request_id = 'session:with-id'",
+            [],
+        )
+        .unwrap();
+        drop(db);
+
+        let source = CcSwitchSource::open(&fixture.path(), "laptop").unwrap();
+        let preview = source.preview(&range(), 1).unwrap();
+        assert_eq!(preview.samples[0].session_id.as_deref(), Some("sess-42"));
     }
 
     #[test]
