@@ -28,10 +28,11 @@ impl Upstream {
         identity: &ClientIdentity,
     ) -> Result<Value> {
         let url = format!("{}/compact", provider.chat_url().trim_end_matches('/'));
+        let body = super::history::prepare(provider, body)?;
         let request = self
             .request_for(provider, &url, reqwest::Method::POST, key, identity)
             .await?
-            .json(body);
+            .json(body.as_ref());
         let idle = IDLE_TIMEOUT.min(Duration::from_secs(provider.timeout_secs));
         let response = tokio::time::timeout(idle, self.execute_request(provider, &url, request))
             .await
@@ -78,10 +79,11 @@ impl Upstream {
     ) -> Result<StagedResponse> {
         let idle = IDLE_TIMEOUT.min(Duration::from_secs(provider.timeout_secs));
         let url = provider.chat_url();
+        let body = super::history::prepare(provider, body)?;
         let request = self
             .request_for(provider, &url, reqwest::Method::POST, key, identity)
             .await?
-            .json(body);
+            .json(body.as_ref());
         let response = tokio::time::timeout(idle, self.execute_request(provider, &url, request))
             .await
             .map_err(|_| Error::Timeout(idle.as_secs()))??;

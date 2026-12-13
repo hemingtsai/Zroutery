@@ -23,29 +23,98 @@ state machine and the manifest live in
 
 ### Plugin-declared clients
 
+`responses_history` is a provider option for `host.protocol.openai_responses`.
+It does not declare client setup or grant permission to manage client fields
+(`crates/zroutery-plugin-api/src/provider.rs::ServiceOptions`,
+`crates/zroutery-plugin-api/src/provider.rs::ClientSetup`,
+`crates/zroutery-plugin-api/src/manifest.rs::PluginManifestV1::validate`).
+
 A plugin manifest can declare additional clients: where the client keeps its
 configuration and which dotted fields carry the gateway URL, the local gateway
 token and an optional default model
-(`crates/zroutery-plugin-api/src/provider.rs::ClientSetup`). The host resolves
-the target, derives the managed fields and commits the write — plugin code
-never sees the file content or the token
-(`crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter`).
+(`crates/zroutery-plugin-api/src/provider.rs::ClientSetup`). With the `plugin`
+feature, Core exposes a host-side adapter that reads the file and prepares
+changes without calling plugin code
+(`crates/zroutery-core/src/agent_takeover/mod.rs::plugin_client`,
+`crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter::read_config`,
+`crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter::prepare_patch`).
 
-- The declaration is bounded: no absolute or traversal paths, dotted object-key
-  paths only (the ownership walk cannot address array members), exactly one
-  URL slot and one token slot, and the field program is a host-published set —
-  v1 carries `generic_gateway` alone
+- The `generic_gateway` declaration requires relative, traversal-free paths,
+  one URL slot and one token slot. Dotted slot paths name object keys and
+  exclude numeric-only segments, even though the ownership reader can index
+  arrays (`crates/zroutery-plugin-api/src/provider.rs::ClientSetup::validate`,
+  `crates/zroutery-core/src/agent_takeover/ownership.rs::extract_field_values`).
+- The adapter rejects overlapping slots such as `api` and `api.token` and
+  checks each segment for approval, sandbox, permission and working-directory
+  settings (`crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter::from_setup`,
+  `crates/zroutery-core/src/agent_takeover/plugin_client.rs::protected_segment`).
+- A declared directory override takes precedence over the home-relative default.
+  The resolved directory must be absolute and contain no parent traversal.
+  Detection accepts a config file or a binary on the search path; Unix requires
+  an executable bit and no candidate is launched
+  (`crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter::config_path`,
+  `crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter::is_detected`,
+  `crates/zroutery-core/src/agent_takeover/declarations.rs::find_binary`).
+- A class-catalog slot is refused by the v1 field program
   (`crates/zroutery-plugin-api/src/provider.rs::ClientSetup::validate`).
-- A class-catalog slot is refused: a model table's shape is client-specific and
-  cannot be verified for a client the host does not know
-  (`crates/zroutery-plugin-api/src/provider.rs::ClientSetup::validate`).
-- The URL slot must state its shape — a bare gateway root or the
-  OpenAI-compatible `/v1` base — because the wrong shape is a takeover that
-  writes successfully and routes nowhere
-  (`crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter::take_over_fields`).
-- The adapter stages exact-byte changes through the same file-transaction and
-  ownership machinery as the built-in adapters
-  (`crates/zroutery-core/src/agent_takeover/fs.rs::patch_file`).
+- The URL slot selects a bare root or OpenAI-compatible `/v1` base. A model
+  field is written only for a declared slot and a selected, offered model
+  (`crates/zroutery-core/src/agent_takeover/gateway.rs::validate_gateway_target`,
+  `crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter::take_over_fields`).
+- A patch requires both gateway fields, unique declared paths and nonblank
+  string values. A slot may be missing, null or a string; a patch cannot
+  replace a table containing other settings
+  (`crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter::validate_adoption`,
+  `crates/zroutery-core/src/agent_takeover/plugin_client.rs::slot_value`).
+- The adapter's adoption plan rejects any populated credential slot and URL
+  values containing `@`, `?` or `#` before preparing an ownership backup.
+  Clear an existing key in the client before requesting takeover
+  (`crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter::prepare_adoption`,
+  `crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter::validate_adoption`,
+  `crates/zroutery-core/src/agent_takeover/plugin_client.rs::unmanaged_credentials_are_rejected_before_planning_a_durable_backup`).
+- Invalid bare TOML values and duplicate keys report the line and error
+  category without quoting the input
+  (`crates/zroutery-core/src/agent_takeover/toml.rs::parse_bare_value`,
+  `crates/zroutery-core/src/agent_takeover/toml.rs::insert_toml_value`,
+  `crates/zroutery-core/src/agent_takeover/plugin_client.rs::toml_errors_report_the_line_without_config_tokens`).
+- Release checks the effective ownership fields against the declaration.
+  `Skip` can narrow that set and `KeepExternal` can preserve a changed value.
+  A populated key must match the last applied value; a populated backup key
+  or an externally replaced credential blocks release
+  (`crates/zroutery-core/src/agent_takeover/ownership.rs::TakeoverStore::apply_resolution`,
+  `crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter::prepare_release`).
+- Both operations recheck the resolved path, byte hash and parsed snapshot
+  before staging a change. The transaction compares exact before bytes;
+  release restores field values, not the original formatting
+  (`crates/zroutery-core/src/agent_takeover/plugin_client.rs::PluginClientAdapter::check_snapshot`,
+  `crates/zroutery-core/src/agent_takeover/fs.rs::reread_raw`,
+  `crates/zroutery-core/src/agent_takeover/fs.rs::patch_file`,
+  `crates/zroutery-core/src/agent_takeover/fs.rs::release_file`,
+  `crates/zroutery-core/src/file_transaction.rs::normalize_changes`).
+
+### Desktop plugin operations
+
+The desktop serializes access to client files and recovers the shared journal
+under that lock (`src-tauri/src/state/takeover.rs::Desktop::client_files_guard`,
+`src-tauri/src/state/takeover.rs::Desktop::recover_client_files_for_plugins`,
+`src-tauri/src/plugins/clients.rs::plugin_client_preview`). Preview checks the
+declaration and credential slot before capturing current values. The fingerprint
+binds the resolved path, file hash, proposed changes, model catalogue, installation,
+package digest, grant epoch and existing ownership, descriptor and selection files
+(`src-tauri/src/plugins/clients.rs::plan`, `src-tauri/src/plugins/clients.rs::bind_preview`).
+
+Apply recomputes the plan and checks the fingerprint, then holds the authority
+lock while committing configuration, descriptor, selection and ownership together
+(`src-tauri/src/plugins/clients.rs::plugin_client_apply`, `src-tauri/src/plugins/clients.rs::commit_planned`).
+While adopted, a missing or unbound descriptor, changed target or changed slot
+mapping blocks a new plan (`src-tauri/src/plugins/clients.rs::plan`,
+`src-tauri/src/plugins/clients.rs::same_declaration`). Release uses the recorded
+declaration and checks its resolved path even when the package is disabled
+(`src-tauri/src/plugins/clients.rs::plugin_client_release`,
+`src-tauri/src/plugins/clients.rs::a_disabled_plugin_leaves_a_restorable_orphan`).
+The preview and conflict views mask client values and the gateway credential
+(`src-tauri/src/plugins/clients.rs::redact_preview`, `src-tauri/src/plugins/clients.rs::redact_conflicts`,
+`src-tauri/src/plugins/clients.rs::preview_and_release_views_never_carry_the_gateway_credential`).
 
 ## Invariants
 

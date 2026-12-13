@@ -355,6 +355,9 @@ impl PluginManifestV1 {
                 if !strict::local_id(&o.id)
                     || !o.service.api.supported()
                     || o.base_url.len() > 512
+                    || o.service_options.responses_history.is_some_and(|policy| {
+                        o.service.id != "host.protocol.openai_responses" || !policy.valid()
+                    })
                     || o.credential_slots
                         .iter()
                         .any(|s| !slots.contains(s.as_str()))

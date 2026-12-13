@@ -8,6 +8,13 @@ acceptance; current status is in [current-state.md](../current-state.md).
 
 ## Declaration
 
+History thresholds are non-secret options keyed by plugin installation, so every
+provider instance belonging to that installation shares the policy. They are
+independent of account declarations and maintenance; synthesis resolves the
+installation's options before mapping each instance's accounts
+(`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`,
+`src-tauri/src/plugins/options.rs::options_path`).
+
 An account is a declaration on a provider
 (`crates/zroutery-core/src/config/registry.rs::AccountConfig`); plugin
 instances host their own account declarations, but the scoped account
@@ -66,6 +73,12 @@ stage token
   `remove_account_inference_key`
   (`src-tauri/src/inference_commands.rs::set_account_inference_key`,
   `src-tauri/src/inference_commands.rs::remove_account_inference_key`).
+- Removing an inference key or an account uses the same credential cleanup
+  after the configuration change: a reference still named by another
+  declaration is left alone
+  (`src-tauri/src/inference_commands/publication.rs::remove_inference_key`,
+  `src-tauri/src/commands/accounts.rs::remove_account`,
+  `src-tauri/src/commands/credentials.rs::forget_unreferenced`).
 
 ## Check-in
 

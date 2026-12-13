@@ -9,7 +9,7 @@ pub struct HostServiceRef {
     pub api: ApiVersion,
 }
 
-/// P0 freezes v1 service options as a closed set, not an arbitrary JSON object.
+/// Host-owned operations remain a closed set, never arbitrary request hooks.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ServiceOptions {
@@ -17,6 +17,51 @@ pub struct ServiceOptions {
     pub bearer_auth: bool,
     #[serde(default)]
     pub stream_usage: bool,
+    /// Opt-in Rust representation policy. Older hosts reject this unknown key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub responses_history: Option<ResponsesHistoryPolicy>,
+}
+
+/// No upstream-wide limit is assumed. Bounds are chosen for one provider.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ResponsesHistoryPolicy {
+    pub user_ceiling: usize,
+    pub model_item_budget: usize,
+}
+impl ResponsesHistoryPolicy {
+    pub fn valid(&self) -> bool {
+        (2..=100_000).contains(&self.user_ceiling)
+            && (1..=100_000).contains(&self.model_item_budget)
+    }
+
+    /// Schema-validated non-secret options may disable or replace the preset.
+    /// An invalid envelope is an error, never a silent fallback to the preset.
+    pub fn resolve(
+        self,
+        options: &std::collections::BTreeMap<String, serde_json::Value>,
+    ) -> crate::Result<Option<Self>> {
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Settings {
+            enabled: bool,
+            user_ceiling: usize,
+            model_item_budget: usize,
+        }
+        let Some(value) = options.get("responses_history") else {
+            return Ok(Some(self));
+        };
+        let settings: Settings =
+            serde_json::from_value(value.clone()).map_err(|_| crate::PluginError::InvalidResult)?;
+        let policy = Self {
+            user_ceiling: settings.user_ceiling,
+            model_item_budget: settings.model_item_budget,
+        };
+        if !policy.valid() {
+            return Err(crate::PluginError::InvalidResult);
+        }
+        Ok(settings.enabled.then_some(policy))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

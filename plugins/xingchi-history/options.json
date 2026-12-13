@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "fields": {
+    "responses_history": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type":"boolean","required":true},
+        "user_ceiling": {"type":"integer","required":true,"min":2,"max":100000},
+        "model_item_budget": {"type":"integer","required":true,"min":1,"max":100000}
+      }
+    }
+  }
+}

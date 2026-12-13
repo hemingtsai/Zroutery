@@ -1,5 +1,11 @@
 # Zroutery
 
+可选的[星驰原生历史插件包](docs/development/runbook.md#xingchi-native-history-policy)
+按插件安装设置 Responses 历史阈值，同一安装下的提供商实例共享设置。只有历史超出阈值且存在安全切分点时才改写：较早记录的 JSON 值会重新序列化为助手消息中的文本，近期消息保持原生。这保留的是值，不是原始线上字节或排版；它不减少 token，也不代表真实上游已验收
+（`crates/zroutery-core/src/plugin/responses_history.rs::pack`、
+`crates/zroutery-core/src/plugin/responses_history.rs::archive`、
+`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`）。
+
 [English](README.md) | 简体中文 | [繁體中文](README.zh-TW.md)
 
 [![CI](https://github.com/hemingtsai/Zroutery/actions/workflows/ci.yml/badge.svg)](https://github.com/hemingtsai/Zroutery/actions/workflows/ci.yml)

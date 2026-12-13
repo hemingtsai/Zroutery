@@ -26,6 +26,16 @@ than silently dropped (`crates/zroutery-core/src/ir/mod.rs::ChatRequest`).
 
 ## Ingress and egress
 
+When the configured count is exceeded and a safe cut is available, the native
+plugin policy re-serializes earlier Responses JSON values as text inside an
+assistant message immediately before sending. The pipeline's original body
+remains unchanged, and other dialects are unaffected; see
+[provider boundaries](providers.md#plugin-request-and-session-boundaries)
+(`crates/zroutery-core/src/upstream/history.rs::prepare`,
+`crates/zroutery-core/src/plugin/responses_history.rs::archive`,
+`crates/zroutery-core/src/plugin/responses_history.rs::pack`). The JSON values
+can be reconstructed; their original wire bytes and layout are not preserved.
+
 ```text
 client body -> decode_request(dialect) -> ChatRequest
 ChatRequest -> encode_request(upstream dialect) -> provider body

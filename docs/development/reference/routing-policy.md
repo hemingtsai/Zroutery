@@ -178,4 +178,6 @@ shuffle that orders those candidates uses the random-range API
 - `crates/zroutery-core/src/router/cooldown.rs::Router::trip_model`
 - `crates/zroutery-core/src/router/reporting.rs::Router::is_circuit_blocked`
 - `crates/zroutery-core/src/router/reporting.rs::Router::reset`
-- `crates/zroutery-core/src/server/pipeline/mod.rs::handle_chat`
+- `crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`
+- `crates/zroutery-core/src/server/pipeline/planning.rs::plan_request`
+- `crates/zroutery-core/src/server/pipeline/planning.rs::resolve_policy`

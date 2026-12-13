@@ -46,6 +46,14 @@ That is the model; hiding the token from the same user is not a goal.
 
 ## Secrets
 
+- Native Responses history packing is memory-only in the outgoing request. Its
+  fixed local guard contains no request text; the QuickJS call union receives
+  settings/UI input only
+  (`crates/zroutery-core/src/plugin/responses_history.rs::refused`,
+  `crates/zroutery-core/src/plugin/responses_history.rs::pack`,
+  `crates/zroutery-plugin-api/src/ipc.rs::WorkerCall`,
+  `crates/zroutery-core/tests/responses_history_test.rs::gateway_settlement_cancel_and_guard_never_persist_the_original_payload`).
+
 - Provider keys live in the platform credential store; the document holds
   `key_ref` (`crates/zroutery-core/src/config/registry.rs::ProviderConfig`,
   `src-tauri/src/secrets.rs::KeychainSecrets`).
@@ -132,7 +140,7 @@ That is the model; hiding the token from the same user is not a goal.
   for capability recovery; history retains only accounting metadata
   (`crates/zroutery-core/src/error.rs::safe_message`,
   `crates/zroutery-core/src/ir/headers.rs::ReplyHeaders::capture_native_error`,
-  `crates/zroutery-core/src/server/pipeline/mod.rs::handle_chat`,
+  `crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`,
   `crates/zroutery-core/src/upstream/stream.rs::Upstream::stream_with_identity_policy`).
 - Request and response bodies are not persisted; records carry metadata and
   traces carry features and outcomes.

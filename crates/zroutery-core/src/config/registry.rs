@@ -25,6 +25,10 @@ pub struct ProviderConfig {
     #[cfg(feature = "plugin")]
     #[serde(skip)]
     pub plugin_binding: Option<crate::plugin::PluginBinding>,
+    /// Resolved solely from a verified plugin declaration; never persisted.
+    #[cfg(feature = "plugin")]
+    #[serde(skip)]
+    pub responses_history: Option<zroutery_plugin_api::provider::ResponsesHistoryPolicy>,
     /// Stable internal id (uuid or slug).
     pub id: String,
     /// Human readable name shown in the GUI, e.g. "DeepSeek".
@@ -408,6 +412,8 @@ impl ProviderConfig {
         ProviderConfig {
             #[cfg(feature = "plugin")]
             plugin_binding: None,
+            #[cfg(feature = "plugin")]
+            responses_history: None,
             key_ref: format!("provider:{id}"),
             id,
             name: name.into(),

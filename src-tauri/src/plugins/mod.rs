@@ -100,6 +100,8 @@ impl Drop for Watchdog {
 }
 
 pub struct PluginState {
+    #[cfg(feature = "plugin")]
+    pub(crate) config_dir: PathBuf,
     pub manager: Result<Manager>,
     stages: Mutex<BTreeMap<String, Package>>,
     pub(crate) actions: Mutex<BTreeMap<String, PendingUiAction>>,
@@ -119,6 +121,8 @@ pub struct PluginState {
 impl PluginState {
     pub fn new(root: &Path) -> Self {
         Self {
+            #[cfg(feature = "plugin")]
+            config_dir: root.to_path_buf(),
             manager: Manager::open(root.join("plugins")),
             stages: Mutex::new(BTreeMap::new()),
             actions: Mutex::new(BTreeMap::new()),

@@ -65,6 +65,7 @@ impl Upstream {
         // retried by the shared policy: transient failures and gateway blips
         // happen before any bytes of the answer exist, and a rate limit is a
         // window that reopens. Every replay carries the same fingerprint.
+        let body = super::history::prepare(provider, body)?;
         let mut retries = 0u32;
         #[cfg(feature = "opencode")]
         if client.profile == crate::config::ProviderClientProfile::OpenCodeCli {
@@ -80,7 +81,7 @@ impl Upstream {
             let request = self
                 .request_for(provider, &url, reqwest::Method::POST, api_key, client)
                 .await?
-                .json(body);
+                .json(body.as_ref());
             let result = tokio::time::timeout(
                 Duration::from_secs(provider.timeout_secs),
                 self.execute_request(provider, &url, request),

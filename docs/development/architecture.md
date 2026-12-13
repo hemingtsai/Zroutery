@@ -9,6 +9,13 @@ definitions (`verification.md`), or history (`archive/`); findings follow the
 
 ## 1. Layers
 
+The optional Responses history policy is Rust-owned pre-send processing selected
+by a verified provider declaration. It clones only the outgoing body; the plugin
+worker receives no prompts or responses
+(`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`,
+`crates/zroutery-core/src/upstream/history.rs::prepare`,
+`crates/zroutery-plugin-api/src/ipc.rs::WorkerCall`).
+
 | Layer | Location | Owns | Does not own |
 |---|---|---|---|
 | Core | `crates/zroutery-core/` | protocol translation, registry, routing, accounting, storage, optional ML | the desktop shell, native credentials, windows or menus |
@@ -60,8 +67,19 @@ ingress handler
 - Decoding is dialect-specific and returns the canonical request
   (`crates/zroutery-core/src/protocol/mod.rs::decode_request`,
   `crates/zroutery-core/src/ir/mod.rs::ChatRequest`).
-- Orchestration lives in
-  `crates/zroutery-core/src/server/pipeline/mod.rs::handle_chat`.
+- The chat entry prepares the request context and dispatches the result of
+  planning; no provider is tried on an early rejection
+  (`crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`,
+  `crates/zroutery-core/src/server/pipeline/planning.rs::plan_request`,
+  `crates/zroutery-core/src/server/pipeline/rejection.rs::reject`).
+- Execution walks the plan for either a buffered reply or an SSE handoff;
+  candidate preparation and same-candidate retries have separate owners
+  (`crates/zroutery-core/src/server/pipeline/execution.rs::buffered_chat`,
+  `crates/zroutery-core/src/server/pipeline/execution.rs::stream_chat`,
+  `crates/zroutery-core/src/server/pipeline/prepare.rs::shape_for_candidate`,
+  `crates/zroutery-core/src/server/pipeline/prepare.rs::prepare`,
+  `crates/zroutery-core/src/server/pipeline/retry.rs::buffered_upstream`,
+  `crates/zroutery-core/src/server/pipeline/retry.rs::stream_upstream`).
 - Candidate selection is the router's responsibility
   (`crates/zroutery-core/src/router/mod.rs::Router`); policy can narrow the plan
   before the router orders it (`crates/zroutery-core/src/policy/policy.rs::RoutingPolicy`).
@@ -90,7 +108,7 @@ test; the evidence table below has 14 test-backed entries and one marked `untest
 1. **Eligibility is authoritative.** A candidate rejected by a capability or
    policy requirement is not reintroduced by a direct model id. The pipeline
    derives required capabilities before planning
-   (`crates/zroutery-core/src/server/pipeline/mod.rs::handle_chat`).
+   (`crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`).
 2. **Planned and served identity are separate.** A request records the candidate
    it planned and the candidate that actually answered after failover; one is
    never substituted for the other
@@ -126,7 +144,7 @@ test; the evidence table below has 14 test-backed entries and one marked `untest
     relayed request-locally for client capability recovery, but are never added
     to history or training (`crates/zroutery-core/src/error.rs::safe_message`,
     `crates/zroutery-core/src/ir/headers.rs::ReplyHeaders::capture_native_error`,
-    `crates/zroutery-core/src/server/pipeline/mod.rs::handle_chat`).
+    `crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`).
 11. **Redirects are off.** An upstream redirect cannot carry the provider key to
     another host (`crates/zroutery-core/src/upstream/http.rs::configure`).
 12. **Auth is constant-time and local.** The gateway token is compared without
@@ -158,7 +176,12 @@ test; the evidence table below has 14 test-backed entries and one marked `untest
     (`crates/zroutery-core/src/router/cooldown.rs::Router::trip_model`,
     `crates/zroutery-core/src/budget.rs::Ledger`,
     `crates/zroutery-core/src/runtime_store.rs::RuntimeStore`,
-    `crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`).
+     `crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`).
+
+History reports use a separate read-only WAL connection; settlement and short
+stats refreshes do not wait for a report's connection mutex
+(`crates/zroutery-core/src/runtime_store.rs::RuntimeStore`,
+`crates/zroutery-core/src/runtime_store/history.rs::a_paused_history_scan_keeps_its_snapshot_without_blocking_accounting`).
 
 ### Invariant evidence
 
@@ -195,7 +218,15 @@ verdicts and separate accounting
 The desktop shell is not a second Core. It owns five things:
 
 - **Lifecycle.** The proxy runs while the window may be hidden; closing the
-  window does not stop it (`src-tauri/src/lib.rs::run`).
+  window does not stop it (`src-tauri/src/lib.rs::run`). An explicit stop
+  signals shutdown and allows 30 seconds for the server to drain. On timeout
+  Core aborts and joins the serve task; this does not cancel every connection
+  task (`src-tauri/src/state/server.rs::stop_listener`,
+  `crates/zroutery-core/src/server/mod.rs::STOP_GRACE`,
+  `crates/zroutery-core/src/server/mod.rs::ServerHandle::stop_within`). The
+  idle and unfinished-request tests both rebind the same loopback address
+  (`crates/zroutery-core/src/server/tests.rs::an_idle_stop_releases_the_port_without_consuming_the_grace`,
+  `crates/zroutery-core/src/server/tests.rs::a_stop_ends_within_the_grace_while_a_client_never_finishes_its_request`).
 - **Credentials.** API keys go to the platform credential store; the
   configuration holds only the reference
   (`src-tauri/src/secrets.rs::KeychainSecrets`).

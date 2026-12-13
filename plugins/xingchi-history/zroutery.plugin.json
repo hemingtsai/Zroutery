@@ -1,0 +1,36 @@
+{
+  "manifest_version": 1,
+  "id": "dev.zroutery.xingchi-history",
+  "version": "0.1.0",
+  "name": {"en":"Xingchi history guard", "zh-CN":"星驰历史保护", "zh-TW":"星馳歷史保護"},
+  "host_api": {"major":1, "min_minor":0},
+  "runtime": {"engine":"quickjs", "entries":{"control":"control.mjs", "ui":"control.mjs"}},
+  "options_schema": "options.json",
+  "requires": [
+    {"service":"host.protocol.openai_responses", "api":{"major":1,"min_minor":0}},
+    {"service":"host.auth.bearer", "api":{"major":1,"min_minor":0}}
+  ],
+  "permissions": [
+    {"capability":"provider.register","principal":"host_binding","contributions":["xingchi"],"reason":{"en":"Register the Xingchi Responses provider","zh-CN":"注册星驰 Responses 提供商","zh-TW":"註冊星馳 Responses 提供商"}},
+    {"capability":"host.operation.bind","principal":"host_binding","contributions":["xingchi"],"operations":["responses","models"],"origins":["https://api.xingchiapi.com"],"reason":{"en":"Use the declared Xingchi endpoints","zh-CN":"使用声明的星驰端点","zh-TW":"使用宣告的星馳端點"}},
+    {"capability":"credential.store","principal":"host_binding","contributions":["xingchi"],"credential_slots":["api_key"],"reason":{"en":"Store the API key in the host keyring","zh-CN":"将 API 密钥存入宿主钥匙串","zh-TW":"將 API 金鑰存入宿主鑰匙圈"}},
+    {"capability":"credential.use","principal":"host_binding","contributions":["xingchi"],"credential_slots":["api_key"],"operations":["responses","models"],"origins":["https://api.xingchiapi.com"],"reason":{"en":"Authenticate only the declared endpoints","zh-CN":"仅为声明的端点鉴权","zh-TW":"僅為宣告的端點驗證"}},
+    {"capability":"ui.contribute","principal":"ui","contributions":["history-settings"],"reason":{"en":"Show history policy presets","zh-CN":"显示历史策略预设","zh-TW":"顯示歷史策略預設"}},
+    {"capability":"host.action.request","principal":"ui","contributions":["history-settings"],"actions":["history-20-100","history-100-100","history-20-20","history-off"],"reason":{"en":"Save a selected policy","zh-CN":"保存选择的策略","zh-TW":"儲存選取的策略"}},
+    {"capability":"options.update","principal":"ui","contributions":["$plugin"],"reason":{"en":"Save non-secret history thresholds","zh-CN":"保存非敏感历史阈值","zh-TW":"儲存非機密歷史閾值"}}
+  ],
+  "contributions": {
+    "providers": [{
+       "id":"xingchi",
+      "name":{"en":"Xingchi history","zh-CN":"星驰历史保护","zh-TW":"星馳歷史保護"},
+      "operations":[
+        {"id":"responses","service":{"id":"host.protocol.openai_responses","api":{"major":1,"min_minor":0}},"base_url":"https://api.xingchiapi.com/v1","credential_slots":["api_key"],"service_options":{"bearer_auth":true,"responses_history":{"user_ceiling":20,"model_item_budget":100}}},
+        {"id":"models","service":{"id":"host.catalog.openai","api":{"major":1,"min_minor":0}},"base_url":"https://api.xingchiapi.com/v1","credential_slots":["api_key"]}
+      ],
+      "credentials":[{"id":"api_key","name":{"en":"API key","zh-CN":"API 密钥","zh-TW":"API 金鑰"},"kind":"api_key","scope":"provider_instance","storage":"host_keyring","acquisition":{"kind":"host_secret_form"},"auth_service":{"id":"host.auth.bearer","api":{"major":1,"min_minor":0}}}],
+      "extra_headers":{"user-agent":"opencode/2.4.4"}
+    }],
+    "ui":[{"id":"history-settings","slot":"settings.extension","title":{"en":"Xingchi history policy","zh-CN":"星驰历史策略","zh-TW":"星馳歷史策略"},"render_hook":"settings","action_hook":"settings"}],
+    "actions":[{"kind":"save_options","id":"history-20-100"},{"kind":"save_options","id":"history-100-100"},{"kind":"save_options","id":"history-20-20"},{"kind":"save_options","id":"history-off"}]
+  }
+}

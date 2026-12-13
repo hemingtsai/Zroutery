@@ -24,8 +24,11 @@ pub enum StoredOptions {
     },
     /// Persisted version is ahead of a rolled-back package, the document is
     /// unusable (legacy bare map, corrupt, oversized) or the package declares
-    /// no schema. The file stays untouched; the host reads options as absent.
+    /// no schema. The file stays untouched; settings are unusable, not absent.
     Inactive,
+    /// Storage exists but could not be read. Never use package defaults.
+    ReadFailed(std::io::ErrorKind),
+    /// Only a missing file permits package defaults.
     Absent,
 }
 
@@ -44,14 +47,25 @@ pub fn options_path(config_dir: &Path, installation_id: &str) -> PathBuf {
 }
 
 /// Reads and classifies the persisted envelope against the package schema.
-/// Deterministic and side-effect free: classification never rewrites anything.
+/// Classification never rewrites storage; read errors emit only a safe code/kind.
 pub fn load(
     config_dir: &Path,
     installation_id: &str,
     schema: Option<&OptionsSchemaV1>,
 ) -> StoredOptions {
-    let Ok(bytes) = std::fs::read(options_path(config_dir, installation_id)) else {
-        return StoredOptions::Absent;
+    let bytes = match std::fs::read(options_path(config_dir, installation_id)) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return StoredOptions::Absent;
+        }
+        Err(error) => {
+            tracing::warn!(
+                error_code = "storage_unavailable",
+                error_kind = ?error.kind(),
+                "plugin options could not be read; refusing package defaults"
+            );
+            return StoredOptions::ReadFailed(error.kind());
+        }
     };
     let Some(schema) = schema else {
         return StoredOptions::Inactive;
@@ -211,6 +225,22 @@ mod tests {
             load(&dir, installation, Some(&schema())),
             StoredOptions::Inactive
         );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn non_not_found_reads_report_failure_instead_of_absent_defaults() {
+        let dir = fixture_dir();
+        let installation = "0197ffff-5555-7555-8555-555555555555";
+        let path = options_path(&dir, installation);
+        std::fs::create_dir_all(&path).unwrap();
+        let kind = std::fs::read(&path).unwrap_err().kind();
+        assert_ne!(kind, std::io::ErrorKind::NotFound);
+        assert_eq!(
+            load(&dir, installation, Some(&schema())),
+            StoredOptions::ReadFailed(kind)
+        );
+        assert!(path.is_dir(), "failed reads never modify storage");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

@@ -8,6 +8,14 @@ the UI is the editing surface.
 
 ## Shape
 
+Plugin history settings use the existing versioned options envelope. The resolved
+`ProviderConfig.responses_history` field is skipped during serialization, and
+the service option defaults to absent; see the
+[provider boundary](providers.md#plugin-request-and-session-boundaries)
+(`crates/zroutery-core/src/config/registry.rs::ProviderConfig`,
+`crates/zroutery-plugin-api/src/provider.rs::ServiceOptions`,
+`src-tauri/src/plugins/options.rs::load`).
+
 `AppConfig` is the document (`crates/zroutery-core/src/config/app.rs::AppConfig`):
 
 - `schema_version`, `server`, `routing`, `classifier`, `window`,
@@ -132,11 +140,10 @@ provider key. `SecretStore` is the credential boundary
   OpenSSL cannot share a process with it.
 - The desktop crate enables `ml`, `account`, `newapi`, `account-maint`,
   `opencode` and `plugin` by default (`src-tauri/Cargo.toml::default`).
-- A capability compiled by a feature is inert until configured. A capability the
-  build does not compile is still registered in the command surface and its
-  permission set; the command answers at runtime with its unavailable error (for
-  plugins: `unsupported_host_service`), so callers consult the snapshot state
-  rather than the build's feature list
+- Plugin host-service commands remain registered without the `plugin` feature and
+  return `unsupported_host_service`. Other feature commands, including `ml`,
+  `account` and `newapi`, are conditionally registered at compile time and absent
+  from `generate_handler!` when their feature is disabled
   (`src-tauri/src/lib.rs::generate_handler`,
   `src-tauri/src/plugins/credentials.rs`).
 

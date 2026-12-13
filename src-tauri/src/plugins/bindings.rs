@@ -250,6 +250,23 @@ impl PluginPort for HostBindings {
                 descriptor,
                 binding,
             ) {
+                if let Some(policy) = provider.responses_history {
+                    let options = match super::options::load(
+                        &self.plugins.config_dir,
+                        &instance.installation_id,
+                        package.schema.as_ref(),
+                    ) {
+                        super::options::StoredOptions::Current(options) => options,
+                        super::options::StoredOptions::Absent => Default::default(),
+                        super::options::StoredOptions::ReadFailed(_)
+                        | super::options::StoredOptions::Inactive
+                        | super::options::StoredOptions::Stale { .. } => continue,
+                    };
+                    let Ok(resolved) = policy.resolve(&options) else {
+                        continue;
+                    };
+                    provider.responses_history = resolved;
+                }
                 provider.accounts = instance.accounts.clone();
                 // Until the account service transport is scoped, do not hand
                 // plugin accounts to native reconciliation/maintenance adapters.

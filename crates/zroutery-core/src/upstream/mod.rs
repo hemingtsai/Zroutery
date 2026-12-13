@@ -53,6 +53,7 @@ mod response;
 pub(crate) use errors::{retry_advice, MAX_TOTAL_RETRIES};
 mod codex_auto;
 mod headers;
+mod history;
 mod http;
 mod json;
 mod observation;
@@ -293,10 +294,11 @@ impl Upstream {
                 }
             }
         }
+        let body = history::prepare(provider, body)?;
         let request = self
             .request_for(provider, &url, reqwest::Method::POST, api_key, client)
             .await?
-            .json(body);
+            .json(body.as_ref());
 
         let response = tokio::time::timeout(
             Duration::from_secs(provider.timeout_secs),

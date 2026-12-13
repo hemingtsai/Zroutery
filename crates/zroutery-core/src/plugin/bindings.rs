@@ -196,18 +196,22 @@ impl PluginBinding {
                 {
                     return false;
                 }
-                let suffix = match op.service.id.as_str() {
-                    "host.protocol.openai_chat" => "/chat/completions",
-                    "host.protocol.openai_responses" => "/responses",
-                    "host.protocol.anthropic" => "/messages",
-                    "host.catalog.openai" | "host.catalog.anthropic" => "/models",
+                let suffixes: &[&str] = match op.service.id.as_str() {
+                    "host.protocol.openai_chat" => &["/chat/completions"],
+                    // Compact is part of the existing Responses operation, not
+                    // a separate grant or a general path prefix.
+                    "host.protocol.openai_responses" => &["/responses", "/responses/compact"],
+                    "host.protocol.anthropic" => &["/messages"],
+                    "host.catalog.openai" | "host.catalog.anthropic" => &["/models"],
                     _ => return false,
                 };
                 let mut prefix = base.path().trim_end_matches('/').to_string();
                 if !crate::config::versioned_suffix(&prefix) && !prefix.ends_with("/v1") {
                     prefix.push_str("/v1");
                 }
-                parsed.path() == format!("{prefix}{suffix}")
+                suffixes
+                    .iter()
+                    .any(|suffix| parsed.path() == format!("{prefix}{suffix}"))
             })
             .ok_or_else(|| {
                 Error::NoCandidate("plugin operation was not declared for this path".into())

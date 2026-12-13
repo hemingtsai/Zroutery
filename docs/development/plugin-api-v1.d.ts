@@ -214,7 +214,15 @@ export interface HostOperationBinding {
   readonly base_url: string;
   readonly credential_slots: readonly string[];
   /** Host service schema validates all fields; no JS expressions or templates. */
-  readonly service_options?: { readonly bearer_auth?: boolean; readonly stream_usage?: boolean };
+  readonly service_options?: {
+    readonly bearer_auth?: boolean;
+    readonly stream_usage?: boolean;
+    /** Only host.protocol.openai_responses; explicit bounds, absent = off. */
+    readonly responses_history?: {
+      readonly user_ceiling: number;
+      readonly model_item_budget: number;
+    };
+  };
 }
 
 export interface ProviderDescriptor {

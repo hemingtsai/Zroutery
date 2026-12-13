@@ -37,6 +37,13 @@ The error's `classified` method is the single mapping from an error to a
 
 ## Retry and failover
 
+The optional Responses history policy rejects unsafe rewriting locally with a
+fixed invalid-request message before transport. It adds no retry or session
+renewal; configured budgets remain explicit
+(`crates/zroutery-core/src/plugin/responses_history.rs::refused`,
+`crates/zroutery-core/src/upstream/history.rs::prepare`,
+`crates/zroutery-core/tests/responses_history_test.rs::gateway_settlement_cancel_and_guard_never_persist_the_original_payload`).
+
 `retry_advice` decides whether the same candidate is retried, the next candidate
 is tried, or the failure is returned
 (`crates/zroutery-core/src/upstream/errors.rs::retry_advice`):
@@ -81,7 +88,7 @@ against the same provider.
 - Native Messages HTTP error JSON can be returned through request-local reply
   metadata so the client recognizes capability-rejection wording; it is not
   persisted (`crates/zroutery-core/src/ir/headers.rs::ReplyHeaders`,
-  `crates/zroutery-core/src/server/pipeline/mod.rs::handle_chat`).
+  `crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`).
 - A failed gateway-owned safety review does not replay generation; its per-tool
   result is unavailable and its own failed attempt retains known spend
   (`crates/zroutery-core/src/server/pipeline/safeguards/reviewer.rs::ReviewContext::send_review`).

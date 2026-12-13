@@ -110,3 +110,43 @@ fn the_opencode_zen_package_declares_shaping_and_an_anonymous_provider() {
     assert!(zen.extra_headers.contains_key("accept"));
     assert!(!zen.extra_headers.contains_key("authorization"));
 }
+
+#[test]
+fn xingchi_installs_activates_and_reloads_offline() {
+    let package = package_from(
+        "xingchi-history",
+        &["zroutery.plugin.json", "control.mjs", "options.json"],
+    );
+    let digest = package.digest.clone();
+    let mut archive = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    for (name, bytes) in &package.files {
+        archive
+            .start_file(name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        std::io::Write::write_all(&mut archive, bytes).unwrap();
+    }
+    let packed = Package::from_archive(&archive.finish().unwrap().into_inner()).unwrap();
+    assert_eq!(packed.digest, digest);
+    let root =
+        std::env::temp_dir().join(format!("zroutery-xingchi-package-{}", uuid::Uuid::new_v4()));
+    let manager = zroutery_plugin_host::lifecycle::Manager::open(root.clone()).unwrap();
+    let permissions = packed.manifest.permissions.clone();
+    let installed = manager.install(packed).unwrap();
+    let id = installed.grant.identity.installation_id;
+    assert!(!installed.grant.enabled);
+    assert!(manager.activate(&id, permissions).unwrap().grant.enabled);
+    drop(manager);
+    let restored = zroutery_plugin_host::lifecycle::Manager::open(root.clone()).unwrap();
+    assert_eq!(restored.package(&id).unwrap().digest, digest);
+    assert!(restored.authority.record(&id).unwrap().enabled);
+    assert!(restored
+        .package(&id)
+        .unwrap()
+        .schema
+        .as_ref()
+        .unwrap()
+        .validate_value(&Default::default())
+        .is_empty());
+    drop(restored);
+    std::fs::remove_dir_all(root).unwrap();
+}

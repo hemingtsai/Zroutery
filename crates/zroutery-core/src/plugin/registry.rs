@@ -60,6 +60,7 @@ pub fn provider(
     let _ = &descriptor.shaping;
     provider.bearer_auth = operation.service_options.bearer_auth;
     provider.quirks.stream_usage = operation.service_options.stream_usage;
+    provider.responses_history = operation.service_options.responses_history;
     if operation.service.id == "host.protocol.openai_responses" {
         provider.api_surface = crate::config::ApiSurface::Responses;
     }

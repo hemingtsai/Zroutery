@@ -1,5 +1,15 @@
 # Zroutery
 
+The optional [Xingchi native history package](docs/development/runbook.md#xingchi-native-history-policy)
+sets Responses history thresholds shared by provider instances of one plugin
+installation. Only over-threshold history with a safe cut is rewritten: earlier
+JSON values are re-serialized as text inside an assistant message, while recent
+messages stay native. This preserves values, not original wire bytes or layout,
+and does not reduce tokens or establish real upstream acceptance
+(`crates/zroutery-core/src/plugin/responses_history.rs::pack`,
+`crates/zroutery-core/src/plugin/responses_history.rs::archive`,
+`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`).
+
 English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
 [![CI](https://github.com/hemingtsai/Zroutery/actions/workflows/ci.yml/badge.svg)](https://github.com/hemingtsai/Zroutery/actions/workflows/ci.yml)

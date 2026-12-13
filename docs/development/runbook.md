@@ -119,3 +119,5 @@ gate you did not run. A development build is not an authorized deployment.
 - Takeover release state: `crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipState`.
 
 Saving configuration refreshes per-model breaker overrides before later attempts report their results (`crates/zroutery-core/src/server/config_state.rs::AppState::set_config`).
+
+The scoped OpenCode guard package is built by its pack script (`plugins/opencode-xingchi-guard/pack.mjs`).

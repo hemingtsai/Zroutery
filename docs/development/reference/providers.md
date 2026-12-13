@@ -4,16 +4,15 @@
 
 This reference covers provider surfaces without claiming real upstream acceptance (`current-state.md`).
 
-A plugin provider is a manifest operation (`host.protocol.*`) bound to a
-`PluginBinding`: it maps onto `Anthropic`/`OpenAICompatible` with the native
-client profile, carries the owned default slot's `plugin:<uuid>` `key_ref` in the
-synthesized provider (the snapshot projection clears it), is never enriched from
-models.dev,
-and exposes no Gemini or decision surface
-(`crates/zroutery-core/src/plugin/registry.rs::services`,
-`src-tauri/src/plugins/bindings.rs`, `crates/zroutery-core/src/upstream/json.rs`).
-`ProviderKind` remains the declaration for
-native providers.
+A plugin operation binds a native `Anthropic` or `OpenAICompatible` provider.
+Its verified binding owns credentials; synthesis retains the scoped reference,
+snapshots clear it, and plugin providers expose no Gemini, decision or models.dev
+enrichment (`crates/zroutery-core/src/plugin/registry.rs::services`,
+`crates/zroutery-core/src/plugin/registry.rs::provider`,
+`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`,
+`src-tauri/src/state/snapshot.rs::Desktop::snapshot`,
+`crates/zroutery-core/src/upstream/json.rs::Upstream::list_models`). Native
+providers use `ProviderKind` (`crates/zroutery-core/src/config/provider.rs::ProviderKind`).
 
 ## Provider kinds
 
@@ -195,6 +194,85 @@ merges them under the same precedence as native `extra_headers`
 `crates/zroutery-core/src/plugin/registry.rs::provider`,
 `crates/zroutery-core/src/upstream/headers.rs::build_headers_for_identity`).
 
+## Plugin request and session boundaries
+
+Zroutery loads local packages with a `zroutery.plugin.json` manifest. The runtime
+engine is QuickJS with control/UI entries; this contract has no loadable Rust
+library entry (`crates/zroutery-plugin-host/src/install.rs::Package::from_files`,
+`crates/zroutery-plugin-api/src/manifest.rs::Engine`,
+`crates/zroutery-plugin-api/src/manifest.rs::RuntimeEntries`). Provider
+contributions bind static endpoints to existing Rust services. The closed service
+options are bearer authentication, stream usage and an optional typed Responses
+history policy
+(`crates/zroutery-core/src/plugin/registry.rs::services`,
+`crates/zroutery-core/src/plugin/registry.rs::provider`,
+`crates/zroutery-plugin-api/src/provider.rs::ServiceOptions`).
+
+QuickJS cannot inspect a request's model, session and history before dispatch or
+return a replacement chat response. `WorkerCall`
+exposes options validation/migration and UI rendering/actions; `PluginSendScope`
+contains a binding, operation and origin, and the host implements `poll_send` as
+authorization around the existing send closure
+(`crates/zroutery-plugin-api/src/ipc.rs::WorkerCall`,
+`crates/zroutery-core/src/plugin/bindings.rs::PluginSendScope`,
+`crates/zroutery-core/src/plugin/bindings.rs::PluginPort`,
+`src-tauri/src/plugins/bindings.rs::HostBindings::poll_send`). Decoded history and
+candidate metadata are available inside the compiled Core pipeline, which does
+not dispatch them to a plugin hook
+(`crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`,
+`crates/zroutery-core/src/server/pipeline/prepare.rs::prepare`,
+`crates/zroutery-core/src/upstream/transport.rs::Upstream::execute_request`).
+
+Xingchi enables the optional `ServiceOptions.responses_history` only on `host.protocol.openai_responses`.
+Its adjustable 20/100 user and model-item ceilings are independent, not cumulative call counts
+or official limits. Options can disable it; older closed parsers reject the field
+(`crates/zroutery-plugin-api/src/provider.rs::ResponsesHistoryPolicy`, `crates/zroutery-plugin-api/src/manifest.rs::PluginManifestV1::validate`,
+`plugins/xingchi-history/zroutery.plugin.json#L27-L28`, `plugins/xingchi-history/options.json#L4-L10`,
+`crates/zroutery-plugin-api/tests/responses_history_test.rs::old_options_stay_off_and_old_hosts_reject_the_new_field`).
+
+Only a missing options file uses the preset. Stale or invalid versioned options and other read errors
+disable the provider. Read errors expose only their kind; config serialization omits the resolved field
+(`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`, `src-tauri/src/plugins/options.rs::load`,
+`src-tauri/src/plugins/install_tests.rs::saved_disabled_history_stays_inactive_when_options_read_fails`,
+`crates/zroutery-core/src/config/registry.rs::ProviderConfig`).
+
+Before JSON, streaming, staged Responses and compact sends, Rust clones the wire body.
+Above either ceiling, a safe boundary allows earlier complete records to become JSON values in assistant text.
+System/developer messages, the latest user message and media (including reasoning-summary attachments) stay native.
+Tools remain quoted; repacking expands only the exact archive format to avoid nesting
+(`crates/zroutery-core/src/upstream/history.rs::prepare`, `crates/zroutery-core/src/plugin/responses_history.rs::pack`,
+`crates/zroutery-core/src/plugin/responses_history.rs::expand`,
+`crates/zroutery-core/src/plugin/responses_history.rs::reasoning_summary_attachments_remain_native_and_outside_text_archives`).
+
+Compact uses one exact path within the same Responses operation and origin
+(`crates/zroutery-core/src/plugin/bindings.rs::PluginBinding::operation_for_url`).
+Non-null `previous_response_id`, `conversation`, `thread` and `context_management`
+pass through without local rejection or rewriting at every budget, so this policy
+cannot reduce their opaque history. Other unknown request fields refuse rewriting
+only when needed; under-budget opaque history items pass unchanged
+(`crates/zroutery-core/src/plugin/responses_history.rs::pack`,
+`crates/zroutery-core/tests/responses_history_test.rs::opaque_continuations_keep_exact_wire_bytes_below_and_above_budget`).
+
+Rewriting requires supported item shapes, paired tools and safe reasoning/parallel
+boundaries. Unknown references/types, signatures, encrypted content or unfinished
+calls refuse without echoing payloads. No summary, token reduction, session change,
+retry or durable archive is added. JSON values are reconstructable; interpretation
+is not guaranteed equal
+(`crates/zroutery-core/src/plugin/responses_history.rs::safe_cuts`,
+`crates/zroutery-core/src/plugin/responses_history.rs::pack`,
+`crates/zroutery-core/tests/responses_history_test.rs::all_four_wire_send_paths_pack_once_and_keep_original_usage_and_session`).
+
+With rectification enabled and retry/time budget remaining, `session_binding_invalidated`/30013
+allows one binding renewal per candidate. This changes identifiers without shortening history
+(`crates/zroutery-core/src/failure.rs::is_session_binding_invalidated_value`,
+`crates/zroutery-core/src/server/pipeline/retry.rs::buffered_upstream`,
+`crates/zroutery-core/src/server/pipeline/session_binding.rs::BindingAttempt::refresh`,
+`crates/zroutery-core/tests/session_refresh_test.rs::refresh_returns_an_id_and_old_or_acknowledged_client_ids_reuse_it`).
+Responses continuation expands retained history or preserves a native upstream
+reference; it does not compact a conversation to evade an upstream limit
+(`crates/zroutery-core/src/server/pipeline/continuation.rs::expand_continuation`).
+Local recovery establishes no Xingchi hard-limit bypass (`crates/zroutery-core/tests/session_refresh_test.rs#L35-L121`).
+
 ## Not implemented
 
 - No claim that a real NewAPI panel accepts the adapter; loopback fixtures are
@@ -213,24 +291,11 @@ merges them under the same precedence as native `extra_headers`
 
 ## Sources
 
-- `crates/zroutery-core/src/config/provider.rs::ProviderKind`
-- `crates/zroutery-core/src/config/provider.rs::ProviderKind::is_decision`
-- `crates/zroutery-core/src/config/provider.rs::AUTO_IDENTITY_HEADERS`
-- `crates/zroutery-core/src/config/provider.rs::ProviderClientProfile::passthrough_headers`
-- `crates/zroutery-core/src/server/pipeline/client.rs::client_for`
-- `crates/zroutery-core/src/upstream/headers.rs::build_headers_for_identity`
-- `crates/zroutery-core/src/upstream/mod.rs::USER_AGENT`
-- `crates/zroutery-core/src/client.rs::opencode_header_pair`
-- `crates/zroutery-core/src/config/binding.rs::panel_root`
-- `crates/zroutery-core/src/config/registry.rs::AccountConfig`
-- `crates/zroutery-core/src/account/adapters/newapi/mod.rs::NewApiAdapter`
-- `crates/zroutery-core/src/plugin/registry.rs::services`
-- `crates/zroutery-core/src/account/adapters/newapi/types.rs::NewApiStatus`
-- `crates/zroutery-core/src/opencode/mod.rs::request_id`
-- `crates/zroutery-core/src/opencode/console.rs::resolve`
-- `crates/zroutery-core/src/opencode/console.rs::discover`
-- `crates/zroutery-core/src/history_import/ccswitch.rs::CcSwitchSource::open`
-- `crates/zroutery-core/src/history_import/ccswitch.rs::SOURCE`
-- `src-tauri/src/ccswitch/read.rs::read_providers`
+- Kinds: `crates/zroutery-core/src/config/provider.rs::ProviderKind`, `crates/zroutery-core/src/config/provider.rs::ProviderKind::is_decision`, `crates/zroutery-core/src/plugin/registry.rs::services`
+- Identity: `crates/zroutery-core/src/config/provider.rs::AUTO_IDENTITY_HEADERS`, `crates/zroutery-core/src/config/provider.rs::ProviderClientProfile::passthrough_headers`, `crates/zroutery-core/src/server/pipeline/client.rs::client_for`
+- Headers: `crates/zroutery-core/src/upstream/headers.rs::build_headers_for_identity`, `crates/zroutery-core/src/upstream/mod.rs::USER_AGENT`, `crates/zroutery-core/src/client.rs::opencode_header_pair`
+- Accounts: `crates/zroutery-core/src/config/binding.rs::panel_root`, `crates/zroutery-core/src/config/registry.rs::AccountConfig`, `crates/zroutery-core/src/account/adapters/newapi/mod.rs::NewApiAdapter`, `crates/zroutery-core/src/account/adapters/newapi/types.rs::NewApiStatus`
+- OpenCode: `crates/zroutery-core/src/opencode/mod.rs::request_id`, `crates/zroutery-core/src/opencode/console.rs::resolve`, `crates/zroutery-core/src/opencode/console.rs::discover`
+- Import: `crates/zroutery-core/src/history_import/ccswitch.rs::CcSwitchSource::open`, `crates/zroutery-core/src/history_import/ccswitch.rs::SOURCE`, `src-tauri/src/ccswitch/read.rs::read_providers`
 
 The chat ingress passes the decoded request to planning before execution (`crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`).
