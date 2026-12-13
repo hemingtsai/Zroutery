@@ -16,10 +16,10 @@ read client config
   -> release: resolve conflicts, restore originals, persist state
 ```
 
-The four clients are declared once in
+The four built-in clients are declared once in
 `crates/zroutery-core/src/agent_takeover/clients.rs::AgentType::ALL`. The ownership
 state machine and the manifest live in
-`crates/zroutery-core/src/agent_takeover/ownership.rs`.
+`crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipManifest`.
 
 ### Plugin-declared clients
 
@@ -55,8 +55,14 @@ never sees the file content or the token
    Adopt refuses a proposal whose fingerprint no longer matches, so a file edited
    after the preview is not overwritten
    (`src-tauri/src/takeover_commands.rs::takeover_adopt`).
-2. **Only managed fields are touched.** Everything else in the client config is
-   preserved; the diff is the unit of review.
+2. **Only managed fields are touched.** Built-in removal prunes empty parents.
+   Plugin release removes only the declared leaf: the manifest records absent
+   fields, not which parent tables were created, so both existing and newly
+   created empty tables may remain
+   (`crates/zroutery-core/src/agent_takeover/fs.rs::remove_nested`,
+   `crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipManifest`,
+   `crates/zroutery-core/src/agent_takeover/plugin_client.rs::remove_slot`,
+   `crates/zroutery-core/src/agent_takeover/plugin_client.rs::release_keeps_existing_empty_parent_tables`).
 3. **The ownership state is explicit.** `Verified`, `Adopted`, `Releasing` and
    `Released`; a release is allowed only from `Adopted`, and `Releasing` excludes
    a second concurrent release
@@ -73,8 +79,12 @@ never sees the file content or the token
    adoption snapshots, absent fields, generation and last-applied values. Without
    `last_applied`, a release after a crash would treat every legitimate proxy
    rewrite as a user edit (`crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipManifest`).
-7. **File-writing tests run against temporary roots.** A takeover test never
-   writes a real client configuration.
+7. **File-writing tests run against temporary roots.** Plugin JSON and TOML
+   tests commit the patch with its ownership file, reopen the store, then
+   commit the release and read the restored configuration
+   (`crates/zroutery-core/src/agent_takeover/plugin_client.rs::round_trip`,
+   `crates/zroutery-core/src/agent_takeover/plugin_client.rs::a_json_round_trip_writes_the_fields_and_restores_the_original`,
+   `crates/zroutery-core/src/agent_takeover/plugin_client.rs::a_toml_client_round_trips_through_the_same_engine`).
 
 ## Operations
 
@@ -104,11 +114,10 @@ takeover and no automatic retry after a failed write.
 - No production takeover is claimed; the controlled-takeover node is blocked in
   `current-state.md`.
 - No automatic conflict resolution; the strategy is the operator's choice.
-- No command surface for plugin-declared clients yet: the host-side engine and
-  the manifest declaration exist, and the composition layer that lists them
-  beside the built-in agents is the next slice.
-- No class-catalog slot: a plugin-declared client takes the gateway URL, the
-  local token and an optional default model.
+- The built-in takeover commands accept an `AgentType`; a plugin declaration
+  does not add a variant to that enum
+  (`src-tauri/src/takeover_commands.rs::takeover_adopt`,
+  `crates/zroutery-core/src/agent_takeover/clients.rs::AgentType`).
 
 ## Sources
 

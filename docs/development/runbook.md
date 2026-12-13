@@ -117,3 +117,5 @@ gate you did not run. A development build is not an authorized deployment.
 - Migration state and rollback: `crates/zroutery-core/src/migration/state.rs::MigrationState`.
 - Plugin and theme surfaces: `crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`, `ui/src/themes/registry.ts`, `scripts/plugin_theme_test.py`.
 - Takeover release state: `crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipState`.
+
+Saving configuration refreshes per-model breaker overrides before later attempts report their results (`crates/zroutery-core/src/server/config_state.rs::AppState::set_config`).

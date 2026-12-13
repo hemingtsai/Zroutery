@@ -24,7 +24,8 @@ That is the model; hiding the token from the same user is not a goal.
 
 - `auth_layer` accepts `x-api-key`, `x-goog-api-key` or `Authorization: Bearer`
   (`crates/zroutery-core/src/server/handlers.rs::auth_layer`).
-- The comparison is constant-time and length-independent
+- The comparison does not branch on the matching prefix or reveal how many bytes
+  matched; its loop runs for the longer input, so it is not length-independent
   (`crates/zroutery-core/src/server/handlers.rs::constant_time_eq`).
 - An empty configured token with auth on is a validation error, not an open
   gateway (`crates/zroutery-core/src/config/validate.rs::AppConfig::validate`,

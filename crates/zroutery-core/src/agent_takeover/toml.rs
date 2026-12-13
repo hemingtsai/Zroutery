@@ -50,11 +50,7 @@ pub(super) fn parse_toml_subset(text: &str) -> Result<serde_json::Value, String>
             parser.skip_spaces();
             match parser.bump() {
                 Some(']') => {}
-                other => {
-                    return Err(format!(
-                        "line {line_number}: unterminated table header, found {other:?}"
-                    ))
-                }
+                _ => return Err(format!("line {line_number}: unterminated table header")),
             }
             toml_table_mut(&mut root, &path, line_number)?;
             table_path = path;
@@ -67,7 +63,7 @@ pub(super) fn parse_toml_subset(text: &str) -> Result<serde_json::Value, String>
         parser.skip_spaces();
         match parser.bump() {
             Some('=') => {}
-            other => return Err(format!("line {line_number}: expected `=`, found {other:?}")),
+            _ => return Err(format!("line {line_number}: expected `=`")),
         }
         let value = parser.parse_value(line_number)?;
         // The line ends the value: only trailing spaces, an optional comment,
@@ -76,12 +72,7 @@ pub(super) fn parse_toml_subset(text: &str) -> Result<serde_json::Value, String>
         parser.skip_spaces();
         match parser.peek() {
             None | Some('\n') | Some('\r') | Some('#') => {}
-            Some(other) => {
-                return Err(format!(
-                    "line {}: unexpected trailing text `{}`",
-                    parser.line, other
-                ))
-            }
+            Some(_) => return Err(format!("line {}: unexpected trailing text", parser.line)),
         }
 
         let mut path = table_path.clone();
@@ -107,7 +98,7 @@ fn toml_table_mut<'a>(
 
     for part in path {
         if !current.is_object() {
-            return Err(format!("line {line_number}: `{part}` is not a table"));
+            return Err(format!("line {line_number}: expected a table"));
         }
         let object = current.as_object_mut().unwrap();
         current = object
@@ -115,7 +106,7 @@ fn toml_table_mut<'a>(
             .or_insert_with(|| serde_json::Value::Object(serde_json::Map::new()));
         if !current.is_object() {
             return Err(format!(
-                "line {line_number}: `{part}` is a value, not a table"
+                "line {line_number}: expected a table, found a value"
             ));
         }
     }
@@ -136,7 +127,7 @@ fn insert_toml_value(
     let table = toml_table_mut(root, parents, line_number)?;
     let object = table.as_object_mut().unwrap();
     if object.contains_key(last) {
-        return Err(format!("line {line_number}: duplicate key `{last}`"));
+        return Err(format!("line {line_number}: duplicate key"));
     }
     object.insert(last.clone(), value);
     Ok(())
@@ -217,11 +208,7 @@ impl TomlValueParser<'_> {
                     }
                     self.input[start..self.pos].to_string()
                 }
-                other => {
-                    return Err(format!(
-                        "line {line}: expected a key segment, found {other:?}"
-                    ))
-                }
+                _ => return Err(format!("line {line}: expected a key segment")),
             };
             if segment.is_empty() {
                 return Err(format!("line {line}: empty key segment"));
@@ -302,22 +289,16 @@ impl TomlValueParser<'_> {
                                     format!("line {line_number}: unterminated unicode escape")
                                 })?;
                                 let digit = ch.to_digit(16).ok_or_else(|| {
-                                    format!(
-                                        "line {line_number}: invalid unicode escape digit {ch:?}"
-                                    )
+                                    format!("line {line_number}: invalid unicode escape digit")
                                 })?;
                                 code = code * 16 + digit;
                             }
                             let ch = char::from_u32(code).ok_or_else(|| {
-                                format!("line {line_number}: invalid unicode scalar {code:#x}")
+                                format!("line {line_number}: invalid unicode scalar")
                             })?;
                             out.push(ch);
                         }
-                        Some(other) => {
-                            return Err(format!(
-                                "line {line_number}: unsupported escape `\\{other}`"
-                            ))
-                        }
+                        Some(_) => return Err(format!("line {line_number}: unsupported escape")),
                         None => return Err(format!("line {line_number}: unterminated string")),
                     }
                 }
@@ -379,12 +360,7 @@ impl TomlValueParser<'_> {
                     self.bump();
                     return Ok(serde_json::Value::Array(items));
                 }
-                other => {
-                    return Err(format!(
-                        "line {}: expected `,` or `]` in array, found {other:?}",
-                        self.line
-                    ))
-                }
+                _ => return Err(format!("line {}: expected `,` or `]` in array", self.line)),
             }
         }
     }
@@ -403,12 +379,7 @@ impl TomlValueParser<'_> {
         match token {
             "true" => return Ok(serde_json::Value::Bool(true)),
             "false" => return Ok(serde_json::Value::Bool(false)),
-            "" => {
-                return Err(format!(
-                    "line {line_number}: expected a value, found {:?}",
-                    self.peek()
-                ))
-            }
+            "" => return Err(format!("line {line_number}: expected a value")),
             _ => {}
         }
 
@@ -422,9 +393,8 @@ impl TomlValueParser<'_> {
             }
         }
 
-        Err(format!(
-            "line {line_number}: unsupported TOML value `{token}`"
-        ))
+        // This can be an unquoted credential. Diagnostics never echo the input.
+        Err(format!("line {line_number}: unsupported TOML value"))
     }
 }
 

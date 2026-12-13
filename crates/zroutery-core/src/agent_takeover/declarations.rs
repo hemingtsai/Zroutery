@@ -92,36 +92,41 @@ impl Declaration {
     /// `detected`: Antigravity also writes `~/.gemini`, so that directory is not
     /// evidence that Gemini CLI itself is installed.
     pub(super) fn binary_detected(&self) -> Result<bool, String> {
-        #[cfg(test)]
-        {
-            if let Some((paths, suffixes)) = TEST_BINARY_SEARCH.with(|slot| slot.borrow().clone()) {
-                return Ok(find_binary(self.binary, paths.into_iter(), &suffixes));
-            }
-            if super::fs::isolated_agent_home().is_some() {
-                // A fixture's empty home must not borrow the developer's PATH.
-                return Ok(false);
-            }
-        }
-        let paths = std::env::var_os("PATH").unwrap_or_default();
-        let suffixes: Vec<String> = if cfg!(windows) {
-            let mut suffixes = vec![String::new()];
-            suffixes.extend(
-                std::env::var("PATHEXT")
-                    .unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".into())
-                    .split(';')
-                    .filter(|suffix| suffix.starts_with('.') && !suffix.contains(['/', '\\']))
-                    .map(str::to_owned),
-            );
-            suffixes
-        } else {
-            vec![String::new()]
-        };
-        Ok(find_binary(
-            self.binary,
-            std::env::split_paths(&paths),
-            &suffixes,
-        ))
+        Ok(binary_on_path(self.binary))
     }
+}
+
+/// Whether an executable named `binary` sits on this process's `PATH`.
+///
+/// Detection only ever answers "is the client installed"; it never executes the
+/// candidate. Plugin-declared clients share this scan so a declared `binary`
+/// behaves exactly like a built-in one.
+pub(super) fn binary_on_path(binary: &str) -> bool {
+    #[cfg(test)]
+    {
+        if let Some((paths, suffixes)) = TEST_BINARY_SEARCH.with(|slot| slot.borrow().clone()) {
+            return find_binary(binary, paths.into_iter(), &suffixes);
+        }
+        if super::fs::isolated_agent_home().is_some() {
+            // A fixture's empty home must not borrow the developer's PATH.
+            return false;
+        }
+    }
+    let paths = std::env::var_os("PATH").unwrap_or_default();
+    let suffixes: Vec<String> = if cfg!(windows) {
+        let mut suffixes = vec![String::new()];
+        suffixes.extend(
+            std::env::var("PATHEXT")
+                .unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".into())
+                .split(';')
+                .filter(|suffix| suffix.starts_with('.') && !suffix.contains(['/', '\\']))
+                .map(str::to_owned),
+        );
+        suffixes
+    } else {
+        vec![String::new()]
+    };
+    find_binary(binary, std::env::split_paths(&paths), &suffixes)
 }
 
 fn find_binary(binary: &str, paths: impl Iterator<Item = PathBuf>, suffixes: &[String]) -> bool {

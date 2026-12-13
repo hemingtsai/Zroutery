@@ -46,6 +46,10 @@ mod fs;
 mod gateway;
 mod gemini;
 mod ownership;
+// The plugin client engine reads its declaration from the plugin API crate,
+// so it exists only in builds that carry that dependency.
+#[cfg(feature = "plugin")]
+mod plugin_client;
 mod status;
 mod toml;
 
@@ -66,6 +70,8 @@ pub use ownership::{
     FieldConflict, OwnershipManifest, OwnershipState, PreparedOwnership, PreparedRelease,
     ProposedChange, ReleaseOutcome, ResolutionReport, TakeoverProposal, TakeoverStore,
 };
+#[cfg(feature = "plugin")]
+pub use plugin_client::{PluginClientAdapter, PluginClientSnapshot};
 pub use status::{TakeoverStatus, VerificationReport};
 
 pub(crate) use fs::write_config_atomic;

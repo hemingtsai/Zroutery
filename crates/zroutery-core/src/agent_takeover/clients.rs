@@ -95,6 +95,16 @@ pub struct AgentConfigSnapshot {
     /// Hex-encoded hash of the serialized config for change detection.
     pub config_hash: String,
 }
+impl AgentConfigSnapshot {
+    /// The file identity the shared patch/release engine CASes against.
+    pub(super) fn file(&self) -> super::fs::ConfigFile<'_> {
+        super::fs::ConfigFile {
+            path: &self.config_path,
+            hash: &self.config_hash,
+            raw: &self.raw,
+        }
+    }
+}
 
 // ---------------------------------------------------------------------------
 // ManagedField

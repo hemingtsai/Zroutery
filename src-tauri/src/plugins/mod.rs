@@ -2,6 +2,8 @@
 //! No dynamic code executes in the webview or in Core.
 #[cfg(feature = "plugin")]
 pub(crate) mod bindings;
+#[cfg(feature = "plugin")]
+pub mod clients;
 pub mod commands;
 pub mod credentials;
 pub(crate) mod options;
@@ -105,6 +107,11 @@ pub struct PluginState {
     /// Global admission for worker launches: a render flood or a burst of
     /// actions cannot exceed the supervisor's worker ceiling.
     pub(crate) supervisor: Supervisor,
+    /// Per-declared-client ownership stores, opened lazily against the durable
+    /// manifests under `<config_dir>/takeover/plugin-*.json`.
+    #[cfg(feature = "plugin")]
+    pub(crate) client_stores:
+        Mutex<BTreeMap<String, Arc<zroutery_core::agent_takeover::TakeoverStore>>>,
     #[cfg(feature = "plugin")]
     pub(crate) ownership: scoped_secrets::Ownership,
     pub safe_mode: std::sync::atomic::AtomicBool,
@@ -117,6 +124,8 @@ impl PluginState {
             actions: Mutex::new(BTreeMap::new()),
             worker_path: Mutex::new(None),
             supervisor: Supervisor::default(),
+            #[cfg(feature = "plugin")]
+            client_stores: Mutex::new(BTreeMap::new()),
             safe_mode: std::sync::atomic::AtomicBool::new(
                 std::env::args().any(|arg| arg == "--disable-plugins"),
             ),

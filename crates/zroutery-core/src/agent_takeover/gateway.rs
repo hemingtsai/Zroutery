@@ -75,6 +75,45 @@ pub const GATEWAY_PROVIDER_ID: &str = "zroutery";
 /// The environment variable OpenCode documents for relocating its config.
 pub const OPENCODE_CONFIG_ENV: &str = "OPENCODE_CONFIG";
 
+/// Shared prerequisites for the built-in and declared gateway field programs.
+pub(super) fn validate_gateway_target(target: &GatewayTarget) -> Result<(), String> {
+    if target.base_url.trim().trim_end_matches('/').is_empty() {
+        return Err("cannot take over: the local gateway URL is empty".into());
+    }
+    if target.token.trim().is_empty() {
+        return Err(
+            "cannot take over: the local gateway token is empty, so the agent would have no way \
+             to authenticate to Zroutery"
+                .into(),
+        );
+    }
+    if target.classes.is_empty() {
+        return Err(
+            "cannot take over: Zroutery currently offers no model classes, so an agent pointed at \
+             it would have nothing to ask for. Configure at least one enabled model first."
+                .into(),
+        );
+    }
+    if let Some(default) = &target.default_class {
+        if !target.classes.iter().any(|c| &c.model == default) {
+            return Err(format!(
+                "cannot take over: default class `{default}` is not one of the classes offered \
+                 ({})",
+                target
+                    .classes
+                    .iter()
+                    .map(|c| c.model.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
+        }
+    }
+    if target.classes.iter().any(|c| c.model.trim().is_empty()) {
+        return Err("cannot take over: a class was offered with an empty model id".into());
+    }
+    Ok(())
+}
+
 /// The fields a takeover of `agent` manages, and the values Zroutery puts there.
 ///
 /// # Why the set is derived here and not chosen by the user
@@ -113,41 +152,8 @@ pub fn takeover_fields(
     target: &GatewayTarget,
     existing: Option<&serde_json::Value>,
 ) -> Result<Vec<ManagedField>, String> {
-    if target.base_url.trim().is_empty() {
-        return Err("cannot take over: the local gateway URL is empty".into());
-    }
-    if target.token.trim().is_empty() {
-        return Err(
-            "cannot take over: the local gateway token is empty, so the agent would have no way \
-             to authenticate to Zroutery"
-                .into(),
-        );
-    }
-    if target.classes.is_empty() {
-        return Err(
-            "cannot take over: Zroutery currently offers no model classes, so an agent pointed at \
-             it would have nothing to ask for. Configure at least one enabled model first."
-                .into(),
-        );
-    }
-    if let Some(default) = &target.default_class {
-        if !target.classes.iter().any(|c| &c.model == default) {
-            return Err(format!(
-                "cannot take over: default class `{default}` is not one of the classes offered \
-                 ({})",
-                target
-                    .classes
-                    .iter()
-                    .map(|c| c.model.as_str())
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            ));
-        }
-    }
+    validate_gateway_target(target)?;
     for class in &target.classes {
-        if class.model.trim().is_empty() {
-            return Err("cannot take over: a class was offered with an empty model id".into());
-        }
         // OpenCode embeds model ids in owned field paths. A dot would be read as a path separator by
         // `set_nested`/`extract_field_values` and land the value somewhere the
         // client never looks.
@@ -501,7 +507,8 @@ pub fn takeover_fields(
 /// The gateway root is the Anthropic-shaped address (the Anthropic SDK appends
 /// `/v1/messages` itself). An OpenAI-compatible client appends
 /// `/chat/completions`, so its base has to carry the `/v1` the gateway serves.
-fn openai_base(base_url: &str) -> String {
+/// Plugin-declared clients pick the same two shapes, so this is shared.
+pub(super) fn openai_base(base_url: &str) -> String {
     let trimmed = base_url.trim().trim_end_matches('/');
     if trimmed.ends_with("/v1") {
         trimmed.to_string()

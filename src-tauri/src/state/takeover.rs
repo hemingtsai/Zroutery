@@ -54,6 +54,45 @@ impl Desktop {
         self.recover_client_files_locked()
     }
 
+    /// The file-work guard the plugin client takeover path shares with this
+    /// native surface: one critical section at a time mutates client
+    /// configuration files, whichever surface drives the write.
+    pub(crate) fn client_files_guard(&self) -> std::sync::MutexGuard<'_, ()> {
+        lock(&self.client_files)
+    }
+
+    /// The journal walk every takeover operation runs first. Plugin client
+    /// files live in the same journal, so one recovery covers both surfaces.
+    ///
+    /// The caller already holds [`Self::client_files_guard`]: this is the same
+    /// critical section as [`Self::recover_client_files`], without taking the
+    /// non-reentrant lock a second time.
+    pub(crate) fn recover_client_files_for_plugins(&self) -> Result<(), String> {
+        self.recover_client_files_locked()
+    }
+
+    /// The gateway target for a plugin-declared client: exact models included
+    /// (their ids are field values here, not path segments), with the caller's
+    /// saved default applied. `selection` is the per-client selection file the
+    /// plugin surface persists beside its ownership store.
+    pub(crate) fn plugin_client_target(
+        &self,
+        selection: Option<&std::path::Path>,
+        options: Option<&ClientSetupOptions>,
+    ) -> Option<GatewayTarget> {
+        let mut target = self.gateway_target_with_models(true)?;
+        let saved: ClientSetupOptions = selection
+            .and_then(|path| std::fs::read_to_string(path).ok())
+            .and_then(|json| serde_json::from_str(&json).ok())
+            .unwrap_or_default();
+        let options = options.unwrap_or(&saved);
+        target.default_class = options.default_class.clone();
+        if options.standby {
+            target.base_url = "http://127.0.0.1:8788".into();
+        }
+        Some(target)
+    }
+
     fn recover_client_files_locked(&self) -> Result<(), String> {
         if let Err(error) = file_transaction::recover(&self.client_journal_dir()) {
             self.set_warning(Some(format!(
@@ -62,6 +101,14 @@ impl Desktop {
             return Err(error);
         }
         for store in lock(&self.takeover_stores).values() {
+            store.reload()?;
+        }
+        // The plugin surface keeps its own per-client stores. Recovery must
+        // refresh both views of the same journal, or a plugin client keeps
+        // reporting a pre-recovery state and a later release is refused
+        // against the manifest that is now on disk.
+        #[cfg(feature = "plugin")]
+        for store in lock(&self.plugins.client_stores).values() {
             store.reload()?;
         }
         Ok(())

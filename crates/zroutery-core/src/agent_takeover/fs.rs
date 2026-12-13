@@ -274,13 +274,21 @@ pub(super) fn restore_fields(
     raw: &mut serde_json::Value,
     manifest: &OwnershipManifest,
 ) -> Result<(), String> {
+    restore_fields_with(raw, manifest, remove_nested)
+}
+
+pub(super) fn restore_fields_with(
+    raw: &mut serde_json::Value,
+    manifest: &OwnershipManifest,
+    remove: fn(&mut serde_json::Value, &str),
+) -> Result<(), String> {
     for field_path in &manifest.managed_fields {
         if manifest
             .absent_fields
             .iter()
             .any(|absent| absent == field_path)
         {
-            remove_nested(raw, field_path);
+            remove(raw, field_path);
         } else if let Some(original_value) = manifest.field_snapshots.get(field_path) {
             set_nested(raw, field_path, original_value.clone())?;
         }
@@ -311,14 +319,11 @@ pub(super) fn apply_fields(
 /// editing by hand) was silently reverted. The hash recorded by `read_config`
 /// is the version the caller based its patch on; when the file no longer
 /// matches, the write is refused and the caller has to re-read and retry.
-pub(super) fn reread_raw(
-    snapshot: &AgentConfigSnapshot,
-    format: ConfigFormat,
-) -> Result<serde_json::Value, String> {
-    let path = &snapshot.config_path;
+fn reread_raw(file: &ConfigFile<'_>, format: ConfigFormat) -> Result<serde_json::Value, String> {
+    let path = file.path;
 
     if !path.exists() {
-        if snapshot.config_hash.is_empty() {
+        if file.hash.is_empty() && file.raw.as_object().is_some_and(serde_json::Map::is_empty) {
             return Ok(serde_json::Value::Object(serde_json::Map::new()));
         }
         return Err(format!(
@@ -329,14 +334,21 @@ pub(super) fn reread_raw(
 
     let data = std::fs::read_to_string(path)
         .map_err(|e| format!("failed to read {}: {e}", path.display()))?;
-    if compute_hash(data.as_bytes()) != snapshot.config_hash {
+    if compute_hash(data.as_bytes()) != file.hash {
         return Err(format!(
             "config {} changed on disk since it was read; refusing to overwrite it",
             path.display()
         ));
     }
 
-    parse_config(format, &data).map_err(|e| format!("failed to parse {}: {e}", path.display()))
+    // Slot checks and ownership capture use the parsed snapshot. Neither may
+    // be based on a different document carrying the same byte fingerprint.
+    let raw = parse_config(format, &data)
+        .map_err(|e| format!("failed to parse {}: {e}", path.display()))?;
+    if &raw != file.raw {
+        return Err("client configuration does not match the preview; refresh it".into());
+    }
+    Ok(raw)
 }
 
 /// Patch managed fields into the current on-disk config and write it back.
@@ -355,12 +367,7 @@ pub(super) fn prepare_patch(
     fields: &[ManagedField],
     format: ConfigFormat,
 ) -> Result<(AgentConfigSnapshot, crate::file_transaction::FileChange), String> {
-    let mut raw = reread_raw(snapshot, format)?;
-    apply_fields(&mut raw, fields)?;
-
-    let text = serialize_config(format, &raw)?;
-    let hash = compute_hash(text.as_bytes());
-    let change = file_change(snapshot, text.into_bytes())?;
+    let (raw, hash, change) = patch_file(&snapshot.file(), fields, format)?;
     Ok((
         AgentConfigSnapshot {
             agent_type: snapshot.agent_type,
@@ -370,6 +377,29 @@ pub(super) fn prepare_patch(
         },
         change,
     ))
+}
+
+/// Patch managed fields into the current on-disk config, returning the patched
+/// document, its serialized hash and the exact-byte file change to commit later.
+pub(super) fn patch_file(
+    file: &ConfigFile<'_>,
+    fields: &[ManagedField],
+    format: ConfigFormat,
+) -> Result<
+    (
+        serde_json::Value,
+        String,
+        crate::file_transaction::FileChange,
+    ),
+    String,
+> {
+    let mut raw = reread_raw(file, format)?;
+    apply_fields(&mut raw, fields)?;
+
+    let text = serialize_config(format, &raw)?;
+    let hash = compute_hash(text.as_bytes());
+    let change = file_change(file, text.into_bytes())?;
+    Ok((raw, hash, change))
 }
 
 /// Restore a manifest's original values into the current config and write it.
@@ -387,37 +417,45 @@ pub(super) fn prepare_release(
     manifest: &OwnershipManifest,
     format: ConfigFormat,
 ) -> Result<crate::file_transaction::FileChange, String> {
-    let mut raw = reread_raw(snapshot, format)?;
-    restore_fields(&mut raw, manifest)?;
+    release_file(&snapshot.file(), format, |raw| {
+        restore_fields(raw, manifest)
+    })
+}
+
+/// Restore a manifest's original values into the config at `file`, staged as an
+/// exact-byte file change without writing anything.
+pub(super) fn release_file(
+    file: &ConfigFile<'_>,
+    format: ConfigFormat,
+    restore: impl FnOnce(&mut serde_json::Value) -> Result<(), String>,
+) -> Result<crate::file_transaction::FileChange, String> {
+    let mut raw = reread_raw(file, format)?;
+    restore(&mut raw)?;
 
     let text = serialize_config(format, &raw)?;
-    file_change(snapshot, text.into_bytes())
+    file_change(file, text.into_bytes())
 }
 
 /// Keep exact bytes for the transaction CAS; parsed equality alone would lose
 /// comments/formatting or an unrelated edit made after the preview was read.
 fn file_change(
-    snapshot: &AgentConfigSnapshot,
+    file: &ConfigFile<'_>,
     after: Vec<u8>,
 ) -> Result<crate::file_transaction::FileChange, String> {
-    let before = match std::fs::read(&snapshot.config_path) {
+    let before = match std::fs::read(file.path) {
         Ok(bytes) => {
-            if compute_hash(&bytes) != snapshot.config_hash {
+            if compute_hash(&bytes) != file.hash {
                 return Err(
                     "client config changed while preparing its write; refresh the preview".into(),
                 );
             }
             Some(bytes)
         }
-        Err(error)
-            if error.kind() == std::io::ErrorKind::NotFound && snapshot.config_hash.is_empty() =>
-        {
-            None
-        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound && file.hash.is_empty() => None,
         Err(error) => return Err(format!("cannot stage client configuration: {error}")),
     };
     Ok(crate::file_transaction::FileChange {
-        path: snapshot.config_path.clone(),
+        path: file.path.to_path_buf(),
         before,
         after: Some(after),
     })
@@ -477,14 +515,12 @@ fn remove_and_prune(current: &mut serde_json::Value, parts: &[&str]) -> bool {
 }
 
 /// Get a nested JSON value by dotted path (e.g. "model.temperature").
-#[allow(dead_code)]
-fn get_nested<'a>(root: &'a serde_json::Value, path: &str) -> Option<&'a serde_json::Value> {
-    let parts: Vec<&str> = path.split('.').collect();
-    let mut current = root;
-    for part in &parts {
-        current = current.get(*part)?;
-    }
-    Some(current)
+#[cfg(feature = "plugin")]
+pub(super) fn get_nested<'a>(
+    root: &'a serde_json::Value,
+    path: &str,
+) -> Option<&'a serde_json::Value> {
+    path.split('.').try_fold(root, |value, key| value.get(key))
 }
 
 // ---------------------------------------------------------------------------
@@ -498,6 +534,15 @@ pub(super) enum ConfigFormat {
     Json,
     /// TOML, used by Codex (`config.toml`).
     Toml,
+}
+
+/// The config file a patch was planned against: its path and the hash of the
+/// exact bytes that were read. One identity for both the built-in adapters and
+/// the plugin-declared clients, so every write path shares one CAS.
+pub(super) struct ConfigFile<'a> {
+    pub path: &'a std::path::Path,
+    pub hash: &'a str,
+    pub raw: &'a serde_json::Value,
 }
 
 /// Parse config text in `format` into JSON.
@@ -522,25 +567,32 @@ pub(super) fn serialize_config(
 }
 
 /// Read and parse a client config, hashing the raw bytes for change detection.
+pub(super) fn read_config_file(
+    path: &std::path::Path,
+    format: ConfigFormat,
+) -> Result<(serde_json::Value, String), String> {
+    if path.exists() {
+        let data = std::fs::read_to_string(path)
+            .map_err(|e| format!("failed to read {}: {e}", path.display()))?;
+        let hash = compute_hash(data.as_bytes());
+        let parsed = parse_config(format, &data)
+            .map_err(|e| format!("failed to parse {}: {e}", path.display()))?;
+        Ok((parsed, hash))
+    } else {
+        Ok((
+            serde_json::Value::Object(serde_json::Map::new()),
+            String::new(),
+        ))
+    }
+}
+
+/// Read and parse a client config, hashing the raw bytes for change detection.
 pub(super) fn read_snapshot(
     agent_type: AgentType,
     path: std::path::PathBuf,
     format: ConfigFormat,
 ) -> Result<AgentConfigSnapshot, String> {
-    let (raw, hash) = if path.exists() {
-        let data = std::fs::read_to_string(&path)
-            .map_err(|e| format!("failed to read {}: {e}", path.display()))?;
-        let hash = compute_hash(data.as_bytes());
-        let parsed = parse_config(format, &data)
-            .map_err(|e| format!("failed to parse {}: {e}", path.display()))?;
-        (parsed, hash)
-    } else {
-        (
-            serde_json::Value::Object(serde_json::Map::new()),
-            String::new(),
-        )
-    };
-
+    let (raw, hash) = read_config_file(&path, format)?;
     Ok(AgentConfigSnapshot {
         agent_type,
         config_path: path,
