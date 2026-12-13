@@ -20,7 +20,7 @@ use super::{
 use crate::error::{Error, Result};
 use crate::ir::{ChatRequest, Dialect, StoredResponse, Usage};
 use crate::policy::RouteDecision;
-use crate::protocol::{self, SseFrame, StreamEncoder};
+use crate::protocol::{self, responses::ResponsesStreamParser, SseFrame, StreamEncoder};
 use crate::query::RequestKind;
 use crate::rectifier::{self, codex_auto as policy};
 use crate::router::Candidate;
@@ -775,6 +775,21 @@ async fn run(
     Err(last)
 }
 
+// The transport can stop on the SSE name alone. Only use the terminal as
+// independent evidence for a repair if the JSON agrees with that name.
+fn can_confirm_repair(frame: &SseFrame, event: &Value) -> bool {
+    let kind = event["type"].as_str();
+    let response = &event["response"];
+    matches!(
+        (kind, response["status"].as_str()),
+        (Some("response.completed"), Some("completed"))
+            | (Some("response.incomplete"), Some("incomplete"))
+    ) && frame.event.as_deref().is_none_or(|name| Some(name) == kind)
+        && event["error"].is_null()
+        && response["error"].is_null()
+        && !crate::failure::is_session_binding_invalidated_value(200, event)
+}
+
 fn normalize(
     staged: StagedResponse,
     req: &ChatRequest,
@@ -783,13 +798,17 @@ fn normalize(
 ) -> Result<Completed> {
     let mut frames = Vec::new();
     let declaration = staged_declaration(&staged);
+    let mut trusted_terminal = false;
     let mut wire = match staged {
         StagedResponse::Responses(raw) => {
             frames = raw;
             frames
                 .last()
-                .and_then(|frame| frame.json().ok())
-                .and_then(|value| value.get("response").cloned())
+                .and_then(|frame| {
+                    let mut event = frame.json().ok()?;
+                    trusted_terminal = can_confirm_repair(frame, &event);
+                    event.get_mut("response").map(Value::take)
+                })
                 .ok_or_else(|| {
                     Error::BadUpstreamPayload("terminal Responses event is missing response".into())
                 })?
@@ -848,16 +867,23 @@ fn normalize(
         frames.push(SseFrame { event: Some(if wire["status"] == "incomplete" { "response.incomplete" } else { "response.completed" }.into()),
             data: json!({"type":if wire["status"] == "incomplete" { "response.incomplete" } else { "response.completed" },"response":wire}).to_string() });
     }
+    let staged_output = wire["output"]
+        .as_array()
+        .filter(|_| trusted_terminal)
+        .map(Vec::as_slice)
+        .unwrap_or_default();
     for frame in &mut frames {
-        if let Ok(mut value) = frame.json() {
-            if let Some(response) = value.get_mut("response") {
-                if let Some(id) = id {
-                    response["id"] = json!(id);
-                }
-                response["model"] = json!(candidate.exposed_id);
+        let Some(mut value) = ResponsesStreamParser::decode_frame(frame, Some(staged_output))?
+        else {
+            continue;
+        };
+        if let Some(response) = value.get_mut("response") {
+            if let Some(id) = id {
+                response["id"] = json!(id);
             }
-            frame.data = value.to_string();
+            response["model"] = json!(candidate.exposed_id);
         }
+        frame.data = value.to_string();
     }
     if candidate.provider.dialect() != Dialect::OpenAIResponses {
         protocol::responses::restore_stream_frames(&mut frames, req);

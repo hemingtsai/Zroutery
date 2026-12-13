@@ -55,6 +55,61 @@ impl ResponsesStreamParser {
         }
     }
 
+    /// Both live parsing and staged replay must agree on which frames are JSON.
+    /// Live parsing passes None; staging always supplies a slice, empty if
+    /// there is no trustworthy terminal output to corroborate a repair.
+    pub(crate) fn decode_frame(
+        frame: &SseFrame,
+        staged_output: Option<&[Value]>,
+    ) -> Result<Option<Value>> {
+        if matches!(frame.data.trim(), "" | "[DONE]") {
+            return Ok(None);
+        }
+        // An unquoted final colon cannot end valid JSON. Parse once, and never
+        // include the frame (which can contain encrypted_content) in errors.
+        let invalid = || Error::BadUpstreamPayload("invalid Responses SSE event JSON".into());
+        let prefix = frame.data.strip_suffix(':');
+        let event = serde_json::from_str(prefix.unwrap_or(&frame.data)).map_err(|_| invalid())?;
+        if let Some(prefix) = prefix {
+            if !prefix.ends_with('}') || !Self::reasoning_done(frame, &event, staged_output) {
+                return Err(invalid());
+            }
+        }
+        Ok(Some(event))
+    }
+
+    fn reasoning_done(frame: &SseFrame, event: &Value, staged_output: Option<&[Value]>) -> bool {
+        const DONE: &str = "response.output_item.done";
+        let Some(index) = event["output_index"]
+            .as_u64()
+            .and_then(|n| usize::try_from(n).ok())
+        else {
+            return false;
+        };
+        let item = &event["item"];
+        let parts = |value: &Value, kind: &str| {
+            value.as_array().is_some_and(|parts| {
+                parts
+                    .iter()
+                    .all(|part| part["type"] == kind && part["text"].is_string())
+            })
+        };
+        frame.event.as_deref().is_none_or(|name| name == DONE)
+            && event["type"] == DONE
+            && event["sequence_number"].is_u64()
+            && event.get("error").is_none()
+            && event.get("response").is_none()
+            && !crate::failure::is_session_binding_invalidated_value(200, event)
+            && item["type"] == "reasoning"
+            && item["id"].as_str().is_some_and(|id| !id.trim().is_empty())
+            && parts(&item["summary"], "summary_text")
+            && item
+                .get("content")
+                .is_none_or(|value| parts(value, "reasoning_text"))
+            && item.get("encrypted_content").is_none_or(Value::is_string)
+            && staged_output.is_none_or(|output| output.get(index) == Some(item))
+    }
+
     /// Emit the block stop for a finished tool call exactly once.
     fn close_tool(&mut self, index: u32, out: &mut Vec<StreamEvent>) {
         if self.stopped_tools.insert(index) {
@@ -136,11 +191,9 @@ impl ResponsesStreamParser {
 
 impl StreamParser for ResponsesStreamParser {
     fn push(&mut self, frame: &SseFrame) -> Result<Vec<StreamEvent>> {
-        let data = frame.data.trim();
-        if data.is_empty() || data == "[DONE]" {
+        let Some(event) = Self::decode_frame(frame, None)? else {
             return Ok(Vec::new());
-        }
-        let event = frame.json()?;
+        };
         if let Some(error) = Error::session_binding_payload(&self.model, &event) {
             return Err(error);
         }

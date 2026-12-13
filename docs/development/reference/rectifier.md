@@ -93,6 +93,32 @@ Codex Auto is a streaming policy, not a `Rectifier` implementor:
 It is enabled by the config's `codex_auto` switch, separate from the four repair
 cases (`crates/zroutery-core/src/config/routing.rs::RectifierConfig`).
 
+While staging, the gateway tries to send a complete `response.in_progress` SSE
+frame every 15 seconds; it delivers the staged frames only after validation
+(`crates/zroutery-core/src/server/pipeline/codex_auto.rs::handle`,
+`crates/zroutery-core/tests/codex_auto_e2e_test.rs::native_reasoning_sse_heartbeat_only_writes_complete_frames`).
+
+With or without Codex Auto, the Responses parser accepts one stray colon directly
+after the closing brace of a complete `response.output_item.done` reasoning event.
+The event name, if present, must agree with the JSON type. Tool calls, session
+binding errors, truncated JSON and other suffixes are ineligible; a recovered
+item does not end the stream
+(`crates/zroutery-core/src/protocol/responses/stream_in.rs::ResponsesStreamParser::decode_frame`,
+`crates/zroutery-core/src/protocol/responses/stream_in.rs::reasoning_done`,
+`crates/zroutery-core/tests/responses_interop_test.rs::reasoning_done_colon_closes_the_block_without_consuming_the_next_event`).
+Rejecting a colon-suffixed event with a session binding signal retains no frame
+content in the error or its display and client-facing failure
+(`crates/zroutery-core/tests/responses_interop_test.rs::reasoning_done_colon_rejects_binding_signals_without_retaining_the_frame`,
+`crates/zroutery-core/tests/codex_auto_e2e_test.rs::native_reasoning_sse_binding_signal_is_rejected_without_ciphertext`).
+
+Codex Auto also requires the entire recovered item to match `output` at the same
+index of a terminal response. The terminal's SSE name (if present), JSON type
+and status must agree on completion or incompletion, with no error. A mismatch
+or other invalid event JSON fails staging before delivery or replay storage
+(`crates/zroutery-core/src/server/pipeline/codex_auto.rs::can_confirm_repair`,
+`crates/zroutery-core/src/server/pipeline/codex_auto.rs::normalize`,
+`crates/zroutery-core/tests/codex_auto_e2e_test.rs::native_reasoning_sse_rejects_untrusted_terminals_before_storage_or_replay`).
+
 ## Configuration
 
 `RectifierConfig` defaults every switch to true: `enabled`,

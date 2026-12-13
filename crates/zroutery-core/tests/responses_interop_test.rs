@@ -571,6 +571,150 @@ fn parser_accepts_incomplete_and_reasoning_summary_parts() {
     );
 }
 
+#[test]
+fn reasoning_done_colon_closes_the_block_without_consuming_the_next_event() {
+    let delta =
+        "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\"text}:\"}\r\n\r\n";
+    let done = json!({"type":"response.output_item.done", "sequence_number":7, "output_index":0,
+        "item":{"type":"reasoning", "id":"rs_test", "encrypted_content":"opaque:",
+            "summary":[{"type":"summary_text", "text":"text}:"}]}});
+    for suffix in ["\r\n:", ":"] {
+        let mut decoder = SseDecoder::new();
+        let mut parser = ResponsesStreamParser::new("m");
+        let mut events = Vec::new();
+        for chunk in [
+            format!("{delta}data: {done}"),
+            format!("{suffix}\r"),
+            "\n\r".into(),
+            format!("\n{delta}data: [DONE]\n\n"),
+        ] {
+            for frame in decoder.push(chunk.as_bytes()) {
+                events.extend(parser.push(&frame).unwrap());
+            }
+        }
+        assert!(
+            matches!(events.as_slice(), [StreamEvent::ThinkingDelta {index:0, text:a},
+            StreamEvent::ThinkingDelta {index:1, text:b}] if a == "text}:" && a == b)
+        );
+        assert!(!parser.saw_normal_terminal());
+    }
+}
+
+#[test]
+fn reasoning_done_colon_is_not_a_general_sse_repair() {
+    let done = json!({"type":"response.output_item.done", "sequence_number":7, "output_index":0,
+        "item":{"type":"reasoning", "id":"rs_test", "summary":[], "encrypted_content":"opaque"}});
+    let frame = |data| SseFrame { event: None, data };
+    let mut parser = ResponsesStreamParser::new("m");
+    for data in [
+        format!("{done}::"),
+        format!("{done}:extra"),
+        format!("{done}{{}}:"),
+        format!("{done} :"),
+        format!("{done}: "),
+        format!("{}:", done.to_string().trim_end_matches('}')),
+        "[DONE]:".into(),
+        r#"{"type":"response.output_text.delta","delta":"x"}:"#.into(),
+    ] {
+        let error = parser.push(&frame(data)).unwrap_err().to_string();
+        assert!(!error.contains("opaque"));
+    }
+    for (path, value) in [
+        ("/type", json!("response.output_item.added")),
+        ("/sequence_number", json!("7")),
+        ("/output_index", json!(-1)),
+        ("/item/type", json!("function_call")),
+        ("/item/id", Value::Null),
+        ("/item/summary", json!("wrong")),
+        (
+            "/item/summary",
+            json!([{"type":"summary_text","text":false}]),
+        ),
+        ("/item/encrypted_content", json!(false)),
+    ] {
+        let mut broken = done.clone();
+        *broken.pointer_mut(path).unwrap() = value;
+        assert!(parser.push(&frame(format!("{broken}:"))).is_err(), "{path}");
+    }
+    let mut bad = frame(format!("{done}:"));
+    assert!(bad.json().is_err());
+    for dialect in [Dialect::OpenAI, Dialect::Anthropic] {
+        assert!(zroutery_core::protocol::stream_parser(dialect, "m")
+            .push(&bad)
+            .is_err());
+    }
+    bad.event = Some("response.failed".into());
+    assert!(parser.push(&bad).is_err());
+}
+
+#[test]
+fn reasoning_done_colon_rejects_binding_signals_without_retaining_the_frame() {
+    use zroutery_core::error::Error;
+
+    const MARKER: &str = "SYNTHETIC_BINDING_CIPHERTEXT";
+    let done = json!({"type":"response.output_item.done", "sequence_number":7, "output_index":0,
+        "item":{"type":"reasoning", "id":"rs_test", "summary":[], "encrypted_content":MARKER}});
+    for signal in [
+        json!({"code":30013}),
+        json!({"code":"30013"}),
+        json!({"code":"session_binding_invalidated"}),
+        json!({"message":"session binding invalidated"}),
+    ] {
+        let mut event = done.clone();
+        event
+            .as_object_mut()
+            .unwrap()
+            .extend(signal.as_object().unwrap().clone());
+        for name in [None, Some("response.output_item.done")] {
+            let mut parser = ResponsesStreamParser::new("m");
+            let error = parser
+                .push(&SseFrame {
+                    event: name.map(str::to_string),
+                    data: format!("{event}:"),
+                })
+                .unwrap_err();
+            assert!(matches!(&error, Error::BadUpstreamPayload(message)
+                if message == "invalid Responses SSE event JSON"));
+            assert_eq!(error.status().as_u16(), 502);
+            for rendered in [
+                format!("{error:?}"),
+                error.to_string(),
+                error.safe_message(),
+                error.to_wire(Dialect::OpenAIResponses).to_string(),
+            ] {
+                assert!(!rendered.contains(MARKER));
+                assert!(!rendered.contains("encrypted_content"));
+            }
+        }
+    }
+
+    // An unrelated code or quoted model text is still eligible for this repair.
+    let mut unrelated = done;
+    unrelated["code"] = json!(300130);
+    unrelated["item"]["summary"] =
+        json!([{"type":"summary_text", "text":"session binding invalidated: code 30013"}]);
+    let mut parser = ResponsesStreamParser::new("m");
+    assert!(parser
+        .push(&SseFrame {
+            event: None,
+            data: format!("{unrelated}:"),
+        })
+        .is_ok());
+    // Valid error JSON keeps the existing binding-error classification.
+    let error = parser
+        .push(&SseFrame {
+            event: Some("error".into()),
+            data: json!({"type":"error", "error":{"code":30013}}).to_string(),
+        })
+        .unwrap_err();
+    assert!(matches!(&error, Error::Upstream { .. }));
+    assert_eq!(error.status().as_u16(), 400);
+    assert_eq!(
+        error.to_wire(Dialect::OpenAIResponses)["error"]["code"],
+        "session_binding_invalidated"
+    );
+}
+
 // --------------------------------------------------------------- LD3
 
 #[test]

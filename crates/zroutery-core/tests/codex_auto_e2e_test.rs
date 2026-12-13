@@ -3,9 +3,11 @@ use axum::extract::State;
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::{Json, Router};
+use futures_util::{StreamExt, TryStreamExt};
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use tokio::sync::Notify;
 use zroutery_core::config::{
     AppConfig, MemorySecretStore, ModelEntry, ModelTier, ProviderConfig, ProviderKind,
 };
@@ -14,6 +16,8 @@ use zroutery_core::server::{AppState, ServerHandle};
 #[derive(Clone, Default)]
 struct Mock {
     bodies: Arc<Mutex<Vec<Value>>>,
+    head_sent: Arc<Notify>,
+    send_tail: Arc<Notify>,
 }
 
 async fn chat_upstream(State(mock): State<Mock>, Json(body): Json<Value>) -> Response {
@@ -50,6 +54,119 @@ fn frame(kind: &str, value: Value) -> String {
     format!("event: {kind}\ndata: {value}\n\n")
 }
 
+fn reasoning_item() -> Value {
+    json!({"id":"rs_test", "type":"reasoning", "content":[],
+        "summary":[{"type":"summary_text", "text":"x}:"}],
+        "encrypted_content":"ab-_".repeat(32 * 1024)})
+}
+
+const BINDING_MARKER: &str = "SYNTHETIC_BINDING_CIPHERTEXT";
+
+fn reasoning_stream(model: &str, mock: Mock) -> Response {
+    let mut item = if model == "reasoning-tool" {
+        json!({"type":"function_call", "id":"fc_test", "call_id":"test", "name":"lookup", "arguments":"{}"})
+    } else {
+        reasoning_item()
+    };
+    if model == "reasoning-malformed" {
+        item["content"] = json!([{"type":"output_text","text":"unexpected"}]);
+    }
+    let signal = if model == "reasoning-binding" {
+        item["encrypted_content"] = json!(BINDING_MARKER);
+        ",\"code\":30013"
+    } else {
+        ""
+    };
+    let head = format!(
+        "event: response.output_item.done\r\ndata: {{\"type\":\"response.output_item.done\",\"sequence_number\":7,\"output_index\":0,\"item\":{item}{signal}}}"
+    );
+    let suffix = match model {
+        "reasoning-clean" | "reasoning-direct" => "\r\n:",
+        "reasoning-idle" => "",
+        "reasoning-garbage" => ":extra",
+        "reasoning-conflict" => {
+            item["summary"][0]["text"] = json!("different");
+            ":"
+        }
+        _ => ":",
+    };
+    let output = if model == "reasoning-wrong-index" {
+        json!([{"type":"reasoning", "id":"rs_other", "summary":[]}, item])
+    } else {
+        json!([item])
+    };
+    let mut terminal_event = json!({"type":"response.completed", "sequence_number":8,
+        "response":{"id":"resp_test", "status":"completed", "model":model, "output":output}});
+    match model {
+        "reasoning-terminal-failed" => {
+            terminal_event["type"] = json!("response.failed");
+            terminal_event["response"]["status"] = json!("failed");
+            terminal_event["response"]["error"] = json!({"code":"synthetic_failure"});
+        }
+        "reasoning-terminal-name-conflict" | "reasoning-incomplete" => {
+            terminal_event["type"] = json!("response.incomplete");
+            terminal_event["response"]["status"] = json!("incomplete");
+            terminal_event["response"]["incomplete_details"] =
+                json!({"reason":"max_output_tokens"});
+        }
+        "reasoning-terminal-status-conflict" => {
+            terminal_event["response"]["status"] = json!("incomplete");
+        }
+        "reasoning-terminal-response-error" => {
+            terminal_event["response"]["error"] = json!({"code":"synthetic_failure"});
+        }
+        "reasoning-terminal-event-error" => {
+            terminal_event["error"] = json!({"code":"synthetic_failure"});
+        }
+        _ => {}
+    }
+    let terminal = if model == "reasoning-unnamed" {
+        format!("data: {terminal_event}\n\n")
+    } else {
+        frame(
+            if model == "reasoning-incomplete" {
+                "response.incomplete"
+            } else {
+                "response.completed"
+            },
+            terminal_event,
+        )
+    };
+    let next = if model.starts_with("reasoning-direct") {
+        frame(
+            "response.output_text.delta",
+            json!({"type":"response.output_text.delta", "delta":"answer:"}),
+        )
+    } else if model == "reasoning-sentinel" {
+        "data:\n\ndata: [DONE]\n\n".into()
+    } else {
+        String::new()
+    };
+    let chunks = [
+        head,
+        format!("{suffix}\r"),
+        "\n\r".into(),
+        format!("\n: keep-alive\r\n\r\n{next}{terminal}data: [DONE]\n\n"),
+    ];
+    let idle = model == "reasoning-idle";
+    let stream = futures_util::stream::iter(chunks)
+        .enumerate()
+        .then(move |(i, chunk)| {
+            let mock = mock.clone();
+            async move {
+                if idle && i == 1 {
+                    mock.head_sent.notify_one();
+                    mock.send_tail.notified().await;
+                }
+                Ok::<_, std::io::Error>(chunk)
+            }
+        });
+    Response::builder()
+        .header("content-type", "text/event-stream")
+        .body(axum::body::Body::from_stream(stream))
+        .unwrap()
+}
+
 async fn upstream(State(mock): State<Mock>, Json(body): Json<Value>) -> Response {
     let model = body["model"].as_str().unwrap_or_default();
     let count = {
@@ -57,6 +174,9 @@ async fn upstream(State(mock): State<Mock>, Json(body): Json<Value>) -> Response
         bodies.push(body.clone());
         bodies.iter().filter(|body| body["model"] == model).count()
     };
+    if model.starts_with("reasoning-") {
+        return reasoning_stream(model, mock);
+    }
     let encrypted = json!({"type":"invalid_request_error","code":"invalid_encrypted_content",
         "message":"The encrypted content could not be verified."});
     if model == "cancel-backoff" {
@@ -195,6 +315,25 @@ impl Harness {
             "portable-history",
             "cancel",
             "cancel-backoff",
+            "reasoning-clean",
+            "reasoning-idle",
+            "reasoning-colon",
+            "reasoning-conflict",
+            "reasoning-wrong-index",
+            "reasoning-sentinel",
+            "reasoning-garbage",
+            "reasoning-malformed",
+            "reasoning-tool",
+            "reasoning-direct",
+            "reasoning-direct-colon",
+            "reasoning-unnamed",
+            "reasoning-incomplete",
+            "reasoning-terminal-failed",
+            "reasoning-terminal-name-conflict",
+            "reasoning-terminal-status-conflict",
+            "reasoning-terminal-response-error",
+            "reasoning-terminal-event-error",
+            "reasoning-binding",
         ] {
             let mut model = ModelEntry::for_upstream("relay", name, None);
             model.capabilities.tools = true;
@@ -236,6 +375,38 @@ impl Harness {
             .await
             .unwrap()
     }
+    async fn assert_not_stored_or_replayed(&self, id: &str) {
+        assert!(self.state.response_store.get(id).is_none());
+        let lookup = self
+            .client
+            .get(format!("http://{}/v1/responses/{id}", self.gateway.addr))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(lookup.status(), 400);
+        assert_eq!(
+            lookup.json::<Value>().await.unwrap()["error"]["message"],
+            "invalid request: response not found"
+        );
+        let sends = self.mock.bodies.lock().unwrap().len();
+        // A Chat continuation must resolve local history rather than forwarding
+        // an unavailable reference to a native Responses upstream.
+        let replay = self
+            .client
+            .post(format!("http://{}/v1/responses", self.gateway.addr))
+            .json(&json!({"model":"chat-custom", "previous_response_id":id,
+                "input":"next", "store":false, "stream":false}))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(replay.status(), 400);
+        let wire: Value = replay.json().await.unwrap();
+        assert!(wire["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("is not available to continue"));
+        assert_eq!(self.mock.bodies.lock().unwrap().len(), sends);
+    }
     async fn stop(self) {
         self.gateway.stop().await;
         self.upstream.abort();
@@ -249,6 +420,238 @@ fn history(name: &str, stream: bool) -> Value {
         {"type":"message","id":"msg","role":"user","content":"hello"},
         {"type":"additional_tools","role":"developer","tools":[{"type":"function","name":"lookup","parameters":{"type":"object"}}]}
     ]})
+}
+
+#[tokio::test]
+async fn native_reasoning_sse_heartbeat_only_writes_complete_frames() {
+    let h = Harness::new().await;
+    // Tap the production body before HTTP can split or coalesce writes.
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    let app = zroutery_core::server::build_app(h.state.clone()).layer(
+        axum::middleware::map_response(move |response: Response| {
+            let tx = tx.clone();
+            async move {
+                response.map(|body| {
+                    axum::body::Body::from_stream(body.into_data_stream().inspect_ok(move |part| {
+                        tx.send(part.clone()).unwrap();
+                    }))
+                })
+            }
+        }),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    let response = h
+        .client
+        .post(format!("http://{addr}/v1/responses"))
+        .json(&history("reasoning-idle", true))
+        .send()
+        .await
+        .unwrap();
+    let limit = Duration::from_secs(5);
+    tokio::time::timeout(limit, h.mock.head_sent.notified())
+        .await
+        .unwrap();
+    tokio::time::pause();
+    tokio::time::advance(Duration::from_secs(16)).await;
+    tokio::time::resume();
+    let ping = tokio::time::timeout(limit, rx.recv())
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(ping.starts_with(b"event: response.in_progress\n"));
+    h.mock.send_tail.notify_one();
+    let wire = tokio::time::timeout(limit, response.bytes())
+        .await
+        .unwrap()
+        .unwrap();
+    let parts = [ping, rx.try_recv().unwrap(), rx.try_recv().unwrap()];
+    assert!(parts[1].starts_with(b"event: response.output_item.done\n"));
+    assert!(parts[2].starts_with(b"event: response.completed\n"));
+    assert!(parts.iter().all(|part| part.ends_with(b"\n\n")));
+    assert!(wire == parts.concat());
+    server.abort();
+    h.stop().await;
+}
+
+#[tokio::test]
+async fn native_reasoning_sse_keeps_the_complete_item_and_replay() {
+    let h = Harness::new().await;
+    let expected = reasoning_item();
+    for model in ["reasoning-clean", "reasoning-colon", "reasoning-unnamed"] {
+        let response = h.send(model, true).await;
+        let id = response.headers()["x-zroutery-response-id"]
+            .to_str()
+            .unwrap()
+            .to_owned();
+        let wire = response.text().await.unwrap();
+        let events: Vec<Value> = wire
+            .lines()
+            .filter_map(|line| line.strip_prefix("data: "))
+            .map(|data| {
+                serde_json::from_str(data).unwrap_or_else(|e| {
+                    panic!("{model}: {e}; trailing colon: {}", data.ends_with("}}:"))
+                })
+            })
+            .collect();
+        assert_eq!(events.len(), 2);
+        assert_eq!(events[0]["type"], "response.output_item.done");
+        assert_eq!(events[0]["sequence_number"], 7);
+        assert_eq!(events[0]["output_index"], 0);
+        assert!(events[0]["item"] == expected);
+        assert_eq!(events[1]["type"], "response.completed");
+        assert!(events[1]["response"]["output"][0] == expected);
+        let stored = h.state.response_store.get(&id).unwrap();
+        assert!(stored.output.as_slice() == std::slice::from_ref(&expected));
+    }
+    let wire = h
+        .send("reasoning-sentinel", true)
+        .await
+        .text()
+        .await
+        .unwrap();
+    assert!(wire.contains("\n\ndata: \n\ndata: [DONE]\n\nevent: response.completed\n"));
+    h.stop().await;
+}
+
+#[tokio::test]
+async fn native_reasoning_sse_without_staging_preserves_the_next_event() {
+    let h = Harness::new().await;
+    let mut config = (*h.state.config()).clone();
+    config.routing.rectifier.codex_auto = false;
+    h.state.set_config(config);
+    for model in ["reasoning-direct", "reasoning-direct-colon"] {
+        let response = h.send(model, true).await;
+        assert_eq!(response.status(), 200, "{model}");
+        let wire = response.text().await.unwrap();
+        let events: Vec<Value> = wire
+            .lines()
+            .filter_map(|line| line.strip_prefix("data: "))
+            .map(|data| serde_json::from_str(data).unwrap())
+            .collect();
+        assert!(events.iter().any(|e| e["delta"] == "answer:"), "{model}");
+        let end = events.last().unwrap();
+        assert_eq!(end["type"], "response.completed");
+        let id = end["response"]["id"].as_str().unwrap();
+        let stored = h.state.response_store.get(id).unwrap();
+        assert_eq!(stored.output[0]["content"][0]["text"], "answer:");
+    }
+    let bad = h.send("reasoning-garbage", true).await;
+    assert_eq!(bad.status(), 502);
+    assert!(!bad.text().await.unwrap().contains("encrypted_content"));
+    h.stop().await;
+}
+
+#[tokio::test]
+async fn native_reasoning_sse_rejects_unconfirmed_or_other_corruption() {
+    let h = Harness::new().await;
+    for model in [
+        "reasoning-conflict",
+        "reasoning-wrong-index",
+        "reasoning-garbage",
+        "reasoning-malformed",
+        "reasoning-tool",
+    ] {
+        let response = h.send(model, true).await;
+        let id = response.headers()["x-zroutery-response-id"]
+            .to_str()
+            .unwrap()
+            .to_owned();
+        let wire = response.text().await.unwrap();
+        assert!(
+            wire.contains("response.failed"),
+            "{model}: expected failure"
+        );
+        assert!(!wire.contains("response.output_item.done"));
+        assert!(!wire.contains("encrypted_content"));
+        assert!(!wire.contains("response.completed"));
+        assert!(h.state.response_store.get(&id).is_none());
+    }
+    h.stop().await;
+}
+
+#[tokio::test]
+async fn native_reasoning_sse_rejects_untrusted_terminals_before_storage_or_replay() {
+    let h = Harness::new().await;
+    for model in [
+        "reasoning-terminal-failed",
+        "reasoning-terminal-name-conflict",
+        "reasoning-terminal-status-conflict",
+        "reasoning-terminal-response-error",
+        "reasoning-terminal-event-error",
+    ] {
+        let response = h.send(model, true).await;
+        let id = response.headers()["x-zroutery-response-id"]
+            .to_str()
+            .unwrap()
+            .to_owned();
+        let wire = response.text().await.unwrap();
+        let events: Vec<Value> = wire
+            .lines()
+            .filter_map(|line| line.strip_prefix("data: "))
+            .map(|data| serde_json::from_str(data).unwrap())
+            .collect();
+        assert_eq!(events.last().unwrap()["type"], "response.failed", "{model}");
+        assert!(!wire.contains("response.output_item.done"), "{model}");
+        assert!(!wire.contains("response.completed"), "{model}");
+        assert!(!wire.contains("encrypted_content"), "{model}");
+        h.assert_not_stored_or_replayed(&id).await;
+    }
+    h.stop().await;
+}
+
+#[tokio::test]
+async fn native_reasoning_sse_accepts_a_consistent_incomplete_terminal_without_storage() {
+    let h = Harness::new().await;
+    let response = h.send("reasoning-incomplete", true).await;
+    let id = response.headers()["x-zroutery-response-id"]
+        .to_str()
+        .unwrap()
+        .to_owned();
+    let wire = response.text().await.unwrap();
+    let events: Vec<Value> = wire
+        .lines()
+        .filter_map(|line| line.strip_prefix("data: "))
+        .map(|data| serde_json::from_str(data).unwrap())
+        .collect();
+    assert_eq!(events.len(), 2);
+    assert_eq!(events[0]["item"], reasoning_item());
+    assert_eq!(events[1]["type"], "response.incomplete");
+    assert_eq!(events[1]["response"]["status"], "incomplete");
+    h.assert_not_stored_or_replayed(&id).await;
+    h.stop().await;
+}
+
+#[tokio::test]
+async fn native_reasoning_sse_binding_signal_is_rejected_without_ciphertext() {
+    for auto_enabled in [true, false] {
+        let h = Harness::new().await;
+        let mut config = (*h.state.config()).clone();
+        config.routing.rectifier.codex_auto = auto_enabled;
+        h.state.set_config(config);
+        let response = h.send("reasoning-binding", true).await;
+        let id = response
+            .headers()
+            .get("x-zroutery-response-id")
+            .map(|id| id.to_str().unwrap().to_owned());
+        assert_eq!(response.status(), if auto_enabled { 200 } else { 502 });
+        let wire = response.text().await.unwrap();
+        if auto_enabled {
+            assert!(wire.contains("response.failed"));
+            h.assert_not_stored_or_replayed(id.as_deref().unwrap())
+                .await;
+        } else {
+            let failure: Value = serde_json::from_str(&wire).unwrap();
+            assert_eq!(failure["error"]["code"], "api_error");
+        }
+        assert!(!wire.contains(BINDING_MARKER));
+        assert!(!wire.contains("encrypted_content"));
+        assert!(!wire.contains("response.output_item.done"));
+        assert!(!wire.contains("response.completed"));
+        assert_eq!(h.mock.bodies.lock().unwrap().len(), 1);
+        h.stop().await;
+    }
 }
 
 #[tokio::test]
