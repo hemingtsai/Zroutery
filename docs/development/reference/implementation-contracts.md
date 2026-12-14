@@ -1,6 +1,6 @@
 # Implementation Contracts Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-11-28 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-13 · Verified by: `cargo test --workspace --all-features --locked`
 
 These are the boundaries a change must preserve. `AGENTS.md` routes here; it does
 not restate them.
@@ -46,6 +46,11 @@ not restate them.
   `ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`,
   `ui/mock/handlers/local-history.ts::createLocalHistoryHandlers`,
   `ui/mock-runtime.ts::installMockRuntime`).
+- Browser interaction cases use a separate bridge injected into a staged copy of
+  the production build (`scripts/ui_interaction_test.py::stage_page`, `scripts/ui_interaction/bridge.py::HARNESS`).
+  The runner treats [unsupported fixture commands](observability.md#activity-projection)
+  as case failures even when the page handles the rejection
+  (`scripts/ui_interaction/driver.py::CommandAudit`, `scripts/ui_interaction_test.py::drive_attempt`).
 - The takeover group keeps its per-agent status, adoption/release transitions,
   client-menu preview and fingerprint-checked apply together; its real-entry
   integration test records full responses and both resolved and rejected calls

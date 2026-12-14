@@ -2,11 +2,9 @@
 
 Renders the *real* built UI in headless Chromium with a stubbed Tauri bridge,
 drives that browser over the DevTools protocol, and reports the state the fake
-backend ended up with. Input is real: `Input.dispatchMouseEvent`,
-`Input.insertText` and `Input.dispatchKeyEvent` — the page is never asked to
-call `.click()` or `.focus()` on the harness's behalf, and React state is never
-set from script. `Runtime.evaluate` is only used to read the DOM and the fake
-IPC log.
+backend ended up with. Cases use the CDP Input domain and, where indicated,
+synthetic DOM helpers. Runtime evaluation reads the DOM and drives the isolated
+fixture. No case assigns React state.
 
 The findings this guards against:
 
@@ -20,30 +18,23 @@ The findings this guards against:
 * A tray-driven gateway state change must reach the page, and the start/stop
   command must be chosen from the state the backend reports now.
 
-Usage: python3 scripts/ui_interaction_test.py
+Usage: python3 scripts/ui_interaction_test.py [--only=UI-19]
 Requires: `pnpm --dir ui build` (dist/) and a Chromium based browser.
 """
 
 from __future__ import annotations
 
-import base64
-import functools
-import http.server
 import json
 import os
 import shutil
-import socket
-import struct
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 import urllib.error
 import urllib.parse
-import urllib.request
-from cdp_client import DevTools, ProtocolError, WebSocket, free_port, page_target, serve
-from command_surface_test import registered_handlers
+import uuid
+from cdp_client import ProtocolError, free_port, page_target, serve
 from ui_interaction.activity import (
     case_ui28_standby_usage_is_read_only,
     case_ui30_imported_history_is_previewed_before_it_is_written,
@@ -51,11 +42,12 @@ from ui_interaction.activity import (
     OVERVIEW_RECENT,
     case_ui34_chart_keyboard,
     CHART_DAYS,
+    case_ui36_chart_date_returns,
+    case_ui37_chart_range_cycle,
+    case_ui38_chart_quiet_recovery,
+    CHART_RANGE_DAYS,
 )
-from ui_interaction.bridge import (
-    HARNESS,
-    NO_ANIMATION,
-)
+from ui_interaction.bridge import HARNESS, NO_ANIMATION
 from ui_interaction.config_models import (
     case_ui1_nested_rebase,
     case_ui2_candidate_priority,
@@ -71,10 +63,18 @@ from ui_interaction.config_models import (
     case_ui31_the_add_form_lands_in_view_and_takes_focus,
 )
 from ui_interaction.driver import (
+    DRIVER_ERRORS,
+    DevTools,
     open_page,
     unfold_page_form,
     seed,
     reload,
+    LifecycleIncomplete,
+    stop_browser,
+    begin_case,
+    attempt_audit,
+    CommandAudit,
+    unmodeled_failures,
 )
 from ui_interaction.fixtures import (
     BASE_CONFIG,
@@ -210,7 +210,7 @@ def stage_page(stage: str) -> None:
     """Copy dist/ and inject the harness into index.html."""
     shutil.copytree(DIST, stage, dirs_exist_ok=True)
     index = os.path.join(stage, "index.html")
-    with open(index) as fh:
+    with open(index, encoding="utf-8") as fh:
         page = fh.read()
     harness = (
         NO_ANIMATION
@@ -221,7 +221,7 @@ def stage_page(stage: str) -> None:
         .replace("__KEYS__", json.dumps(KEYS))
     )
     page = page.replace("</body>", harness + "</body>")
-    with open(index, "w") as fh:
+    with open(index, "w", encoding="utf-8") as fh:
         fh.write(page)
 
 
@@ -368,23 +368,85 @@ CASES = (
     },
     {"label": "UI-33 failed page operations keep honest feedback", "run": case_ui33_page_feedback},
     {"label": "UI-34 chart keyboard reads current daily reports", "run": case_ui34_chart_keyboard, "query": {"usageDays": CHART_DAYS}},
+    {"label": "UI-36 chart date removal and return keeps normalized selection", "run": case_ui36_chart_date_returns, "query": {"usageDays": CHART_DAYS}},
+    {"label": "UI-37 chart ranges shrink and expand in bars and line", "run": case_ui37_chart_range_cycle, "query": {"usageDays": CHART_RANGE_DAYS}},
+    {"label": "UI-38 chart recovers from quiet data and zero Tokens", "run": case_ui38_chart_quiet_recovery, "query": {"usageDays": CHART_DAYS}},
 )
 
 
-def main() -> int:
-    def timed_out(error: Exception) -> bool:
-        # CDP and open_page signal deadlines as ProtocolError, unlike socket reads.
-        message = str(error)
-        return isinstance(error, TimeoutError) or (isinstance(error, ProtocolError) and (
-            message.startswith(("no reply to ", "timed out after ", "timed out opening "))
-            or message in {
-                "the browser exposed no DevTools page target",
-                "the seeded state was never accepted",
-                "the dashboard never came back after a reload",
-            }
-            or (message.endswith(" timed out") and not message.startswith("the page raised:"))
-        ))
+def select_cases(cases, argv) -> list[dict]:
+    if not argv:
+        return list(cases)
+    flag, _, pattern = argv[0].partition("=")
+    if len(argv) != 1 or flag != "--only" or not pattern.strip():
+        raise ValueError("use one nonempty --only= filter")
+    return [spec for spec in cases if pattern in spec["label"]]
 
+
+def timed_out(error: Exception) -> bool:
+    # CDP and open_page signal deadlines as ProtocolError, unlike socket reads.
+    if isinstance(error, urllib.error.URLError):
+        error = error.reason
+    message = str(error)
+    return isinstance(error, (TimeoutError, subprocess.TimeoutExpired)) or (isinstance(error, ProtocolError) and (
+        message.startswith(("no reply to ", "timed out after ", "timed out opening "))
+        or message in {
+            "the browser exposed no DevTools page target",
+            "the seeded state was never accepted",
+            "the dashboard never came back after a reload",
+            "the dashboard readiness timed out after a reload",
+            "the case command audit was never ready",
+        }
+        or (message.endswith(" timed out") and not message.startswith("the page raised:"))
+    ))
+
+
+def report_problems(label, failures, interruptions) -> int:
+    if not failures and not interruptions:
+        return 0
+    timeout = any(timed_out(error) for _, error in interruptions)
+    print("%s %s" % ("UNRUN:" if timeout else "FAIL", label))
+    for problem in failures:
+        print("       %s" % problem)
+    for problem, _ in interruptions:
+        print("       %s" % problem)
+    return 2 if timeout else 1
+
+
+def collect_outgoing_audit(devtools, audit, label) -> int:
+    """Attribute late target evidence to the case that owned that target."""
+    known_failures = len(audit.failures)
+    known_interruptions = len(audit.interruptions)
+    audit.collect(devtools)
+    return report_problems(
+        label + " (outgoing target audit)", audit.failures[known_failures:],
+        audit.interruptions[known_interruptions:],
+    )
+
+
+def drive_attempt(devtools, spec, audit, fresh) -> bool:
+    """Only a thrown driver error triggers a fresh diagnostic attempt."""
+    with audit.scope(), attempt_audit() as observed:
+        try:
+            begin_case(devtools, audit.case_id, retain_document=fresh)
+            audit.bound = True
+            reload(devtools)
+            audit.failures.extend(spec["run"](devtools))
+            return True
+        except DRIVER_ERRORS as error:
+            audit.interruptions.append(("attempt %d incomplete: %s" % (audit.attempt, error), error))
+            return False
+        finally:
+            # A reused tab still belongs to the preceding case if binding failed.
+            if fresh or audit.bound:
+                audit.collect(devtools)
+            for operation, error in observed:
+                if not any(previous is error for _, previous in audit.interruptions):
+                    message = "attempt %d incomplete in %s: %s" % (audit.attempt, operation, error)
+                    audit.interruptions.append((message, error))
+
+
+def main() -> int:
     # The console has to be able to print what the gate found.
     #
     # A failure message that names a Chinese sentence cannot be reported on a
@@ -398,94 +460,118 @@ def main() -> int:
         except (AttributeError, ValueError):
             pass
 
+    try:
+        selected = select_cases(CASES, sys.argv[1:])
+    except ValueError as error:
+        print("UNRUN interaction selection: %s" % error)
+        return 2
+    if not selected:
+        print("UNRUN interaction selection: no cases matched --only")
+        return 2
+
     if not os.path.exists(os.path.join(DIST, "index.html")):
-        print("ui/dist is missing; run `pnpm --dir ui build` first")
+        print("UNRUN: ui/dist is missing. Run `pnpm --dir ui build` first")
         return 2
     browser = find_chromium()
     if not browser:
-        print("no Chromium based browser found; the interaction test did not run")
+        print("UNRUN: no Chromium based browser found")
         return 2
 
-    stage = tempfile.mkdtemp(prefix="zr-interaction-")
-    stage_page(stage)
-    server, port = serve(stage)
-    profile = tempfile.mkdtemp(prefix="zr-interaction-profile-")
-    debugging_port = free_port()
-    url = "http://127.0.0.1:%d/" % port
-    browser_proc = launch(profile, debugging_port, url)
-
+    stage = profile = None
+    server = browser_proc = devtools = None
     exit_code = 0
-    try:
-        devtools = connect(debugging_port, url)
+    completed = 0
+    lifecycle_complete = True
+    run_id = uuid.uuid4().hex
+
+    def cleanup(name, action):
+        nonlocal exit_code
         try:
-            only = None
-            for arg in sys.argv[1:]:
-                if arg.startswith("--only="):
-                    only = arg.split("=", 1)[1]
-            for spec in CASES:
-                label, case = spec["label"], spec["run"]
-                if only and only not in label:
-                    continue
-                failures = []
-                # Recovery is diagnostic. Report an interruption before reconnecting:
-                # even the next connection can fail, and cannot erase this result.
-                interrupted = False
-                for attempt in range(3):
-                    if spec.get("query") or attempt > 0:
-                        # A case that needs the process to start in another state
-                        # gets a browser of its own; the app reads its snapshot
-                        # once, at load.
-                        query = spec.get("query") or {}
-                        params = "&".join(
-                            "%s=%s" % (name, urllib.parse.quote(json.dumps(value), safe=""))
-                            for name, value in query.items()
-                        )
-                        case_url = "%s?%s" % (url, params) if params else url
-                        browser_proc.kill()
-                        try:
-                            browser_proc.wait(timeout=10)
-                        except subprocess.TimeoutExpired:
-                            pass
-                        try:
-                            devtools.close()
-                        except OSError:
-                            pass
+            action()
+        except Exception as error:
+            print("UNRUN interaction completion: %s: %s" % (name, error))
+            exit_code = max(exit_code, 2)
+            return False
+        return True
+
+    def release_target():
+        nonlocal devtools, browser_proc, lifecycle_complete
+        closed = devtools is None or cleanup("DevTools.close", devtools.close)
+        devtools = None
+        if browser_proc is not None:
+            lifecycle_complete = cleanup("browser", lambda: stop_browser(browser_proc))
+            browser_proc = None
+        return closed and lifecycle_complete
+
+    try:
+        stage = tempfile.mkdtemp(prefix="zr-interaction-")
+        stage_page(stage)
+        server, port = serve(stage)
+        profile = tempfile.mkdtemp(prefix="zr-interaction-profile-")
+        debugging_port = free_port()
+        url = "http://127.0.0.1:%d/" % port
+        browser_proc = launch(profile, debugging_port, url)
+        devtools = connect(debugging_port, url)
+        for index, spec in enumerate(selected):
+            label = spec["label"]
+            audit = CommandAudit("%s:%d" % (run_id, index))
+            query = spec.get("query") or {}
+            params = urllib.parse.urlencode({name: json.dumps(value) for name, value in query.items()},
+                                            quote_via=urllib.parse.quote)
+            case_url = "%s?%s" % (url, params) if params else url
+            try:
+                # A first query case replaces the bootstrap target before its
+                # assertions. Preserve that target's startup evidence too.
+                if index == 0 and query:
+                    try:
+                        begin_case(devtools, audit.case_id, retain_document=True)
+                        audit.bound = True
+                    except DRIVER_ERRORS as error:
+                        audit.interruptions.append(("bootstrap audit incomplete: %s" % error, error))
+                    audit.collect(devtools)
+                for attempt in range(1, 4):
+                    replace = bool(query) or attempt > 1
+                    if replace:
+                        if not release_target():
+                            raise LifecycleIncomplete("could not release the outgoing target")
+                        audit.bound = False
                         browser_proc = launch(profile, debugging_port, case_url)
                         devtools = connect(debugging_port, case_url)
-                    try:
-                        reload(devtools)
-                        failures = case(devtools)
+                    audit.attempt = attempt
+                    if drive_attempt(devtools, spec, audit, fresh=index == 0 or replace):
+                        completed += 1
                         break
-                    except (ProtocolError, OSError, ValueError, socket.timeout) as error:
-                        interrupted = True
-                        timeout = timed_out(error)
-                        exit_code = max(exit_code, 2 if timeout else 1)
-                        print("%s %s: attempt %d incomplete: %s" % (
-                            "UNRUN:" if timeout else "FAIL", label, attempt + 1, error))
-                        if attempt == 2:
-                            break
-                if failures:
-                    exit_code = max(exit_code, 1)
-                    print("FAIL %s" % label)
-                    for problem in failures:
-                        print("       %s" % problem)
-                elif not interrupted:
-                    print("PASS %s" % label)
-        finally:
-            devtools.close()
-    except (ProtocolError, OSError, ValueError, socket.timeout) as error:
+            finally:
+                # Even a failed reconnect must report every earlier attempt.
+                result = report_problems(label, audit.failures, audit.interruptions)
+                if devtools is not None and audit.bound:
+                    result = max(result, collect_outgoing_audit(devtools, audit, label))
+                exit_code = max(exit_code, result)
+            if not result:
+                print("PASS %s" % label)
+    except LifecycleIncomplete as error:
+        print("UNRUN interaction completion: %s" % error)
+        exit_code = max(exit_code, 2)
+    except DRIVER_ERRORS as error:
         timeout = timed_out(error)
-        print("%sthe interaction test could not run: %s" % ("UNRUN: " if timeout else "", error))
+        print("%s the interaction test could not run: %s" % ("UNRUN:" if timeout else "FAIL", error))
         exit_code = max(exit_code, 2 if timeout else 1)
     finally:
-        browser_proc.kill()
-        try:
-            browser_proc.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            pass
-        server.shutdown()
-        shutil.rmtree(profile, ignore_errors=True)
-        shutil.rmtree(stage, ignore_errors=True)
+        release_target()
+        if server is not None:
+            cleanup("server.shutdown", server.shutdown)
+            cleanup("server.server_close", server.server_close)
+        if lifecycle_complete:
+            if profile is not None:
+                cleanup("profile.remove", lambda: shutil.rmtree(profile))
+            if stage is not None:
+                cleanup("stage.remove", lambda: shutil.rmtree(stage))
+        else:
+            print("retained browser profile and staged page for diagnosis: %s, %s" % (profile, stage))
+
+    if completed != len(selected):
+        print("UNRUN interaction cases: completed %d of %d selected" % (completed, len(selected)))
+        exit_code = exit_code or 2
 
     return exit_code
 

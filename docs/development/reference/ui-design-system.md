@@ -1,6 +1,6 @@
 # UI Design System Reference
 
-> Authority: reference · Owner: frontend · Last verified: 2026-11-28 · Verified by: `pnpm --dir ui build && pnpm --dir ui test`
+> Authority: reference · Owner: frontend · Last verified: 2026-12-13 · Verified by: `pnpm --dir ui build && pnpm --dir ui test`
 
 This page covers the tokens, skins, primitives and gates of the dashboard. It is
 a reference, not a pixel specification; the shipped values are in the stylesheet.
@@ -56,10 +56,8 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   `cutover`) are tabs inside a task door, not extra doors. Each door carries a
   static inline icon from a fixed per-page map, not a component tree
   (`ui/src/shell/navIcons.tsx::NAV_ICONS`).
-- An addressable helper page opens through its owning door first, then through
-  its tab: the interaction harness maps the stable route names to their doors
-  instead of treating them as doors themselves
-  (`scripts/ui_interaction/driver.py::open_page`).
+- The interaction harness maps each helper route to its door, opens its tab and waits
+  for the selected panel to mount (`scripts/ui_interaction/driver.py::open_page`).
 - The shell skeleton is one component: `ShellFrame` renders the `.shell` grid
   — the sidebar door, the main bar, the page column — and owns the frame's
   DOM names (`.shell`, `.main`, `.mainbar`, `.content`, `.page`), which are
@@ -160,28 +158,35 @@ interaction coverage saves both settings without changing the model pool
 
 ## Gates
 
-- The production bundle is measured after `pnpm --dir ui build` with ceilings for
-  total JavaScript, total CSS and the largest chunk
-  (`scripts/ui_budget_test.py::Budget`). The ceilings are in that script; this
-  page does not copy them.
+- After `pnpm --dir ui build`, the budget gate measures total JavaScript, total CSS and
+  the largest chunk (`scripts/ui_budget_test.py::Budget`, `scripts/ui_budget_test.py::measure`).
 - The layout harness measures control height and row alignment per control kind
   (`scripts/ui_layout_test.py::main`). It is a local gate, not a CI gate; see
   [verification.md](../verification.md).
-- The interaction harness drives the mock bridge with real clicks and keys,
-  and opens the helper pages through their door and then their tab
-  (`scripts/ui_interaction_test.py::main`,
-  `scripts/ui_interaction/driver.py::open_page`); it is also local-only.
 - The entry point owns the ordered registry and runner (`scripts/ui_interaction_test.py::CASES`,
   `scripts/ui_interaction_test.py::main`). Behavior modules share navigation and
   seed helpers (`scripts/ui_interaction/driver.py::open_page`, `scripts/ui_interaction/driver.py::seed`)
   and the browser fixture (`scripts/ui_interaction/bridge.py::HARNESS`).
 - UI-35 checks the selected release strategy across cancellation and confirmation
   (`scripts/ui_interaction/takeover.py::case_ui35_takeover_release_uses_current_strategy`).
-  UI-34 uses the DOM focus walker, which does not establish native Tab behavior
-  (`scripts/ui_interaction/bridge.py#L874-L899`, `scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`).
-- The headed-browser harnesses share one hand-rolled DevTools client rather
-  than carrying private copies that drift
-  (`scripts/cdp_client.py::DevTools`).
+  UI-34 uses a DOM focus walker, so its results do not establish native Tab or
+  screen-reader behavior (`scripts/ui_interaction/bridge.py#L1007-L1026`, `scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`).
+- UI-36–38 send Tab through CDP and check that the chart receives focus after
+  trusted keydown events (`scripts/ui_interaction/activity.py::chart_keyboard_entry`, `scripts/cdp_client.py::key`).
+  UI-36 checks that a restored date requires explicit reselection (`scripts/ui_interaction/activity.py::case_ui36_chart_date_returns`).
+  UI-37 cycles the bar and line ranges with pointer input, then uses scripted clicks
+  to check selection while the figure retains focus (`scripts/ui_interaction/activity.py::case_ui37_chart_range_cycle`).
+  UI-38 checks that a zero report clears the reading and that switching from zero
+  Tokens back to Requests restores the chart (`scripts/ui_interaction/activity.py::case_ui38_chart_quiet_recovery`).
+- Reload invalidates the outgoing document's readiness marker and ends the attempt
+  on timeout (`scripts/ui_interaction/driver.py::reload`). Readiness retries may
+  consume only explicit CDP context loss (`scripts/ui_interaction/driver.py::navigation_transient`,
+  `scripts/ui_interaction/driver.py::consume_navigation_transient`). Only the read-only probes
+  can retry during seeding and case binding (`scripts/ui_interaction/driver.py::seed`, `scripts/ui_interaction/driver.py::begin_case`).
+  The runner reports cleanup failures and requires the owned browser to exit before
+  replacement or removing its profile (`scripts/ui_interaction_test.py::main`, `scripts/ui_interaction/driver.py::stop_browser`).
+- The headless browser harnesses share a DevTools client. The interaction driver
+  adds per-attempt error tracking (`scripts/cdp_client.py::DevTools`, `scripts/ui_interaction/driver.py::DevTools`).
 - The overflow gate runs at the minimum window size
   (`scripts/ui_overflow_test.py::main`).
 - The theme baseline gate compares computed styles against the frozen v3.2

@@ -1,10 +1,8 @@
 # IPC Reference
 
-> Authority: reference · Owner: frontend · Last verified: 2026-11-28 · Verified by: `scripts/command_surface_test.py`
+> Authority: reference · Owner: frontend · Last verified: 2026-12-13 · Verified by: `scripts/command_surface_test.py`
 
-The webview talks to Rust through Tauri commands. This page describes that
-boundary; it does not list every command signature, because the contract is the
-pair of files below and the command-surface gate.
+The webview calls Rust through Tauri commands (`ui/src/api/commands.ts::api`, `src-tauri/src/lib.rs::generate_handler`).
 
 ## What it does
 
@@ -23,10 +21,6 @@ pair of files below and the command-surface gate.
   capability files grant them per window
   (`src-tauri/capabilities/default.json::permissions`,
   `src-tauri/capabilities/tray-panel.json::permissions`).
-- `scripts/command_surface_test.py` compares the frontend contract against the
-  registered handler and the capability grants against the handler. It does not
-  read `APP_COMMANDS`, and nothing in the repository compares the app manifest
-  with `generate_handler!`.
 
 ## Invariants
 
@@ -112,9 +106,14 @@ declares the server-review defaults without inventing measured review usage
 browser token-capture flow as a canned phase timeline
 (`ui/mock/handlers/token-capture.ts::captureView`).
 
-The browser page's Tauri-compatible invoke and callback globals are installed
-by a runtime adapter separate from the command fixtures
+The browser mock installs Tauri invoke and callback globals through a separate runtime adapter
 (`ui/mock-runtime.ts::installMockRuntime`).
+
+In UI-16 the provider picker receives an empty `list_plugins` array
+(`scripts/ui_interaction/bridge.py#L310-L312`, `scripts/ui_interaction/shell.py::case_ui16_a_build_without_the_opencode_stack_offers_its_kinds`,
+`ui/src/plugins/provider.tsx::PluginProviderPicker`, `ui/src/api/commands.ts#L39`).
+The development mock clones its plugin list. The desktop reads installations from the plugin manager
+(`ui/mock/handlers/plugins.ts::createPluginHandlers`, `src-tauri/src/plugins/commands.rs::list_plugins`).
 
 The bridge entry composes the registered command map from ML, plugin, imported-
 usage, takeover, migration, token-capture and local-history fixture groups. The imported-usage group models source

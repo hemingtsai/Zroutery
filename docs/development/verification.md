@@ -1,6 +1,6 @@
 # Verification
 
-> Authority: normative · Owner: backend · Last verified: 2026-11-28 · Verified by: `scripts/docs_check.py`
+> Authority: normative · Owner: backend · Last verified: 2026-12-13 · Verified by: `scripts/docs_check.py`
 
 This is the only document that defines the toolchain and the gates. Other
 documents point here; they do not restate a command. Current pass/fail status
@@ -81,7 +81,7 @@ surface they cover; the "CI" column says whether the pipeline runs them.
 |---|---|---|---|
 | overflow | `python3 -B scripts/ui_overflow_test.py` | UI structure or styles (`scripts/ui_overflow_test.py::main`) | blocking (reachability) |
 | layout | `python3 -B scripts/ui_layout_test.py` | UI controls, form structure and settings persistence through real edits (`scripts/ui_layout_test.py::main`) | local only |
-| interaction | `python3 -B scripts/ui_interaction_test.py` | keyboard, drawers, dialogs, mock IPC (`scripts/ui_interaction/bridge.py::HARNESS`), confirmed release strategy (`scripts/ui_interaction/takeover.py::case_ui35_takeover_release_uses_current_strategy`) | local only |
+| interaction | `python3 -B scripts/ui_interaction_test.py`<br>`python3 -B scripts/ui_interaction_harness_test.py -v` (offline) | keyboard, drawers, dialogs, mock IPC (`scripts/ui_interaction/bridge.py::HARNESS`), confirmed release strategy (`scripts/ui_interaction/takeover.py::case_ui35_takeover_release_uses_current_strategy`). Offline checks use Node and simulated resources (`scripts/ui_interaction_harness_test.py::run_bridge`, `scripts/ui_interaction_harness_test.py::RunnerContracts`). | local only |
 | theme baselines | `python3 -B scripts/plugin_theme_test.py`<br>Offline lifecycle only: `python3 -B scripts/plugin_theme_lifecycle_test.py -v` | theme, token or stylesheet changes; differences or `result.json` [harness errors](reference/ui-design-system.md#gates) fail the run (`scripts/plugin_theme_test.py::main`). Simulated resources do not establish parity (`scripts/plugin_theme_lifecycle_test.py::ThemeLifecycleTests`). | local only |
 | budget | `python3 -B scripts/ui_budget_test.py` | shipped bundle (`scripts/ui_budget_test.py::main`) | blocking (reachability) |
 | feature matrix | `python3 -B scripts/feature_matrix_gate.py` | manifest or feature boundaries | blocking (desktop) |
@@ -100,8 +100,12 @@ then clears both fixtures in `finally` and restores Geek mode
 
 UI-28 checks read-only standby usage; UI-33 checks failed reads and recovery
 (`scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
-UI-34 exercises chart keyboard navigation using a DOM focus walker, not native Tab
-or screen-reader behavior (`scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`, `scripts/ui_interaction/bridge.py#L874-L899`).
+UI-34 uses a DOM focus walker for chart navigation (`scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`, `scripts/ui_interaction/bridge.py#L1007-L1026`).
+UI-36–38 cover [chart recovery](reference/ui-design-system.md#gates) in Chromium (`scripts/ui_interaction_test.py::CASES`).
+
+The runner accepts one optional label substring such as `--only=UI-19` (`scripts/ui_interaction_test.py::select_cases`).
+Invalid or empty selections, timeouts and incomplete cleanup return 2 (UNRUN), taking precedence over assertion and other driver failures (1)
+(`scripts/ui_interaction_test.py::main`, `scripts/ui_interaction_test.py::timed_out`, `scripts/ui_interaction_test.py::report_problems`).
 
 After building the UI, `python3 -B scripts/sub2api_ui_test.py` uses the isolated mock
 to check saved panel type, HTTP-only check-in without NewAPI browser defaults and
@@ -141,11 +145,9 @@ deliberately not flattering.
 
 Consequences, stated rather than discovered:
 
-- `ui_layout_test.py` and `ui_interaction_test.py` are local gates. A green CI
-  run says nothing about them. The interaction harness opens addressable helper
-  pages through their owning door before their tab
-  (`scripts/ui_interaction/driver.py::open_page`), so a navigation re-shape that
-  renames doors or tabs is a harness change too.
+- Keep helper-page doors and tabs in sync with the local interaction driver
+  when changing navigation (`scripts/ui_interaction/driver.py::open_page`).
+- Diagnostic retries preserve caught and superseded errors (`scripts/ui_interaction_test.py::drive_attempt`, `scripts/ui_interaction/driver.py::audit_operation`).
 - UI-19 requires `Trip duration` to be the only enabled combobox in the
   decision model drawer and checks that the missing tier is explained
   (`scripts/ui_interaction/config_models.py::case_ui19_a_decision_provider_offers_its_own_settings`).

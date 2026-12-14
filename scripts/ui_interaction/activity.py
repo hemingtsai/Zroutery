@@ -370,3 +370,129 @@ CHART_DAYS = [
      "cache_write_tokens": 0, "unpriced_requests": 0, "cost": {}}
     for day in (1, 2, 3)
 ]
+
+
+def chart_keyboard_entry(devtools: DevTools) -> list[str]:
+    """Enter from Requests with native Tab and observe trusted key delivery."""
+    devtools.click_selector('.chart-toolbar [role=radio]', 3)
+    devtools.evaluate("""(() => {
+        window.__zrNativeTabs = [];
+        document.addEventListener('keydown', function observe(event) {
+            if (event.key === 'Tab') window.__zrNativeTabs.push(event.isTrusted);
+            else document.removeEventListener('keydown', observe, true);
+        }, true);
+    })()""")
+    for _ in range(8):
+        devtools.key("Tab", "Tab", 9)
+        if devtools.evaluate("document.activeElement?.matches('.chart-figure')"):
+            break
+    if not devtools.evaluate("document.activeElement?.matches('.chart-figure')"):
+        return ["the chart was not reachable by native CDP Tab"]
+    if not devtools.evaluate("window.__zrNativeTabs.length > 0 && window.__zrNativeTabs.every(Boolean)"):
+        return ["chart entry did not deliver trusted native Tab keydown events"]
+    return []
+
+
+def case_ui36_chart_date_returns(devtools: DevTools) -> list[str]:
+    """A report may remove a date and later restore it without reviving selection."""
+    open_page(devtools, "activity")
+    devtools.wait_for("document.querySelector('.chart-figure') !== null", "chart before date cycle")
+    failures = chart_keyboard_entry(devtools)
+    if failures:
+        return failures
+    devtools.key("Home", "Home", 36)
+    devtools.key("ArrowRight", "ArrowRight", 39)
+    devtools.wait_for("document.querySelector('figcaption')?.textContent.includes('2026-01-02')", "selected middle date")
+    devtools.evaluate("window.__zrStub.state.usageDays = window.__zrStub.state.usageDays.filter(day => day.day !== '2026-01-02')")
+    devtools.wait_for("document.querySelector('figcaption')?.textContent.includes('2026-01-03')", "removed date falls back to latest", timeout=25)
+    devtools.evaluate("window.__zrStub.state.usageDays = %s" % json.dumps(CHART_DAYS))
+    # Wait for the restored report itself, not a stale caption from before polling.
+    devtools.wait_for("document.querySelectorAll('.usage-chart rect[data-level]').length === 3", "removed date returns to report", timeout=25)
+    if not devtools.evaluate(
+        "document.querySelector('figcaption')?.textContent.includes('2026-01-03') && "
+        "document.querySelector('.chart-card-day')?.textContent === '2026-01-03'"
+    ):
+        failures.append("restoring a report date resurrected its expired selection")
+    devtools.key("ArrowLeft", "ArrowLeft", 37)
+    devtools.wait_for("document.querySelector('figcaption')?.textContent.includes('2026-01-02')", "restored date is explicitly navigable")
+    return failures
+
+
+def case_ui37_chart_range_cycle(devtools: DevTools) -> list[str]:
+    """Real range controls change visible days in bars and line views."""
+    failures = []
+    open_page(devtools, "activity")
+    devtools.wait_for("document.querySelector('.chart-figure') !== null", "chart before range cycle")
+    for style_index, marker in ((1, ".chart-bar"), (2, ".chart-line")):
+        devtools.click_selector('.chart-toolbar [role=radio]', style_index)
+        devtools.wait_for("document.querySelector(%s) !== null" % json.dumps(marker), "selected chart style")
+        for range_index, first_day in ((1, "2026-01-01"), (0, "2026-01-08"), (1, "2026-01-01")):
+            devtools.click_selector('.chart-toolbar [role=radio]', 5 + range_index)
+            devtools.wait_for(
+                "document.querySelectorAll('.chart-toolbar [role=radio]')[%d]?.getAttribute('aria-checked') === 'true'" % (5 + range_index),
+                "range control selected",
+            )
+            if devtools.evaluate("document.querySelector('.chart-card') !== null"):
+                failures.append("changing range left a stale keyboard card visible")
+            failures += chart_keyboard_entry(devtools)
+            if failures:
+                return failures
+            devtools.key("Home", "Home", 36)
+            devtools.wait_for("document.querySelector('figcaption')?.textContent.includes(%s)" % json.dumps(first_day), "first day in selected range")
+            devtools.key("End", "End", 35)
+            devtools.wait_for("document.querySelector('figcaption')?.textContent.includes('2026-01-14')", "last day in selected range")
+        devtools.key("Home", "Home", 36)
+        devtools.wait_for("document.querySelector('figcaption')?.textContent.includes('2026-01-01')", "oldest focused date before range expiry")
+        # This synthetic click invokes the actual range handler while preserving
+        # chart focus, which is needed to observe stale-selection normalization.
+        devtools.evaluate("document.querySelectorAll('.chart-toolbar [role=radio]')[5].click()")
+        devtools.wait_for("document.querySelector('figcaption')?.textContent.includes('2026-01-14')", "focused date normalizes after range shrinks")
+        if not devtools.evaluate("document.activeElement?.matches('.chart-figure')"):
+            failures.append("the focused range-normalization probe unexpectedly blurred the chart")
+        devtools.evaluate("document.querySelectorAll('.chart-toolbar [role=radio]')[6].click()")
+        shape = ".chart-bar" if style_index == 1 else '.usage-chart rect[fill="transparent"]'
+        devtools.wait_for("document.querySelectorAll(%s).length === 14" % json.dumps(shape), "expanded range rendered fourteen days")
+        if not devtools.evaluate(
+            "document.querySelector('figcaption')?.textContent.includes('2026-01-14') && "
+            "document.querySelector('.chart-card-day')?.textContent === '2026-01-14'"
+        ):
+            failures.append("expanding the range resurrected a focused date that had expired")
+    return failures
+
+
+def case_ui38_chart_quiet_recovery(devtools: DevTools) -> list[str]:
+    """Zero reports clear selection; restored data needs a new keyboard entry."""
+    open_page(devtools, "activity")
+    devtools.wait_for("document.querySelector('.chart-figure') !== null", "chart before quiet cycle")
+    failures = chart_keyboard_entry(devtools)
+    if failures:
+        return failures
+    devtools.key("Home", "Home", 36)
+    devtools.wait_for("document.querySelector('.chart-card-day')?.textContent === '2026-01-01'", "keyboard card before quiet")
+    devtools.call("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": 1, "y": 1})
+    devtools.evaluate("window.__zrStub.state.usageDays = window.__zrStub.state.usageDays.map(day => ({...day, requests: 0}))")
+    devtools.wait_for(
+        "document.querySelector('.chart-figure') === null && document.querySelector('.usage-charts .empty') !== null",
+        "quiet report hides the chart", timeout=25,
+    )
+    if devtools.evaluate("document.querySelector('.chart-card') !== null"):
+        failures.append("quiet report retained a stale chart card")
+    devtools.evaluate("window.__zrStub.state.usageDays = %s" % json.dumps(CHART_DAYS))
+    devtools.wait_for("document.querySelector('.chart-figure') !== null", "chart restores after quiet report", timeout=25)
+    if devtools.evaluate("document.querySelector('.chart-card') !== null || /2026-01-/.test(document.querySelector('figcaption')?.textContent || '')"):
+        failures.append("restoring quiet data resurrected a cleared keyboard reading")
+    failures += chart_keyboard_entry(devtools)
+    if failures:
+        return failures
+    devtools.wait_for("document.querySelector('figcaption')?.textContent.includes('2026-01-03')", "new focus reads latest restored day")
+    devtools.click_selector('.chart-toolbar [role=radio]', 4)
+    devtools.wait_for("document.querySelector('.chart-figure') === null", "zero Tokens is quiet")
+    devtools.click_selector('.chart-toolbar [role=radio]', 3)
+    devtools.wait_for("document.querySelector('.chart-figure') !== null", "Requests restores chart")
+    return failures
+
+
+CHART_RANGE_DAYS = [
+    {**CHART_DAYS[0], "day": "2026-01-%02d" % day, "requests": day}
+    for day in range(1, 15)
+]

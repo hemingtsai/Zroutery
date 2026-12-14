@@ -4,13 +4,16 @@ from __future__ import annotations
 import json
 from command_surface_test import registered_handlers
 
+# Both the injected bridge and its host redact names outside this set.
+AUDIT_NAMES = (*registered_handlers(), "plugin:event|listen", "plugin:event|unlisten", "unmodeled_probe")
+
 
 # --------------------------------------------------------------------------
 # The fake Tauri bridge.
 #
 # `__TAURI_INTERNALS__` is the surface both `@tauri-apps/api/core` and
 # `@tauri-apps/api/event` sit on, so stubbing it exercises the real client
-# code: `invoke` records every command and answers from a mutable fake state,
+# code: `invoke` answers from a mutable fake state,
 # `transformCallback` gives the event bridge somewhere to deliver, and
 # `__zrEmit` plays the part of an event the Rust side emitted.
 #
@@ -22,7 +25,7 @@ HARNESS = """
   const SAVE_DELAY = __SAVE_DELAY__;
   const GATEWAY_EVENT = __GATEWAY_EVENT__;
   // Only published IPC names and the fixture's named negative probe may be echoed.
-  const auditNames = new Set([...__APP_COMMANDS__, "plugin:event|listen", "plugin:event|unlisten", "unmodeled_probe"]);
+  const auditNames = new Set(__APP_COMMANDS__);
   const rejections = new Map();
 
   // The interaction cases cover the advanced task doors. Simple is the real
@@ -96,6 +99,69 @@ HARNESS = """
     cancelledImports: Object.create(null),
     inferenceWriteActive: false,
     inferenceWriteOverlap: false,
+  };
+
+  // A tab survives reloads. Keep only sanitized names, a case id and a sticky
+  // storage-failure bit in its buffer. Never copy arguments or exception text.
+  const COMMAND_AUDIT_KEY = "__zrInteractionCommandAudit";
+  let storageFailed = false;
+  function auditName(cmd) {
+    return auditNames.has(cmd) ? cmd : "<unknown>";
+  }
+  function commandAudit() {
+    try {
+      const raw = sessionStorage.getItem(COMMAND_AUDIT_KEY);
+      const audit = raw === null ? { caseId: null, commands: [], failed: false } : JSON.parse(raw);
+      if (!audit || !(audit.caseId === null || typeof audit.caseId === "string") ||
+          !Array.isArray(audit.commands) || typeof audit.failed !== "boolean") {
+        throw new Error("interaction command audit is invalid");
+      }
+      return { caseId: audit.caseId, commands: audit.commands.map(auditName), failed: audit.failed };
+    } catch {
+      storageFailed = true;
+      throw new Error("interaction audit storage read failed");
+    }
+  }
+  function storeCommandAudit(caseId, commands, failed) {
+    const names = [...new Set(commands.map(auditName))];
+    try {
+      sessionStorage.setItem(COMMAND_AUDIT_KEY, JSON.stringify({ caseId, commands: names, failed }));
+    } catch {
+      storageFailed = true;
+      throw new Error("interaction audit storage write failed");
+    }
+    return names;
+  }
+  let commandAuditOwner = { caseId: null, startup: true };
+  try {
+    commandAuditOwner.caseId = commandAudit().caseId;
+  } catch {
+    // Let the bridge start so the host can collect the sticky failure.
+  }
+  window.__zrBeginCase = (caseId, retainDocument = false) => {
+    const previous = commandAudit();
+    const retain = previous.caseId === caseId || (retainDocument && previous.caseId === null);
+    const adoptStartup = retainDocument && commandAuditOwner.startup;
+    const commands = retain ? previous.commands : [];
+    if (retain || adoptStartup) commands.push(...state.unmodeledCommands);
+    storeCommandAudit(caseId, commands, (retain && previous.failed) || ((retain || adoptStartup) && storageFailed));
+    if (adoptStartup || (retainDocument && previous.caseId === caseId)) commandAuditOwner.caseId = caseId;
+    else commandAuditOwner = { caseId };
+    commandAuditOwner.startup = false;
+    state.unmodeledCommands.length = 0;
+    storageFailed = false;
+  };
+  window.__zrUnmodeledCommands = (expectedCase = commandAuditOwner.caseId) => {
+    const audit = commandAudit();
+    if (audit.caseId !== commandAuditOwner.caseId || audit.caseId !== expectedCase) {
+      throw new Error("interaction command audit boundary changed");
+    }
+    // Merge the local backlog after a transient storage failure. The host reads
+    // this snapshot before its own destructive navigation or process teardown.
+    const failed = audit.failed || storageFailed;
+    const commands = storeCommandAudit(audit.caseId, [...audit.commands, ...state.unmodeledCommands], failed);
+    if (failed) commands.push("interaction audit storage failure");
+    return commands;
   };
 
   const USAGE_DAYS = [
@@ -191,7 +257,7 @@ HARNESS = """
   }
 
   function recordRejection(cmd, unmodeled = false) {
-    const name = auditNames.has(cmd) ? cmd : "<unknown>";
+    const name = auditName(cmd);
     state.rejectedCommands.push(name);
     state.commandLog.push({ cmd: name, rejected: true, unmodeled });
     return name;
@@ -202,7 +268,38 @@ HARNESS = """
     state.cancelledImports = Object.create(null);
   }
 
-  async function handle(cmd, args) {
+  // The existing cases inspect a few fixture choices through `.args`. Record
+  // only matches against known fixture values. Preserve shape mismatches for
+  // exact comparisons without retaining arbitrary field names or values.
+  function fixtureChoices(input, choices) {
+    const result = {};
+    for (const [key, allowed] of Object.entries(choices)) {
+      if (!Object.hasOwn(input, key)) continue;
+      const value = input[key];
+      if (Array.isArray(allowed)) {
+        const index = allowed.indexOf(value);
+        result[key] = index < 0 ? "<unexpected>" : allowed[index];
+      } else {
+        result[key] = value && typeof value === "object" && !Array.isArray(value)
+          ? fixtureChoices(value, allowed) : "<unexpected>";
+      }
+    }
+    if (Object.keys(input).some(key => !Object.hasOwn(choices, key))) result.unexpected = true;
+    return result;
+  }
+  const agents = ["claude", "codex", "gemini", "opencode"];
+  const setupChoices = {
+    agent: agents,
+    options: { default_class: ["standard-class", "fixture-exact-model"], standby: [true, false] },
+  };
+  const accountChoices = { providerId: ["deepseek"], accountId: ["main", "spare"] };
+  const sourcePaths = ["C:/fixture/cc-switch.db", "C:/fixture/.claude/projects"];
+  // The import case compares preview identity. Log a local alias for each
+  // accepted preview so the run ID and fingerprint stay out of diagnostics.
+  const previewAliases = new WeakMap();
+  let nextPreview = 0;
+
+  async function handle(cmd, args, auditOwner) {
     if (rejections.has(cmd)) {
       const message = rejections.get(cmd);
       rejections.delete(cmd);
@@ -210,8 +307,11 @@ HARNESS = """
       throw new Error(message);
     }
     switch (cmd) {
+      case "list_plugins":
+        // UI-16 opens the provider picker with no installed plugins.
+        return [];
       case "get_logs":
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         return ["fixture log recovered"];
       case "get_snapshot":
       case "refresh_balances":
@@ -264,12 +364,13 @@ HARNESS = """
         const standbySummary = {
           ...localSummary,
           requests: 2,
+          failures: 1,
           input_tokens: 9,
           output_tokens: 5,
           per_model: [{
             model_id: "standby-fixture",
             requests: 2,
-            failures: 0,
+            failures: 1,
             input_tokens: 9,
             output_tokens: 5,
             reasoning_tokens: 0,
@@ -336,7 +437,7 @@ HARNESS = """
         };
       }
       case "choose_standby_usage_database":
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         return "C:/fixture/standby/runtime.sqlite3";
       /*
        * Imported history. The four commands form one sequence, so the fixture
@@ -399,13 +500,12 @@ HARNESS = """
           { source: "claudecode", label: "Claude Code", path: "C:/fixture/.claude/projects", recent: false },
         ];
       case "pick_usage_history_source":
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd, args: fixtureChoices(args, { kind: ["file", "folder"] }) });
         return args.kind === "folder"
           ? "C:/fixture/.claude/projects"
           : "C:/fixture/cc-switch.db";
       case "preview_usage_history_import": {
         const cancelled = state.cancelledImports[args.runId] === true;
-        state.commandLog.push(cancelled ? { cmd, cancelled } : { cmd, args: clone(args) });
         const folder = String(args.path || "").endsWith("projects");
         const preview = {
           source: folder ? "claudecode" : "ccswitch",
@@ -425,7 +525,15 @@ HARNESS = """
           range: args.range || {},
           cancelled,
         };
-        if (!preview.cancelled) state.pendingImports[args.runId] = preview;
+        if (preview.cancelled) {
+          state.commandLog.push({ cmd, cancelled });
+        } else {
+          state.pendingImports[args.runId] = preview;
+          const runId = `preview-${++nextPreview}`;
+          previewAliases.set(preview, runId);
+          const { path } = fixtureChoices(args, { path: sourcePaths });
+          state.commandLog.push({ cmd, args: { runId, path } });
+        }
         return preview;
       }
       case "pending_usage_history_imports":
@@ -443,11 +551,15 @@ HARNESS = """
           return { inserted: 0, updated: 0, unchanged: 0, revision: 0, cancelled: true };
         }
         const preview = state.pendingImports[args.runId];
-        if (!preview || preview.fingerprint !== args.fingerprint) {
+        if (!preview || !previewAliases.has(preview) || preview.run_id !== args.runId ||
+            preview.fingerprint !== args.fingerprint || args.fingerprint !== "fixture-" + args.runId) {
           recordRejection(cmd);
           throw new Error("stale import preview");
         }
-        state.commandLog.push({ cmd, args: clone(args) });
+        const runId = previewAliases.get(preview);
+        const binding = { runId, fingerprint: `fixture-${runId}` };
+        if (Object.hasOwn(args, "path")) binding.path = "<unexpected>";
+        state.commandLog.push({ cmd, args: binding });
         state.importedRequests = 416;
         state.importedSuspected = 3;
         delete state.pendingImports[args.runId];
@@ -460,10 +572,10 @@ HARNESS = """
         resetImportRuns();
         return 419;
       case "clear_imported_usage_scoped":
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         return 0;
       case "query_imported_history": {
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         const q = args.query || {};
         return {
           records: [],
@@ -474,15 +586,17 @@ HARNESS = """
         };
       }
       case "export_imported_history":
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         return JSON.stringify({ schema_version: 1, revision: 0, records: [] });
       case "export_imported_history_file":
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         return "C:/fixture/exported-imported-history.json";
       case "takeover_status":
         return clone(state.takeover);
       case "takeover_release": {
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd, args: fixtureChoices(args, {
+          agent: agents, strategy: ["keep_external", "overwrite_with_managed", "skip"],
+        }) });
         const view = state.takeover.find((entry) => entry.agent === args.agent);
         if (!view) throw new Error("unknown takeover agent");
         view.status = { state: "released", config_path: view.status.config_path, generation: 2 };
@@ -493,7 +607,7 @@ HARNESS = """
         };
       }
       case "client_setup_preview":
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd, args: fixtureChoices(args, setupChoices) });
         return {
           agent: args.agent,
           config_path: "C:/fixture/" + args.agent + "/settings.json",
@@ -517,27 +631,31 @@ HARNESS = """
           },
         };
       case "client_setup_apply":
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd, args: fixtureChoices(args, {
+          ...setupChoices, expectedFingerprint: agents.flatMap(agent => [`preview-${agent}`, `preview-${agent}-standby`]),
+        }) });
         return { agent: args.agent, status: { state: "active", config_path: "C:/fixture/settings.json", generation: 2 } };
       case "save_config":
         state.config = clone(args.config);
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         return snapshot();
       case "start_proxy":
         state.server = { ...state.server, running: true };
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         return snapshot();
       case "stop_proxy":
         state.server = { ...state.server, running: false };
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         return snapshot();
       case "set_provider_key":
         state.keys = { ...state.keys, [args.providerId]: true };
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd, args: fixtureChoices(args, {
+          providerId: ["deepseek", "anthropic"], apiKey: ["DUMMY_PROVIDER_A_ONLY", "DUMMY_PROVIDER_B_ONLY"],
+        }) });
         return snapshot();
       case "clear_provider_key":
         state.keys = { ...state.keys, [args.providerId]: false };
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         return snapshot();
       case "set_account_inference_key": {
         const account = state.account?.providerAccounts?.providerId === args.providerId
@@ -558,11 +676,13 @@ HARNESS = """
         if (args.priority !== null) key.priority = args.priority;
         if (args.enabled !== null) key.enabled = args.enabled;
         if (args.note !== null) key.note = args.note;
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd, args: fixtureChoices(args, {
+          keyId: ["alpha", "bravo", "charlie"], priority: [0, 10, 20], apiKey: [null],
+        }) });
         return snapshot();
       }
       case "fetch_provider_models":
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         return clone(state.catalogues[args.provider.id] || []);
       case "plugin:event|listen": {
         const id = nextListenerId++;
@@ -576,14 +696,14 @@ HARNESS = """
       case "get_ml_status":
         return state.ml ? clone(state.ml.status) : null;
       case "reconcile_accounts": {
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         // The report is the backend's own document, one outcome per declared
         // enabled account, in probe order.
         const outcomes = state.account ? clone(state.account.outcomes || []) : [];
         return { outcomes };
       }
       case "api_checkin": {
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd, args: fixtureChoices(args, accountChoices) });
         // A fixed succeeded answer, and — like the real backend, which records
         // the report where the next snapshot reads it — the view is written back
         // into the check-in list, so the row renders what the operation did.
@@ -617,7 +737,7 @@ HARNESS = """
       case "get_token_capture_status":
       case "cancel_token_capture":
       case "complete_token_capture": {
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push(cmd === "start_token_capture" ? { cmd, args: fixtureChoices(args, accountChoices) } : { cmd });
         const key = args.providerId + "/" + args.accountId;
         const found = (state.tokenCaptures ||= {})[key];
         const idle = {
@@ -655,7 +775,9 @@ HARNESS = """
       case "migration_previews":
         return state.migration ? clone(state.migration.previews) : [];
       case "migration_apply": {
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd, args: fixtureChoices(args, {
+          agent: agents, expectedFingerprint: agents.map(agent => `fp-${agent}`),
+        }) });
         const answer = clone(
           (state.migration && state.migration.applyAnswer) || {
             state: "completed",
@@ -676,7 +798,7 @@ HARNESS = """
         return answer;
       }
       case "migration_rollback": {
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         const answer = clone(
           (state.migration && state.migration.rollbackAnswer) || {
             state: "rolled_back",
@@ -701,7 +823,7 @@ HARNESS = """
         return answer;
       }
       case "run_ml_promotion_round":
-        state.commandLog.push({ cmd, args: clone(args) });
+        state.commandLog.push({ cmd });
         // One answer whatever the flags: this case is about what the panel shows
         // for a refused round, and judging is the only act it performs.
         return state.ml ? clone(state.ml.round) : null;
@@ -714,8 +836,11 @@ HARNESS = """
         state.commandLog.push({ cmd });
         return null;
       default: {
+        // A delayed rejection belongs to the owner that initiated the call.
+        if (auditOwner !== commandAuditOwner) throw new Error("discarded interaction command");
         const name = recordRejection(cmd, true);
         state.unmodeledCommands.push(name);
+        window.__zrUnmodeledCommands(auditOwner.caseId);
         throw new Error("interaction fixture does not model command: " + name);
       }
     }
@@ -732,6 +857,7 @@ HARNESS = """
     },
     unregisterCallback: (id) => callbacks.delete(id),
     invoke: async (cmd, args = {}) => {
+      const auditOwner = commandAuditOwner;
       const delay = (typeof cmd === "string" && state.delays[cmd]) || (cmd === "save_config" ? SAVE_DELAY : 0);
       const inferenceWrite = cmd === "set_account_inference_key";
       if (inferenceWrite) {
@@ -740,7 +866,7 @@ HARNESS = """
       }
       try {
         if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
-        return await handle(cmd, args);
+        return await handle(cmd, args, auditOwner);
       } finally {
         if (inferenceWrite) state.inferenceWriteActive = false;
       }
@@ -829,7 +955,11 @@ HARNESS = """
     },
     last(cmd) {
       const entries = state.commandLog.filter((entry) => entry.cmd === cmd);
-      return entries.length ? entries[entries.length - 1] : null;
+      const last = entries.at(-1) || null;
+      // Read the fixture's accepted state on demand. Never duplicate a
+      // configuration in the command log, including on a rejected save.
+      if (cmd === "save_config" && last && !last.rejected) return { cmd, args: { config: clone(state.config) } };
+      return last;
     },
     reset() {
       state.commandLog.length = 0;
@@ -841,10 +971,8 @@ HARNESS = """
     /**
      * Hand one key to the focused element.
      *
-     * Tab is the only key CDP refuses to deliver as a real event: the browser
-     * treats the synthetic dispatch as ambiguous for focus navigation, so the
-     * page's own listeners never see it. Enter, Space and text go through the
-     * protocol normally.
+     * This helper dispatches synthetic key events. The chart lifecycle cases
+     * use CDP Input directly to verify trusted Tab delivery.
      */
     press(key, options) {
       const opts = options || {};
@@ -871,9 +999,7 @@ HARNESS = """
     },
   };
 
-  // Native Tab order, expressed as the same focus moves the browser would
-  // make. `inert` subtrees are skipped, which is exactly what the drawer's
-  // focus isolation relies on.
+  // Legacy DOM focus walker. Skip inert subtrees when moving between stops.
   const TAB_SELECTOR =
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]),' +
     ' textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -914,7 +1040,7 @@ HARNESS = """
 
   window.__zrHarnessReady = true;
 </script>
-""".replace("__APP_COMMANDS__", json.dumps(registered_handlers()))
+""".replace("__APP_COMMANDS__", json.dumps(AUDIT_NAMES))
 
 
 # The drawer and veil animate in. A browser that paints no frames leaves that

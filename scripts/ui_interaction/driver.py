@@ -1,9 +1,112 @@
-"""Shared navigation, backend seeding and document readiness."""
+"""Browser lifecycle, navigation, readiness and interaction audit helpers."""
 from __future__ import annotations
 
+import ast
+from contextlib import contextmanager
+from contextvars import ContextVar
+from functools import wraps
 import json
+import subprocess
 import time
-from cdp_client import DevTools, ProtocolError
+from cdp_client import DevTools as SharedDevTools, ProtocolError
+from .bridge import AUDIT_NAMES
+
+DRIVER_ERRORS = (ProtocolError, OSError, ValueError, subprocess.TimeoutExpired)
+_ATTEMPT_INTERRUPTION = ContextVar("interaction_attempt_interruptions", default=None)
+_COMMAND_AUDIT = ContextVar("interaction_command_audit", default=None)
+
+
+class CommandAudit:
+    """Host-owned case evidence; page storage is only a cross-document buffer."""
+
+    def __init__(self, case_id):
+        self.case_id = case_id
+        self.bound = False
+        self.attempt = 1
+        self.failures = []
+        self.interruptions: list[tuple[str, Exception]] = []
+
+    @contextmanager
+    def scope(self):
+        token = _COMMAND_AUDIT.set(self)
+        try:
+            yield
+        finally:
+            _COMMAND_AUDIT.reset(token)
+
+    def collect(self, devtools):
+        try:
+            failures = unmodeled_failures(devtools, self.case_id if self.bound else None)
+            self.failures += [failure for failure in failures if failure not in self.failures]
+        except DRIVER_ERRORS as error:
+            message = "attempt %d command-contract audit incomplete: %s" % (self.attempt, error)
+            if not any(previous == message and type(cause) is type(error) for previous, cause in self.interruptions):
+                self.interruptions.append((message, error))
+
+
+def collect_before_navigation(devtools):
+    audit = _COMMAND_AUDIT.get()
+    if audit is not None:
+        audit.collect(devtools)
+
+
+@contextmanager
+def attempt_audit():
+    """Keep exceptions immediately, even if a case's finally raises another."""
+    entries = []
+    token = _ATTEMPT_INTERRUPTION.set(entries)
+    try:
+        yield entries
+    finally:
+        _ATTEMPT_INTERRUPTION.reset(token)
+
+
+def audit_operation(operation):
+    def decorate(function):
+        @wraps(function)
+        def audited(*args, **kwargs):
+            try:
+                return function(*args, **kwargs)
+            except DRIVER_ERRORS as error:
+                entries = _ATTEMPT_INTERRUPTION.get()
+                if entries is not None and not any(previous is error for _name, previous in entries):
+                    entries.append((operation, error))
+                raise
+        return audited
+    return decorate
+
+
+class DevTools(SharedDevTools):
+    """Keep protocol failures even when a case handles the exception itself."""
+
+    def close(self) -> None:
+        super().close()
+        if not self.ws.reader.closed or self.ws.sock.fileno() != -1:
+            raise LifecycleIncomplete("DevTools reader or socket remained open after close")
+
+    @audit_operation("CDP call")
+    def call(self, method: str, params: dict | None = None, timeout: float = 30.0) -> dict:
+        if method in {"Page.navigate", "Page.reload"}:
+            collect_before_navigation(self)
+        return super().call(method, params, timeout)
+
+    @audit_operation("CDP evaluate")
+    def evaluate(self, expression: str, await_promise: bool = False):
+        if expression in (RELOAD_DOCUMENT, "window.location.reload()"):
+            collect_before_navigation(self)
+        return super().evaluate(expression, await_promise)
+
+    @audit_operation("CDP readiness")
+    def wait_for(self, expression: str, label: str, timeout: float = 15.0) -> None:
+        return super().wait_for(expression, label, timeout)
+
+    @audit_operation("CDP element")
+    def element(self, selector: str, index: int = 0) -> dict:
+        return super().element(selector, index)
+
+    @audit_operation("CDP focus search")
+    def tab_to_label(self, label: str, limit: int = 1000) -> None:
+        return super().tab_to_label(label, limit)
 
 
 # --------------------------------------------------------------------------
@@ -12,6 +115,7 @@ from cdp_client import DevTools, ProtocolError
 # --------------------------------------------------------------------------
 
 
+@audit_operation("open_page")
 def open_page(devtools: DevTools, page: str) -> None:
     """Open an addressable area through its current six-door task shell."""
     deadline = time.monotonic() + 15.0
@@ -146,15 +250,42 @@ def unfold_page_form(devtools: DevTools, form_selector: str) -> None:
     )
 
 
+def navigation_transient(error: ProtocolError) -> bool:
+    """Only an explicit CDP execution-context loss is a readiness transient."""
+    prefix = "Runtime.evaluate: "
+    if not str(error).startswith(prefix):
+        return False
+    try:
+        response = ast.literal_eval(str(error)[len(prefix):])
+    except (SyntaxError, ValueError):
+        return False
+    return isinstance(response, dict) and response.get("code") == -32000 and response.get("message") in (
+        "Execution context was destroyed.",
+        "Execution context was destroyed, most likely because of a navigation.",
+        "Cannot find context with specified id",
+    )
+
+
+def consume_navigation_transient(error: ProtocolError) -> bool:
+    """Consume context loss only from a readiness retry."""
+    if not navigation_transient(error):
+        return False
+    entries = _ATTEMPT_INTERRUPTION.get()
+    if entries is not None:
+        entries[:] = [(operation, previous) for operation, previous in entries if previous is not error]
+    return True
+
+
+@audit_operation("seed")
 def seed(devtools: DevTools, restart: bool = False, **patch) -> None:
     """Re-seed the fake backend and wait until the page has re-read it.
 
-    ``restart`` loads the page again instead of announcing the change, which is
-    how a case sets up a page that holds a state the backend no longer has.
+    ``restart`` waits for the harness to be ready after seeding. Other calls
+    wait for the fixture's refresh counter to advance.
 
-    A reload swaps the document under the protocol: a call made in the instant
-    between the new shell appearing and the harness running would reach the
-    document on its way out, so the seed is retried until the harness answers.
+    A navigation can destroy a context while probing the outgoing document.
+    Retry the read-only probes. Once dispatched, a seed may already have
+    changed state even if its reply was lost.
     """
     seed_json = json.dumps(patch)
     armed = (
@@ -162,21 +293,24 @@ def seed(devtools: DevTools, restart: bool = False, **patch) -> None:
         " && Boolean(window.__zrHarnessReady)"
         " && typeof window.__zrReload === 'function'"
     )
-    before = 0
     deadline = time.monotonic() + 25.0
     while time.monotonic() < deadline:
         try:
-            if not devtools.evaluate(armed):
-                time.sleep(0.1)
-                continue
-            before = devtools.evaluate("Number(document.documentElement.dataset.zrRefreshes || 0)")
-            devtools.evaluate(
-                "window.__zrReload(%s, %s)" % (seed_json, "true" if restart else "false")
-            )
-            break
-        except (ProtocolError, OSError):
-            time.sleep(0.1)
+            if devtools.evaluate(armed):
+                before = devtools.evaluate("Number(document.documentElement.dataset.zrRefreshes || 0)")
+                if time.monotonic() < deadline:
+                    break
+                raise ProtocolError("the seeded state was never accepted")
+        except ProtocolError as error:
+            if not consume_navigation_transient(error):
+                raise
+        time.sleep(0.1)
     else:
+        raise ProtocolError("the seeded state was never accepted")
+    devtools.evaluate(
+        "window.__zrReload(%s, %s)" % (seed_json, "true" if restart else "false")
+    )
+    if time.monotonic() >= deadline:
         raise ProtocolError("the seeded state was never accepted")
     if restart:
         devtools.wait_for(armed, "the page to come back after seeding", timeout=25.0)
@@ -187,6 +321,11 @@ def seed(devtools: DevTools, restart: bool = False, **patch) -> None:
     )
 
 
+# The outgoing document can still answer the first readiness poll.
+RELOAD_DOCUMENT = "window.__zrHarnessReady = false; window.location.reload()"
+
+
+@audit_operation("reload")
 def reload(devtools: DevTools) -> None:
     """Start every case from the same freshly loaded page.
 
@@ -194,10 +333,8 @@ def reload(devtools: DevTools) -> None:
     a chance to record the English preference the page is loaded again; every
     case then sees the same labels.
 
-    Waiting for the shell is not enough: the previous document satisfies the
-    same query until the new one commits, and a case run against the document
-    that is on its way out would have no harness. Readiness therefore also
-    requires a harness marker, and a reload that loses it is retried.
+    Clear the old harness marker before navigation. Only the new document can
+    become ready, and a missed deadline ends this attempt.
     """
     devtools.call("Page.enable")
     ready = (
@@ -206,28 +343,84 @@ def reload(devtools: DevTools) -> None:
         " && typeof window.__zrReload === 'function'"
         " && document.querySelector('.nav-item') !== null"
     )
-    # At most three loads: the first may still be in the system language, which
-    # the harness rewrites for the second, and a load that somehow misses the
-    # harness is retried rather than run without it.
-    loaded = False
-    for attempt in range(3):
-        devtools.evaluate("window.location.reload()")
+    for attempt in range(2):
+        devtools.evaluate(RELOAD_DOCUMENT)
         deadline = time.monotonic() + 25.0
-        loaded = False
         while time.monotonic() < deadline:
             try:
                 if devtools.evaluate(ready):
-                    loaded = True
+                    if time.monotonic() >= deadline:
+                        raise ProtocolError("the dashboard readiness timed out after a reload")
                     break
-            except (ProtocolError, OSError):
-                pass
+            except ProtocolError as error:
+                if not consume_navigation_transient(error):
+                    raise
             time.sleep(0.1)
-        if not loaded:
-            continue
-        if attempt == 0 and not devtools.evaluate(
+        else:
+            raise ProtocolError("the dashboard readiness timed out after a reload")
+        if attempt or not devtools.evaluate(
             "/[\\u4e00-\\u9fff]/.test(document.body.textContent)"
         ):
             return
-        if attempt > 0:
-            return
-    raise ProtocolError("the dashboard never came back after a reload")
+
+
+class LifecycleIncomplete(RuntimeError):
+    """An owned browser resource could not be confirmed closed."""
+
+
+def stop_browser(process: subprocess.Popen) -> None:
+    """Reap only this harness's child; a timeout is not a completed run."""
+    failures = []
+    try:
+        if process.poll() is None:
+            process.kill()
+    except OSError as error:
+        failures.append("stop: %s" % type(error).__name__)
+    try:
+        if not isinstance(process.wait(timeout=10), int):
+            failures.append("wait returned no exit status")
+    except (OSError, subprocess.TimeoutExpired) as error:
+        # TimeoutExpired includes the full browser command line and fixture URL.
+        failures.append("wait: %s" % type(error).__name__)
+    if failures:
+        raise LifecycleIncomplete("browser lifecycle incomplete: " + ", ".join(failures))
+
+
+@audit_operation("case audit readiness")
+def begin_case(devtools: DevTools, case_id: str, retain_document: bool = False) -> None:
+    """Bind a tab-persistent audit to this case, including a fresh target load."""
+    deadline = time.monotonic() + 25.0
+    while time.monotonic() < deadline:
+        try:
+            devtools.wait_for(
+                "typeof window.__zrBeginCase === 'function'", "the case command audit",
+                timeout=max(0.01, deadline - time.monotonic()),
+            )
+            if time.monotonic() < deadline:
+                break
+            raise ProtocolError("the case command audit was never ready")
+        except ProtocolError as error:
+            if not consume_navigation_transient(error):
+                raise
+            time.sleep(0.1)
+    else:
+        raise ProtocolError("the case command audit was never ready")
+    devtools.evaluate("window.__zrBeginCase(%s, %s)" % (json.dumps(case_id), json.dumps(retain_document)))
+    if time.monotonic() >= deadline:
+        raise ProtocolError("the case command audit was never ready")
+
+
+def unmodeled_failures(devtools: DevTools, case_id: str | None = None) -> list[str]:
+    commands = devtools.evaluate(
+        "window.__zrUnmodeledCommands(%s)" % (json.dumps(case_id) if case_id is not None else "")
+    )
+    if not isinstance(commands, list) or any(not isinstance(command, str) for command in commands):
+        return ["the command-contract audit was unavailable"]
+    failures = []
+    for command in commands:
+        if command == "interaction audit storage failure":
+            failures.append(command)
+        else:
+            name = command if command in AUDIT_NAMES else "<unknown>"
+            failures.append("unmodeled interaction IPC command: %s" % name)
+    return list(dict.fromkeys(failures))
