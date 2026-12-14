@@ -1,6 +1,6 @@
 # Verification
 
-> Authority: normative · Owner: backend · Last verified: 2026-11-28 · Verified by: `scripts/docs_check.py`
+> Authority: normative · Owner: backend · Last verified: 2026-12-15 · Verified by: `scripts/docs_check.py`
 
 This is the only document that defines the toolchain and the gates. Other
 documents point here; they do not restate a command. Current pass/fail status
@@ -109,8 +109,9 @@ direct-command account IDs (`scripts/sub2api_ui_test.py::case_sub2api_account`).
 
 ## What CI actually runs
 
-This table is the truth about coverage, including what is missing. It is
-deliberately not flattering.
+CI runs on every pull request and on every push to `main` and `release`
+(`.github/workflows/ci.yml`). This table is the truth about coverage, including
+what is missing. It is deliberately not flattering.
 
 | Gate | CI job | Blocking | Note |
 |---|---|---|---|

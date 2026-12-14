@@ -2,12 +2,11 @@ name: ci
 
 on:
   push:
-    # `dev` is where the work actually lands. Watching only `main` is how a
-    # build command broken by the package split survived fourteen commits
-    # unnoticed, because `main` never saw the split.
-    branches: [main, dev]
+    # `main` is where the work lands and `release` carries the latest stable
+    # code. Both run CI so a backport or release merge is never unverified.
+    branches: [main, release]
   pull_request:
-    branches: [main, dev]
+    branches: [main, release]
   # Advisories have their own clock. `cargo audit` and `pnpm audit` answer a
   # question about the world at the moment they run, not a question about the
   # commit: a tree that was clean when it landed becomes a finding when a CVE is

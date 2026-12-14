@@ -22,9 +22,9 @@
     "reviewed_note": "model=lightvela-auto; session=ses_de3060d10ffe5XkpDKY2A6Hcn3"
   },
   "README.md": {
-    "verified_at": "2026-12-13",
+    "verified_at": "2026-12-15",
     "sources": {
-      ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
+      ".github/workflows/ci.yml": "sha256:e090d3962db38b7dd9e9120a118cb982ea90be31f086a8ab51f50124baa8974f",
       "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
       "crates/zroutery-core/Cargo.toml": "sha256:fb6d80c04c095038de9c03b7bdd72b352c30859f26482896be921a5b5f959c9e",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
@@ -53,20 +53,20 @@
     ],
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
     "reviewed_commit": "4b05b9964e8741bdab0cca6879ad55cd7f18b72f",
-    "reviewed_by": "independent-a-xingchi-6.1-d936692d",
-    "reviewed_at": "2026-12-13",
+    "reviewed_by": "second-reader-deepseek",
+    "reviewed_at": "2026-12-15",
     "sample": [
       "There is no Linux packaging target; the credential-store dependency for Linux is compiled in `src-tauri/Cargo.toml`, so a source build may run, but it is not tested or shipped.",
       "Rust dependency pins: `crates/zroutery-core/Cargo.toml::dependencies`, `crates/zroutery-plugin-host/Cargo.toml::dependencies`, `src-tauri/Cargo.toml::dependencies`; resolved versions are in `Cargo.lock`.",
       "Point `ZROUTERY_CONFIG_DIR` at a custom config directory."
     ],
-    "reviewed_sha": "sha256:130910b5f6acb732565d1afc70a73fec857f3f778abf337c50c6488010b0033e",
-    "reviewed_note": "model=zroutery/xingchi-gpt-6.1-sol; session=ses_d936692dbffezfI32VFMsPLLU0; requested_model=opencode/subq-savant-1.4-free; agent=independent-reviewer-A"
+    "reviewed_sha": "sha256:cc464cb3230dc5b2d79c1d9b3014a099b03ce3dc2bd0c8f49305c26a1ed77911",
+    "reviewed_note": "model=deepseek-flash; session=review-deepseek"
   },
   "README.zh-CN.md": {
-    "verified_at": "2026-12-13",
+    "verified_at": "2026-12-15",
     "sources": {
-      ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
+      ".github/workflows/ci.yml": "sha256:e090d3962db38b7dd9e9120a118cb982ea90be31f086a8ab51f50124baa8974f",
       "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
       "crates/zroutery-core/Cargo.toml": "sha256:fb6d80c04c095038de9c03b7bdd72b352c30859f26482896be921a5b5f959c9e",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
@@ -95,15 +95,11 @@
     ],
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
     "reviewed_commit": "4b05b9964e8741bdab0cca6879ad55cd7f18b72f",
-    "reviewed_by": "independent-a-xingchi-6.1-d936692d",
-    "reviewed_at": "2026-12-13",
-    "sample": [
-      "`crates/zroutery-core/src/plugin/responses_history.rs::archive`\u3001",
-      "\u9ed8\u8ba4\u76d1\u542c\u5730\u5740\u3001\u7aef\u53e3\u4e0e\u8bf7\u6c42\u4f53\u4e0a\u9650\uff1a`crates/zroutery-core/src/config/server.rs::ServerConfig`\u3002",
-      "\u63d0\u4ea4\u4fe1\u606f\u6309 Conventional Commits \u4e66\u5199\uff0cCI \u4f1a\u9010\u6761\u68c0\u67e5\u3002\u67b6\u6784\u51b3\u7b56\u548c\u5404\u9636\u6bb5\u7684\u8bb0\u5f55\u5728 `docs/development/`\uff1b\u6539\u4ee3\u7801\u524d\u5148\u770b `CONTRIBUTING.md` \u548c `AGENTS.md`\u3002"
-    ],
-    "reviewed_sha": "sha256:09a59aae9fbeeb637dd0bbee0ddbb59ceee7a7f39858b21aed1dfb891257141c",
-    "reviewed_note": "model=zroutery/xingchi-gpt-6.1-sol; session=ses_d936692dbffezfI32VFMsPLLU0; requested_model=opencode/subq-savant-1.4-free; agent=independent-reviewer-A"
+    "reviewed_by": "second-reader-deepseek",
+    "reviewed_at": "2026-12-15",
+    "sample": ["`crates/zroutery-core/src/plugin/responses_history.rs::archive`\u3001", "\u9ed8\u8ba4\u76d1\u542c\u5730\u5740\u3001\u7aef\u53e3\u4e0e\u8bf7\u6c42\u4f53\u4e0a\u9650\uff1a`crates/zroutery-core/src/config/server.rs::ServerConfig`\u3002", "\u6253\u5305\u76ee\u6807\uff1a`src-tauri/tauri.conf.json::bundle`\u3002"],
+    "reviewed_sha": "sha256:311fb56a9f86fb8f2db70f0189cca317df12b1d14202aeb0bb47d63ef22e1416",
+    "reviewed_note": "model=deepseek-flash; session=review-deepseek"
   },
   "docs/DOCUMENTATION.md": {
     "verified_at": "2026-11-28",
@@ -126,9 +122,9 @@
     "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/verification.md": {
-    "verified_at": "2026-11-28",
+    "verified_at": "2026-12-15",
     "sources": {
-      ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
+      ".github/workflows/ci.yml": "sha256:e090d3962db38b7dd9e9120a118cb982ea90be31f086a8ab51f50124baa8974f",
       ".github/workflows/packaging.yml": "sha256:50bed7741bf01183af8d6ef76db03df3f2b995a4c6ddf1faae6957dd66b85b01",
       "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
       "crates/zroutery-core/Cargo.toml": "sha256:fb6d80c04c095038de9c03b7bdd72b352c30859f26482896be921a5b5f959c9e",
@@ -179,20 +175,20 @@
     ],
     "note": "Commands ran on the local toolchain (rustc 1.98.0). The CI-resolved toolchain was not available offline; this is recorded rather than claimed as a CI-toolchain verification.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
-    "reviewed_by": "independent-a-xingchi-6.1-d936692d",
-    "reviewed_at": "2026-12-13",
+    "reviewed_by": "second-reader-deepseek",
+    "reviewed_at": "2026-12-15",
     "sample": [
       "the last author cannot review (`scripts/docs_review.py::record`, `scripts/docs_review.py::_review_bytes`, `scripts/docs_review.py::sample`, `scripts/docs_review.py::check`).",
       "Commit messages are checked by the CI range; no local `commit-msg` hook is",
       "(`scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`, `scripts/ui_interaction/activity.py::OVERVIEW_RECENT`)."
     ],
-    "reviewed_sha": "sha256:916ba548c5af620d62b9329fb59223ad14c95efb2708c87b6d8f2cdddffb61df",
-    "reviewed_note": "model=zroutery/xingchi-gpt-6.1-sol; session=ses_d936692dbffezfI32VFMsPLLU0; requested_model=opencode/subq-savant-1.4-free; agent=independent-reviewer-A"
+    "reviewed_sha": "sha256:0ae8e9b6cdc20fbeb7a21ed6296584d5114686d2f3a7bfba9ab6b875d65f628d",
+    "reviewed_note": "model=deepseek-flash; session=review-deepseek"
   },
   "docs/development/WORKFLOW.md": {
     "verified_at": "2026-12-15",
     "sources": {
-      ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
+      ".github/workflows/ci.yml": "sha256:e090d3962db38b7dd9e9120a118cb982ea90be31f086a8ab51f50124baa8974f",
       "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
       "package.json": "sha256:1f2d59af2e5e68dd61e864c62ac5bdcd0aa921fbf1cfd289c5b752daa9f5804e",
       "scripts/commit_contract_test.py": "sha256:a853098040da40b7f2a0cec3878f19a9079bbb938ae3ad2de62c7af76bb4255b",
@@ -211,7 +207,7 @@
       "`src-tauri/tauri.conf.json::version` and `Cargo.toml::version`.",
       "The complete subject is at most 72 characters, lowercase, one line, no trailing"
     ],
-    "reviewed_sha": "sha256:1f382d2eeb47accf2469ed8bdbe71f1604b41d2cd883917ba32b909b98ec8768",
+    "reviewed_sha": "sha256:54b800a8559dfd0c4f3c13ef3152558a1da3782a62ecbf92005bc1e3155fa5be",
     "reviewed_note": "model=deepseek-flash; session=review-deepseek"
   },
   "docs/development/reference/accounting.md": {
@@ -343,9 +339,9 @@
     "reviewed_note": "model=zroutery/xingchi-gpt-6.1-sol; session=ses_d93669317ffeTWkXRHHWk9io3n"
   },
   "README.zh-TW.md": {
-    "verified_at": "2026-12-13",
+    "verified_at": "2026-12-15",
     "sources": {
-      ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
+      ".github/workflows/ci.yml": "sha256:e090d3962db38b7dd9e9120a118cb982ea90be31f086a8ab51f50124baa8974f",
       "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
       "crates/zroutery-core/Cargo.toml": "sha256:fb6d80c04c095038de9c03b7bdd72b352c30859f26482896be921a5b5f959c9e",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
@@ -374,15 +370,15 @@
     ],
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
     "reviewed_commit": "4b05b9964e8741bdab0cca6879ad55cd7f18b72f",
-    "reviewed_by": "independent-a-xingchi-6.1-d936692d",
-    "reviewed_at": "2026-12-13",
+    "reviewed_by": "second-reader-deepseek",
+    "reviewed_at": "2026-12-15",
     "sample": [
       "\u5ba2\u6236\u7aef\u7528\u54ea\u7a2e\u5354\u5b9a\u90fd\u884c\u2014\u2014Anthropic\u3001OpenAI Chat\u3001OpenAI Responses\u3001Gemini\uff1bClaude Code\u3001Codex\u3001Chatbox \u6216\u4efb\u610f SDK \u6307\u5411 `http://127.0.0.1:8787` \u5373\u53ef\u4f7f\u7528\uff0c\u8acb\u6c42\u5931\u6557\u6703\u81ea\u52d5\u5207\u63db\u5230\u4e0b\u4e00\u500b\u6a21\u578b\u3002macOS \u548c Windows \u4e0a\u662f\u5e38\u99d0\u9078\u55ae\u5217 / \u7cfb\u7d71\u5323\u7684\u684c\u9762\u61c9\u7528\uff0c\u4e5f\u53ef\u4ee5\u4e0d\u958b\u4ecb\u9762\uff0c\u53ea\u8dd1\u4ee3\u7406\u7a0b\u5e8f\u3002",
       "\u4e3b\u984c\u8207\u5916\u639b\u7aef\u9762\uff1a`crates/zroutery-plugin-api/src/capability.rs::Capability`\u3001`crates/zroutery-plugin-api/src/manifest.rs::PluginManifestV1`\u3001`crates/zroutery-plugin-api/src/options.rs::OptionsSchemaV1`\u3001`crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`\u3001`ui/src/themes/registry.ts`\u3001`scripts/plugin_theme_test.py`\u3001`scripts/theme_sources/manifest.json`\u3002",
       "\u53e6\u5916\u6709 `GET /v1/models`\uff08\u5217\u51fa\u6240\u6709\u53ef\u547c\u53eb\u7684 id\uff09\u3001`GET /v1/status` \u548c `GET /health`\uff08\u552f\u4e00\u4e0d\u9700\u8981\u9a57\u8b49\u7684\u4ecb\u9762\uff09\u3002\u9a57\u8b49\u652f\u63f4 `x-api-key` \u548c `Authorization: Bearer`\uff0ctoken \u5728\u300c\u9598\u9053\u300d\u9078\u55ae\u88e1\u8907\u88fd\u3002"
     ],
-    "reviewed_sha": "sha256:f4a2d9d8f597b735c156eb8dfc417a31af1b7310e0f11f6ea1cee7f16d4920d7",
-    "reviewed_note": "model=zroutery/xingchi-gpt-6.1-sol; session=ses_d936692dbffezfI32VFMsPLLU0; requested_model=opencode/subq-savant-1.4-free; agent=independent-reviewer-A"
+    "reviewed_sha": "sha256:fb606cc61cf454a4c7d591f4238809063b3db29854c277469e27c5fb1be65ba5",
+    "reviewed_note": "model=deepseek-flash; session=review-deepseek"
   },
   "docs/development/runbook.md": {
     "verified_at": "2026-11-27",
@@ -729,9 +725,9 @@
     "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/documentation-rules.md": {
-    "verified_at": "2026-11-28",
+    "verified_at": "2026-12-15",
     "sources": {
-      "scripts/docs_contracts.py": "sha256:925582ab804664e6cf91013b7a937ab771dd1f3579224b12dac81bc8e51fbdc3",
+      "scripts/docs_contracts.py": "sha256:608fa53de5f28f47585dde8bfdb6c5437162260d5ba7a90463fc35960d451d5f",
       "scripts/freshness_report.py": "sha256:a6c3c1b78686ceb2cb4e6949b7a9d5b01517879c5a9bc6230315a3e7b345b9f8"
     },
     "commands": [
@@ -740,15 +736,15 @@
     ],
     "note": "The registry and the executed STEPS list are the two sides this page describes.",
     "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671",
-    "reviewed_by": "independent-a-xingchi-6.1-d936692d",
-    "reviewed_at": "2026-12-13",
+    "reviewed_by": "second-reader-deepseek",
+    "reviewed_at": "2026-12-15",
     "sample": [
       "Freshness caches are local to one `check()` call, and its Git history and",
       "`--check` (`scripts/freshness_report.py::main`).",
       "`scripts/freshness_report.py::GIT_WORKERS`)."
     ],
-    "reviewed_sha": "sha256:c226b2ca288e3559f4d4785f007c0c4571e1fae2bfe7b3440616750c0bbaf301",
-    "reviewed_note": "model=zroutery/xingchi-gpt-6.1-sol; session=ses_d936692dbffezfI32VFMsPLLU0; requested_model=opencode/subq-savant-1.4-free; agent=independent-reviewer-A"
+    "reviewed_sha": "sha256:417d6342697c0a01f7a716894de63335eb618d7a0ba3d51e36acd38b15142822",
+    "reviewed_note": "model=deepseek-flash; session=review-deepseek"
   },
   "docs/development/architecture.md": {
     "sources": {
@@ -1272,16 +1268,12 @@
       "ui/mock/handlers/token-capture.ts": "sha256:75d7651982c2e15c326b8b9fbccf4c2d8c44135e031168b0149eebcd86296650",
       "ui/mock/handlers/usage-imports.ts": "sha256:4a07bc30d39736df19eb6adcb0e09cb6c6b6341c47a9043b43b2ffa4900384e6"
     },
-    "verified_at": "2026-11-28",
-    "reviewed_by": "independent-a-xingchi-6.1-d936692d",
-    "reviewed_at": "2026-12-13",
-    "reviewed_note": "model=zroutery/xingchi-gpt-6.1-sol; session=ses_d936692dbffezfI32VFMsPLLU0; requested_model=opencode/subq-savant-1.4-free; agent=independent-reviewer-A",
-    "reviewed_sha": "sha256:8988e31c77549fb7a1a3b2ad98fe8937033e6f78ea53f77c13546e3aa5581ee5",
-    "sample": [
-      "(add `--include-staged` for staged edits).",
-      "`python3 -B scripts/commit_contract_test.py --base origin/dev --head HEAD`;",
-      "too and compares `agents_sha256`, `state_sha256`, `head`, `state_head`,"
-    ],
+    "verified_at": "2026-12-15",
+    "reviewed_by": "second-reader-deepseek",
+    "reviewed_at": "2026-12-15",
+    "reviewed_note": "model=deepseek-flash; session=review-deepseek",
+    "reviewed_sha": "sha256:a8c6ff3b38738928f5e2f48566b6c1494432064c1ba17f77f6bdd802660bd36f",
+    "sample": ["(add `--include-staged` for staged edits).", "too and compares `agents_sha256`, `state_sha256`, `head`, `state_head`,", "`python3 -B scripts/record_state.py --no-range` and commit it."],
     "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671"
   }
 }

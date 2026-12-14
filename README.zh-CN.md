@@ -152,7 +152,7 @@ cargo fmt --all -- --check
 
 代码结构：`crates/zroutery-core` 是引擎，不依赖 GUI；`src-tauri` 是桌面外壳（托盘、凭据库、CC Switch 导入）；`crates/zroutery-headless` 是无界面代理，带 `--elect`、`--balances`、`--experiment` 子命令；`ui/` 是 React 仪表盘，支持英文、简体中文、繁体中文；`scripts/` 存放验证脚本。
 
-提交信息按 Conventional Commits 书写，CI 会逐条检查。架构决策和各阶段的记录在 `docs/development/`；改代码前先看 `CONTRIBUTING.md` 和 `AGENTS.md`。
+提交信息按 Conventional Commits 书写，CI 会逐条检查。架构决策和各阶段的记录在 `docs/development/`；改代码前先看 `CONTRIBUTING.md` 和 `AGENTS.md`。分支与发布流程见 [docs/development/WORKFLOW.md](docs/development/WORKFLOW.md)。
 
 ## 许可
 

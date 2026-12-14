@@ -77,7 +77,7 @@ def resolve_base(value: str | None, no_range: bool, head: str) -> tuple[str | No
         if subprocess.run(["git", "cat-file", "-e", f"{base}^{{commit}}"], cwd=ROOT).returncode != 0:
             return "!", f"base {base} is not a commit"
         return base, ""
-    for candidate in ("origin/dev", "HEAD~1"):
+    for candidate in ("origin/main", "HEAD~1"):
         result = subprocess.run(["git", "rev-parse", "--verify", candidate], cwd=ROOT, text=True, capture_output=True)
         if result.returncode == 0:
             base = result.stdout.strip()

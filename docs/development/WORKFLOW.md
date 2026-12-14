@@ -129,8 +129,9 @@ The repository has three kinds of branches:
   never developed on.
 - `main` and `release` must be protected: direct pushes are rejected, a merge
   requires the required checks to be green, and CI runs on every pull request
-  and on pushes to both branches. The only exceptions are the maintainer's
-  release-merge and backport pushes to `release` below.
+  and on pushes to `main` and `release` (`.github/workflows/ci.yml`). The only
+  exceptions are the maintainer's release-merge and backport pushes to
+  `release` below.
 
 ### Release
 

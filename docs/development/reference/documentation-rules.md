@@ -1,11 +1,13 @@
 # Documentation Rules Reference
 
-> Authority: reference · Owner: docs · Last verified: 2026-11-28 · Verified by: `python3 -B scripts/docs_rules.py`
+> Authority: reference · Owner: docs · Last verified: 2026-12-15 · Verified by: `python3 -B scripts/docs_rules.py`
 
 This page registers every documentation rule and the check that enforces it.
 `docs/rules.json` is the machine source; `scripts/docs_rules.py` checks that the
 registered set and the executed set are the same. The executed list is
-`scripts/docs_contracts.py::STEPS`.
+`scripts/docs_contracts.py::STEPS`. The range check compares against
+`origin/main` by default and falls back to `HEAD~1` when that reference does not
+resolve (`scripts/docs_contracts.py::resolve_base`).
 
 ## Rules
 
