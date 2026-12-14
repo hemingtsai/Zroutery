@@ -91,13 +91,16 @@ Provider-key set and clear retain their command arguments and serialize native
 credential writes with account-result publication
 (`src-tauri/src/commands/accounts.rs::Desktop::write_provider_key`).
 
+The versioned `save_config` carries optional `providers[].upstream_urls` alongside `base_url` and `api_surface`
+(`ui/src/api/types/config.ts::Provider`, `ui/src/api/types/config.ts::ProviderUpstreamUrls`, `ui/src/api/commands.ts::saveConfig`, `src-tauri/src/commands/desktop.rs::save_config`).
+The mock rejects malformed overrides before publication and omits an all-blank object
+(`ui/mock-bridge.ts::handlers`, `ui/src/pages/providers/upstreamUrls.ts::validOverrides`, `ui/src/mockP1Boundaries.integration.test.ts#L136-L156`).
+
 Auto server review adds no command or window capability: configuration uses
 the existing typed save path with `server_review` and the total review timeout,
 and usage attempts expose optional parent IDs and per-iteration quotes
-(`ui/src/api/types/config.ts::ClassifierConfig`,
-`ui/src/api/types/usage.ts::UsageAttempt`,
-`ui/src/api/types/usage.ts::UsageIteration`,
-`ui/src/api/types/accounts.ts::RateQuote`). The browser mock
+(`ui/src/api/types/config.ts::ClassifierConfig`, `ui/src/api/types/usage.ts::UsageAttempt`,
+`ui/src/api/types/usage.ts::UsageIteration`, `ui/src/api/types/accounts.ts::RateQuote`). The browser mock
 declares the server-review defaults without inventing measured review usage
 (`ui/mock-bridge.ts::appConfig`, `ui/mock-bridge.ts::handlers`), and models the
 browser token-capture flow as a canned phase timeline
@@ -120,12 +123,9 @@ release, plus client-menu preview and fingerprint-checked apply. Commands
 outside those groups still reject as unknown when no fixture is registered.
 Current-entry tests check command maps and behavior; historical baseline tests
 instead exercise the pinned `ui/src/test-fixtures/p5-legacy/mock-bridge.ts`
-(`ui/mock-bridge.ts::handlers`, `ui/mock/handlers/ml.ts::createMlHandlers`,
-`ui/mock/handlers/plugins.ts::createPluginHandlers`,
-`ui/mock/handlers/usage-imports.ts::createUsageImportHandlers`,
-`ui/mock/handlers/takeover.ts::createTakeoverHandlers`,
-`ui/mock/handlers/migration.ts::createMigrationHandlers`,
-`ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`,
+(`ui/mock-bridge.ts::handlers`, `ui/mock/handlers/ml.ts::createMlHandlers`, `ui/mock/handlers/plugins.ts::createPluginHandlers`,
+`ui/mock/handlers/usage-imports.ts::createUsageImportHandlers`, `ui/mock/handlers/takeover.ts::createTakeoverHandlers`,
+`ui/mock/handlers/migration.ts::createMigrationHandlers`, `ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`,
 `ui/mock/handlers/local-history.ts::createLocalHistoryHandlers`,
 `ui/src/mockUsageImports.integration.test.ts#L45-L45`,
 `ui/src/mockTakeover.integration.test.ts#L125-L132`,

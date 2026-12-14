@@ -205,6 +205,8 @@ pub(super) fn validate_execution(state: &AppState, candidate: &Candidate) -> Res
         || provider.base_url != candidate.provider.base_url
         || provider.kind != candidate.provider.kind
         || provider.dialect() != candidate.provider.dialect()
+        || (provider.upstream_urls != candidate.provider.upstream_urls
+            && provider.chat_url() != candidate.provider.chat_url())
         || provider.bearer_auth != candidate.provider.bearer_auth
         || provider.anthropic_version != candidate.provider.anthropic_version
         || provider.extra_headers != candidate.provider.extra_headers
@@ -549,6 +551,14 @@ mod tests {
     }
 
     #[test]
+    fn editing_an_inactive_protocol_does_not_move_the_planned_endpoint() {
+        let mut provider = two_key_provider();
+        let candidate = quoted_candidate(&provider, "a", "cheap");
+        provider.upstream_urls.openai_responses = Some("https://other.example/v1".into());
+        assert!(validate_execution(&state_of(&provider), &candidate).is_ok());
+    }
+
+    #[test]
     fn a_price_changed_after_planning_is_rejected() {
         let planned = pool_provider(vec![account(
             "a",
@@ -712,6 +722,13 @@ mod tests {
                 "base_url",
                 Box::new(|p: &mut ProviderConfig| {
                     p.base_url = "https://moved.example/v1".into();
+                }),
+            ),
+            (
+                "upstream_urls.openai_chat_completions",
+                Box::new(|p: &mut ProviderConfig| {
+                    p.upstream_urls.openai_chat_completions =
+                        Some("https://moved.example/v1".into());
                 }),
             ),
             (

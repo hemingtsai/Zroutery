@@ -264,6 +264,13 @@ export interface ProviderRepairOverrides {
   codex_auto?: boolean;
 }
 
+/** Each omitted protocol inherits the provider's base_url. */
+export interface ProviderUpstreamUrls {
+  openai_chat_completions?: string;
+  openai_responses?: string;
+  anthropic_messages?: string;
+}
+
 export interface Provider {
   /** Projection-only provenance. Never saved as a native provider copy. */
   plugin_origin?: { installation_id: string; contribution_id: string; package_digest: string };
@@ -271,6 +278,7 @@ export interface Provider {
   name: string;
   kind: ProviderKind;
   base_url: string;
+  upstream_urls?: ProviderUpstreamUrls;
   key_ref: string;
   extra_headers: Record<string, string>;
   /** The identity presented upstream. `claude_code` and `codex` also forward
@@ -288,8 +296,8 @@ export interface Provider {
   anthropic_version: string | null;
   /**
    * Which OpenAI surface this provider answers, when it speaks the OpenAI
-   * protocol. `chat` is the default; `responses` points the same base url at
-   * `/v1/responses` and switches every encoder and stream parser with it.
+   * protocol. `chat` is the default. `responses` selects the Responses URL,
+   * encoder and stream parser together.
    * Anthropic and decision providers ignore it.
    */
   api_surface: "chat" | "responses";

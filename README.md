@@ -61,11 +61,11 @@ In headless mode, keys are read from environment variables, e.g. `ZROUTERY_KEY_P
 
 ## Setup
 
-1. Add an upstream on the **Providers** page: name, protocol (Anthropic, OpenAI-compatible, OpenCode Zen/Console, or a Decision model), Base URL, and API key. Keys go straight into the system credential store, not the config file. Bulk import from CC Switch is supported.
+1. On **Providers**, enter a name, protocol (Anthropic, OpenAI-compatible, OpenCode Zen/Console, or a Decision model) and **Default upstream URL**. If a relay uses separate addresses for Chat Completions, Responses or Messages, open **Set URLs by protocol**. Blank fields inherit the default. Add the API key in the drawer to store it in the system credential store. Zen's free tier has no key field, and Console uses the OAuth credential stored by its sign-in. Bulk import from CC Switch is supported.
 
    ![Providers](docs/images/providers.png)
 
-2. Fetch the model catalog on the provider details page and add the models you want to use.
+2. On the **Models** page, fetch a provider catalog and add the models you want to use. OpenCode Console reads its catalog from the signed-in Console configuration. A Decision provider has no catalog; add its models by id.
 
 3. Assign a tier to each model on the **Models** page. Models without a tier can still be called by their full id; they just don't participate in `*-class` routing, and the page keeps reminding you. Tier ids are customizable (`fast-class`, or Anthropic-style `haiku-class`, OpenAI-style `luna-class`) in Settings.
 
@@ -170,7 +170,8 @@ MIT (see the `license` field in `Cargo.toml`).
 - Rust dependency pins: `crates/zroutery-core/Cargo.toml::dependencies`, `crates/zroutery-plugin-host/Cargo.toml::dependencies`, `src-tauri/Cargo.toml::dependencies`; resolved versions are in `Cargo.lock`.
 - Default bind address, port and body limit: `crates/zroutery-core/src/config/server.rs::ServerConfig`.
 - HTTP routes: `crates/zroutery-core/src/server/handlers.rs::build_app`.
-- Upstream protocol kinds and surfaces: `crates/zroutery-core/src/config/provider.rs::ProviderKind`, `crates/zroutery-core/src/config/provider.rs::ApiSurface`, `crates/zroutery-core/src/config/provider.rs::ProviderKind::is_decision`, `crates/zroutery-core/src/config/registry.rs::ProviderConfig::dialect`.
+- Upstream protocols and address selection follow `crates/zroutery-core/src/config/provider.rs::ProviderKind`, `crates/zroutery-core/src/config/provider.rs::ApiSurface`, `crates/zroutery-core/src/config/provider.rs::ProviderKind::is_decision`, `crates/zroutery-core/src/config/registry.rs::ProviderConfig::dialect` and `crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`.
+- Provider-kind key and catalog exceptions: `ui/src/pages/providers/kindMeta.ts::needsKey`, `ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`, `crates/zroutery-core/src/opencode/console.rs::discover`, `ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`.
 - Upstream client identity: `crates/zroutery-core/src/config/provider.rs::AUTO_IDENTITY_HEADERS`, `crates/zroutery-core/src/config/provider.rs::resolve_client_identity`.
 - Theme and plugin surfaces: `crates/zroutery-plugin-api/src/capability.rs::Capability`, `crates/zroutery-plugin-api/src/manifest.rs::PluginManifestV1`, `crates/zroutery-plugin-api/src/options.rs::OptionsSchemaV1`, `crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`, `ui/src/themes/registry.ts`, `scripts/plugin_theme_test.py`, `scripts/theme_sources/manifest.json`.
 - Bundle targets: `src-tauri/tauri.conf.json::bundle`.

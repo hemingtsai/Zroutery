@@ -96,7 +96,6 @@ export function defaultBaseUrl(kind: ProviderKind): string {
     case "anthropic":
       return "https://api.anthropic.com";
     case "opencode_zen_free":
-      return "https://opencode.ai/zen";
     case "opencode_console":
       return "https://opencode.ai/inference/openai/v1";
     case "decision":

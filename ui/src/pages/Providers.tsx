@@ -108,7 +108,7 @@ export default function Providers({
    * `quirks`/`balance` object back over it.
    */
   const update = (id: string, mutate: (provider: Provider) => void) => {
-    void save((cfg) => {
+    return save((cfg) => {
       const next = structuredClone(cfg);
       const provider = next.providers.find((p) => p.id === id);
       if (!provider) return null;

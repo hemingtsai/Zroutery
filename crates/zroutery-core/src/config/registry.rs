@@ -34,8 +34,12 @@ pub struct ProviderConfig {
     /// Human readable name shown in the GUI, e.g. "DeepSeek".
     pub name: String,
     pub kind: ProviderKind,
-    /// Base url without the endpoint path, e.g. `https://api.deepseek.com/v1`.
+    /// Default upstream base, e.g. `https://api.deepseek.com/v1`.
     pub base_url: String,
+    /// Optional addresses for specific upstream wire protocols. Missing or
+    /// blank entries inherit `base_url`.
+    #[serde(default, skip_serializing_if = "ProviderUpstreamUrls::is_empty")]
+    pub upstream_urls: ProviderUpstreamUrls,
     /// Lookup key for the secret store. Empty means "no auth" (local models).
     #[serde(default)]
     pub key_ref: String,
@@ -114,6 +118,35 @@ pub struct ProviderConfig {
     /// migrate, and there is no second store whose absence becomes a question.
     #[serde(default)]
     pub accounts: Vec<AccountConfig>,
+}
+
+/// Optional protocol-specific upstream base URLs.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProviderUpstreamUrls {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub openai_chat_completions: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub openai_responses: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub anthropic_messages: Option<String>,
+}
+
+impl ProviderUpstreamUrls {
+    fn is_empty(&self) -> bool {
+        self.configured().next().is_none()
+    }
+
+    pub(super) fn configured(&self) -> impl Iterator<Item = &str> {
+        [
+            self.openai_chat_completions.as_deref(),
+            self.openai_responses.as_deref(),
+            self.anthropic_messages.as_deref(),
+        ]
+        .into_iter()
+        .flatten()
+        .map(str::trim)
+        .filter(|url| !url.is_empty())
+    }
 }
 
 /// Per-provider request-repair overrides. Every field left `None` (the
@@ -418,6 +451,7 @@ impl ProviderConfig {
             id,
             name: name.into(),
             base_url: kind.default_base_url().to_string(),
+            upstream_urls: ProviderUpstreamUrls::default(),
             kind,
             extra_headers: BTreeMap::new(),
             // Anthropic providers default to the Claude Code profile for
@@ -501,10 +535,7 @@ impl ProviderConfig {
     /// How deep this provider's base URL already reaches, for appending metadata
     /// paths such as a balance endpoint.
     ///
-    /// This mirrors the `/v1` normalisation in [`ProviderConfig::chat_url`]: a
-    /// base that already ends in a version segment (`/v1`, or a relay's own
-    /// `/v2`) is versioned, anything else is treated as the API root so
-    /// balance paths can add the version themselves.
+    /// Balance probes use the default base, independently of inference URLs.
     pub fn base_depth(&self) -> BaseDepth {
         if versioned_suffix(self.base_url.trim_end_matches('/')) {
             BaseDepth::Versioned
@@ -533,64 +564,61 @@ impl ProviderConfig {
         }
     }
 
-    /// Full URL for the chat endpoint of this provider.
+    /// Resolve the same outgoing dialect as the request encoder. The inbound
+    /// dialect can differ when the gateway translates a request.
     pub fn chat_url(&self) -> String {
-        let base = self.base_url.trim_end_matches('/');
-        // Base URLs that already carry a version segment (`/v1`, or a relay's
-        // own `/v2`) must not grow a second one, and bare OpenAI-compatible
-        // hosts (Ollama) need `/v1`. Mirrors the tolerance of `models_url` and
-        // of the plugin operation path schema.
-        let with_v1 = if versioned_suffix(base) {
-            base.to_string()
-        } else {
-            format!("{base}/v1")
-        };
-        match self.kind {
-            ProviderKind::Anthropic => format!("{with_v1}/messages"),
-            ProviderKind::OpenAICompatible
-            | ProviderKind::OpenCodeZenFree
-            | ProviderKind::OpenCodeConsole => match self.api_surface {
-                ApiSurface::Chat => format!("{with_v1}/chat/completions"),
-                ApiSurface::Responses => format!("{with_v1}/responses"),
-            },
-            // A decision endpoint has no chat url. Its url carries the
-            // decision path, and the upstream asks it directly.
-            ProviderKind::Decision => self.decision.url(&self.base_url),
+        if self.kind.is_decision() {
+            return self.decision.url(&self.base_url);
         }
+        let urls = &self.upstream_urls;
+        let (specific, endpoint) = match self.dialect() {
+            Dialect::OpenAI => (&urls.openai_chat_completions, "chat/completions"),
+            Dialect::OpenAIResponses => (&urls.openai_responses, "responses"),
+            Dialect::Anthropic => (&urls.anthropic_messages, "messages"),
+            Dialect::Gemini => unreachable!("Gemini is ingress-only"),
+        };
+        self.api_endpoint_url(specific.as_deref(), endpoint)
     }
 
-    /// Full URL for model listing, used by the "fetch models" button.
+    /// The `/models` route uses the default base, independent of inference.
     pub fn models_url(&self) -> String {
-        let base = self.base_url.trim_end_matches('/');
-        match self.kind {
-            ProviderKind::Anthropic => {
-                // Same tolerance as the OpenAI family: a base that already
-                // carries a version segment keeps it.
-                if versioned_suffix(base) || base.ends_with("/v1") {
-                    format!("{base}/models")
-                } else {
-                    format!("{base}/v1/models")
-                }
-            }
-            ProviderKind::OpenAICompatible
-            | ProviderKind::OpenCodeZenFree
-            | ProviderKind::OpenCodeConsole => {
-                // Standard OpenAI gateways serve models at /v1/models.
-                // If the base_url already ends with /v1, just append /models;
-                // otherwise append /v1/models so gateways like ps.air-outer.com work.
-                // A relay's own version segment (/v2) is kept as declared, the
-                // same tolerance chat_url and the plugin path schema apply.
-                if versioned_suffix(base) || base.ends_with("/v1") {
-                    format!("{base}/models")
-                } else {
-                    format!("{base}/v1/models")
-                }
-            }
-            // A decision endpoint publishes no catalogue: it answers questions,
-            // it does not serve models. The model is declared by hand on the
-            // models page, so there is nothing to list and nothing to fetch.
-            ProviderKind::Decision => self.decision.url(&self.base_url),
+        if self.kind.is_decision() {
+            return self.decision.url(&self.base_url);
         }
+        self.api_endpoint_url(None, "models")
+    }
+
+    fn api_endpoint_url(&self, specific: Option<&str>, endpoint: &str) -> String {
+        // Verified operation bases are literal prefixes, even if their last
+        // segment looks like an endpoint. Match PluginBinding::operation_for_url.
+        #[cfg(feature = "plugin")]
+        if self.plugin_binding.is_some() {
+            return append_endpoint(self.base_url.trim_end_matches('/'), endpoint);
+        }
+
+        let base = specific
+            .map(str::trim)
+            .filter(|url| !url.is_empty())
+            .unwrap_or_else(|| self.base_url.trim())
+            .trim_end_matches('/');
+        // A pasted endpoint already supplies its path prefix, even on an
+        // unversioned relay. Only replace a suffix in the path, never the host.
+        let prefix = ["/chat/completions", "/responses", "/messages"]
+            .into_iter()
+            .find_map(|suffix| base.strip_suffix(suffix))
+            .filter(|prefix| prefix.contains("://"));
+        if let Some(prefix) = prefix {
+            return format!("{prefix}/{endpoint}");
+        }
+        append_endpoint(base, endpoint)
+    }
+}
+
+fn append_endpoint(base: &str, endpoint: &str) -> String {
+    if versioned_suffix(base) {
+        format!("{base}/{endpoint}")
+    } else {
+        format!("{base}/v1/{endpoint}")
     }
 }
 

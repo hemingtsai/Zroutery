@@ -93,6 +93,12 @@ ingress handler
   before the router orders it (`crates/zroutery-core/src/policy/policy.rs::RoutingPolicy`).
 - Transport is one `Upstream` per provider policy
   (`crates/zroutery-core/src/upstream/mod.rs::Upstream`).
+- Buffered and streaming sends resolve the selected provider's inference URL
+  with the same outbound dialect that determines the request encoding
+  (`crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`,
+  `crates/zroutery-core/src/upstream/encode.rs::encode_for_mode`,
+  `crates/zroutery-core/src/upstream/mod.rs::Upstream::send_with_identity`,
+  `crates/zroutery-core/src/upstream/stream.rs::Upstream::stream_with_identity_policy`).
 - Client identity is resolved once per attempt, from the operator's configured
   profile rather than an already-resolved one
   (`crates/zroutery-core/src/server/pipeline/client.rs::client_for`). An `Auto`

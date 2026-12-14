@@ -44,8 +44,10 @@ import {
 } from "../../components";
 import NewApiPanel from "../NewApiPanel";
 import { hasBalanceSource, hasPanelBalance } from "./balance";
-import { CLIENT_PROFILES, clientProfilesFor, decisionUrl, defaultBaseUrl, defaultClientProfile, isOpencodeKind, kindLabelKey, kindsFor, needsKey } from "./kindMeta";
+import { CLIENT_PROFILES, clientProfilesFor, defaultBaseUrl, defaultClientProfile, isOpencodeKind, kindLabelKey, kindsFor, needsKey } from "./kindMeta";
 import { AccountSection } from "./AccountSection";
+import { UpstreamUrlFields } from "./UpstreamUrlFields";
+import { providerEndpoint, setUpstreamUrl } from "./upstreamUrls";
 
 /**
  * The credential field, holding its own draft.
@@ -123,15 +125,12 @@ export function ProviderDrawer({
   run: (task: () => Promise<Snapshot>, kind?: TaskKind) => Promise<boolean>;
   onClose: () => void;
   /** Mutates the provider being committed; see `Providers.update`. */
-  onUpdate: (mutate: (provider: Provider) => void) => void;
+  onUpdate: (mutate: (provider: Provider) => void) => Promise<boolean> | void;
   onRemove: () => void;
 }) {
   const { t } = useI18n();
   const notify = useToast();
-  // Simple mode collapses the drawer to its facts: what this provider is, how
-  // it authenticates, whether it is on. The panels, the probe, the quirks and
-  // the account declarations keep existing and keep running — the mode only
-  // stops drawing them, and geek mode draws every one again.
+  // The two modes share endpoint selection and the enabled switch.
   const geek = useMode() === "geek";
   const hasKey = snapshot.keys[provider.id] ?? false;
   // Chat credentials an account declares: the auth row would otherwise say
@@ -163,17 +162,7 @@ export function ProviderDrawer({
    */
   const providerId = provider.id;
 
-  /**
-   * The address this provider is called at.
-   *
-   * A relay's base url is its endpoint. A decision endpoint's is the base url
-   * plus the path it answers on, and the summary's *Endpoint* row has to say
-   * the address the request goes to rather than the base it starts from.
-   */
-  const endpoint =
-    provider.kind === "decision"
-      ? decisionUrl(provider.base_url, provider.decision.path)
-      : provider.base_url;
+  const endpoint = providerEndpoint(provider);
 
   /** How many models this provider contributes, for the summary row. */
   const models = useMemo(
@@ -301,10 +290,9 @@ export function ProviderDrawer({
         <NewApiPanel provider={provider} models={models} busy={busy} run={run} />
       )}
 
-      {geek ? (
       <Section title={t("providers.configuration")}>
         <div className="controls">
-          <TextField
+          {geek && <TextField
             label={t("field.name")}
             value={provider.name}
             onCommit={(name) =>
@@ -313,19 +301,7 @@ export function ProviderDrawer({
                 p.name = name;
               })
             }
-          />
-          <TextField
-            label={t("field.base_url")}
-            hint={t("field.base_url_hint")}
-            value={provider.base_url}
-            onCommit={(base_url) =>
-              base_url.trim() &&
-              onUpdate((p) => {
-                p.base_url = base_url;
-              })
-            }
-            wide
-          />
+          />}
           <Field label={t("field.api_dialect")}>
             <Segment
               ariaLabel={t("field.api_dialect")}
@@ -351,24 +327,16 @@ export function ProviderDrawer({
               options={kindsFor(snapshot.opencode_available).map((k) => ({ value: k.id, label: t(k.labelKey) }))}
             />
           </Field>
-          {isOpencodeKind(provider.kind) || provider.kind === "openai_compatible" ? (
-            <Field label={t("providers.api_surface")} hint={t("providers.api_surface_hint")}>
-              <Segment
-                ariaLabel={t("providers.api_surface")}
-                value={provider.api_surface}
-                onChange={(surface) =>
-                  onUpdate((p) => {
-                    p.api_surface = surface;
-                  })
-                }
-                options={[
-                  { value: "chat", label: t("providers.surface_chat") },
-                  { value: "responses", label: t("providers.surface_responses") },
-                ]}
-              />
-            </Field>
-          ) : null}
         </div>
+        <UpstreamUrlFields
+          kind={provider.kind}
+          baseUrl={provider.base_url}
+          urls={provider.upstream_urls}
+          surface={provider.api_surface}
+          decisionPath={provider.kind === "decision" ? provider.decision.path : ""}
+          onSurface={(surface) => onUpdate((p) => { p.api_surface = surface; })}
+          onCommit={(key, value) => onUpdate((p) => setUpstreamUrl(p, key, value))}
+        />
         <div className="grid-two">
           <Toggle
             label={t("common.enabled")}
@@ -386,7 +354,7 @@ export function ProviderDrawer({
           * touch — the defaults are correct for the overwhelming majority.
           * Collapsed so the drawer opens showing what the operator came for.
           */}
-        <Disclosure title={t("providers.advanced_settings")}>
+        {geek && <Disclosure title={t("providers.advanced_settings")}>
           <div className="controls">
             <NumberField
               label={t("field.timeout")}
@@ -499,23 +467,8 @@ export function ProviderDrawer({
               />
             )}
           </div>
-        </Disclosure>
+        </Disclosure>}
       </Section>
-      ) : (
-        /* Simple mode keeps the one switch that decides whether this provider
-           serves traffic, and nothing else from the configuration block. */
-        <div className="grid-two">
-          <Toggle
-            label={t("common.enabled")}
-            checked={provider.enabled}
-            onChange={(enabled) =>
-              onUpdate((p) => {
-                p.enabled = enabled;
-              })
-            }
-          />
-        </div>
-      )}
 
       {geek && (
       <Section

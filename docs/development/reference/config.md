@@ -38,10 +38,26 @@ and `breaker_cooldown_secs` (seconds the breaker stays open, and the window a
 `routing.circuit_breaker` per field, and the evidence knobs (success
 threshold, error-rate window) are not per-model
 (`crates/zroutery-core/src/config/registry.rs::ModelEntry::effective_breaker`).
-For the chat,
-models and plugin paths, a provider base URL that already ends in a version
+For the chat, models and plugin paths, a provider base URL that already ends in a version
 segment (`/v1`, or a relay's own `/v2`) is kept as declared and never grows a
 second one (`crates/zroutery-core/src/config/registry.rs::versioned_suffix`).
+
+### Provider URLs
+
+`base_url` remains the default, and the optional `upstream_urls` object has
+three independent string fields named `openai_chat_completions`,
+`openai_responses` and `anthropic_messages`
+(`crates/zroutery-core/src/config/registry.rs::ProviderConfig`,
+`crates/zroutery-core/src/config/registry.rs::ProviderUpstreamUrls`).
+An omitted object, missing field or blank value inherits the default for that
+protocol, and serialization omits the object when all three inherit
+(`crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`,
+`crates/zroutery-core/src/config/registry.rs::ProviderUpstreamUrls::is_empty`,
+`crates/zroutery-core/src/config/tests.rs::provider_protocol_urls_round_trip_and_old_documents_inherit_the_base`).
+The default is still required, and each nonblank override must be an absolute HTTP(S)
+URL with a host and without user information, a query or a fragment
+(`crates/zroutery-core/src/config/validate.rs::AppConfig::validate_providers`,
+`crates/zroutery-core/src/config/validate.rs::valid_upstream_url`).
 
 ## Defaults
 

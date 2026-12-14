@@ -132,4 +132,26 @@ describe("reviewed P1 mock boundaries through original wrappers", () => {
     expect((await h.api.checkinStatus(P, B)).phase).toBe("idle");
     expect(h.network).not.toHaveBeenCalled();
   });
+
+  it("round-trips protocol URLs on one provider through save_config, reload and clearing", async () => {
+    const h = await boot();
+    const original = (await h.api.snapshot()).config.providers[0];
+    const urls = {
+      openai_chat_completions: "https://chat.example/v2",
+      openai_responses: "https://responses.example/v1",
+      anthropic_messages: "https://messages.example/v1/messages",
+    };
+    await h.save((config) => { config.providers[0].upstream_urls = urls; });
+    await h.save((config) => { config.providers[0].api_surface = "responses"; });
+    const reloaded = await boot([...h.storage]);
+    const result = await reloaded.save((config) => { config.providers[0].api_surface = "chat"; });
+    expect(result.config.providers[0]).toMatchObject({ id: original.id, base_url: original.base_url, upstream_urls: urls });
+    const stored = [...reloaded.storage];
+    await expect(reloaded.save((c) => { c.providers[0].upstream_urls = { openai_responses: "file:///bad" }; })).rejects.toThrow("upstream URL");
+    expect([...reloaded.storage]).toEqual(stored);
+    const cleared = await reloaded.save((c) => { c.providers[0].upstream_urls = { openai_responses: " " }; });
+    expect(cleared.config.providers[0]).not.toHaveProperty("upstream_urls");
+    expect(h.network).not.toHaveBeenCalled();
+    expect(reloaded.network).not.toHaveBeenCalled();
+  });
 });

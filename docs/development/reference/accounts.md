@@ -24,19 +24,18 @@ surface is wired
 
 - `account_id` names the panel account;
 - `key_ref` is the **panel token** used to probe balances and sign in;
-- `inference_keys` is a separate ordered pool
-  (`crates/zroutery-core/src/config/registry.rs::InferenceKeyConfig`);
-- `maintenance` carries the check-in and panel options
-  (`crates/zroutery-core/src/config/registry.rs::MaintenanceConfig`).
+- `inference_keys` is a separate ordered pool (`crates/zroutery-core/src/config/registry.rs::InferenceKeyConfig`).
+- `maintenance` carries check-in and panel options (`crates/zroutery-core/src/config/registry.rs::MaintenanceConfig`).
 - a plugin instance can declare its own `accounts`, but those are forced to
   `probe_kind: None` with cleared key and maintenance, so the native probe and
   check-in path never sees them
   (`crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`,
   `src-tauri/src/plugins/bindings.rs`).
 
-The document stores references, not secrets. A panel token and an inference key
-are different credentials with different lifetimes; replacing one must not
-silently replace the other.
+Panel tokens and inference keys have separate references and lifetimes (`crates/zroutery-core/src/config/registry.rs::AccountConfig`).
+Replacing one must preserve the other (`crates/zroutery-core/src/config/registry.rs::InferenceKeyConfig`).
+NewAPI and Sub2API probes derive the panel root from the account override or the default `base_url`, independently of inference overrides
+(`crates/zroutery-core/src/server/accounts.rs::newapi_adapter`, `crates/zroutery-core/src/config/binding.rs::panel_root`).
 
 ## Binding a panel token
 

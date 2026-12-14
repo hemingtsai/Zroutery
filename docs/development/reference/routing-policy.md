@@ -22,6 +22,12 @@ effort level drops only the automatic thinking requirement, never the media or
 tool gates (`crates/zroutery-core/src/router/plan.rs::plan`,
 `crates/zroutery-core/src/server/pipeline/effort.rs::direct_requirements`).
 
+Before execution, changing a protocol override that moves the planned
+inference endpoint invalidates the candidate, while editing an inactive
+override alone leaves that endpoint eligible
+(`crates/zroutery-core/src/server/pipeline/credentials.rs::validate_execution`,
+`crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`).
+
 ## Policy
 
 A policy can narrow and order what a client is allowed to reach:

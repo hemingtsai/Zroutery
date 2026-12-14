@@ -1,13 +1,11 @@
 /** The add-provider form. Owns its drafts; hands the save to the queue. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type AppConfig, type Provider, type ProviderKind } from "../../api";
+import { type AppConfig, type Provider, type ProviderKind, type ProviderUpstreamUrls } from "../../api";
 import { useI18n } from "../../i18n";
 import { Banner, Button, Field, Section, Segment } from "../../components";
-import {
-  defaultBaseUrl,
-  kindsFor,
-} from "./kindMeta";
-import { createAddProviderSubmission } from "./addProvider";
+import { kindsFor } from "./kindMeta";
+import { createAddProviderSubmission, validProviderUrls } from "./addProvider";
+import { UpstreamUrlFields } from "./UpstreamUrlFields";
 
 /**
  * The add-a-provider form, with its own drafts.
@@ -18,11 +16,8 @@ import { createAddProviderSubmission } from "./addProvider";
  * this form reads a draft, so the form owns them now and a keystroke costs
  * one input.
  *
- * The form is still the same form: the same fields, in the same order, with
- * the same names, and the provider it adds still opens its own drawer. What
- * changed is when: the drawer opens only after the save that added the
- * provider has landed, and a refused save leaves the form and its draft
- * standing for a retry.
+ * The drawer opens only after the save that added the provider has landed.
+ * A refused save leaves the form and its draft standing for a retry.
  */
 export function AddProviderForm({
   providers,
@@ -43,6 +38,9 @@ export function AddProviderForm({
   const [newName, setNewName] = useState("");
   const [newKind, setNewKind] = useState<ProviderKind>("openai_compatible");
   const [newBaseUrl, setNewBaseUrl] = useState("");
+  const [surface, setSurface] = useState<Provider["api_surface"]>("chat");
+  const [upstreamUrls, setUpstreamUrls] = useState<ProviderUpstreamUrls>();
+  const draft = { name: newName, baseUrl: newBaseUrl, kind: newKind, surface, upstreamUrls };
   const [nameError, setNameError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -62,14 +60,11 @@ export function AddProviderForm({
   const addProvider = async () => {
     // One intent, one write: while a save is in flight the press is ignored,
     // not queued behind itself.
-    if (submission.inFlight()) return;
+    if (busy || submission.inFlight() || !validProviderUrls(draft)) return;
     setSaveError(null);
     setSubmitting(true);
     try {
-      const outcome = await submission.run(
-        { name: newName, baseUrl: newBaseUrl, kind: newKind },
-        providers,
-      );
+      const outcome = await submission.run(draft, providers);
       if (!mounted.current) return;
       if (outcome.kind === "added") {
         // A real add only. The drawer that opens over this form is where the
@@ -77,6 +72,8 @@ export function AddProviderForm({
         // provider's own drawer opens on it.
         setNewName("");
         setNewBaseUrl("");
+        setUpstreamUrls(undefined);
+        setSurface("chat");
         setNameError(null);
         setSaveError(null);
         onAdded(outcome.id);
@@ -120,19 +117,25 @@ export function AddProviderForm({
             options={kindsFor(opencodeAvailable).map((k) => ({ value: k.id, label: t(k.labelKey) }))}
           />
         </Field>
-        <Field label={t("field.base_url")} hint={t("field.base_url_hint")}>
-          <input
-            value={newBaseUrl}
-            placeholder={defaultBaseUrl(newKind)}
-            onChange={(e) => setNewBaseUrl(e.currentTarget.value)}
-            onKeyDown={(e) => e.key === "Enter" && addProvider()}
-          />
-        </Field>
+      </div>
+      <UpstreamUrlFields
+        kind={newKind}
+        baseUrl={newBaseUrl}
+        surface={surface}
+        onSurface={setSurface}
+        urls={upstreamUrls}
+        onDraft={(key, value) => {
+          if (key === "base_url") setNewBaseUrl(value);
+          else setUpstreamUrls((urls) => ({ ...urls, [key]: value }));
+        }}
+        onAdd={addProvider}
+      />
+      <div className="controls">
         <div className="field-actions">
           <Button
             kind="primary"
             onClick={addProvider}
-            disabled={busy || submitting || (!newName.trim() && !newBaseUrl.trim())}
+            disabled={busy || submitting || !validProviderUrls(draft) || (!newName.trim() && !newBaseUrl.trim())}
           >
             {t("providers.add")}
           </Button>

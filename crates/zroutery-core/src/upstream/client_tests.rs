@@ -111,6 +111,39 @@ async fn one_shot(response: String) -> (u16, oneshot::Receiver<String>) {
     (port, rx)
 }
 
+#[tokio::test]
+async fn translated_messages_use_the_outbound_responses_address() {
+    use crate::ir::{ChatRequest, Dialect, Message};
+
+    let (port, captured) = one_shot(response(
+        "HTTP/1.1 200 OK",
+        "content-type: application/json\r\n",
+        r#"{"id":"resp_test","model":"test-model","status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"ok"}]}]}"#,
+    )).await;
+    let mut provider = local_provider(port);
+    provider.api_surface = crate::config::ApiSurface::Responses;
+    provider.upstream_urls.anthropic_messages = Some(format!("{}/inbound", provider.base_url));
+    provider.upstream_urls.openai_chat_completions = Some(format!("{}/chat", provider.base_url));
+    provider.upstream_urls.openai_responses = Some(format!("{}/outbound/v2", provider.base_url));
+    let mut request = ChatRequest::new("test-model", Dialect::Anthropic);
+    request.messages.push(Message::user_text("hi"));
+    let body = super::encode_for(&provider, &request, "test-model", None).unwrap();
+    super::Upstream::new(true, 5)
+        .send(&provider, None, &body)
+        .await
+        .unwrap();
+
+    let wire = captured.await.unwrap();
+    let (head, payload) = wire.split_once("\r\n\r\n").unwrap();
+    assert_eq!(
+        head.lines().next(),
+        Some("POST /outbound/v2/responses HTTP/1.1")
+    );
+    let sent: serde_json::Value = serde_json::from_str(payload).unwrap();
+    assert!(sent["input"].is_array());
+    assert!(sent.get("messages").is_none());
+}
+
 /// Guard for the process-wide environment the client reads at build time.
 ///
 /// `std::env` is global, so a test that sets a proxy variable has to hold this

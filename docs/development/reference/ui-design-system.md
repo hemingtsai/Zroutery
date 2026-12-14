@@ -22,35 +22,28 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   `--control-h` but not these; a pack styles the sidebar element itself through
   the `shell.sidebar` part, whose selector is `.sidebar`
   (`ui/src/themes/compiler.ts::compileTheme`, `ui/src/themes/parts.ts::THEME_PARTS`).
-- At 600px and below the six navigation doors wrap above the page in both
-  interface modes. The rail keeps the model count with the end of its label.
+- At 600px and below the six navigation doors wrap above the page in both interface modes. The rail keeps the model count with the end of its label.
   Setting rows, route details and request rows stack, and tables can scroll
   locally (`ui/src/shell/nav.ts::NAV`, `ui/src/shell/Sidebar.tsx::Sidebar`,
   `ui/src/themes/compiler.ts::declarations`, `ui/src/industrial.css#L3690-L3708`,
   `ui/src/industrial.css#L679-L688`).
 - Takeover groups actions by client. The field comparison uses three columns
-  above 640px of available table width and stacks the two labelled values
-  under each field at smaller widths, including in the setup drawer
+  above 640px of available table width and stacks the two labelled values under each field at smaller widths, including in the setup drawer
   (`ui/src/pages/Takeover.tsx::AgentRow`, `ui/src/pages/Takeover.tsx::ChangesTable`,
   `ui/src/industrial.css#L863-L895`).
-- Takeover states and completed cutovers use the primary badge variant. Fluent
-  dark uses its text role for these labels over the status background
+- Takeover states and completed cutovers use the primary badge variant. Fluent dark uses its text role for these labels over the status background
   (`ui/src/components/atoms.tsx::Badge`, `ui/src/pages/Takeover.tsx::AgentRow`,
   `ui/src/pages/Cutover.tsx::RecordRow`, `ui/src/pages/Cutover.tsx::ResultPanel`,
   `ui/src/themes/compiler.ts::selector`, `plugins/theme-fluent/theme.json#L2125-L2134`).
-- Compiled selection and switch transitions reuse the host motion variables
-  (`ui/src/themes/compiler.ts::declarations`, `ui/src/industrial.css::--choice-motion`,
+- Compiled selection and switch transitions reuse the host motion variables (`ui/src/themes/compiler.ts::declarations`, `ui/src/industrial.css::--choice-motion`,
   `ui/src/industrial.css::--switch-motion`).
-- For MD3 dynamic color, a pack's `tonal` expression re-tones the system accent hue per role.
-  The webview resolves the emitted relative `oklch(from …)` color at paint time. A pack can also wrap
+- For MD3 dynamic color, a pack's `tonal` expression re-tones the system accent hue per role. The webview resolves the emitted relative `oklch(from …)` color at paint time. A pack can also wrap
   the rail's active indicator around the icon slot (`ui/src/themes/compiler.ts::compileTheme`).
 - Theme and skin apply independently. `applyTheme` sets `data-theme` (`ui/src/theme.ts::applyTheme`).
   `applyThemeRef` sets `data-plugin-theme` for a plugin skin and removes the legacy `data-skin`
   (`ui/src/themes/registry.ts::applyThemeRef`).
-- The desktop accent supplies CSS variables. A null accent leaves the skin's own accent
-  (`ui/src/accent.ts::applySystemAccent`).
-- Theme, skin and accent are presentation preferences. They are not part of the
-  configuration document and do not change routing.
+- The desktop accent supplies CSS variables. A null accent leaves the skin's own accent (`ui/src/accent.ts::applySystemAccent`).
+- Theme, skin and accent are presentation preferences. They are not part of the configuration document and do not change routing.
 
 ## Shell and primitives
 
@@ -81,6 +74,11 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
 - The `Drawer` editing overlay traps focus while open and returns it to the opener on close
   (`ui/src/components/drawer.tsx::Drawer`).
 - Save feedback is carried by the save queue, not by a page-local spinner (`ui/src/saveQueue.ts::createSaveQueue`).
+- The native provider form and drawer share the default URL and protocol fields in Simple and Geek modes (`ui/src/pages/providers/AddProviderForm.tsx::AddProviderForm`,
+  `ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`,
+  `ui/src/pages/providers/UpstreamUrlFields.tsx::UpstreamUrlFields`).
+  Each override shows its inherited or custom address and a preview, with an inline error for invalid input (`ui/src/pages/providers/UpstreamUrlFields.tsx::UpstreamUrlFields`,
+  `ui/src/pages/providers/upstreamUrls.ts::requestUrl`).
 - Provider and routing inputs capture values before enqueueing writes; the regression clears
   the event target before running queued edits (`ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`,
   `ui/src/pages/routing/RoutingPage.tsx::Routing`, `ui/src/pages/deferredEventRead.test.ts::change`,
