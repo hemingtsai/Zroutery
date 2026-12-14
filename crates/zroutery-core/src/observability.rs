@@ -25,7 +25,7 @@
 //! | kind     | prefix | minted at                       |
 //! |----------|--------|---------------------------------|
 //! | outcome  | `out_` | `outcome.rs` `Outcome::builder` |
-//! | request  | `req_` | `stats.rs` `RecordBuilder::new`  |
+//! | request  | `req_` | `stats/record_builder.rs` `RecordBuilder::new` |
 //! | decision | `dec-` | `router.rs` `RouteDecision`      |
 //! | attempt  | `att_` | `server/pipeline.rs`             |
 //!
@@ -201,7 +201,7 @@ impl IdentityKind {
     pub const fn minted_at(self) -> &'static str {
         match self {
             Self::Outcome => "outcome.rs Outcome::builder",
-            Self::Request => "stats.rs RecordBuilder::new",
+            Self::Request => "stats/record_builder.rs RecordBuilder::new",
             Self::Decision => "router.rs RouteDecision",
             Self::Attempt => "server/pipeline.rs attempt",
         }

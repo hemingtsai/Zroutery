@@ -39,6 +39,14 @@ The module boundary is declared once in
 `crates/zroutery-core/src/lib.rs::pub mod`; a new top-level module is an
 architecture change, not a private refactor.
 
+`stats` re-exports `RecordBuilder` from its private `record_builder` module.
+The request lifecycle owns the builder and publishes the terminal outcome to
+the bounded `OutcomeLog` after the settlement attempt
+(`crates/zroutery-core/src/stats.rs::record_builder`,
+`crates/zroutery-core/src/stats/record_builder.rs::RecordBuilder`,
+`crates/zroutery-core/src/server/pipeline/lifecycle.rs::RequestLifecycle::finalize`,
+`crates/zroutery-core/src/stats.rs::OutcomeLog::record`).
+
 The plugin runtime stays outside the request path. `plugin-api` is declarative
 only (`crates/zroutery-plugin-api/src/lib.rs`); `plugin-host` owns grants and
 lifecycle (`crates/zroutery-plugin-host/src/lib.rs`); the worker is a separate
