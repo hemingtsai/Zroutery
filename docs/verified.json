@@ -52,7 +52,7 @@
       "pnpm --dir ui test"
     ],
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
-    "reviewed_commit": "5d743c18dfde84a668c7b8a18b1781b2c496bbac",
+    "reviewed_commit": "4b05b9964e8741bdab0cca6879ad55cd7f18b72f",
     "reviewed_by": "independent-a-xingchi-6.1-d936692d",
     "reviewed_at": "2026-12-13",
     "sample": [
@@ -94,7 +94,7 @@
       "pnpm --dir ui test"
     ],
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
-    "reviewed_commit": "5d743c18dfde84a668c7b8a18b1781b2c496bbac",
+    "reviewed_commit": "4b05b9964e8741bdab0cca6879ad55cd7f18b72f",
     "reviewed_by": "independent-a-xingchi-6.1-d936692d",
     "reviewed_at": "2026-12-13",
     "sample": [
@@ -190,25 +190,29 @@
     "reviewed_note": "model=zroutery/xingchi-gpt-6.1-sol; session=ses_d936692dbffezfI32VFMsPLLU0; requested_model=opencode/subq-savant-1.4-free; agent=independent-reviewer-A"
   },
   "docs/development/WORKFLOW.md": {
-    "verified_at": "2026-11-28",
+    "verified_at": "2026-12-15",
     "sources": {
       ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
-      "scripts/commit_contract_test.py": "sha256:a853098040da40b7f2a0cec3878f19a9079bbb938ae3ad2de62c7af76bb4255b"
+      "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
+      "package.json": "sha256:1f2d59af2e5e68dd61e864c62ac5bdcd0aa921fbf1cfd289c5b752daa9f5804e",
+      "scripts/commit_contract_test.py": "sha256:a853098040da40b7f2a0cec3878f19a9079bbb938ae3ad2de62c7af76bb4255b",
+      "src-tauri/tauri.conf.json": "sha256:ba1bd4d259ff2a0fc355e3e5a075da8a2c3f64fd27ae289a9565942042c14782",
+      "ui/package.json": "sha256:24a3592a58ce8dc49dfec7cedf80ebff6008aa3fbdb393c62005345b270dc3e2"
     },
     "commands": [
       "python3 -B scripts/commit_contract_test.py --self-test"
     ],
     "note": "The allowlists and trailer keys are owned by the validator; the document points at them instead of copying them.",
-    "reviewed_commit": "668bce5",
-    "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-28",
+    "reviewed_commit": "3188333c3e8f095ff5f1c1f0210b912bc6708cc1",
+    "reviewed_by": "second-reader-deepseek",
+    "reviewed_at": "2026-12-15",
     "sample": [
       "Vague summaries (`misc fixes`, `update project`, `final implementation`,",
-      "The complete subject is at most 72 characters, lowercase, one line, no trailing",
-      "`reviewed_commit` is the baseline for the separate-commit path: changes before"
+      "`src-tauri/tauri.conf.json::version` and `Cargo.toml::version`.",
+      "The complete subject is at most 72 characters, lowercase, one line, no trailing"
     ],
-    "reviewed_sha": "sha256:1e29e7841a4a2434f9eefd972b92c653e01291480ee132950e6dddcc1403448a",
-    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
+    "reviewed_sha": "sha256:1f382d2eeb47accf2469ed8bdbe71f1604b41d2cd883917ba32b909b98ec8768",
+    "reviewed_note": "model=deepseek-flash; session=review-deepseek"
   },
   "docs/development/reference/accounting.md": {
     "verified_at": "2026-11-28",
@@ -369,7 +373,7 @@
       "pnpm --dir ui test"
     ],
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
-    "reviewed_commit": "5d743c18dfde84a668c7b8a18b1781b2c496bbac",
+    "reviewed_commit": "4b05b9964e8741bdab0cca6879ad55cd7f18b72f",
     "reviewed_by": "independent-a-xingchi-6.1-d936692d",
     "reviewed_at": "2026-12-13",
     "sample": [
@@ -1197,7 +1201,7 @@
       "(`crates/zroutery-core/src/server/cors.rs::cors_layer`).",
       "`scripts/command_surface_test.py` fails when a registered command has no grant"
     ],
-    "reviewed_commit": "3e8e960a0ea181cfa84a7e1fde47dc36e5afe961"
+    "reviewed_commit": "4b05b9964e8741bdab0cca6879ad55cd7f18b72f"
   },
   "docs/development/reference/implementation-contracts.md": {
     "sources": {
