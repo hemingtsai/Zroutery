@@ -115,7 +115,7 @@ tokio-tungstenite = { version = "0.30.0", default-features = false, features = [
 ] }
 
 # Reading CC Switch's provider database; bundled so no system SQLite is needed.
-rusqlite = { version = "0.41", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 
 tauri = { version = "2", features = ["tray-icon", "macos-private-api", "image-png"] }
 tauri-plugin-clipboard-manager = "2"
@@ -144,12 +144,12 @@ objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std"
 keyring = { version = "3.6.3", features = ["windows-native"] }
 # Reading the user's UI language for the tray menu, which is drawn before any
 # webview (and its locale machinery) exists.
-windows-sys = { version = "0.60", features = ["Win32_Globalization", "Win32_Graphics_Dwm"] }
+windows-sys = { version = "0.61", features = ["Win32_Globalization", "Win32_Graphics_Dwm"] }
 
 # The OpenCode fingerprint transport lives in core (Windows and macOS only);
 # the broker's send boundary names the response type it polls.
 [target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
-wreq = { version = "=0.15.3", default-features = true, features = ["json", "stream"] }
+wreq = { version = "=0.16.5", default-features = true, features = ["json", "stream"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 keyring = { version = "3.6.3", features = ["sync-secret-service"] }
