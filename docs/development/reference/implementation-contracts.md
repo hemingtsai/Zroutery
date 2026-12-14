@@ -13,9 +13,9 @@ not restate them.
 - A dependency major is pinned by the crate that calls it
   (`crates/zroutery-core/Cargo.toml::dependencies`,
   `src-tauri/Cargo.toml::dependencies`); an API-breaking upgrade migrates the
-  caller in the same change. A dependency that only some targets can carry is
+  caller in the same change (`crates/zroutery-core/src/router/selection.rs::weighted_shuffle`). A dependency that only some targets can carry is
   gated by target, not by feature, so a Linux build never links it
-  (`crates/zroutery-core/Cargo.toml`, `src-tauri/Cargo.toml`) (`crates/zroutery-core/src/router/selection.rs::weighted_shuffle`).
+  (`crates/zroutery-core/Cargo.toml`, `src-tauri/Cargo.toml`).
 - Backend wire fields are `snake_case`; the Tauri argument mapping lives in the
   typed frontend contract (`ui/src/api.ts`).
 - Configuration is declaration; runtime observations, credentials and historical
