@@ -77,6 +77,13 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   (`ui/src/components/drawer.tsx::Drawer`).
 - Save feedback is carried by the save queue, not by a page-local spinner
   (`ui/src/saveQueue.ts::createSaveQueue`).
+- The native provider form and drawer share the default URL and protocol
+  fields in Simple and Geek modes (`ui/src/pages/providers/AddProviderForm.tsx::AddProviderForm`,
+  `ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`,
+  `ui/src/pages/providers/UpstreamUrlFields.tsx::UpstreamUrlFields`).
+  Each override shows its inherited or custom address and a preview, with an inline
+  error for invalid input (`ui/src/pages/providers/UpstreamUrlFields.tsx::UpstreamUrlFields`,
+  `ui/src/pages/providers/upstreamUrls.ts::requestUrl`).
 - Provider and routing inputs capture values before enqueueing writes; the regression clears
   the event target before running queued edits (`ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`,
   `ui/src/pages/routing/RoutingPage.tsx::Routing`, `ui/src/pages/deferredEventRead.test.ts::change`,

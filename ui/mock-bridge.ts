@@ -57,6 +57,7 @@ import { createLocalHistoryHandlers } from "./mock/handlers/local-history";
 import { createAccountHandlers } from "./mock/handlers/accounts";
 import { createGatewayHandlers } from "./mock/handlers/gateway";
 import { createNewapiHandlers } from "./mock/handlers/newapi";
+import { validOverrides } from "./src/pages/providers/upstreamUrls";
 
 type Json = unknown;
 
@@ -1258,6 +1259,14 @@ const handlers: MockHandlers = composeMockHandlers(
       // Defensive parity with Rust serde: this bridge-only field is not part of
       // the backend config schema even when a caller bypasses api.saveConfig.
       delete next.__config_revision;
+      for (const provider of next.providers) {
+        const urls = provider.upstream_urls;
+        if (urls === undefined) continue;
+        if (!urls || typeof urls !== "object" || Array.isArray(urls) || !validOverrides(urls)) {
+          throw new Error("Use an HTTP(S) upstream URL without credentials, query or fragment");
+        }
+        if (!Object.values(urls).some((value) => value?.trim())) delete provider.upstream_urls;
+      }
       next = accountFixtures.prepareConfig(next);
     }
     configContext.setConfig(next);

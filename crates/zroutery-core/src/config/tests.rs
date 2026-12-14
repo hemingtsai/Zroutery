@@ -852,6 +852,218 @@ fn chat_url_tolerates_base_urls_with_or_without_v1() {
 }
 
 #[test]
+fn provider_protocol_urls_round_trip_and_old_documents_inherit_the_base() {
+    let legacy = r#"{"providers":[{"id":"p","name":"P","kind":"openai_compatible","base_url":"https://relay.example/v1"}]}"#;
+    let mut config: AppConfig = serde_json::from_str(legacy).unwrap();
+    let provider = &config.providers[0];
+    assert!(serde_json::to_value(provider)
+        .unwrap()
+        .get("upstream_urls")
+        .is_none());
+    assert_eq!(
+        provider.chat_url(),
+        "https://relay.example/v1/chat/completions"
+    );
+
+    config.providers[0].upstream_urls.openai_responses =
+        Some("https://responses.example/v1".into());
+    let saved = serde_json::to_value(&config).unwrap();
+    assert_eq!(
+        saved["providers"][0]["upstream_urls"],
+        serde_json::json!({
+            "openai_responses": "https://responses.example/v1"
+        })
+    );
+    let loaded: AppConfig = serde_json::from_value(saved).unwrap();
+    assert_eq!(
+        loaded.providers[0]
+            .upstream_urls
+            .openai_responses
+            .as_deref(),
+        Some("https://responses.example/v1")
+    );
+    assert_eq!(
+        loaded.providers[0].upstream_urls.openai_chat_completions,
+        None
+    );
+    assert_eq!(
+        loaded.providers[0].chat_url(),
+        "https://relay.example/v1/chat/completions"
+    );
+    config.providers[0].upstream_urls.openai_responses = Some("  ".into());
+    assert!(serde_json::to_value(&config).unwrap()["providers"][0]
+        .get("upstream_urls")
+        .is_none());
+}
+
+#[test]
+fn invalid_protocol_addresses_block_saving_without_echoing_the_value() {
+    let mut config = sample();
+    for url in [
+        "https://",
+        "http:///missing-host",
+        "http:relay.example/path://other",
+        "ftp://relay.example",
+        "https://relay.example:70000",
+        "https://user@relay.example",
+        "https://relay.example?query",
+        "https://relay.example/#",
+        "https://relay.example/bad path",
+    ] {
+        config.providers[0].upstream_urls.openai_responses = Some(url.into());
+        let issues = config.validate();
+        let issue = issues
+            .iter()
+            .find(|issue| issue.code == "provider.upstream_url_invalid")
+            .unwrap();
+        assert_eq!(issue.severity, IssueSeverity::Error);
+        assert!(!issue.message.contains(url));
+    }
+    for url in [
+        "   ",
+        "http://[::1]:8080",
+        "https://relay.example/v2/responses/",
+    ] {
+        config.providers[0].upstream_urls.openai_responses = Some(url.into());
+        assert!(!config
+            .validate()
+            .iter()
+            .any(|issue| issue.code == "provider.upstream_url_invalid"));
+    }
+}
+
+#[test]
+fn protocol_url_overrides_follow_the_selected_upstream_protocol() {
+    let mut provider = ProviderConfig::new("p", "P", ProviderKind::OpenAICompatible);
+    provider.base_url = "https://default.example/v1".into();
+    provider.upstream_urls.openai_chat_completions = Some("https://chat.example/v1".into());
+    provider.upstream_urls.openai_responses = Some("https://responses.example/v1".into());
+    provider.upstream_urls.anthropic_messages = Some("https://messages.example/relay/v2/".into());
+
+    assert_eq!(
+        provider.chat_url(),
+        "https://chat.example/v1/chat/completions"
+    );
+    provider.api_surface = ApiSurface::Responses;
+    assert_eq!(
+        provider.chat_url(),
+        "https://responses.example/v1/responses"
+    );
+
+    provider.kind = ProviderKind::Anthropic;
+    assert_eq!(
+        provider.chat_url(),
+        "https://messages.example/relay/v2/messages"
+    );
+    assert_eq!(provider.models_url(), "https://default.example/v1/models");
+    provider.kind = ProviderKind::OpenAICompatible;
+    provider.api_surface = ApiSurface::Chat;
+    assert_eq!(
+        provider.chat_url(),
+        "https://chat.example/v1/chat/completions"
+    );
+
+    provider.api_surface = ApiSurface::Responses;
+    provider.upstream_urls.openai_responses = Some("  ".into());
+    assert_eq!(provider.chat_url(), "https://default.example/v1/responses");
+}
+
+#[test]
+fn full_interface_paths_are_not_duplicated_and_decision_urls_stay_separate() {
+    let mut chat = ProviderConfig::new("p", "P", ProviderKind::OpenAICompatible);
+    chat.base_url = "https://relay.example/v1/chat/completions".into();
+    assert_eq!(chat.chat_url(), "https://relay.example/v1/chat/completions");
+    chat.api_surface = ApiSurface::Responses;
+    assert_eq!(chat.chat_url(), "https://relay.example/v1/responses");
+    assert_eq!(chat.models_url(), "https://relay.example/v1/models");
+    chat.upstream_urls.openai_responses = Some("https://relay.example/custom/responses/".into());
+    assert_eq!(chat.chat_url(), "https://relay.example/custom/responses");
+    chat.base_url = "http://messages".into();
+    chat.api_surface = ApiSurface::Chat;
+    assert_eq!(chat.chat_url(), "http://messages/v1/chat/completions");
+
+    let mut anthropic = ProviderConfig::new("a", "A", ProviderKind::Anthropic);
+    anthropic.upstream_urls.anthropic_messages =
+        Some("https://messages.example/v1/messages".into());
+    assert_eq!(anthropic.chat_url(), "https://messages.example/v1/messages");
+
+    let mut decision = ProviderConfig::new("d", "D", ProviderKind::Decision);
+    decision.base_url = "https://decision.example".into();
+    decision.upstream_urls.openai_chat_completions = Some("https://ignored.example/v1".into());
+    assert_eq!(decision.chat_url(), "https://decision.example/v1/systemone");
+}
+
+#[cfg(feature = "plugin")]
+#[test]
+fn plugin_operation_bases_remain_literal_prefixes() {
+    use crate::error::Result;
+    use crate::plugin::{PluginBinding, PluginPort, PluginSendScope, SlotIdentity};
+    use std::sync::Arc;
+    use std::task::Poll;
+    use zroutery_plugin_api::provider::HostOperationBinding;
+
+    struct Offline;
+    impl PluginPort for Offline {
+        fn authorize(&self, _: &PluginBinding, _: &HostOperationBinding) -> Result<()> {
+            unreachable!()
+        }
+        fn credential(
+            &self,
+            _: &PluginBinding,
+            _: &SlotIdentity,
+            _: &HostOperationBinding,
+        ) -> Result<Option<String>> {
+            unreachable!()
+        }
+        fn poll_send(
+            &self,
+            _: PluginSendScope<'_>,
+            _: &mut dyn FnMut() -> Poll<Result<reqwest::Response>>,
+        ) -> Poll<Result<reqwest::Response>> {
+            unreachable!()
+        }
+    }
+
+    let base = "https://relay.example/tenant/responses";
+    let operation = |id: &str, service: &str| -> HostOperationBinding {
+        serde_json::from_value(serde_json::json!({
+            "id": id, "service": {"id": service, "api": {"major": 1, "min_minor": 0}},
+            "base_url": base, "credential_slots": []
+        }))
+        .unwrap()
+    };
+    let binding = PluginBinding::verified(
+        "installation".into(),
+        "p".into(),
+        "contribution".into(),
+        "digest".into(),
+        1,
+        vec![],
+        vec![
+            operation("inference", "host.protocol.openai_responses"),
+            operation("models", "host.catalog.openai"),
+        ],
+        None,
+        Arc::new(Offline),
+    );
+    let mut p = ProviderConfig::new("p", "Relay", ProviderKind::OpenAICompatible);
+    p.plugin_binding = Some(binding.clone());
+    p.base_url = base.into();
+    p.api_surface = ApiSurface::Responses;
+    p.upstream_urls.openai_responses = Some("https://other.example/v1".into());
+    assert_eq!(p.chat_url(), format!("{base}/v1/responses"));
+    assert_eq!(p.models_url(), format!("{base}/v1/models"));
+    assert_eq!(
+        binding.operation_for_url(&p.chat_url()).unwrap().id,
+        "inference"
+    );
+    assert_eq!(
+        binding.operation_for_url(&p.models_url()).unwrap().id,
+        "models"
+    );
+}
+
+#[test]
 fn models_url_avoids_double_v1() {
     // base_url without /v1
     let p1 = ProviderConfig::new("p1", "P1", ProviderKind::Anthropic);

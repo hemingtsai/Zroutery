@@ -57,11 +57,11 @@ cargo run -p zroutery-headless
 
 ## 配置
 
-1. **供应商**页添加上游：填名字、协议（Anthropic、OpenAI 兼容、OpenCode Zen/Console 或决策模型）、Base URL，粘贴 API key。key 直接存入系统凭据库，不进配置文件。支持从 CC Switch 批量导入。
+1. 在**供应商**页填写名称、协议（Anthropic、OpenAI 兼容、OpenCode Zen/Console 或决策模型）和**默认上游 URL**。如果中转服务为 Chat Completions、Responses 或 Messages 分配了不同地址，展开**按协议设置**逐项填写，留空则继承默认地址。在详情里添加 API key，密钥直接存入系统凭据库；Zen 免费层没有密钥输入框，Console 使用登录后已存储的 OAuth 凭据。支持从 CC Switch 批量导入。
 
    ![供应商](docs/images/providers.png)
 
-2. 在供应商详情里拉取一次模型目录，把要用的模型加进来。
+2. 在**模型**页拉取供应商目录并添加要用的模型。OpenCode Console 使用已登录 Console 配置中的目录。决策模型没有模型目录，需按 id 手动添加。
 
 3. **模型**页给每个模型定档。没有定档的模型仍可以用完整 id 调用，只是不参与 `*-class` 路由，页面会持续提示。档位名称可以自定义（`fast-class`、`haiku-class`、`luna-class` 都可以），在设置里修改。
 
@@ -164,7 +164,8 @@ MIT（见 `Cargo.toml` 的 `license`）。
 - Rust 依赖固定版本：`crates/zroutery-core/Cargo.toml::dependencies`、`crates/zroutery-plugin-host/Cargo.toml::dependencies`、`src-tauri/Cargo.toml::dependencies`；解析后的版本记录在 `Cargo.lock`。
 - 默认监听地址、端口与请求体上限：`crates/zroutery-core/src/config/server.rs::ServerConfig`。
 - HTTP 路由：`crates/zroutery-core/src/server/handlers.rs::build_app`。
-- 上游协议类型与 API 端面：`crates/zroutery-core/src/config/provider.rs::ProviderKind`、`crates/zroutery-core/src/config/provider.rs::ApiSurface`、`crates/zroutery-core/src/config/provider.rs::ProviderKind::is_decision`、`crates/zroutery-core/src/config/registry.rs::ProviderConfig::dialect`。
+- 上游协议与地址选择见 `crates/zroutery-core/src/config/provider.rs::ProviderKind`、`crates/zroutery-core/src/config/provider.rs::ApiSurface`、`crates/zroutery-core/src/config/provider.rs::ProviderKind::is_decision`、`crates/zroutery-core/src/config/registry.rs::ProviderConfig::dialect`、`crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`。
+- 供应商类型的密钥与目录例外：`ui/src/pages/providers/kindMeta.ts::needsKey`、`ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`、`crates/zroutery-core/src/opencode/console.rs::discover`、`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`。
 - 上游客户端身份：`crates/zroutery-core/src/config/provider.rs::AUTO_IDENTITY_HEADERS`、`crates/zroutery-core/src/config/provider.rs::resolve_client_identity`。
 - 主题与插件端面：`crates/zroutery-plugin-api/src/capability.rs::Capability`、`crates/zroutery-plugin-api/src/manifest.rs::PluginManifestV1`、`crates/zroutery-plugin-api/src/options.rs::OptionsSchemaV1`、`crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`、`ui/src/themes/registry.ts`、`scripts/plugin_theme_test.py`、`scripts/theme_sources/manifest.json`。
 - 打包目标：`src-tauri/tauri.conf.json::bundle`。

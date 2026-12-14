@@ -94,6 +94,15 @@ operation: its fixed refusal performs no health mutation and logs no arguments
 
 ## Request lifecycle
 
+- Resolve the inference URL from the same outbound dialect used by the encoder
+  and recheck the selected address before sending a planned request
+  (`crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`,
+  `crates/zroutery-core/src/upstream/encode.rs::encode_for_mode`,
+  `crates/zroutery-core/src/server/pipeline/credentials.rs::validate_execution`).
+- Keep each `upstream_urls` edit scoped to its protocol in the versioned save
+  and preserve inheritance in the browser fixture
+  (`ui/src/pages/providers/upstreamUrls.ts::setUpstreamUrl`,
+  `ui/src/api/commands.ts::saveConfig`, `ui/mock-bridge.ts::handlers`).
 - Preserve request/attempt identity and exactly one terminal settlement
   (`crates/zroutery-core/src/server/pipeline/lifecycle.rs::RequestLifecycle`,
   `crates/zroutery-core/src/outcome/mod.rs::Outcome`).

@@ -31,6 +31,11 @@ on, the token. `Ctrl-C` or `SIGTERM` stops it and flushes the ledger.
 
 ## Configuration and secrets
 
+- In **Providers**, set the **Default upstream URL**. Open **Set URLs by protocol**
+  to give Chat Completions, Responses or Messages its own address. Check the
+  **Request URL** preview after changing the API surface. Clear a protocol field
+  to return to the default (`ui/src/pages/providers/UpstreamUrlFields.tsx::UpstreamUrlFields`,
+  `ui/src/pages/providers/upstreamUrls.ts::setUpstreamUrl`).
 - Config directory: macOS
   `~/Library/Application Support/app.zroutery.desktop/`, Windows
   `%APPDATA%\app.zroutery.desktop\`; override with `ZROUTERY_CONFIG_DIR`.

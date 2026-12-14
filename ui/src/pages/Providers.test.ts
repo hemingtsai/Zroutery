@@ -76,6 +76,36 @@ describe("AddProviderForm submission", () => {
       kind: "openai_compatible",
       base_url: "https://api.openai.com/v1",
     });
+    expect(written[0]).not.toHaveProperty("upstream_urls");
+  });
+
+  it("adds one provider with the selected surface, both custom addresses and no blank override", async () => {
+    const { save, written } = queueLikeSave([], true);
+    const outcome = await createAddProviderSubmission(save).run(draft({
+      surface: "responses",
+      upstreamUrls: {
+        openai_chat_completions: " https://chat.example/v2/ ",
+        openai_responses: "https://other.example/v1/responses",
+        anthropic_messages: "  ",
+      },
+    }), []);
+    expect(outcome).toEqual({ kind: "added", id: "deepseek-relay" });
+    expect(written).toHaveLength(1);
+    expect(written[0].base_url).toBe("https://api.deepseek.com/v1");
+    expect(written[0].api_surface).toBe("responses");
+    expect(written[0].upstream_urls).toEqual({
+      openai_chat_completions: "https://chat.example/v2/",
+      openai_responses: "https://other.example/v1/responses",
+    });
+  });
+
+  it("refuses an invalid default or inactive protocol URL before saving", async () => {
+    const save = vi.fn(async () => true);
+    const submission = createAddProviderSubmission(save);
+    for (const input of [draft({ baseUrl: "not a URL" }), draft({ upstreamUrls: { anthropic_messages: "ftp://relay.example" } })]) {
+      expect(await submission.run(input, [])).toEqual({ kind: "invalid_url" });
+    }
+    expect(save).not.toHaveBeenCalled();
   });
 
   it("one intent, one write: a second press while the save is in flight is ignored", async () => {

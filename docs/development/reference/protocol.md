@@ -65,6 +65,11 @@ provider's `ApiSurface` selects which OpenAI surface it answers
 `encode_request` dispatches on the resulting `Dialect`
 (`crates/zroutery-core/src/protocol/mod.rs::encode_request`). Gemini is a client
 entry protocol only (`crates/zroutery-core/src/config/provider.rs::ProviderKind`).
+The outbound dialect also selects the inference URL, so a Messages request
+translated to Responses uses the Responses address
+(`crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`,
+`crates/zroutery-core/src/upstream/encode.rs::encode_for_mode`,
+`crates/zroutery-core/src/upstream/client_tests.rs::translated_messages_use_the_outbound_responses_address`).
 For the chat, models and plugin paths, a provider base URL that already ends
 in a version segment (`/v1`, or a relay's own `/v2`) is kept as declared and
 never grows a second one

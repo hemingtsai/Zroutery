@@ -3,17 +3,25 @@
  * taxonomy, exported and unit-tested (Providers.test.ts). The form calls
  * it; the page never touches it.
  */
-import { emptyProvider, slugify, type AppConfig, type Provider, type ProviderKind } from "../../api";
+import { emptyProvider, slugify, type AppConfig, type Provider, type ProviderKind, type ProviderUpstreamUrls } from "../../api";
 import { defaultBaseUrl, nameFromBaseUrl } from "./kindMeta";
+import { protocols, setUpstreamUrl, validOverrides, validUpstreamUrl } from "./upstreamUrls";
 
 /**
- * One submit intent's draft: what the three fields hold when it is made.
+ * One submit intent's draft, captured before queuing a write.
  */
 export type AddProviderDraft = {
   name: string;
   baseUrl: string;
   kind: ProviderKind;
+  surface?: Provider["api_surface"];
+  upstreamUrls?: ProviderUpstreamUrls;
 };
+
+export function validProviderUrls(draft: AddProviderDraft): boolean {
+  return (!draft.baseUrl.trim() || validUpstreamUrl(draft.baseUrl))
+    && (draft.kind === "decision" || validOverrides(draft.upstreamUrls));
+}
 
 /**
  * How a submit intent ended.
@@ -32,6 +40,7 @@ export type AddProviderOutcome =
   | { kind: "added"; id: string }
   | { kind: "duplicate"; id: string }
   | { kind: "name_required" }
+  | { kind: "invalid_url" }
   | { kind: "write_failed" }
   | { kind: "ignored" };
 
@@ -56,6 +65,7 @@ export function createAddProviderSubmission(
       providers: Provider[],
     ): Promise<AddProviderOutcome> {
       if (inFlight) return { kind: "ignored" };
+      if (!validProviderUrls(draft)) return { kind: "invalid_url" };
       const name = draft.name.trim() || nameFromBaseUrl(draft.baseUrl);
       if (!name) return { kind: "name_required" };
       const id = slugify(name);
@@ -72,14 +82,12 @@ export function createAddProviderSubmission(
           // and the id may have been taken in between.
           if (cfg.providers.some((p) => p.id === id)) return null;
           const next = structuredClone(cfg);
-          next.providers.push(
-            emptyProvider(
-              id,
-              name,
-              draft.kind,
-              draft.baseUrl.trim() || defaultBaseUrl(draft.kind),
-            ),
-          );
+          const provider = emptyProvider(id, name, draft.kind, draft.baseUrl.trim() || defaultBaseUrl(draft.kind));
+          if (draft.kind !== "decision") {
+            provider.api_surface = draft.surface ?? "chat";
+            for (const { key } of protocols) setUpstreamUrl(provider, key, draft.upstreamUrls?.[key] ?? "");
+          }
+          next.providers.push(provider);
           committed = true;
           return next;
         });

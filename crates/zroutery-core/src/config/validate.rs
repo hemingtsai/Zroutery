@@ -28,6 +28,21 @@ pub enum IssueSeverity {
     Warning,
 }
 
+/// Only protocol overrides use this stricter save contract. Existing base_url
+/// values retain their original validation when older documents are loaded.
+fn valid_upstream_url(value: &str) -> bool {
+    let Some((scheme, rest)) = value.split_once("://") else {
+        return false;
+    };
+    let authority = rest.split('/').next().unwrap_or_default();
+    (scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("https"))
+        && !authority.is_empty()
+        && !authority.contains('@')
+        && !value.contains(['\\', '?', '#'])
+        && !value.chars().any(|c| c.is_whitespace() || c.is_control())
+        && reqwest::Url::parse(value).is_ok_and(|url| url.host_str().is_some())
+}
+
 impl AppConfig {
     pub fn provider(&self, id: &str) -> Option<&ProviderConfig> {
         self.providers.iter().find(|p| p.id == id)
@@ -320,6 +335,18 @@ impl AppConfig {
                     severity: IssueSeverity::Error,
                     code: "provider.base_url_empty".into(),
                     message: format!("Provider `{}` has no base url", p.name),
+                    subject: Some(p.id.clone()),
+                });
+            }
+            if p.upstream_urls
+                .configured()
+                .any(|url| !valid_upstream_url(url))
+            {
+                issues.push(ConfigIssue {
+                    severity: IssueSeverity::Error,
+                    code: "provider.upstream_url_invalid".into(),
+                    message: "Use an HTTP(S) upstream URL without credentials, query or fragment"
+                        .into(),
                     subject: Some(p.id.clone()),
                 });
             }

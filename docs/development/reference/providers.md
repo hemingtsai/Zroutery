@@ -7,17 +7,13 @@ This reference covers provider surfaces without claiming real upstream acceptanc
 A plugin operation binds a native `Anthropic` or `OpenAICompatible` provider.
 Its verified binding owns credentials; synthesis retains the scoped reference,
 snapshots clear it, and plugin providers expose no Gemini, decision or models.dev
-enrichment (`crates/zroutery-core/src/plugin/registry.rs::services`,
-`crates/zroutery-core/src/plugin/registry.rs::provider`,
-`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`,
-`src-tauri/src/state/snapshot.rs::Desktop::snapshot`,
-`crates/zroutery-core/src/upstream/json.rs::Upstream::list_models`). Native
-providers use `ProviderKind` (`crates/zroutery-core/src/config/provider.rs::ProviderKind`).
+enrichment (`crates/zroutery-core/src/plugin/registry.rs::services`, `crates/zroutery-core/src/plugin/registry.rs::provider`,
+`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`, `src-tauri/src/state/snapshot.rs::Desktop::snapshot`,
+`crates/zroutery-core/src/upstream/json.rs::Upstream::list_models`).
 
 ## Provider kinds
 
-`ProviderKind` is the one declaration of what an upstream speaks
-(`crates/zroutery-core/src/config/provider.rs::ProviderKind`):
+`ProviderKind` declares what an upstream speaks (`crates/zroutery-core/src/config/provider.rs::ProviderKind`).
 
 | Kind | Speaks | Used for |
 |---|---|---|
@@ -27,10 +23,16 @@ providers use `ProviderKind` (`crates/zroutery-core/src/config/provider.rs::Prov
 | `OpenCodeConsole` | OpenCode Console | OAuth-backed inference |
 | `Decision` | the decision protocol | Auto Mode verdicts, not chat traffic |
 
-A decision provider is not a tier member and is not offered for main traffic
-(`crates/zroutery-core/src/config/provider.rs::ProviderKind::is_decision`). It
-answers typed questions; a relay carries neither a decision path nor a
-confidence threshold.
+Anthropic uses Messages, while OpenAI-compatible and both OpenCode kinds select Chat Completions or Responses by `api_surface`
+(`crates/zroutery-core/src/config/registry.rs::ProviderConfig::dialect`).
+Each uses its own address when present and otherwise inherits `base_url` (`crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`).
+An unversioned base gains `/v1`, while a pasted `/chat/completions`, `/responses` or `/messages` suffix is replaced in place
+(`crates/zroutery-core/src/config/registry.rs::api_endpoint_url`).
+A verified plugin binding is the exception: it ignores the per-protocol overrides and keeps its operation address as a literal prefix, so an endpoint-like suffix is not replaced
+(`crates/zroutery-core/src/config/tests.rs#L1027-L1063`).
+The **Models** page fetches the provider catalog through `fetch_provider_models` (`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`, `src-tauri/src/commands/accounts.rs::fetch_provider_models`). Native providers use the default address (`crates/zroutery-core/src/config/registry.rs::ProviderConfig::models_url`, `crates/zroutery-core/src/upstream/json.rs::Upstream::list_models`); OpenCode Console instead reads `GET {server}/api/config` using its stored OAuth credential (`src-tauri/src/commands/accounts.rs::fetch_native_provider_models`, `crates/zroutery-core/src/opencode/console.rs::discover`).
+Decision answers typed questions outside main tiers and keeps its own path on `base_url`
+(`crates/zroutery-core/src/config/provider.rs::ProviderKind::is_decision`, `crates/zroutery-core/src/config/provider.rs::DecisionConfig::url`, `crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`).
 
 ## NewAPI account panels
 
@@ -74,12 +76,7 @@ they need is behind the `opencode` feature
   shaped with the OpenCode identity and a request id generated locally
   (`crates/zroutery-core/src/opencode/mod.rs::request_id`). The session is owned
   here, never forwarded from the client.
-- **Console.** Device-code OAuth tokens are stored in the credential store and
-  resolved by reference
-  (`crates/zroutery-core/src/opencode/console.rs::resolve`). The Console catalog
-  is discovered from the Console config endpoint
-  (`crates/zroutery-core/src/opencode/console.rs::discover`); the inference
-  endpoint requires the billing org id.
+- **Console.** Device-code OAuth tokens are stored in the credential store and resolved by reference (`crates/zroutery-core/src/opencode/console.rs::resolve`). Its catalog comes from the recorded server's `/api/config`, not the provider's `/models` URL (`crates/zroutery-core/src/opencode/console.rs::discover`, `src-tauri/src/commands/accounts.rs::fetch_native_provider_models`); inference requires the billing org id.
 
 Neither kind is a generic OpenAI relay. A build without the `opencode` feature
 still accepts the configuration and sends the request unshaped — no OpenCode
@@ -292,6 +289,7 @@ Local recovery establishes no Xingchi hard-limit bypass (`crates/zroutery-core/t
 ## Sources
 
 - Kinds: `crates/zroutery-core/src/config/provider.rs::ProviderKind`, `crates/zroutery-core/src/config/provider.rs::ProviderKind::is_decision`, `crates/zroutery-core/src/plugin/registry.rs::services`
+- Protocol URLs: `crates/zroutery-core/src/config/registry.rs::ProviderConfig::dialect`, `crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`, `crates/zroutery-core/src/config/registry.rs::ProviderConfig::models_url`, `crates/zroutery-core/src/config/registry.rs::ProviderConfig::api_endpoint_url`, `crates/zroutery-core/src/config/registry.rs::versioned_suffix`, `crates/zroutery-core/src/upstream/json.rs::Upstream::list_models`, `src-tauri/src/commands/accounts.rs::fetch_provider_models`, `src-tauri/src/commands/accounts.rs::fetch_native_provider_models`, `crates/zroutery-core/src/opencode/console.rs::discover`
 - Identity: `crates/zroutery-core/src/config/provider.rs::AUTO_IDENTITY_HEADERS`, `crates/zroutery-core/src/config/provider.rs::ProviderClientProfile::passthrough_headers`, `crates/zroutery-core/src/server/pipeline/client.rs::client_for`
 - Headers: `crates/zroutery-core/src/upstream/headers.rs::build_headers_for_identity`, `crates/zroutery-core/src/upstream/mod.rs::USER_AGENT`, `crates/zroutery-core/src/client.rs::opencode_header_pair`
 - Accounts: `crates/zroutery-core/src/config/binding.rs::panel_root`, `crates/zroutery-core/src/config/registry.rs::AccountConfig`, `crates/zroutery-core/src/account/adapters/newapi/mod.rs::NewApiAdapter`, `crates/zroutery-core/src/account/adapters/newapi/types.rs::NewApiStatus`

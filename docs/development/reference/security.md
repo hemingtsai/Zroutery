@@ -57,6 +57,11 @@ That is the model; hiding the token from the same user is not a goal.
 - Provider keys live in the platform credential store; the document holds
   `key_ref` (`crates/zroutery-core/src/config/registry.rs::ProviderConfig`,
   `src-tauri/src/secrets.rs::KeychainSecrets`).
+- Protocol-specific URLs are stored as plain configuration, and the validator
+  rejects user information, queries and fragments without echoing the supplied
+  address in the issue (`crates/zroutery-core/src/config/registry.rs::ProviderUpstreamUrls`,
+  `crates/zroutery-core/src/config/validate.rs::valid_upstream_url`,
+  `crates/zroutery-core/src/config/validate.rs::AppConfig::validate_providers`).
 - Headless may read `ZROUTERY_KEY_*` environment variables; the desktop does not.
 - The gateway token and operator-supplied `extra_headers` are in the document;
   it is written owner-only and atomically (`src-tauri/src/store.rs::save`,
