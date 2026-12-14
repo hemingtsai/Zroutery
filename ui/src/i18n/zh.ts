@@ -73,7 +73,7 @@ export const zh: Dict = {
     "rules": "路由规则",
     "connections": "连接与凭据",
     "accounts": "账户观测",
-    "connect": "四档接入",
+    "connect": "接管",
   }),
   ...namespace("client_setup", {
     "title": "原生四档模型菜单",
@@ -787,10 +787,10 @@ export const zh: Dict = {
   // 记录被替换的值,释放时恢复。九种状态逐个渲染,因为其中四种需要用户
   // 做决定;归并成「在管/不在管」两类,恰好会藏住这些时刻。
   ...namespace("takeover", {
-    "section": "Agent 接管",
+    "section": "客户端接管",
     "section_hint":
       "把网关地址与令牌写入客户端配置，释放时恢复原值",
-    "none": "此构建没有已知的外部 Agent。",
+    "none": "此构建没有已知的外部客户端。",
     "load_failed": "接管记录读取失败：{err}；本页没有改动过任何客户端的配置。",
     "agent.claude": "Claude Code",
     "agent.codex": "Codex CLI",
@@ -809,8 +809,8 @@ export const zh: Dict = {
       "Gemini CLI 只能通过环境变量设置端点，配置文件无法记录，因此不提供接管",
     "hint.not_detected":
       "未找到 {agent} 的配置。请安装并运行一次后刷新",
-    "hint.ready": "接管会写入下方 {n} 个字段，释放时恢复",
-    "confirm_inline": "接管会修改 {agent} 的配置文件，释放时只恢复这些字段",
+    "hint.ready": "接管会先记录当前值，再写入下方 {n} 个字段",
+    "confirm_inline": "释放 {agent} 时只恢复配置文件中的这些字段。",
     "hint.active":
       "已收到该客户端的网关请求，托管字段与写入值一致",
     "hint.degraded":
@@ -830,6 +830,7 @@ export const zh: Dict = {
     "table.next": "接管后",
     "table.managed": "Zroutery 写入",
     "generation": "已接管 {n} 次",
+    "actions": "{agent} 操作",
     "adopt": "接管",
     "adopt_again": "再次接管",
     "sync_menu": "同步模型菜单",
@@ -883,17 +884,22 @@ export const zh: Dict = {
     "state.failed": "已失败",
     "state.hint.detected": "该记录未运行过任何切换，本页没有改动过任何客户端的配置",
     "state.hint.completed":
-      "切换已完成，不可回滚。快照保留在磁盘上",
+      "客户端配置已切换。",
     "state.hint.rolled_back": "已回滚并恢复文件，再次运行会从原文件开始",
     "state.hint.prepared": "已暂存新配置，客户端文件尚未写入，快照是原文件的唯一副本",
     "state.hint.verified": "已暂存并验证，客户端文件未改动，快照是原文件的唯一副本",
     "state.hint.switched": "已切换，客户端文件已被替换，恢复快照是唯一的退路",
-    "state.hint.failed": "中途失败，请用下方快照回滚",
+    "state.hint.failed": "配置切换中途失败。",
     "snapshot.none": "尚未捕获任何回滚快照。",
-    "snapshot.files": "已捕获 {n} 个文件，可逐字节还原。",
+    "snapshot.files": "快照中已保存 {n} 个文件。",
     "not_durable": "此构建的迁移记录不持久，重启后无法恢复中断的切换。",
     "persist_error": "记录未能写入磁盘：{err}",
     "plans.section": "切换计划",
+    "blocked.no_config": "未找到可切换的 {agent} 配置。",
+    "blocked.no_adapter": "此构建没有适用于 {agent} 的迁移适配器。",
+    "blocked.two_files": "{agent} 使用两个配置文件，无法整体切换。请改用「接管」。",
+    "blocked.gateway": "Zroutery 尚未就绪。请在设置中配置网关令牌，并为至少一个已启用的模型分配层级。",
+    "blocked.home": "无法确定主目录。HOME 和 USERPROFILE 均未设置。",
     "plans.hint": "计划按各客户端的真实配置生成，确认前不修改文件",
     "none": "此构建没有已知的外部客户端；安装并运行一次，再刷新本页。",
     "load_failed": "迁移记录读取失败：{err}；本页没有改动过任何客户端的配置。",
@@ -910,7 +916,7 @@ export const zh: Dict = {
     "rollback": "回滚",
     "rolling_back": "回滚中…",
     "already_run": "该记录已执行一次切换。要重新开始，请从配置目录删除它。",
-    "rollback_unavailable": "仅失败后可回滚",
+    "rollback_unavailable": "仅在切换失败且已保存快照时可回滚。",
     "confirm_run_title": "替换 {agent} 的配置？",
     "confirm_run_body":
       "共 {n} 步；写入前会完整备份，失败可回滚，运行中的外部进程只报告、不停止。",
@@ -927,7 +933,7 @@ export const zh: Dict = {
     "result.rolled_back_nothing": "没有文件被恢复；状态已推进，磁盘文件未变。",
     "result.ok": "切换已完成，端点以 Zroutery 的身份作答。",
     "toast_applied": "{agent} 的切换已完成。",
-    "toast_failed": "切换失败，共 {n} 个错误；报告指出停在哪一步，回滚即可恢复。",
+    "toast_failed": "切换失败，共 {n} 个错误。请在迁移记录中查看能否回滚。",
     "toast_rolled_back": "已还原 {n} 个文件。",
     "toast_nothing_restored": "未还原任何内容。",
     "agent.claude": "Claude Code",
@@ -1036,7 +1042,7 @@ export const zh: Dict = {
     "kpi_success": "成功率",
     "kpi_cache": "缓存命中",
     "kpi_cache_help":
-      "缓存读 token ÷ 输入 token，由后端聚合。输入已包含缓存部分，占比不会超过 100%。",
+      "缓存命中率是从缓存读取的 Token 占全部输入 Token 的比例。输入总数包含缓存部分。",
     // 花费格的悬停注脚：这些请求的成本全部或部分未知，所以显示的合计只是下限。
     "kpi_unpriced": "{n} 笔未定价",
     // ---------------------------------------------------------- activity charts
@@ -1135,11 +1141,11 @@ export const zh: Dict = {
     "import_browse_clear_scope_done": "已删除 {n} 条导入事实。",
     "import_browse_clear_all": "清除全部导入",
     "import_browse_scope_hint": "按来源 / 实例 / 客户端清除至少需要填写其中一项；记录须同时匹配所有已填项，其他筛选和分页不限制删除。",
-    "chart_style": "图表",
+    "chart_style": "图表类型",
     "chart_heatmap": "热力图",
     "chart_bars": "柱状图",
     "chart_line": "折线图",
-    "chart_metric": "度量",
+    "chart_metric": "指标",
     "metric_requests": "请求数",
     "metric_tokens": "Token",
     "metric_cache": "缓存",

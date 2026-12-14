@@ -95,7 +95,7 @@ not restate them.
 
 The dev browser mock registers `trip_model_health` as an explicitly unsupported
 operation: its fixed refusal performs no health mutation and logs no arguments
-(`ui/mock-bridge.ts::handlers`, `ui/src/mockDev109.integration.test.ts#L1-L33`).
+(`ui/mock-bridge.ts::handlers`, `ui/src/mockDev109.integration.test.ts#L1-L32`).
 
 ## Request lifecycle
 

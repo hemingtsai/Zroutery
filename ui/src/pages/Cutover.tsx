@@ -65,13 +65,6 @@ function stateTone(state: MigrationStateName) {
   }
 }
 
-/** Whether a rollback is offered, and why it is not when it is not. */
-function rollbackAvailability(status: MigrationStatus): { allowed: boolean; reason?: string } {
-  if (status.state !== "failed") return { allowed: false, reason: "state" };
-  if (!status.has_snapshot) return { allowed: false, reason: "no_snapshot" };
-  return { allowed: true };
-}
-
 export default function Cutover() {
   const { t } = useI18n();
   const notify = useToast();
@@ -168,7 +161,6 @@ export default function Cutover() {
     }
   };
 
-  const rollbackState = status ? rollbackAvailability(status) : null;
   // The record admits one run, so the plans are informational afterwards. The
   // refusal is stated in the page rather than left as a dead button.
   const runnable = status?.state === "detected";
@@ -184,8 +176,6 @@ export default function Cutover() {
           <RecordRow
             status={status}
             rollingBack={rollingBack}
-            rollbackAllowed={rollbackState?.allowed ?? false}
-            rollbackRefusal={rollbackRefusalReason(t, rollbackState)}
             onRollback={() =>
               setConfirm({
                 title: t("cutover.confirm_rollback_title"),
@@ -240,41 +230,32 @@ export default function Cutover() {
   );
 }
 
-/** Why rollback is not offered, in the page's own words. */
-function rollbackRefusalReason(
-  t: ReturnType<typeof useI18n>["t"],
-  availability: { allowed: boolean; reason?: string } | null,
-): string | null {
-  if (!availability || availability.allowed) return null;
-  if (availability.reason === "no_snapshot") return t("cutover.snapshot.none");
-  return t("cutover.rollback_unavailable");
-}
-
 /** Where the record stands, what it holds, and the way back if there is one. */
 function RecordRow({
   status,
   rollingBack,
-  rollbackAllowed,
-  rollbackRefusal,
   onRollback,
 }: {
   status: MigrationStatus;
   rollingBack: boolean;
-  rollbackAllowed: boolean;
-  rollbackRefusal: string | null;
   onRollback: () => void;
 }) {
   const { t } = useI18n();
   return (
     <div className="list-row">
       <div className="row-main">
-        <Badge tone={stateTone(status.state)}>{t(`cutover.state.${status.state}` as TKey)}</Badge>
+        <Badge primary={status.state === "completed"} tone={stateTone(status.state)}>{t(`cutover.state.${status.state}` as TKey)}</Badge>
         <p className="row-sub">{t(`cutover.state.hint.${status.state}` as TKey)}</p>
-        <p className="row-sub muted">
+        <div className="row-sub controls">
           {status.has_snapshot
             ? t("cutover.snapshot.files", { n: status.snapshot_files.length })
             : t("cutover.snapshot.none")}
-        </p>
+          {status.state === "failed" && status.has_snapshot ? (
+            <Button kind="danger" disabled={rollingBack} onClick={onRollback}>
+              {rollingBack ? t("cutover.rolling_back") : t("cutover.rollback")}
+            </Button>
+          ) : <span>{t("cutover.rollback_unavailable")}</span>}
+        </div>
         {!status.durable && <p className="row-sub warn-text">{t("cutover.not_durable")}</p>}
         {status.persist_error && (
           <p className="row-sub warn-text">
@@ -282,19 +263,26 @@ function RecordRow({
           </p>
         )}
       </div>
-      {rollbackAllowed ? (
-        <div className="controls">
-          <Button kind="danger" disabled={rollingBack} onClick={onRollback}>
-            {rollingBack ? t("cutover.rolling_back") : t("cutover.rollback")}
-          </Button>
-        </div>
-      ) : rollbackRefusal ? (
-        <div className="row-main">
-          <span className="row-sub muted">{rollbackRefusal}</span>
-        </div>
-      ) : null}
     </div>
   );
+}
+
+/** Match only the messages the preview supplies. Keep unknown diagnostics intact. */
+function blockedReason(preview: MigrationPreview, agent: string, { t, lang }: ReturnType<typeof useI18n>) {
+  switch (preview.blocked_reason) {
+    case `no ${agent} configuration to cut over`:
+      return t("cutover.blocked.no_config", { agent });
+    case `this build has no migration adapter for ${preview.agent}`:
+      return t("cutover.blocked.no_adapter", { agent: lang === "en" ? preview.agent : agent });
+    case "Gemini uses two configuration files; use client setup instead of whole-file cutover":
+      return t("cutover.blocked.two_files", { agent });
+    case "Zroutery is not ready to serve a client yet: set the gateway token in Settings and assign at least one enabled model to a tier":
+      return t("cutover.blocked.gateway");
+    case "could not determine home directory (HOME/USERPROFILE not set)":
+      return t("cutover.blocked.home");
+    default:
+      return preview.blocked_reason;
+  }
 }
 
 /** One client's plan: the steps, and the button that runs them. */
@@ -309,7 +297,8 @@ function PlanRow({
   runnable: boolean;
   onRun: () => void;
 }) {
-  const { t } = useI18n();
+  const i18n = useI18n();
+  const { t } = i18n;
   const agentName = t(`cutover.agent.${preview.agent}` as TKey);
   const applicable = preview.blocked_reason === null && preview.steps.length > 0;
 
@@ -321,7 +310,7 @@ function PlanRow({
           <span className="row-sub mono muted">{preview.config_path}</span>
         )}
         {preview.blocked_reason ? (
-          <p className="row-sub warn-text">{preview.blocked_reason}</p>
+          <p className="row-sub warn-text">{blockedReason(preview, agentName, i18n)}</p>
         ) : (
           <StepsTable steps={preview.steps} />
         )}
@@ -420,7 +409,7 @@ function ResultPanel({ result }: { result: MigrationResult }) {
     <Section title={t("cutover.result.title")} live>
       <div className="list-row">
         <div className="row-main">
-          <Badge tone={tone}>{t(`cutover.state.${result.state}` as TKey)}</Badge>
+          <Badge primary={result.state === "completed"} tone={tone}>{t(`cutover.state.${result.state}` as TKey)}</Badge>
           <p className="row-sub">
             {t("cutover.result.steps", {
               done: result.steps_completed,

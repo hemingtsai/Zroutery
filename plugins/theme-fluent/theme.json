@@ -2123,6 +2123,16 @@
           "radius": 4.0
         },
         {
+          "part": "badge",
+          "variant": "primary",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "text"
+          }
+        },
+        {
           "part": "chip",
           "when": {
             "interaction": "rest"

@@ -168,6 +168,14 @@ The preview and conflict views mask client values and the gateway credential
 Adoption and release are explicit operator actions. There is no background
 takeover and no automatic retry after a failed write.
 
+Each client row names its own action group. The row and model-menu preview
+show each field's current and proposed values. For conflicts the comparison
+shows the external value and the last value Zroutery wrote. Path separators
+provide line breaks without adding characters to copied paths
+(`ui/src/pages/Takeover.tsx::AgentRow`, `ui/src/pages/Takeover.tsx::Takeover`,
+`ui/src/pages/Takeover.tsx::StatusDetail`, `ui/src/pages/Takeover.tsx::ChangesTable`,
+`ui/src/pages/Takeover.tsx::pathText`, `ui/src/pages/Takeover.tsx::valueText`).
+
 The takeover page keeps the release confirmation tied to the selected agent,
 while rebuilding its strategy control and confirmation callback from current
 state; changing the strategy before confirmation therefore changes the

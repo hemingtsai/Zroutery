@@ -16,7 +16,7 @@ export function Sidebar({
   unclassified: unknown[];
   onNavigate: (page: Page) => void;
 }) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   return (
     <nav className="sidebar" aria-label={t("nav.main_aria")}>
       <div className="sidebar-brand">
@@ -46,12 +46,14 @@ export function Sidebar({
           <span className="nav-icon" aria-hidden="true">
             {NAV_ICONS[item.id]}
           </span>
-          {t(item.labelKey)}
-          {item.id === "models" && unclassified.length > 0 && (
-            <span className="nav-count" title={t("nav.unclassified_title", { n: unclassified.length })}>
-              {unclassified.length}
-            </span>
-          )}
+          <span className="nav-label">
+            {t(item.labelKey)}
+            {item.id === "models" && unclassified.length > 0 && (
+              <span className="nav-count" title={plural(unclassified.length, "nav.unclassified_title")}>
+                &nbsp;{unclassified.length}
+              </span>
+            )}
+          </span>
         </button>
       ))}
 

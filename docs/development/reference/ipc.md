@@ -6,17 +6,14 @@ The webview calls Rust through Tauri commands (`ui/src/api/commands.ts::api`, `s
 
 ## What it does
 
-- The frontend calls a command by name through the typed wrapper
-  (`ui/src/api/commands.ts::invokeCommand`). Its public `api.ts` facade
-  re-exports command, event, helper and wire types
+- The frontend invokes commands by name through a typed wrapper (`ui/src/api/commands.ts::invokeCommand`).
+  The public `api.ts` facade re-exports commands, events, helpers and wire types
   (`ui/src/api.ts#L1-L5`, `ui/src/api/commands.ts::api`).
 - Rust registers command handlers in one `generate_handler!` list
   (`src-tauri/src/lib.rs::generate_handler`) and declares the same names in the
   build-time app manifest (`src-tauri/build.rs::APP_COMMANDS`).
-- The `commands` namespace re-exports handlers from its private domain modules,
-  keeping the handler paths flat
-  (`src-tauri/src/commands/mod.rs::usage`,
-  `src-tauri/src/lib.rs::generate_handler`).
+- The `commands` namespace keeps handler paths flat by re-exporting handlers from private domain modules
+  (`src-tauri/src/commands/mod.rs::usage`, `src-tauri/src/lib.rs::generate_handler`).
 - Tauri turns each declared command into an `allow-<command>` permission; the
   capability files grant them per window
   (`src-tauri/capabilities/default.json::permissions`,
@@ -143,22 +140,25 @@ The pinned legacy test checks its former omissions, full responses and pending-c
 transition; it does not cover the current entry (`ui/src/mockUsageImports.integration.test.ts#L42-L45`,
 `ui/src/mockUsageImports.integration.test.ts#L60-L238`).
 
-The migration group supplies Cutover's four command responses as fresh objects
-and arrays on each call. Its apply ignores the agent and fingerprint, rollback
-always succeeds, and neither changes the completed status. These canned responses
-do not model Rust's refusal conditions or migration state transitions
-(`ui/mock/handlers/migration.ts::createMigrationHandlers`,
-`ui/src/pages/Cutover.tsx#L87-L164`). The real-entry test compares the complete
-15-call trace, exact migration command keys, unknown-command rejection and fresh
-references against the captured baseline
+The four Cutover fixtures return fresh objects and arrays on each call. Apply ignores the agent and
+fingerprint. Rollback always succeeds. Neither changes the completed status. The fixtures omit Rust's
+refusal conditions and migration state transitions (`ui/mock/handlers/migration.ts::createMigrationHandlers`,
+`ui/src/pages/Cutover.tsx::Cutover`). The real-entry test compares the full 15-call trace, exact migration
+command keys, unknown-command rejection and fresh references against the captured baseline
 (`ui/src/mockMigration.integration.test.ts::FIXTURE_COMMANDS`,
-`ui/src/mockMigration.baseline.json::trace`,
-`ui/src/mockMigration.baseline.json::freshValues`).
+`ui/src/mockMigration.baseline.json::trace`, `ui/src/mockMigration.baseline.json::freshValues`).
+
+Cutover localizes recognized `blocked_reason` strings and displays unknown
+messages verbatim. Plan availability still depends on the original reason and
+steps. The record offers rollback beside the snapshot only when `state` is
+`failed` and `has_snapshot` is true (`ui/src/api/types/operations.ts::MigrationPreview`,
+`ui/src/api/types/operations.ts::MigrationStatus`, `ui/src/pages/Cutover.tsx::blockedReason`,
+`ui/src/pages/Cutover.tsx::PlanRow`, `ui/src/pages/Cutover.tsx::RecordRow`).
 
 The token-capture group keeps four commands and a provider/account session map
 together; Accounts exposes them through `BrowserTokenButton` and the typed API
 (`ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`,
-`ui/src/pages/Accounts.tsx#L471-L478`, `ui/src/BrowserTokenButton.tsx::BrowserTokenButton`,
+`ui/src/pages/Accounts.tsx#L498-L505`, `ui/src/BrowserTokenButton.tsx::BrowserTokenButton`,
 `ui/src/api/commands.ts::api`, `ui/src/api/types/accounts.ts::TokenCaptureView`).
 The canned polls advance opening, waiting, captured and stored; a duplicate live
 start returns the current view, cancelling stored leaves it stored, and successful
@@ -223,7 +223,7 @@ and clear calls; the paginated local query remains exposed by the typed API
 
 The dev browser mock registers `trip_model_health` as an explicitly unsupported
 operation: its fixed refusal performs no health mutation and logs no arguments
-(`ui/mock-bridge.ts::handlers`, `ui/src/mockDev109.integration.test.ts#L1-L33`).
+(`ui/mock-bridge.ts::handlers`, `ui/src/mockDev109.integration.test.ts#L1-L32`).
 
 ## Sources
 
