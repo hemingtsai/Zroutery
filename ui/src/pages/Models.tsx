@@ -82,7 +82,7 @@ export default function Models({
   busy: boolean;
 }) {
   const { config, health } = snapshot;
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const notify = useToast();
   /*
    * The list, and everything derived from it, is computed here rather than in
@@ -494,8 +494,7 @@ export default function Models({
 
       {unclassified.length > 0 && (
         <Banner tone="warn">
-          {t("models.unclassified", {
-            n: unclassified.length,
+          {plural(unclassified.length, "models.unclassified", {
             ids: unclassified.map((r) => modelName(r.model)).join(", "),
           })}
         </Banner>

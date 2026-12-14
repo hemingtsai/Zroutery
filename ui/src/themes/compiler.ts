@@ -104,6 +104,7 @@ function selector(part: ThemePart, recipe: ComponentRecipe): string {
     if (!["default", "primary", "ghost", "danger", "warning", "error"].includes(recipe.variant)) fail();
     if (part === "button") s += recipe.variant === "default" ? ":not(.btn-primary):not(.btn-ghost):not(.btn-danger)" : `.btn-${recipe.variant}`;
     else if (part === "banner") s += recipe.variant === "warning" ? ".banner-warn" : recipe.variant === "error" ? ".banner-danger" : "";
+    else if (part === "badge" && recipe.variant === "primary") s += ".badge-primary";
     else fail();
   }
   // Predicates go on the input/row, not on its generated pseudo-element/cell.
@@ -137,7 +138,8 @@ function declarations(r: ComponentRecipe, roles: Record<string, ColorExpr>, rail
   if (r.foreground) add("color", color(r.foreground, roles));
   if (r.radius !== undefined) {
     const radius = px(number(r.radius, 0, 999));
-    add("border-radius", part === "drawer" ? `${radius} 0 0 ${radius}` : radius);
+    const corners = part === "segment" && r.layout === "flat" ? `min(${radius},var(--wrap-radius,${radius}))` : radius;
+    add("border-radius", part === "drawer" ? `${radius} 0 0 ${radius}` : corners);
   }
   if (r.stroke) {
     keys(r.stroke, ["width", "color"]);
@@ -213,6 +215,7 @@ function declarations(r: ComponentRecipe, roles: Record<string, ColorExpr>, rail
     if (part !== "navigation.item") fail();
     add("display", "inline-flex"); add("flex-direction", "column");
     add("align-items", "center"); add("text-align", "center"); add("gap", "6px");
+    add("--rail-label", "inline");
   }
   else if (r.layout === "flat") {
     if (part === "segment") { add("border", "none"); add("overflow", "hidden"); }
@@ -230,12 +233,12 @@ function declarations(r: ComponentRecipe, roles: Record<string, ColorExpr>, rail
     } else if (part === "toast.marker") { add("height", "auto"); add("align-self", "stretch"); }
     else fail();
   } else if (r.decoration && !["none", "state_layer"].includes(r.decoration)) fail();
-  if (part.startsWith("switch.")) add("transition", "background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),left var(--t-fast) var(--ease),top var(--t-fast) var(--ease),width var(--t-fast) var(--ease),height var(--t-fast) var(--ease)");
+  if (part.startsWith("switch.")) add("transition", "var(--switch-motion)");
   // Selection is a fill change on these parts; a skin that restyles them gets
   // the host's state transition so the change animates instead of snapping.
   // Industrial itself stays transition-free here: no pack, no motion.
   if (part === "navigation.item" || part === "segment.item" || part === "kpi.trigger") {
-    add("transition", "background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)");
+    add("transition", "var(--choice-motion)");
   }
   // The rail indicator is the one morph a user watches for, so it rides the
   // container slot (--t-page) rather than the micro-interaction slot.
@@ -321,8 +324,7 @@ export function compileTheme(value: unknown, reference?: string): string {
         else common.set(keyboardKey, { target: keyboardTarget, declarations: body, modes: [mode] });
         rules.push({ target: keyboardTarget, declarations: body, mode, key: keyboardKey });
       }
-      // The rail puts the count badge under the label, where the host's
-      // `margin-left: auto` push would strand it at the column edge.
+      // The rail centers the count with its label.
       if (recipe.layout === "nav_rail") {
         const countTarget = `${target} .nav-count`;
         const countKey = `${countTarget}{margin:0}`;

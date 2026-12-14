@@ -23,14 +23,13 @@
  * moments a user must decide something, which is the failure mode this
  * subsystem exists to prevent.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useI18n, describeBackendError, type TKey } from "../i18n";
 import { Badge, Button, ConfirmDialog, Disclosure, Drawer, Empty, Field, Section, Segment, Select, Toggle, useToast } from "../components";
 import type { ConfirmRequest } from "../components";
 import {
   api,
   errorText,
-  type FieldConflict,
   type ProposedChange,
   type ResolutionReport,
   type TakeoverAgent,
@@ -44,9 +43,20 @@ import { SaveFeedbackReset } from "../saveQueue";
 const AGENTS: TakeoverAgent[] = ["claude", "codex", "opencode", "gemini"];
 const MENU_AGENTS: TakeoverAgent[] = ["claude", "codex", "opencode"];
 
-/** A config value as a reviewable fragment: JSON for anything but a string. */
-function valueText(value: unknown): string {
+/** Prefer breaks after separators without adding characters to copied paths. */
+function pathText(path: string) {
+  return path.split(/([.\\/_-]+)/).map((part, i) => (
+    <Fragment key={i}>{part}{i % 2 === 1 && <wbr />}</Fragment>
+  ));
+}
+
+/** The location fields need their full suffix. Keep opaque values bounded. */
+function valueText(field: string, value: unknown) {
   if (value === null || value === undefined) return "—";
+  if (typeof value === "string" && (
+    /(?:^|[._])(?:path|model_catalog_json)$/i.test(field) ||
+    (/(?:^|[._])base_?url$/i.test(field) && !/[?#@]/.test(value))
+  )) return pathText(value);
   const text = typeof value === "string" ? value : JSON.stringify(value);
   return text.length > 48 ? `${text.slice(0, 45)}…` : text;
 }
@@ -70,7 +80,7 @@ function stateTone(status: TakeoverStatus) {
 }
 
 export default function Takeover() {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const notify = useToast();
 
   const [views, setViews] = useState<TakeoverView[] | null>(null);
@@ -231,7 +241,7 @@ export default function Takeover() {
       if (view.report.skipped.length > 0) {
         parts.push(t("takeover.report_skipped", { n: view.report.skipped.length }));
       }
-      notify("ok", `${t("takeover.toast_released")}${parts.length ? ` · ${parts.join(" · ")}` : ""}`);
+      notify("ok", [t("takeover.toast_released"), ...parts].join("\u00a0· "));
       await load();
     } catch (e) {
       notify("error", describeBackendError(t, errorText(e)));
@@ -250,7 +260,7 @@ export default function Takeover() {
       body: (
         <>
           {view.status.state !== "error" && "config_path" in view.status && (
-            <p className="confirm-path mono">{view.status.config_path}</p>
+            <p className="confirm-path mono">{pathText(view.status.config_path)}</p>
           )}
           <p className="confirm-note">{t("takeover.confirm_release_body", { agent: agentName })}</p>
           <Segment<ResolutionReport["strategy"]>
@@ -300,7 +310,7 @@ export default function Takeover() {
       </Section>
       {setupAgent && (
         <Drawer
-          title={`${t("takeover.setup_drawer")} · ${t(`takeover.agent.${setupAgent}`)}`}
+          title={`${t(`takeover.agent.${setupAgent}`)}\u00a0· ${t("takeover.setup_drawer")}`}
           onClose={closeSetup}
         >
           {/* The sync menu is a client task, not a configuration edit: it
@@ -334,7 +344,7 @@ export default function Takeover() {
           {setupError && <p className="field-error" role="alert">{setupError}</p>}
           {previewing && <p className="field-hint" role="status">{t("client_setup.previewing")}</p>}
           {preview && <>
-            <p className="field-hint">{preview.gateway_url} · {preview.config_path}</p>
+            <p className="field-hint setup-paths">{pathText(preview.gateway_url)}<br />{pathText(preview.config_path)}</p>
             <div className="table-scroll">
               <table className="table">
                 <thead><tr>
@@ -353,8 +363,8 @@ export default function Takeover() {
               <p className="field-hint">{t("client_setup.unavailable", { ids: preview.unavailable_classes.join(", ") })}</p>
             )}
             {preview.notes.map((note) => <p className="field-hint" key={note}>{note}</p>)}
-            <Disclosure title={t("takeover.hint.ready", { n: preview.proposal.changes.length })} defaultOpen>
-              <div className="table-scroll"><ChangesTable rows={preview.proposal.changes} kind="proposal" /></div>
+            <Disclosure title={plural(preview.proposal.changes.length, "takeover.hint.ready")} defaultOpen>
+              <ChangesTable rows={preview.proposal.changes} />
             </Disclosure>
           </>}
           {/* The sync's one press lives outside the preview block and simply
@@ -406,7 +416,8 @@ function AgentRow({
    * the one place that client's actions live, takeover and menu alike. */
   onSetupMenu?: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
+  const actionsId = useId();
   const status = view.status;
   const agentName = t(`takeover.agent.${view.agent}` as TKey);
   const stateLabel = t(`takeover.state.${status.state}` as TKey);
@@ -414,12 +425,12 @@ function AgentRow({
   // Every state with a path to show: where the managed config lives. For
   // not_detected the searched list replaces it — that list is the only thing
   // that lets the user fix the detection themselves.
-  const path =
+  const paths =
     "config_path" in status
-      ? status.config_path
+      ? [status.config_path]
       : status.state === "not_detected"
-        ? status.searched.join(" · ")
-        : null;
+        ? status.searched
+        : [];
 
   const menuReachable =
     status.state !== "not_detected" &&
@@ -444,37 +455,43 @@ function AgentRow({
   return (
     <div className="list-row" data-agent={view.agent}>
       <div className="row-main">
-        <span className="row-title mono">{agentName}</span>
-        <Badge tone={stateTone(status)}>{stateLabel}</Badge>
-        {path && <span className="row-sub mono muted">{path}</span>}
+        <div className="row-title">
+          <span className="mono">{agentName}</span>
+          <Badge primary tone={stateTone(status)}>{stateLabel}</Badge>
+          {"generation" in status && <span className="row-sub">{plural(status.generation, "takeover.generation")}</span>}
+        </div>
+        {paths.map((path) => <span key={path} className="row-sub mono">{pathText(path)}</span>)}
         <StatusDetail status={status} agentName={agentName} />
       </div>
       {anyAction && (
-        <div className="controls">
-          {onSetupMenu && menuReachable && (
-            <Button kind="ghost" disabled={acting} onClick={onSetupMenu}>
-              {t("takeover.sync_menu")}
-            </Button>
-          )}
-          {canRefresh && (
-            <Button kind="ghost" disabled={acting} onClick={onRefresh}>
-              {t("takeover.refresh")}
-            </Button>
-          )}
-          {canAdopt && (
-            <Button
-              kind="primary"
-              disabled={acting}
-              onClick={() => onAdopt(status.state === "ready" ? status.proposal.fingerprint : null)}
-            >
-              {acting ? t("takeover.working") : status.state === "ready" ? t("takeover.adopt") : t("takeover.adopt_again")}
-            </Button>
-          )}
-          {canRelease && (
-            <Button kind="danger" disabled={acting} onClick={onRelease}>
-              {acting ? t("takeover.working") : t("takeover.release")}
-            </Button>
-          )}
+        <div className="field" role="group" aria-labelledby={actionsId}>
+          <span className="field-label" id={actionsId}>{t("takeover.actions", { agent: agentName })}</span>
+          <div className="controls">
+            {onSetupMenu && menuReachable && (
+              <Button kind="ghost" disabled={acting} onClick={onSetupMenu}>
+                {t("takeover.sync_menu")}
+              </Button>
+            )}
+            {canRefresh && (
+              <Button kind="ghost" disabled={acting} onClick={onRefresh}>
+                {t("takeover.refresh")}
+              </Button>
+            )}
+            {canAdopt && (
+              <Button
+                kind="primary"
+                disabled={acting}
+                onClick={() => onAdopt(status.state === "ready" ? status.proposal.fingerprint : null)}
+              >
+                {acting ? t("takeover.working") : status.state === "ready" ? t("takeover.adopt") : t("takeover.adopt_again")}
+              </Button>
+            )}
+            {canRelease && (
+              <Button kind="danger" disabled={acting} onClick={onRelease}>
+                {acting ? t("takeover.working") : t("takeover.release")}
+              </Button>
+            )}
+          </div>
         </div>
       )}
     </div>
@@ -498,7 +515,7 @@ function StatusDetail({
   status: TakeoverStatus;
   agentName: string;
 }) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
 
   switch (status.state) {
     case "unsupported":
@@ -528,29 +545,19 @@ function StatusDetail({
     case "ready":
       return (
         <>
-          <p className="row-sub">{t("takeover.hint.ready", { n: status.proposal.changes.length })}</p>
-          <div className="table-scroll">
-            <ChangesTable rows={status.proposal.changes} kind="proposal" />
-          </div>
+          <p className="row-sub">{plural(status.proposal.changes.length, "takeover.hint.ready")}</p>
+          <ChangesTable rows={status.proposal.changes} />
           <p className="row-sub muted">{t("takeover.confirm_inline", { agent: agentName })}</p>
         </>
       );
 
     case "active":
-      return (
-        <p className="row-sub">
-          {t("takeover.hint.active")}
-          <span className="muted"> · {t("takeover.generation", { n: status.generation })}</span>
-        </p>
-      );
+      return <p className="row-sub">{t("takeover.hint.active")}</p>;
 
     case "degraded":
       return (
         <>
-          <p className="row-sub">
-            {t("takeover.hint.degraded")}
-            <span className="muted"> · {t("takeover.generation", { n: status.generation })}</span>
-          </p>
+          <p className="row-sub">{t("takeover.hint.degraded")}</p>
           {status.reasons.map((reason, index) => (
             <p key={index} className="row-sub warn-text">
               <KnownReason reason={reason} />
@@ -562,20 +569,15 @@ function StatusDetail({
     case "conflict":
       return (
         <>
-          <p className="row-sub warn-text">{t("takeover.hint.conflict", { n: status.conflicts.length })}</p>
-          <div className="table-scroll">
-            <ConflictTable conflicts={status.conflicts} />
-          </div>
+          <p className="row-sub warn-text">{plural(status.conflicts.length, "takeover.hint.conflict")}</p>
+          <ChangesTable conflict rows={status.conflicts.map(({ field_path, last_applied, current_external }) => ({
+            field_path, current: current_external, managed: last_applied,
+          }))} />
         </>
       );
 
     case "released":
-      return (
-        <p className="row-sub">
-          {t("takeover.hint.released")}
-          <span className="muted"> · {t("takeover.generation", { n: status.generation })}</span>
-        </p>
-      );
+      return <p className="row-sub">{t("takeover.hint.released")}</p>;
 
     case "error":
       // Through the same translation pass the degraded reasons take; only a
@@ -603,58 +605,35 @@ function KnownReason({ reason }: { reason: string }) {
   return <>{reason}</>;
 }
 
-/** What an adoption would change, per field. Shown before it can happen. */
-function ChangesTable({
-  rows,
-  kind,
-}: {
-  rows: ProposedChange[];
-  kind: "proposal" | "conflict";
-}) {
+/** A single comparison for the client row, sync preview and conflict view. */
+function ChangesTable({ rows, conflict = false }: { rows: ProposedChange[]; conflict?: boolean }) {
   const { t } = useI18n();
+  const current = t("takeover.table.current");
+  const managed = t(conflict ? "takeover.table.managed" : "takeover.table.next");
   return (
-    <table className="table">
-      <thead>
-        <tr>
+    <div className="table-scroll field-diff">
+      <table className="table">
+        <thead><tr>
           <th scope="col">{t("takeover.table.field")}</th>
-          <th scope="col">{t("takeover.table.current")}</th>
-          <th scope="col">{kind === "proposal" ? t("takeover.table.next") : t("takeover.table.managed")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.field_path}>
-            <td className="mono">{row.field_path}</td>
-            <td className="mono muted">{valueText(row.current)}</td>
-            <td className="mono">{valueText(row.managed)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-/** A field someone changed behind the takeover, with both sides. */
-function ConflictTable({ conflicts }: { conflicts: FieldConflict[] }) {
-  const { t } = useI18n();
-  return (
-    <table className="table">
-      <thead>
-        <tr>
-          <th scope="col">{t("takeover.table.field")}</th>
-          <th scope="col">{t("takeover.table.managed")}</th>
-          <th scope="col">{t("takeover.table.current")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {conflicts.map((conflict) => (
-          <tr key={conflict.field_path}>
-            <td className="mono">{conflict.field_path}</td>
-            <td className="mono muted">{valueText(conflict.last_applied)}</td>
-            <td className="mono warn-text">{valueText(conflict.current_external)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+          <th scope="col">{current}</th>
+          <th scope="col">{managed}</th>
+        </tr></thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.field_path}>
+              <th scope="row" className="mono">{pathText(row.field_path)}</th>
+              <td className={conflict ? "warn-text" : "muted"}>
+                <span className="field-label" aria-hidden>{current}</span>
+                <span className="mono">{valueText(row.field_path, row.current)}</span>
+              </td>
+              <td>
+                <span className="field-label" aria-hidden>{managed}</span>
+                <span className="mono">{valueText(row.field_path, row.managed)}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

@@ -367,8 +367,8 @@ gate you did not run. A development build is not an authorized deployment.
 |---|---|
 | a learned model | Routing → rollback; the pointer returns to deterministic routing |
 | a configuration change | restore the previous `config.json` from its backup |
-| a client takeover | Takeover → release, choosing keep/overwrite/skip per field |
-| a migration | Cutover → rollback; it restores the captured file |
+| a client takeover | Client setup → Takeover → Release on the client's row. Choose how to handle changed fields before confirming (`ui/src/App.tsx#L395-L399`, `ui/src/pages/Takeover.tsx::Takeover`, `ui/src/i18n/en.ts::en`). |
+| a migration | Client setup → Migrate and restore → Migration record. A failed run with a saved snapshot offers **Roll back**. Check the last run for files actually restored (`ui/src/pages/Cutover.tsx::RecordRow`, `ui/src/pages/Cutover.tsx::ResultPanel`, `ui/src/i18n/en.ts::en`). |
 | the gateway | stop it from the tray; a stale process holding the port must be stopped before a restart |
 
 ## Common failures

@@ -79,7 +79,7 @@ export const zhTW: Dict = {
     "rules": "路由規則",
     "connections": "連線與憑證",
     "accounts": "帳戶觀測",
-    "connect": "四檔接入",
+    "connect": "接管",
   }),
   ...namespace("client_setup", {
     "title": "原生四檔模型選單",
@@ -793,10 +793,10 @@ export const zhTW: Dict = {
   // 記錄被替換的值,釋放時恢復。九種狀態逐個渲染,因為其中四種需要使用者
   // 做決定;歸併成「在管/不在管」兩類,恰好會藏住這些時刻。
   ...namespace("takeover", {
-    "section": "Agent 接管",
+    "section": "客戶端接管",
     "section_hint":
       "把閘道器地址與令牌寫入客戶端自己的配置，釋放時恢復原值，客戶端仍按傳送的模型名選擇層級",
-    "none": "此建置沒有已知的外部 Agent。",
+    "none": "此建置沒有已知的外部客戶端。",
     "load_failed": "接管記錄讀取失敗：{err}；本頁沒有改動過任何客戶端的配置。",
     "agent.claude": "Claude Code",
     "agent.codex": "Codex CLI",
@@ -815,8 +815,8 @@ export const zhTW: Dict = {
       "Gemini CLI 只能通過環境變數設定端點，配置檔案無法記錄，因此不提供接管",
     "hint.not_detected":
       "未找到 {agent} 的配置。請安裝並執行一次後重新整理",
-    "hint.ready": "接管會寫入下方 {n} 個欄位，釋放時恢復",
-    "confirm_inline": "接管會修改 {agent} 的配置檔案，釋放時只恢復這些欄位",
+    "hint.ready": "接管會先記錄當前值，再寫入下方 {n} 個欄位",
+    "confirm_inline": "釋放 {agent} 時只恢復配置檔案中的這些欄位。",
     "hint.active":
       "已收到該客戶端的閘道器請求，託管欄位與寫入值一致",
     "hint.degraded":
@@ -836,6 +836,7 @@ export const zhTW: Dict = {
     "table.next": "接管後",
     "table.managed": "Zroutery 寫入",
     "generation": "已接管 {n} 次",
+    "actions": "{agent} 操作",
     "adopt": "接管",
     "adopt_again": "再次接管",
     "sync_menu": "同步模型選單",
@@ -889,17 +890,22 @@ export const zhTW: Dict = {
     "state.failed": "已失敗",
     "state.hint.detected": "該記錄未執行過任何切換，本頁沒有改動過任何客戶端的配置",
     "state.hint.completed":
-      "切換已完成，不可回滾。快照保留在磁碟上",
+      "客戶端配置已切換。",
     "state.hint.rolled_back": "已回滾並恢復檔案，再次執行會從原檔案開始",
     "state.hint.prepared": "已暫存新配置，客戶端檔案尚未寫入，快照是原檔案的唯一副本",
     "state.hint.verified": "已暫存並驗證，客戶端檔案未改動，快照是原檔案的唯一副本",
     "state.hint.switched": "已切換，客戶端檔案已被替換，恢復快照是唯一的退路",
-    "state.hint.failed": "中途失敗，請用下方快照回滾",
+    "state.hint.failed": "配置切換中途失敗。",
     "snapshot.none": "尚未捕獲任何回滾快照。",
-    "snapshot.files": "已捕獲 {n} 個檔案，可逐位元組還原。",
+    "snapshot.files": "快照中已儲存 {n} 個檔案。",
     "not_durable": "此建置的遷移記錄不持久，重啟後無法恢復中斷的切換。",
     "persist_error": "記錄未能寫入磁碟：{err}",
     "plans.section": "切換計劃",
+    "blocked.no_config": "找不到可切換的 {agent} 配置。",
+    "blocked.no_adapter": "此建置沒有適用於 {agent} 的遷移配接器。",
+    "blocked.two_files": "{agent} 使用兩個配置檔案，無法整體切換。請改用「接管」。",
+    "blocked.gateway": "Zroutery 尚未就緒。請前往設定填寫閘道器令牌，並為至少一個已啟用的模型指派層級。",
+    "blocked.home": "無法判斷主目錄。HOME 和 USERPROFILE 均未設定。",
     "plans.hint": "計劃按各客戶端的真實配置產生，確認前不修改檔案",
     "none": "此建置沒有已知的外部客戶端；安裝並執行一次，再重新整理本頁。",
     "load_failed": "遷移記錄讀取失敗：{err}；本頁沒有改動過任何客戶端的配置。",
@@ -916,7 +922,7 @@ export const zhTW: Dict = {
     "rollback": "回滾",
     "rolling_back": "回滾中…",
     "already_run": "該記錄已執行一次切換。要重新開始，請從配置目錄刪除它。",
-    "rollback_unavailable": "僅失敗後可回滾",
+    "rollback_unavailable": "僅在切換失敗且已儲存快照時可回滾。",
     "confirm_run_title": "替換 {agent} 的配置？",
     "confirm_run_body":
       "共 {n} 步；寫入前會完整備份，失敗可回滾，執行中的外部程序只報告、不停止。",
@@ -933,7 +939,7 @@ export const zhTW: Dict = {
     "result.rolled_back_nothing": "沒有檔案被恢復；狀態已推進，磁碟檔案未變。",
     "result.ok": "切換已完成，端點以 Zroutery 的身份作答。",
     "toast_applied": "{agent} 的切換已完成。",
-    "toast_failed": "切換失敗，共 {n} 個錯誤；報告指出停在哪一步，回滾即可恢復。",
+    "toast_failed": "切換失敗，共 {n} 個錯誤。請在遷移記錄中查看能否回滾。",
     "toast_rolled_back": "已還原 {n} 個檔案。",
     "toast_nothing_restored": "未還原任何內容。",
     "agent.claude": "Claude Code",
@@ -1042,7 +1048,7 @@ export const zhTW: Dict = {
     "kpi_success": "成功率",
     "kpi_cache": "快取命中",
     "kpi_cache_help":
-      "快取讀 token ÷ 輸入 token，由後端聚合。輸入已包含快取部分，佔比不會超過 100%。",
+      "快取命中率是從快取讀取的 Token 占全部輸入 Token 的比例。輸入總數包含快取部分。",
     // 花費格的懸停註腳：這些請求的成本全部或部分未知，所以顯示的合計只是下限。
     "kpi_unpriced": "{n} 筆未定價",
     // ---------------------------------------------------------- activity charts
@@ -1141,11 +1147,11 @@ export const zhTW: Dict = {
     "import_browse_clear_scope_done": "已刪除 {n} 筆匯入事實。",
     "import_browse_clear_all": "清除全部匯入",
     "import_browse_scope_hint": "按來源 / 實例 / 用戶端清除至少需要填寫其中一項；記錄須同時符合所有已填項，其他篩選和分頁不限制刪除。",
-    "chart_style": "圖表",
+    "chart_style": "圖表類型",
     "chart_heatmap": "熱力圖",
     "chart_bars": "柱狀圖",
     "chart_line": "折線圖",
-    "chart_metric": "度量",
+    "chart_metric": "指標",
     "metric_requests": "請求數",
     "metric_tokens": "Token",
     "metric_cache": "快取",

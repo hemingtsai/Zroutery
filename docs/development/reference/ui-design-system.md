@@ -1,17 +1,15 @@
 # UI Design System Reference
 
-> Authority: reference · Owner: frontend · Last verified: 2026-11-28 · Verified by: `pnpm --dir ui build && pnpm --dir ui test`
+> Authority: reference · Owner: frontend · Last verified: 2026-12-13 · Verified by: `pnpm --dir ui build && pnpm --dir ui test`
 
 This page covers the tokens, skins, primitives and gates of the dashboard. It is
 a reference, not a pixel specification; the shipped values are in the stylesheet.
 
 ## Tokens and skins
 
-- The stylesheet entry is `ui/src/styles.css`; it imports the generated
-  `ui/src/industrial.css`, which carries the base tokens. ThemeV1 packs are
-  compiled per theme and override tokens — for example `--control-h` comes from
-  the pack's `metrics.control_height` (24-40px)
-  (`ui/src/themes/compiler.ts::compileTheme`, `ui/vite.config.ts`).
+- The stylesheet entry `ui/src/styles.css` imports the base tokens from the generated `ui/src/industrial.css`.
+  ThemeV1 packs compile per theme and override tokens such as `--control-h` from `metrics.control_height`
+  (24-40px) (`ui/src/themes/compiler.ts::compileTheme`, `ui/vite.config.ts`).
 - The shell skeleton is measured once, as tokens in the base `:root`, outside
   the pack surface: `--sidebar-w` is the `.shell` grid's 200px first column and
   `--sidebar-w-narrow` its 160px track below the 900px window width,
@@ -24,56 +22,57 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   `--control-h` but not these; a pack styles the sidebar element itself through
   the `shell.sidebar` part, whose selector is `.sidebar`
   (`ui/src/themes/compiler.ts::compileTheme`, `ui/src/themes/parts.ts::THEME_PARTS`).
-- At 600px and below the same six navigation doors wrap above the page; setting rows,
-  route details and request rows stack while tables retain local scroll containers.
-  Both interface modes use these responsive rules
-  (`ui/src/shell/nav.ts::NAV`, `ui/src/industrial.css#L3615-L3632`,
-  `ui/src/industrial.css#L671-L680`).
-- Takeover's AgentRow allows its reading area and controls to wrap, with a 240px
-  flex basis for the reading area; this is not a minimum-width guarantee. At
-  600px and below the later 60% basis applies, while the controls retain their
-  DOM order (`ui/src/industrial.css#L855-L859`,
-  `ui/src/industrial.css#L3625-L3626`, `ui/src/pages/Takeover.tsx::AgentRow`).
-- A pack can express MD3 dynamic color as a `tonal` color expression — the
-  system accent's hue re-toned per role, emitted as a relative `oklch(from …)`
-  color the webview resolves at paint time — and a navigation-rail item
-  morphology where the active indicator wraps the icon slot
-  (`ui/src/themes/compiler.ts::compileTheme`).
-- A theme preference is applied separately from a skin: `applyTheme` sets
-  `data-theme` (`ui/src/theme.ts::applyTheme`); `applyThemeRef` sets
-  `data-plugin-theme` and removes the legacy `data-skin`
+- At 600px and below the six navigation doors wrap above the page in both
+  interface modes. The rail keeps the model count with the end of its label.
+  Setting rows, route details and request rows stack, and tables can scroll
+  locally (`ui/src/shell/nav.ts::NAV`, `ui/src/shell/Sidebar.tsx::Sidebar`,
+  `ui/src/themes/compiler.ts::declarations`, `ui/src/industrial.css#L3690-L3708`,
+  `ui/src/industrial.css#L679-L688`).
+- Takeover groups actions by client. The field comparison uses three columns
+  above 640px of available table width and stacks the two labelled values
+  under each field at smaller widths, including in the setup drawer
+  (`ui/src/pages/Takeover.tsx::AgentRow`, `ui/src/pages/Takeover.tsx::ChangesTable`,
+  `ui/src/industrial.css#L863-L895`).
+- Takeover states and completed cutovers use the primary badge variant. Fluent
+  dark uses its text role for these labels over the status background
+  (`ui/src/components/atoms.tsx::Badge`, `ui/src/pages/Takeover.tsx::AgentRow`,
+  `ui/src/pages/Cutover.tsx::RecordRow`, `ui/src/pages/Cutover.tsx::ResultPanel`,
+  `ui/src/themes/compiler.ts::selector`, `plugins/theme-fluent/theme.json#L2125-L2134`).
+- Compiled selection and switch transitions reuse the host motion variables
+  (`ui/src/themes/compiler.ts::declarations`, `ui/src/industrial.css::--choice-motion`,
+  `ui/src/industrial.css::--switch-motion`).
+- For MD3 dynamic color, a pack's `tonal` expression re-tones the system accent hue per role.
+  The webview resolves the emitted relative `oklch(from …)` color at paint time. A pack can also wrap
+  the rail's active indicator around the icon slot (`ui/src/themes/compiler.ts::compileTheme`).
+- Theme and skin apply independently. `applyTheme` sets `data-theme` (`ui/src/theme.ts::applyTheme`).
+  `applyThemeRef` sets `data-plugin-theme` for a plugin skin and removes the legacy `data-skin`
   (`ui/src/themes/registry.ts::applyThemeRef`).
-- The system accent is read from the desktop and applied as a CSS variable; a
-  null accent leaves the skin's own accent
+- The desktop accent supplies CSS variables. A null accent leaves the skin's own accent
   (`ui/src/accent.ts::applySystemAccent`).
 - Theme, skin and accent are presentation preferences. They are not part of the
   configuration document and do not change routing.
 
 ## Shell and primitives
 
-- The six task doors are declared once in `NAV`
-  (`ui/src/shell/nav.ts::NAV`). The helper pages (`accounts`, `routing`,
-  `cutover`) are tabs inside a task door, not extra doors. Each door carries a
-  static inline icon from a fixed per-page map, not a component tree
-  (`ui/src/shell/navIcons.tsx::NAV_ICONS`).
-- An addressable helper page opens through its owning door first, then through
-  its tab: the interaction harness maps the stable route names to their doors
-  instead of treating them as doors themselves
+- `NAV` declares the six task doors once (`ui/src/shell/nav.ts::NAV`). The helper pages (`accounts`,
+  `routing`, `cutover`) are tabs within those doors. Each door uses a static inline icon from a fixed
+  per-page map without a component tree (`ui/src/shell/navIcons.tsx::NAV_ICONS`).
+- The interaction harness maps each stable helper route to its owning door, opens it, then selects the tab
   (`scripts/ui_interaction/driver.py::open_page`).
-- The shell skeleton is one component: `ShellFrame` renders the `.shell` grid
-  — the sidebar door, the main bar, the page column — and owns the frame's
-  DOM names (`.shell`, `.main`, `.mainbar`, `.content`, `.page`), which are
-  compatibility boundaries rather than styling details: a pack styles the
-  sidebar element through the `shell.sidebar` part, whose selector is
-  `.sidebar`, and the harnesses drive `.page-title` and `.busybar` by selector
-  (`ui/src/shell/ShellFrame.tsx::ShellFrame`,
-  `ui/src/themes/parts.ts::THEME_PARTS`, `scripts/ui_layout_test.py::main`,
-  `scripts/ui_interaction_test.py::main`). The state behind the frame —
-  navigation, the save pipeline, page routing — stays in `App.tsx`.
+- `ShellFrame` renders the sidebar, main bar and page column in one `.shell` grid. Its DOM names
+  (`.shell`, `.main`, `.mainbar`, `.content`, `.page`) are compatibility boundaries. Packs target
+  `shell.sidebar` via `.sidebar`, and the harnesses select `.page-title` and `.busybar`
+  (`ui/src/shell/ShellFrame.tsx::ShellFrame`, `ui/src/themes/parts.ts::THEME_PARTS`,
+  `scripts/ui_layout_test.py::main`, `scripts/ui_interaction_test.py::main`).
+  `App.tsx` owns navigation, the save pipeline and page routing.
 - `Tabs` is a real tablist: arrow keys, Home/End, roving tabindex, and only the
   selected panel is mounted (`ui/src/components/tabs.tsx::Tabs`).
-- `Drawer` is the overlay for editing; it restores focus to its opener and keeps
-  the focus inside itself while open
+- At 720px and below, tabs and settings choices fill each wrapped line.
+  The strip drops its baseline and flat segments cap the corner radius at 18px
+  (`ui/src/industrial.css#L3657-L3689`, `ui/src/themes/compiler.ts::declarations`).
+  General settings space consecutive sections, including Balances, with a gap
+  (`ui/src/pages/settings/general.tsx::GeneralPane`, `ui/src/industrial.css#L1120`).
+- The `Drawer` editing overlay traps focus while open and returns it to the opener on close
   (`ui/src/components/drawer.tsx::Drawer`).
 - Save feedback is carried by the save queue, not by a page-local spinner
   (`ui/src/saveQueue.ts::createSaveQueue`).
@@ -92,6 +91,11 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   report; removing the figure clears pointer and keyboard state
   (`ui/src/pages/activity/TimelineRow.tsx::TimelineRow`, `ui/src/pages/UsageCharts.tsx::UsageCharts`,
   `ui/src/pages/UsageCharts.tsx#L213-L221`, `ui/src/pages/UsageCharts.tsx#L310-L355`, `scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`).
+- Activity labels the chart type, metric and optional range separately. Metric
+  and range use a selection fill. The cache-hit info button opens a formula
+  note without changing the chart metric (`ui/src/pages/UsageCharts.tsx::ChartChoice`,
+  `ui/src/industrial.css#L2877-L2892`, `ui/src/pages/Activity.tsx#L1349-L1358`,
+  `ui/src/pages/activity/Kpi.tsx::Kpi`).
 - Imported-history clearing previews the source, instance, client and estimated count,
   and identifies filters that cannot narrow deletion (`ui/src/pages/Activity.tsx::Activity`, `ui/src/pages/activity/importClear.ts::importedClearConfirmation`).
 - Startup, takeover and migration distinguish loading from a failed read. Models reports
@@ -121,20 +125,20 @@ interaction coverage saves both settings without changing the model pool
 `scripts/ui_layout_test.py::SURFACES`,
 `scripts/ui_interaction/config_models.py::case_ui2_candidate_priority`).
 
-- English, Simplified Chinese and Traditional Chinese dictionaries are separate
-  modules (`ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`,
-  `ui/src/i18n.zhTW.ts::zhTW`). A unit gate reconciles the placeholder
-  variables every key interpolates across the three dictionaries; a missing or
-  extra one renders literal braces to the user
-  (`ui/src/i18n.placeholder.test.ts::variables`).
+- English, Simplified Chinese and Traditional Chinese have separate dictionaries
+  (`ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`). A unit gate checks
+  each key's placeholder variables across all three modules (`ui/src/i18n.placeholder.test.ts::variables`).
+  If a translation omits a placeholder, its value is missing from the output. A placeholder in the
+  template keeps its braces only when no matching argument is supplied (`ui/src/i18n.tsx::interpolate`).
 - Contiguous locale sections expand through a typed namespace helper, retaining
   full lookup keys, entry order, values and placeholders; the helper's unit tests
   check ordinary property descriptors and literal key/value types
   (`ui/src/i18n/namespace.ts::namespace`, `ui/src/i18n/namespace.test.ts`).
-- The provider falls back to English for a missing key
-  (`ui/src/i18n.tsx::I18nProvider`). A key added to one dictionary must be added
-  to the other two; a missing key renders English, which is a silent regression
-  for a Chinese reader.
+- Add every key to all three dictionaries. A missing key silently falls back to English for Chinese
+  readers (`ui/src/i18n.tsx::I18nProvider`).
+- The Models warning and sidebar count tooltip use the number of non-decision models without a tier
+  to select the English singular or plural (`ui/src/pages/Models.tsx::Models`, `ui/src/App.tsx::Shell`,
+  `ui/src/shell/Sidebar.tsx::Sidebar`, `ui/src/i18n.tsx::I18nProvider`, `ui/src/i18n/en.ts::en`).
 - The budget editor displays pricing and currency requirements above the enable
   switches, including rejection below the limit when either requirement is unmet;
   its expanded creation form states that saving enables the budget immediately

@@ -46,11 +46,14 @@ export function Button({
 export function Badge({
   children,
   tone = "neutral",
+  primary = false,
 }: {
   children: ReactNode;
   tone?: "neutral" | "ok" | "warn" | "danger" | "fast" | "standard" | "reasoning" | "frontier";
+  /** The status is the main reading, independent of its semantic tone. */
+  primary?: boolean;
 }) {
-  return <span className={`badge badge-${tone}`}>{children}</span>;
+  return <span className={`badge badge-${tone}${primary ? " badge-primary" : ""}`}>{children}</span>;
 }
 
 export function Banner({

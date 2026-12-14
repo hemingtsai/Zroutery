@@ -245,8 +245,8 @@ export default function UsageCharts({
   return (
     <div className="usage-charts" ref={container}>
       <div className="chart-toolbar">
-        <Segment<ChartStyle>
-          ariaLabel={t("activity.chart_style")}
+        <ChartChoice<ChartStyle>
+          label={t("activity.chart_style")}
           value={style}
           onChange={setStyle}
           options={[
@@ -255,8 +255,8 @@ export default function UsageCharts({
             { value: "line", label: t("activity.chart_line") },
           ]}
         />
-        <Segment<Metric>
-          ariaLabel={t("activity.chart_metric")}
+        <ChartChoice<Metric>
+          label={t("activity.chart_metric")}
           value={metric}
           onChange={onMetricChange}
           options={[
@@ -268,8 +268,8 @@ export default function UsageCharts({
           ]}
         />
         {style !== "heatmap" && (
-          <Segment<RangeKey>
-            ariaLabel={t("activity.chart_range")}
+          <ChartChoice<RangeKey>
+            label={t("activity.chart_range")}
             value={range}
             onChange={setRange}
             options={[
@@ -399,6 +399,20 @@ export default function UsageCharts({
           </div>,
           document.body,
         )}
+    </div>
+  );
+}
+
+function ChartChoice<T extends string>({ label, ...props }: {
+  label: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: { value: T; label: string }[];
+}) {
+  return (
+    <div className="field">
+      <span className="field-label" aria-hidden>{label}</span>
+      <Segment<T> ariaLabel={label} {...props} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 # IPC Reference
 
-> Authority: reference · Owner: frontend · Last verified: 2026-11-28 · Verified by: `scripts/command_surface_test.py`
+> Authority: reference · Owner: frontend · Last verified: 2026-12-13 · Verified by: `scripts/command_surface_test.py`
 
 The webview talks to Rust through Tauri commands. This page describes that
 boundary; it does not list every command signature, because the contract is the
@@ -8,25 +8,21 @@ pair of files below and the command-surface gate.
 
 ## What it does
 
-- The frontend calls a command by name through the typed wrapper
-  (`ui/src/api/commands.ts::invokeCommand`). Its public `api.ts` facade
-  re-exports command, event, helper and wire types
+- The frontend invokes commands by name through a typed wrapper (`ui/src/api/commands.ts::invokeCommand`).
+  The public `api.ts` facade re-exports commands, events, helpers and wire types
   (`ui/src/api.ts#L1-L5`, `ui/src/api/commands.ts::api`).
 - Rust registers command handlers in one `generate_handler!` list
   (`src-tauri/src/lib.rs::generate_handler`) and declares the same names in the
   build-time app manifest (`src-tauri/build.rs::APP_COMMANDS`).
-- The `commands` namespace re-exports handlers from its private domain modules,
-  keeping the handler paths flat
-  (`src-tauri/src/commands/mod.rs::usage`,
-  `src-tauri/src/lib.rs::generate_handler`).
+- The `commands` namespace keeps handler paths flat by re-exporting handlers from private domain modules
+  (`src-tauri/src/commands/mod.rs::usage`, `src-tauri/src/lib.rs::generate_handler`).
 - Tauri turns each declared command into an `allow-<command>` permission; the
   capability files grant them per window
   (`src-tauri/capabilities/default.json::permissions`,
   `src-tauri/capabilities/tray-panel.json::permissions`).
-- `scripts/command_surface_test.py` compares the frontend contract against the
-  registered handler and the capability grants against the handler. It does not
-  read `APP_COMMANDS`, and nothing in the repository compares the app manifest
-  with `generate_handler!`.
+- `scripts/command_surface_test.py` checks frontend calls against backend commands and capability grants
+  against registered handlers. It never reads `APP_COMMANDS`. No repository check compares the app
+  manifest with `generate_handler!`.
 
 ## Invariants
 
@@ -112,9 +108,8 @@ declares the server-review defaults without inventing measured review usage
 browser token-capture flow as a canned phase timeline
 (`ui/mock/handlers/token-capture.ts::captureView`).
 
-The browser page's Tauri-compatible invoke and callback globals are installed
-by a runtime adapter separate from the command fixtures
-(`ui/mock-runtime.ts::installMockRuntime`).
+A runtime adapter separate from the command fixtures installs the browser's Tauri-compatible
+invoke and callback globals (`ui/mock-runtime.ts::installMockRuntime`).
 
 The bridge entry composes the registered command map from ML, plugin, imported-
 usage, takeover, migration, token-capture and local-history fixture groups. The imported-usage group models source
@@ -144,17 +139,20 @@ The pinned legacy test checks its former omissions, full responses and pending-c
 transition; it does not cover the current entry (`ui/src/mockUsageImports.integration.test.ts#L42-L45`,
 `ui/src/mockUsageImports.integration.test.ts#L60-L238`).
 
-The migration group supplies Cutover's four command responses as fresh objects
-and arrays on each call. Its apply ignores the agent and fingerprint, rollback
-always succeeds, and neither changes the completed status. These canned responses
-do not model Rust's refusal conditions or migration state transitions
-(`ui/mock/handlers/migration.ts::createMigrationHandlers`,
-`ui/src/pages/Cutover.tsx#L87-L164`). The real-entry test compares the complete
-15-call trace, exact migration command keys, unknown-command rejection and fresh
-references against the captured baseline
+The four Cutover fixtures return fresh objects and arrays on each call. Apply ignores the agent and
+fingerprint. Rollback always succeeds. Neither changes the completed status. The fixtures omit Rust's
+refusal conditions and migration state transitions (`ui/mock/handlers/migration.ts::createMigrationHandlers`,
+`ui/src/pages/Cutover.tsx::Cutover`). The real-entry test compares the full 15-call trace, exact migration
+command keys, unknown-command rejection and fresh references against the captured baseline
 (`ui/src/mockMigration.integration.test.ts::FIXTURE_COMMANDS`,
-`ui/src/mockMigration.baseline.json::trace`,
-`ui/src/mockMigration.baseline.json::freshValues`).
+`ui/src/mockMigration.baseline.json::trace`, `ui/src/mockMigration.baseline.json::freshValues`).
+
+Cutover localizes recognized `blocked_reason` strings and displays unknown
+messages verbatim. Plan availability still depends on the original reason and
+steps. The record offers rollback beside the snapshot only when `state` is
+`failed` and `has_snapshot` is true (`ui/src/api/types/operations.ts::MigrationPreview`,
+`ui/src/api/types/operations.ts::MigrationStatus`, `ui/src/pages/Cutover.tsx::blockedReason`,
+`ui/src/pages/Cutover.tsx::PlanRow`, `ui/src/pages/Cutover.tsx::RecordRow`).
 
 The token-capture group keeps four commands and a provider/account session map
 together; Accounts exposes them through `BrowserTokenButton` and the typed API

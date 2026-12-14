@@ -182,6 +182,12 @@
   --t-fast: 80ms;
   --t-page: 140ms;
   --t-drawer: 180ms;
+  /* Compiled recipes share these declarations across states and modes. */
+  --choice-motion: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+  --switch-motion: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
+    left var(--t-fast) var(--ease), top var(--t-fast) var(--ease),
+    width var(--t-fast) var(--ease), height var(--t-fast) var(--ease);
 
   font-family: var(--font-sans);
   font-size: 14px;
@@ -454,6 +460,8 @@ code,
   animation: none;
   opacity: 0;
 }
+
+.nav-label { display: contents; }
 
 .nav-count {
   margin-left: auto;
@@ -853,10 +861,38 @@ code,
 }
 
 /* Client state is a reading with its own action strip, rather than a link row. */
-.list-row[data-agent] { cursor: default; flex-wrap: wrap; }
-[data-agent] .row-main { flex-basis: 240px; }
+.list-row[data-agent] { cursor: default; flex-wrap: wrap; align-items: flex-start; }
+[data-agent] .row-main { flex-basis: 420px; }
+[data-agent] .row-title { flex-wrap: wrap; }
+[data-agent] .field { max-width: 100%; }
+[data-agent] .row-sub.mono { display: block; }
+[data-agent] .row-sub { margin-block: 4px; }
 .list-row[data-agent]:hover { background: none; }
-.list-row[data-agent] .badge { align-self: flex-start; }
+[data-panel="cutover"] .badge { align-self: flex-start; }
+
+/* The comparison may share a client row with actions or live in a drawer. */
+.field-diff { container-type: inline-size; }
+.field-diff, .setup-paths { overflow-wrap: anywhere; }
+.field-diff table { table-layout: fixed; }
+.field-diff th[scope="row"] {
+  color: var(--text);
+  white-space: normal;
+  border-color: var(--border-secondary, var(--line));
+}
+.field-diff tr:last-child th[scope="row"] { border: 0; }
+.field-diff .field-label { display: none; }
+@container (max-width: 640px) {
+  .field-diff thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .field-diff tbody tr {
+    display: grid;
+    padding-block: 8px;
+    border-top: 1px solid var(--border-secondary, var(--line));
+  }
+  .field-diff tbody :is(th, td) { padding: 3px 0; border: 0; }
+  /* A pack's fixed cell height is a minimum only in table layout. */
+  .field-diff td { height: auto !important; }
+  .field-diff .field-label { display: block; }
+}
 
 /* Right-hand numeric columns: a fixed beat of whitespace between the label
    side and the number, and every row's number lands on the same axis. These
@@ -1080,6 +1116,8 @@ code,
   outline: 2px solid var(--text);
   outline-offset: -2px;
 }
+
+[data-panel="general"][data-state="active"] { display: flex; flex-direction: column; gap: 20px; }
 
 /*
  * Disclosure.
@@ -1458,6 +1496,7 @@ input:focus-visible,
 .bar-action:focus-visible,
 .menu-item:focus-visible,
 .timeline-item:focus-visible,
+.kpi-help:focus-visible,
 .kpi-trigger:focus-visible,
 .chip-remove:focus-visible {
   outline: 2px solid var(--text);
@@ -1667,6 +1706,7 @@ input::placeholder {
  * keep the underline and the selection; the scrollbar does not come back.
  */
 .drawer .segment {
+  --wrap-radius: 18px;
   grid-auto-flow: row;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   width: 100%;
@@ -2791,15 +2831,26 @@ input::placeholder {
   color: var(--text);
 }
 
-/* The formula mark beside the cache-hit label. `cursor: help` because that is
-   exactly what it offers, and the hover keeps it from reading as broken. */
 .kpi-help {
-  margin-left: 5px;
-  cursor: help;
+  vertical-align: middle;
+  margin: -5px 0;
+  padding: 5px;
+  display: inline-flex;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
 .kpi-help:hover {
   color: var(--text);
+}
+
+.chart-card.kpi-note {
+  position: static;
+  pointer-events: auto;
+  max-width: min(280px, var(--radix-popover-content-available-width));
+  line-height: 1.5;
 }
 
 /* -------------------------------------------------------------- usage charts */
@@ -2822,6 +2873,23 @@ input::placeholder {
   align-items: flex-end;
   gap: 8px 20px;
 }
+
+/* Only the chart type uses a tab-like rule. Metric and range use a fill. */
+.chart-toolbar .field { max-width: 100%; }
+.chart-toolbar .segment {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.chart-toolbar .segment-item { padding-inline: 10px; }
+.chart-toolbar .field + .field .segment { border-bottom: 0; }
+.chart-toolbar .field + .field [data-active="true"] {
+  box-shadow: none;
+  background: var(--selected);
+}
+.chart-toolbar .field + .field [data-active="true"]::after { display: none; }
 
 /* The key sits at the far end of the control line, where it labels the
    drawing without competing with it. */
@@ -3606,16 +3674,25 @@ input::placeholder {
 
   /* A three-way strip with long labels wraps instead of scrolling sideways. */
   .segment {
+    /* Cap each corner at half a button, including on a multi-row strip. */
+    --wrap-radius: 18px;
     grid-auto-flow: row;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
     width: 100%;
     min-width: 0;
+    border-bottom: 0;
   }
+  .segment-item { min-width: 0; height: auto; min-height: 36px; padding: 4px 8px; overflow-wrap: anywhere; }
+  .tabs > .segment, .setting-right .segment { display: flex; flex-wrap: wrap; }
+  .tabs > .segment .segment-item, .setting-right .segment-item { flex: 1 1 140px; }
+  .chart-toolbar .field { width: 100%; }
+  .chart-toolbar .segment-item { padding-inline: 5px; }
   @media (max-width: 600px) {
     .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
     .sidebar { width: 100% !important; flex-direction: row; flex-wrap: wrap; padding: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
     .sidebar-brand, .sidebar-spacer { display: none; }
     .nav-item { width: auto; flex: 1 1 30%; font-size: 12px; }
+    .nav-label { display: var(--rail-label, contents); }
     .setting-row { align-items: stretch; flex-direction: column; gap: 8px; }
     .setting-row .setting-right { justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
     .flow-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }

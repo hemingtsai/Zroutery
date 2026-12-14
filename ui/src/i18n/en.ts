@@ -77,7 +77,7 @@ export const en = {
     "rules": "Routing rules",
     "connections": "Connections and credentials",
     "accounts": "Account observations",
-    "connect": "Four-class setup",
+    "connect": "Takeover",
   }),
   ...namespace("client_setup", {
     "title": "Native four-class model menu",
@@ -148,7 +148,7 @@ export const en = {
     "routing": "Routing",
     "activity": "Activity",
     "settings": "Settings",
-    "unclassified_title": "{n} models without a tier",
+    "unclassified_title": "{n} model without a tier | {n} models without a tier",
   }),
   ...namespace("status", {
     "running": "Running",
@@ -415,7 +415,7 @@ export const en = {
     "pick_provider_name": "Pick a provider and fill in the model name.",
     "duplicate": "That provider already offers “{model}”.",
     "unclassified":
-      "{n} models have no tier: {ids}; they stay callable by exact id but do not join *-class routing.",
+      "{n} model has no tier: {ids}. It remains available by exact ID but does not join *-class routing. | {n} models have no tier: {ids}. They remain available by exact ID but do not join *-class routing.",
     "lede_none": "Models you add to a provider appear here.",
     "exposed": "{n} models · open one to edit, or add from a catalogue.",
     "empty": "No models.",
@@ -905,10 +905,10 @@ export const en = {
    * exact moments a user must make one.
    */
   ...namespace("takeover", {
-    "section": "Agent takeover",
+    "section": "Client takeover",
     "section_hint":
       "Writes the gateway address and token into a client's own config, and restores the original values on release",
-    "none": "No external agent is known to this build.",
+    "none": "This build has no known external clients.",
     "load_failed":
       "The takeover record could not be read: {err}; nothing on this page has changed a client's configuration.",
     "agent.claude": "Claude Code",
@@ -929,30 +929,31 @@ export const en = {
     "hint.not_detected":
       "No {agent} config found. Install and run it once, then refresh",
     "hint.ready":
-      "Ready: adopting writes the {n} field(s) below and records their current values",
+      "Takeover saves the current value before updating this field. | Takeover saves the current values before updating these {n} fields.",
     "confirm_inline":
-      "Adopting edits {agent}'s config file; release restores exactly these fields and leaves the rest untouched.",
+      "Releasing {agent} restores only these fields in its configuration.",
     "hint.active":
       "A request from this client reached the gateway, and its managed fields match what Zroutery wrote",
     "hint.degraded":
       "The config is managed, but verification is incomplete. See the reason below",
     "hint.conflict":
-      "{n} managed field(s) changed outside Zroutery. Choose on release whether to keep those edits or restore the recorded values",
+      "{n} managed field changed outside Zroutery. Choose how to handle it on release. | {n} managed fields changed outside Zroutery. Choose how to handle them on release.",
     "hint.released":
       "Released, original values restored. Taking over again records the current values",
     "blocker.no_token":
       "No gateway token yet. Set or regenerate it in Settings → Gateway.",
     "blocker.no_classes":
-      "No enabled model has a tier, so an agent would have nothing to ask for. Assign a tier first.",
+      "No enabled model has a tier. Assign a tier first so the client can request a model.",
     "reason.unverified":
       "The takeover has not been confirmed by a real request from this client yet.",
     "reason.token_changed":
       "The gateway token changed after this client was taken over; release and take over again to hand it the new token.",
     "table.field": "Field",
     "table.current": "Current value",
-    "table.next": "After adoption",
+    "table.next": "After takeover",
     "table.managed": "Zroutery wrote",
-    "generation": "taken over {n} times",
+    "generation": "Taken over once | Taken over {n} times",
+    "actions": "Actions for {agent}",
     "adopt": "Take over",
     "adopt_again": "Take over again",
     "sync_menu": "Sync model menu",
@@ -1011,7 +1012,7 @@ export const en = {
     "state.hint.detected":
       "No cutover has been run from this record, nothing on this page has changed a client's configuration",
     "state.hint.completed":
-      "A cutover completed. There is no rollback from this state, the snapshot stays on disk",
+      "The client configuration has been switched.",
     "state.hint.rolled_back":
       "Rolled back and the captured files were restored, starting again uses the original file",
     "state.hint.prepared":
@@ -1020,13 +1021,18 @@ export const en = {
       "Staged and verified, the client file not changed, the snapshot is the only copy of the original",
     "state.hint.switched":
       "Switched and the client file was replaced, restoring the snapshot is the only way back",
-    "state.hint.failed": "Failed partway, roll back from the snapshot below",
+    "state.hint.failed": "The configuration change failed.",
     "snapshot.none": "No rollback snapshot has been captured.",
-    "snapshot.files": "{n} file(s) captured, restorable byte for byte.",
+    "snapshot.files": "{n} file(s) captured in the snapshot.",
     "not_durable":
       "This build's migration record is not durable; an interrupted cutover cannot be recovered after a restart.",
     "persist_error": "The record is not reaching disk: {err}",
     "plans.section": "Cutover plans",
+    "blocked.no_config": "No {agent} configuration to cut over.",
+    "blocked.no_adapter": "This build has no migration adapter for {agent}.",
+    "blocked.two_files": "{agent} uses two configuration files. Use Takeover instead of whole-file cutover.",
+    "blocked.gateway": "Zroutery is not ready. Set the gateway token in Settings and assign at least one enabled model to a tier.",
+    "blocked.home": "Cannot locate the home directory. Neither HOME nor USERPROFILE is set.",
     "plans.hint":
       "Each plan is built from the client's real configuration, nothing changes until you confirm",
     "none":
@@ -1058,7 +1064,7 @@ export const en = {
     "already_run":
       "This record allows one cutover and has already run; to start over, delete it from the config directory.",
     "rollback_unavailable":
-      "Rollback is offered only after a failed run.",
+      "Rollback requires a failed run and a saved snapshot.",
     "confirm_run_title": "Replace {agent}'s configuration?",
     "confirm_run_body":
       "{n} step(s); the file is backed up before writing so a failed run can be undone, and a running external process is reported, not stopped.",
@@ -1078,7 +1084,7 @@ export const en = {
     "result.ok": "The cutover finished and the endpoint answered as Zroutery.",
     "toast_applied": "Cutover finished for {agent}.",
     "toast_failed":
-      "The cutover failed with {n} error(s); the report names the step that stopped it, and rolling back restores the files.",
+      "The cutover failed with {n} error(s). Check the migration record for rollback options.",
     "toast_rolled_back": "Restored {n} file(s).",
     "toast_nothing_restored": "Nothing was restored.",
     "agent.claude": "Claude Code",
@@ -1196,7 +1202,7 @@ export const en = {
     "kpi_success": "Success rate",
     "kpi_cache": "Cache hit",
     "kpi_cache_help":
-      "cache-read tokens ÷ input tokens, as the backend aggregates them. Input is cache-inclusive, so the share never passes 100%.",
+      "Cache hit rate is the share of all input tokens read from the cache. The input total includes cached tokens.",
     // The spend cell's hover caveat: these requests' cost is wholly or partly
     // unknown, so the shown total is a floor, not the whole story.
     "kpi_unpriced": "{n} unpriced requests",
@@ -1296,11 +1302,11 @@ export const en = {
     "import_browse_clear_scope_done": "Removed {n} imported facts.",
     "import_browse_clear_all": "Clear all imported",
     "import_browse_scope_hint": "To clear by source / instance / client, set at least one of those fields. All selected fields must match; other filters and pagination do not limit deletion.",
-    "chart_style": "Chart",
+    "chart_style": "Chart type",
     "chart_heatmap": "Heatmap",
     "chart_bars": "Bars",
     "chart_line": "Line",
-    "chart_metric": "Measure",
+    "chart_metric": "Metric",
     "metric_requests": "Requests",
     "metric_tokens": "Tokens",
     "metric_cache": "Cache",
@@ -1344,7 +1350,7 @@ export const en = {
     "cooling": "cooling {n}s",
     "rate_cooling": "rate-limit cooldown {n}s",
     "spend": "Spend",
-    "estimated": "estimated spend",
+    "estimated": "Estimated spend",
     "n_failed": "{n} failed",
     "client_unknown": "Unknown client",
     "minor_clients": "Other stray clients ({n})",
