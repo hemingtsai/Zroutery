@@ -62,6 +62,13 @@ An unknown price is not a zero price: the attempt is counted as unknown
 (`crates/zroutery-core/src/accounting.rs::RequestAccounting`,
 `unknown_cost_attempts`). The same applies to usage that never arrived.
 
+The builder's `priced_with` method prices the usage held at the time of the
+call. Passing `None` clears the record's cost. At settlement the lifecycle
+sets the activity record's cost from the last attempt and attaches accounting
+for all attempts
+(`crates/zroutery-core/src/stats/record_builder.rs::RecordBuilder::priced_with`,
+`crates/zroutery-core/src/server/pipeline/lifecycle.rs::RequestLifecycle::finalize`).
+
 ## Settlement
 
 A request reaches exactly one terminal state and is charged once
@@ -170,6 +177,8 @@ cost twice (`crates/zroutery-core/src/server/pipeline/budget.rs::apply_budgets_w
 - `crates/zroutery-core/src/ir/mod.rs::Usage`
 - `crates/zroutery-core/src/billing.rs::Pricing::cost_of`
 - `crates/zroutery-core/src/billing.rs::CostTotals`
+- `crates/zroutery-core/src/stats/record_builder.rs::RecordBuilder::priced_with`
+- `crates/zroutery-core/src/server/pipeline/lifecycle.rs::RequestLifecycle::finalize`
 - `crates/zroutery-core/src/accounting.rs::RequestAccounting`
 - `crates/zroutery-core/src/accounting.rs::SettlementFact`
 - `crates/zroutery-core/src/server/pipeline/lifecycle.rs::TerminalKind`

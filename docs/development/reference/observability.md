@@ -13,9 +13,15 @@ A request record is metadata, not content:
 - `RequestRecord` carries the request id, client, resolved model/provider, the
   tier a request was escalated away from, attempts, latency, usage, cost and
   terminal status (`crates/zroutery-core/src/stats.rs::RequestRecord`);
-- `RecordBuilder` builds exactly one record per request
-  (`crates/zroutery-core/src/stats.rs::RecordBuilder`);
-- The stats store inserts it, `recent` returns the newest slice, and `summary`
+- `RecordBuilder` gathers metadata for one in-flight request. Each
+  `finish` sets the latency and returns a copy with the original id and timestamp
+  (`crates/zroutery-core/src/stats.rs::record_builder`,
+  `crates/zroutery-core/src/stats/record_builder.rs::RecordBuilder::new`,
+  `crates/zroutery-core/src/stats/record_builder.rs::RecordBuilder::finish`).
+- `OutcomeLog` keeps terminal outcomes in a separate in-memory ring and returns
+  the newest first (`crates/zroutery-core/src/stats.rs::OutcomeLog::record`,
+  `crates/zroutery-core/src/stats.rs::OutcomeLog::recent`).
+- The stats store inserts the request record, `recent` returns the newest slice, and `summary`
   aggregates by model, request kind and client, keeping currencies separate
   (`crates/zroutery-core/src/stats.rs::Stats`,
   `crates/zroutery-core/src/stats.rs::Stats::record`,
@@ -150,8 +156,10 @@ read (`scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
 
 ## Sessions and response retention
 
-- `SessionStore` keeps routing sessions and continuation bindings
-  (`crates/zroutery-core/src/session.rs::SessionStore`).
+- `SessionStore` keeps routing sessions
+  (`crates/zroutery-core/src/session.rs::SessionStore`); upstream continuation
+  bindings live in `UpstreamSessions`
+  (`crates/zroutery-core/src/server/pipeline/session_binding.rs::UpstreamSessions`).
 - The Responses API store is in memory and bounded by count
   (`crates/zroutery-core/src/ir/response.rs::ResponseStore`); a stored response
   can be retrieved or continued until it is evicted or the process exits.
@@ -204,7 +212,9 @@ closed failure class, impact bits and HTTP status cross the boundary. The
 ## Sources
 
 - `crates/zroutery-core/src/stats.rs::RequestRecord`
-- `crates/zroutery-core/src/stats.rs::RecordBuilder`
+- `crates/zroutery-core/src/stats.rs::record_builder`
+- `crates/zroutery-core/src/stats/record_builder.rs::RecordBuilder`
+- `crates/zroutery-core/src/stats.rs::OutcomeLog`
 - `crates/zroutery-core/src/stats.rs::Stats`
 - `crates/zroutery-core/src/stats.rs::Stats::record`
 - `crates/zroutery-core/src/stats.rs::Stats::summary`

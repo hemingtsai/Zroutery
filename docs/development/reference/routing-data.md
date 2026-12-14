@@ -18,6 +18,11 @@ clears the durable trace log explicitly.
 These are not interchangeable. A request record is not a training sample; an
 imported day total is not a local request.
 
+`RecordBuilder` stores the routing decision on the request record.
+An `Escalated` decision also supplies the source tier in `escalated_from`
+(`crates/zroutery-core/src/stats/record_builder.rs::RecordBuilder::routing_decision`,
+`crates/zroutery-core/src/stats.rs::RequestRecord`).
+
 The local calendar-day usage view remains exposed through `stats`; its DTO and
 merge implementation are in `stats/days.rs`
 (`crates/zroutery-core/src/stats.rs::UsageDay`,
@@ -100,6 +105,7 @@ merge implementation are in `stats/days.rs`
 - `crates/zroutery-core/src/history_import/mod.rs::ImportPreview`
 - `crates/zroutery-core/src/runtime_store/imports.rs::commit_import`
 - `crates/zroutery-core/src/stats.rs::Stats`
+- `crates/zroutery-core/src/stats/record_builder.rs::RecordBuilder::routing_decision`
 - `crates/zroutery-core/src/stats.rs::UsageDay`
 - `crates/zroutery-core/src/stats.rs::merge_imported_days`
 - `crates/zroutery-core/src/stats/days.rs::UsageDay`
