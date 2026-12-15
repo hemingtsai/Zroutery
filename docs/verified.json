@@ -97,7 +97,11 @@
     "reviewed_commit": "4b05b9964e8741bdab0cca6879ad55cd7f18b72f",
     "reviewed_by": "second-reader-deepseek",
     "reviewed_at": "2026-12-15",
-    "sample": ["`crates/zroutery-core/src/plugin/responses_history.rs::archive`\u3001", "\u9ed8\u8ba4\u76d1\u542c\u5730\u5740\u3001\u7aef\u53e3\u4e0e\u8bf7\u6c42\u4f53\u4e0a\u9650\uff1a`crates/zroutery-core/src/config/server.rs::ServerConfig`\u3002", "\u6253\u5305\u76ee\u6807\uff1a`src-tauri/tauri.conf.json::bundle`\u3002"],
+    "sample": [
+      "`crates/zroutery-core/src/plugin/responses_history.rs::archive`\u3001",
+      "\u9ed8\u8ba4\u76d1\u542c\u5730\u5740\u3001\u7aef\u53e3\u4e0e\u8bf7\u6c42\u4f53\u4e0a\u9650\uff1a`crates/zroutery-core/src/config/server.rs::ServerConfig`\u3002",
+      "\u6253\u5305\u76ee\u6807\uff1a`src-tauri/tauri.conf.json::bundle`\u3002"
+    ],
     "reviewed_sha": "sha256:311fb56a9f86fb8f2db70f0189cca317df12b1d14202aeb0bb47d63ef22e1416",
     "reviewed_note": "model=deepseek-flash; session=review-deepseek"
   },
@@ -926,7 +930,7 @@
       "crates/zroutery-core/src/upstream/history.rs": "sha256:95fefa3f93ca4f1f96c63f5bb6a3e4a6f03a645448d9f9f8acdcd26d34a23f3f",
       "crates/zroutery-core/src/upstream/json.rs": "sha256:cb7ddd85b7d8dd71330fe838f36f63f32fc64494004a1178bf892ff1570de5a0",
       "crates/zroutery-core/src/upstream/mod.rs": "sha256:d25a8d5fa4a2413d61269483bd7dc16b21dbb2470284452a5bef2068c5d69930",
-      "crates/zroutery-core/src/upstream/transport.rs": "sha256:1f31eb723ec1100ba2001f02e7c7f18739dd1fa9f949c89fac113905a2576854",
+      "crates/zroutery-core/src/upstream/transport.rs": "sha256:fcca61cfa111ff5d63e685e09aab10922f1f0d1648e80ad92b641f4abd666b78",
       "crates/zroutery-core/tests/gateway_safeguards_test.rs": "sha256:845996d2febf7018f85b48f46f7b73fd84e7af667495656e66a89d105f07ae03",
       "crates/zroutery-core/tests/responses_history_test.rs": "sha256:9a66ef258f77d96938a69253f491a1fe04c3d2a9529296f59b54c86ea9ab71b1",
       "crates/zroutery-core/tests/session_refresh_test.rs": "sha256:34f64ac5679414e2839ee8ee1fd22a8d13bd7432885d88b3c2bd07c2da4aae5a",
@@ -945,11 +949,11 @@
       "src-tauri/src/secrets.rs": "sha256:8231cd072af1f824ed5c6724757ba56b51a6a0801fca6737ed21a69b2fc18a39",
       "src-tauri/src/state/snapshot.rs": "sha256:bc1e3112e5eb6ab11c0ed3c635c1a18207aa8b160500ebcc918768a26b4e61d3"
     },
-    "verified_at": "2026-11-28",
-    "reviewed_by": "independent-review-c-xingchi-gpt-6.1-sol",
-    "reviewed_at": "2026-12-13",
-    "reviewed_note": "model=zroutery/xingchi-gpt-6.1-sol; session=ses_d936692c4ffeHpDaTqje4URBWw",
-    "reviewed_sha": "sha256:e85f2f02a74aadd5a16c7aa3b9b82f65de5bffea589271c03be3aa826b55eff6",
+    "verified_at": "2026-12-15",
+    "reviewed_by": "second-reader-deepseek",
+    "reviewed_at": "2026-12-15",
+    "reviewed_note": "model=deepseek-flash; session=review-deepseek",
+    "reviewed_sha": "sha256:446e74621c441a521b8d37be6cab8d419c401da3d7aba9d4472873d0ac3741dd",
     "sample": [
       "gate (`src-tauri/src/plugins/bindings.rs`).",
       "(`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`, `src-tauri/src/plugins/options.rs::load`,",
@@ -1167,7 +1171,7 @@
       "crates/zroutery-core/src/upstream/http.rs": "sha256:ac5f3353f2e9dd922fee82faea9ee54001d9aa3b95397b9069865e42bd3f29db",
       "crates/zroutery-core/src/upstream/mod.rs": "sha256:d25a8d5fa4a2413d61269483bd7dc16b21dbb2470284452a5bef2068c5d69930",
       "crates/zroutery-core/src/upstream/stream.rs": "sha256:fb8697c10606baf0a29dcd84df79e0a34bbc34fc8f1edb96d12e27152ca4d9c5",
-      "crates/zroutery-core/src/upstream/transport.rs": "sha256:1f31eb723ec1100ba2001f02e7c7f18739dd1fa9f949c89fac113905a2576854",
+      "crates/zroutery-core/src/upstream/transport.rs": "sha256:fcca61cfa111ff5d63e685e09aab10922f1f0d1648e80ad92b641f4abd666b78",
       "crates/zroutery-core/tests/responses_history_test.rs": "sha256:9a66ef258f77d96938a69253f491a1fe04c3d2a9529296f59b54c86ea9ab71b1",
       "crates/zroutery-plugin-api/src/ipc.rs": "sha256:43ee3cd805f528d838747e53fd6ef87bb415d0a99f0a682ac1227374ed321f1d",
       "crates/zroutery-plugin-api/src/options.rs": "sha256:82d56c2ba6b1e65b3ad364d774118f09f700d1fa8fac1e9dc9ba8f1c650d3e46",
@@ -1187,11 +1191,11 @@
       "src-tauri/src/token_capture/mod.rs": "sha256:b85091be81c04944ebb29009ce8e77b4abadf1d7c2b0014602f8bd1acd8aab68",
       "src-tauri/tauri.conf.json": "sha256:ba1bd4d259ff2a0fc355e3e5a075da8a2c3f64fd27ae289a9565942042c14782"
     },
-    "verified_at": "2026-11-28",
-    "reviewed_by": "independent-review-c-xingchi-gpt-6.1-sol",
-    "reviewed_at": "2026-12-13",
-    "reviewed_note": "model=zroutery/xingchi-gpt-6.1-sol; session=ses_d936692c4ffeHpDaTqje4URBWw",
-    "reviewed_sha": "sha256:c2dee6b073e90c711c1c2c3b98f6622ca8c1428338799d6ed81cd8203e31597f",
+    "verified_at": "2026-12-15",
+    "reviewed_by": "second-reader-deepseek",
+    "reviewed_at": "2026-12-15",
+    "reviewed_note": "model=deepseek-flash; session=review-deepseek",
+    "reviewed_sha": "sha256:cd5d03a3867dfcb8a2dbac215fcf6ebafacbf649b405f95fc2b642347b853f5b",
     "sample": [
       "`crates/zroutery-core/src/config/validate.rs::AppConfig::validate`",
       "(`crates/zroutery-core/src/server/cors.rs::cors_layer`).",
@@ -1273,7 +1277,11 @@
     "reviewed_at": "2026-12-15",
     "reviewed_note": "model=deepseek-flash; session=review-deepseek",
     "reviewed_sha": "sha256:a8c6ff3b38738928f5e2f48566b6c1494432064c1ba17f77f6bdd802660bd36f",
-    "sample": ["(add `--include-staged` for staged edits).", "too and compares `agents_sha256`, `state_sha256`, `head`, `state_head`,", "`python3 -B scripts/record_state.py --no-range` and commit it."],
+    "sample": [
+      "(add `--include-staged` for staged edits).",
+      "too and compares `agents_sha256`, `state_sha256`, `head`, `state_head`,",
+      "`python3 -B scripts/record_state.py --no-range` and commit it."
+    ],
     "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671"
   }
 }

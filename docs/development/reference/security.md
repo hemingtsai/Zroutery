@@ -1,6 +1,6 @@
 # Security Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-11-28 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-15 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page describes the local trust boundary: who may call the gateway, where
 secrets live, what the desktop exposes to the webview, and what is deliberately
