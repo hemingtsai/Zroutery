@@ -1175,7 +1175,7 @@
       "crates/zroutery-core/tests/responses_history_test.rs": "sha256:9a66ef258f77d96938a69253f491a1fe04c3d2a9529296f59b54c86ea9ab71b1",
       "crates/zroutery-plugin-api/src/ipc.rs": "sha256:43ee3cd805f528d838747e53fd6ef87bb415d0a99f0a682ac1227374ed321f1d",
       "crates/zroutery-plugin-api/src/options.rs": "sha256:82d56c2ba6b1e65b3ad364d774118f09f700d1fa8fac1e9dc9ba8f1c650d3e46",
-      "crates/zroutery-plugin-host/src/sandbox.rs": "sha256:d3dae60f0dc472458dd5dcb82ea80dd234744560b66266a82fdc6b7db571f5c0",
+      "crates/zroutery-plugin-host/src/sandbox.rs": "sha256:027cf8bde98123203e4560bd94928a8e55e1c85b63822f7096ac20b9ef67a6a9",
       "crates/zroutery-plugin-host/src/sandbox/windows.rs": "sha256:fc4723dd0dea2b830560bfb62678bf4c4d49f65c295413515ab57429f16f4c7c",
       "src-tauri/build.rs": "sha256:035dde4c771cecf8531d0fb997574786b381fac1042f3f1c6319544add77d20b",
       "src-tauri/capabilities/default.json": "sha256:f098c66904f116c96ba29ec7e604d41653bdaf3d2ff76c3d0f72e2b6c762d6d7",
@@ -1195,7 +1195,7 @@
     "reviewed_by": "second-reader-deepseek",
     "reviewed_at": "2026-12-15",
     "reviewed_note": "model=deepseek-flash; session=review-deepseek",
-    "reviewed_sha": "sha256:cd5d03a3867dfcb8a2dbac215fcf6ebafacbf649b405f95fc2b642347b853f5b",
+    "reviewed_sha": "sha256:34f595de10af2b533d5100cc2017cfc91bb2a4d636b20ad7e04e91173b95fe4e",
     "sample": [
       "`crates/zroutery-core/src/config/validate.rs::AppConfig::validate`",
       "(`crates/zroutery-core/src/server/cors.rs::cors_layer`).",

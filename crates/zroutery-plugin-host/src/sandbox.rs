@@ -5,6 +5,12 @@ mod windows;
 #[cfg(target_os = "windows")]
 pub use windows::{delete_app_container_profile, launch, RestrictedProcess};
 
+/// No AppContainer profiles exist outside Windows, so there is nothing to delete.
+#[cfg(not(target_os = "windows"))]
+pub fn delete_app_container_profile(_name: &str) -> bool {
+    false
+}
+
 use crate::supervisor::SandboxStatus;
 use std::path::Path;
 

@@ -81,6 +81,9 @@ That is the model; hiding the token from the same user is not a goal.
   (`src-tauri/src/plugins/commands.rs::run_sandboxed_process`,
   `crates/zroutery-plugin-host/src/sandbox/windows.rs::probe`,
   `crates/zroutery-plugin-host/src/sandbox/windows.rs::delete_app_container_profile`).
+  Off Windows there are no AppContainer profiles to delete, so the reload sweep
+  removes none
+  (`crates/zroutery-plugin-host/src/sandbox.rs::delete_app_container_profile`).
 - The dashboard can re-run the startup plugin wiring without restarting the
   app: worker discovery, a fresh sandbox attestation and the ledger sweep
   (`src-tauri/src/plugins/commands.rs::reload_plugins`).
