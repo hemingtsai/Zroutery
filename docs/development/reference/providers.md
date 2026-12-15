@@ -1,6 +1,6 @@
 # Provider Surfaces Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-11-28 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-15 · Verified by: `cargo test --workspace --all-features --locked`
 
 This reference covers provider surfaces without claiming real upstream acceptance (`current-state.md`).
 

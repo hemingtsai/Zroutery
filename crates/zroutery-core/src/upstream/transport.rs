@@ -186,9 +186,11 @@ impl Upstream {
         url: &str,
         request: PreparedRequest,
     ) -> Result<UpstreamResponse> {
+        #[cfg(not(all(feature = "opencode", any(target_os = "windows", target_os = "macos"))))]
+        let PreparedRequest::Reqwest(request) = request;
+        #[cfg(all(feature = "opencode", any(target_os = "windows", target_os = "macos")))]
         let request = match request {
             PreparedRequest::Reqwest(request) => request,
-            #[cfg(all(feature = "opencode", any(target_os = "windows", target_os = "macos")))]
             PreparedRequest::Fingerprint(request) => {
                 let future = request.send();
                 tokio::pin!(future);
