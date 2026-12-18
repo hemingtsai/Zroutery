@@ -7,9 +7,9 @@
  * focus trap and restore, Escape layering (a confirmation raised from inside
  * a drawer is a nested layer, and only the top one answers Escape). What this
  * file owns is the surface's own classes, the alertdialog role, the
- * security-exclusion mark the theme compiler keys on, and focusing the
- * confirm button rather than the first tabbable control — the safe default
- * for a dialog whose whole point is a deliberate choice.
+ * security-exclusion mark the theme compiler keys on, and the deliberate
+ * default focus: Cancel for a danger confirmation, the confirm button
+ * otherwise, rather than leaving it to the first tabbable control.
  */
 import { useRef, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -34,6 +34,7 @@ export function ConfirmDialog({
   onClose: () => void;
 }) {
   const { t } = useI18n();
+  const danger = request?.danger === true;
   /*
    * Focus comes back out when the dialog closes — to whatever held it when
    * the request first appeared. Captured during the open transition's render,
@@ -85,12 +86,12 @@ export function ConfirmDialog({
           </DialogPrimitive.Title>
           {request?.body && <div className="confirm-body">{request.body}</div>}
           <div className="confirm-actions">
-            <Button kind="ghost" onClick={onClose}>
+            <Button kind="ghost" autoFocus={danger} onClick={onClose}>
               {t("common.cancel")}
             </Button>
             <Button
-              autoFocus
-              kind={request?.danger ? "danger" : "primary"}
+              autoFocus={!danger}
+              kind={danger ? "danger" : "primary"}
               onClick={() => {
                 request?.onConfirm();
                 onClose();
