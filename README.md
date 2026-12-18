@@ -158,7 +158,7 @@ cargo fmt --all -- --check
 
 Code layout: `crates/zroutery-core` is the engine, with no GUI dependency; `src-tauri` is the desktop shell (tray, credential store, CC Switch import); `crates/zroutery-headless` is the headless proxy, with `--elect`, `--balances`, and `--experiment` subcommands; `ui/` is the React dashboard (English, Simplified Chinese and Traditional Chinese); `scripts/` holds the verification scripts.
 
-Commit messages follow Conventional Commits and are validated by CI. Architecture decisions and stage records live in `docs/development/`; read `CONTRIBUTING.md` and `AGENTS.md` before making changes.
+Commit messages follow Conventional Commits and are validated by CI. Architecture decisions and stage records live in `docs/development/`; read `CONTRIBUTING.md` and `AGENTS.md` before making changes. The branch and release workflow is in [docs/development/WORKFLOW.md](docs/development/WORKFLOW.md).
 
 ## License
 

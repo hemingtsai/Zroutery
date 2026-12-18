@@ -24,7 +24,7 @@
   "README.md": {
     "verified_at": "2026-12-13",
     "sources": {
-      ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
+      ".github/workflows/ci.yml": "sha256:e090d3962db38b7dd9e9120a118cb982ea90be31f086a8ab51f50124baa8974f",
       "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
       "crates/zroutery-core/Cargo.toml": "sha256:fb6d80c04c095038de9c03b7bdd72b352c30859f26482896be921a5b5f959c9e",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
@@ -57,20 +57,20 @@
     ],
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
     "reviewed_commit": "3a594aeeaae1e20850b3a57ae4dd2ea2053d66a9",
-    "reviewed_by": "independent-review-upstream-urls",
-    "reviewed_at": "2026-12-14",
+    "reviewed_by": "independent-review-main-sync",
+    "reviewed_at": "2026-12-18",
     "sample": [
       "There is no Linux packaging target; the credential-store dependency for Linux is compiled in `src-tauri/Cargo.toml`, so a source build may run, but it is not tested or shipped.",
       "Rust dependency pins: `crates/zroutery-core/Cargo.toml::dependencies`, `crates/zroutery-plugin-host/Cargo.toml::dependencies`, `src-tauri/Cargo.toml::dependencies`; resolved versions are in `Cargo.lock`.",
       "Point `ZROUTERY_CONFIG_DIR` at a custom config directory."
     ],
-    "reviewed_sha": "sha256:9da4d6a27d8fbd136adee9b1f1466edf1bd96a2a2faec8ab3bb79d8ce137d23b",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d8c037c2dffehKLArT5HufG4iI"
+    "reviewed_sha": "sha256:17b6e85d18cca8249c780fe8c15b2c0959a2d9e82479f72643a856a43e16e3b9",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d77df2ae9ffe3X3Icqwqu90KPW"
   },
   "README.zh-CN.md": {
     "verified_at": "2026-12-13",
     "sources": {
-      ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
+      ".github/workflows/ci.yml": "sha256:e090d3962db38b7dd9e9120a118cb982ea90be31f086a8ab51f50124baa8974f",
       "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
       "crates/zroutery-core/Cargo.toml": "sha256:fb6d80c04c095038de9c03b7bdd72b352c30859f26482896be921a5b5f959c9e",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
@@ -103,15 +103,11 @@
     ],
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
     "reviewed_commit": "3a594aeeaae1e20850b3a57ae4dd2ea2053d66a9",
-    "reviewed_by": "independent-review-upstream-urls",
-    "reviewed_at": "2026-12-14",
-    "sample": [
-      "`crates/zroutery-core/src/plugin/responses_history.rs::archive`、",
-      "默认监听地址、端口与请求体上限：`crates/zroutery-core/src/config/server.rs::ServerConfig`。",
-      "提交信息按 Conventional Commits 书写，CI 会逐条检查。架构决策和各阶段的记录在 `docs/development/`；改代码前先看 `CONTRIBUTING.md` 和 `AGENTS.md`。"
-    ],
-    "reviewed_sha": "sha256:4c15f6b6ae473479d907b2d35989430327d3f46c2f5f8ea30d77e24e157db0ad",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d8c037c2dffehKLArT5HufG4iI"
+    "reviewed_by": "independent-review-main-sync",
+    "reviewed_at": "2026-12-18",
+    "sample": ["`crates/zroutery-core/src/plugin/responses_history.rs::archive`\u3001", "\u9ed8\u8ba4\u76d1\u542c\u5730\u5740\u3001\u7aef\u53e3\u4e0e\u8bf7\u6c42\u4f53\u4e0a\u9650\uff1a`crates/zroutery-core/src/config/server.rs::ServerConfig`\u3002", "\u6253\u5305\u76ee\u6807\uff1a`src-tauri/tauri.conf.json::bundle`\u3002"],
+    "reviewed_sha": "sha256:42a408eff173a1d134903ba3ae6fe233977aaef1e99d379421f153a05ed01d4e",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d77df2ae9ffe3X3Icqwqu90KPW"
   },
   "docs/DOCUMENTATION.md": {
     "verified_at": "2026-11-28",
@@ -134,9 +130,9 @@
     "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/verification.md": {
-    "verified_at": "2026-12-13",
+    "verified_at": "2026-12-15",
     "sources": {
-      ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
+      ".github/workflows/ci.yml": "sha256:e090d3962db38b7dd9e9120a118cb982ea90be31f086a8ab51f50124baa8974f",
       ".github/workflows/packaging.yml": "sha256:50bed7741bf01183af8d6ef76db03df3f2b995a4c6ddf1faae6957dd66b85b01",
       "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
       "crates/zroutery-core/Cargo.toml": "sha256:fb6d80c04c095038de9c03b7bdd72b352c30859f26482896be921a5b5f959c9e",
@@ -188,36 +184,40 @@
     ],
     "note": "Commands ran on the local toolchain (rustc 1.98.0). The CI-resolved toolchain was not available offline; this is recorded rather than claimed as a CI-toolchain verification.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
-    "reviewed_by": "independent-review-g5-port",
-    "reviewed_at": "2026-12-13",
+    "reviewed_by": "independent-review-main-sync",
+    "reviewed_at": "2026-12-18",
     "sample": [
       "the last author cannot review (`scripts/docs_review.py::record`, `scripts/docs_review.py::_review_bytes`, `scripts/docs_review.py::sample`, `scripts/docs_review.py::check`).",
       "Commit messages are checked by the CI range; no local `commit-msg` hook is",
       "(`scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`, `scripts/ui_interaction/activity.py::OVERVIEW_RECENT`)."
     ],
-    "reviewed_sha": "sha256:304f2aba65c4a9bdb3a76d710f7300eb3dc58280a073bf46659e82b94474e4ee",
-    "reviewed_note": "model=zroutery/xingchi-gpt-6.3-astra; session=ses_d91329163ffe7eSTrqpWtvRNEe"
+    "reviewed_sha": "sha256:0b04d6893330222eec7f30f3e23721f7e2fe0bf77d94227bcf15fc208b538402",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d77df2ae9ffe3X3Icqwqu90KPW"
   },
   "docs/development/WORKFLOW.md": {
-    "verified_at": "2026-11-28",
+    "verified_at": "2026-12-15",
     "sources": {
-      ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
-      "scripts/commit_contract_test.py": "sha256:a853098040da40b7f2a0cec3878f19a9079bbb938ae3ad2de62c7af76bb4255b"
+      ".github/workflows/ci.yml": "sha256:e090d3962db38b7dd9e9120a118cb982ea90be31f086a8ab51f50124baa8974f",
+      "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
+      "package.json": "sha256:1f2d59af2e5e68dd61e864c62ac5bdcd0aa921fbf1cfd289c5b752daa9f5804e",
+      "scripts/commit_contract_test.py": "sha256:a853098040da40b7f2a0cec3878f19a9079bbb938ae3ad2de62c7af76bb4255b",
+      "src-tauri/tauri.conf.json": "sha256:ba1bd4d259ff2a0fc355e3e5a075da8a2c3f64fd27ae289a9565942042c14782",
+      "ui/package.json": "sha256:24a3592a58ce8dc49dfec7cedf80ebff6008aa3fbdb393c62005345b270dc3e2"
     },
     "commands": [
       "python3 -B scripts/commit_contract_test.py --self-test"
     ],
     "note": "The allowlists and trailer keys are owned by the validator; the document points at them instead of copying them.",
-    "reviewed_commit": "668bce5",
-    "reviewed_by": "second-reader-glm",
-    "reviewed_at": "2026-11-28",
+    "reviewed_commit": "3188333c3e8f095ff5f1c1f0210b912bc6708cc1",
+    "reviewed_by": "second-reader-deepseek",
+    "reviewed_at": "2026-12-15",
     "sample": [
       "Vague summaries (`misc fixes`, `update project`, `final implementation`,",
-      "The complete subject is at most 72 characters, lowercase, one line, no trailing",
-      "`reviewed_commit` is the baseline for the separate-commit path: changes before"
+      "`src-tauri/tauri.conf.json::version` and `Cargo.toml::version`.",
+      "The complete subject is at most 72 characters, lowercase, one line, no trailing"
     ],
-    "reviewed_sha": "sha256:1e29e7841a4a2434f9eefd972b92c653e01291480ee132950e6dddcc1403448a",
-    "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
+    "reviewed_sha": "sha256:54b800a8559dfd0c4f3c13ef3152558a1da3782a62ecbf92005bc1e3155fa5be",
+    "reviewed_note": "model=deepseek-flash; session=review-deepseek"
   },
   "docs/development/reference/accounting.md": {
     "verified_at": "2026-11-28",
@@ -352,7 +352,7 @@
   "README.zh-TW.md": {
     "verified_at": "2026-12-13",
     "sources": {
-      ".github/workflows/ci.yml": "sha256:812511ed7e1aa1bd012176a09decec0681a94ea0cdbae5a8237478598407c73f",
+      ".github/workflows/ci.yml": "sha256:e090d3962db38b7dd9e9120a118cb982ea90be31f086a8ab51f50124baa8974f",
       "Cargo.toml": "sha256:236c4dadd8bf124068399521620d6e4d29babbd5a39e245834fab7502a529114",
       "crates/zroutery-core/Cargo.toml": "sha256:fb6d80c04c095038de9c03b7bdd72b352c30859f26482896be921a5b5f959c9e",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
@@ -385,15 +385,15 @@
     ],
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
     "reviewed_commit": "3a594aeeaae1e20850b3a57ae4dd2ea2053d66a9",
-    "reviewed_by": "independent-review-upstream-urls",
-    "reviewed_at": "2026-12-14",
+    "reviewed_by": "independent-review-main-sync",
+    "reviewed_at": "2026-12-18",
     "sample": [
       "上游協定與網址選擇見 `crates/zroutery-core/src/config/provider.rs::ProviderKind`、`crates/zroutery-core/src/config/provider.rs::ApiSurface`、`crates/zroutery-core/src/config/provider.rs::ProviderKind::is_decision`、`crates/zroutery-core/src/config/registry.rs::ProviderConfig::dialect`、`crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`。",
       "客戶端用哪種協定都行——Anthropic、OpenAI Chat、OpenAI Responses、Gemini；Claude Code、Codex、Chatbox 或任意 SDK 指向 `http://127.0.0.1:8787` 即可使用，請求失敗會自動切換到下一個模型。macOS 和 Windows 上是常駐選單列 / 系統匣的桌面應用，也可以不開介面，只跑代理程序。",
       "主題與外掛端面：`crates/zroutery-plugin-api/src/capability.rs::Capability`、`crates/zroutery-plugin-api/src/manifest.rs::PluginManifestV1`、`crates/zroutery-plugin-api/src/options.rs::OptionsSchemaV1`、`crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`、`ui/src/themes/registry.ts`、`scripts/plugin_theme_test.py`、`scripts/theme_sources/manifest.json`。"
     ],
-    "reviewed_sha": "sha256:276a348b636e348ed77c7fa4d3e654fe3d8bfd9e533bcfa4fbfbac32bcb5a6b8",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d8c037c2dffehKLArT5HufG4iI"
+    "reviewed_sha": "sha256:c8f3d7972fc0355a8e748fedcec5b7203c2f80c631eab6d1c77e39c86cdb6700",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d77df2ae9ffe3X3Icqwqu90KPW"
   },
   "docs/development/runbook.md": {
     "verified_at": "2026-11-27",
@@ -751,9 +751,9 @@
     "reviewed_note": "independent review session; verified date-only banner syncs to the refreshed ledger; no factual claims changed in these documents"
   },
   "docs/development/reference/documentation-rules.md": {
-    "verified_at": "2026-11-28",
+    "verified_at": "2026-12-15",
     "sources": {
-      "scripts/docs_contracts.py": "sha256:925582ab804664e6cf91013b7a937ab771dd1f3579224b12dac81bc8e51fbdc3",
+      "scripts/docs_contracts.py": "sha256:608fa53de5f28f47585dde8bfdb6c5437162260d5ba7a90463fc35960d451d5f",
       "scripts/freshness_report.py": "sha256:a6c3c1b78686ceb2cb4e6949b7a9d5b01517879c5a9bc6230315a3e7b345b9f8"
     },
     "commands": [
@@ -762,15 +762,15 @@
     ],
     "note": "The registry and the executed STEPS list are the two sides this page describes.",
     "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671",
-    "reviewed_by": "independent-a-xingchi-6.1-d936692d",
-    "reviewed_at": "2026-12-13",
+    "reviewed_by": "second-reader-deepseek",
+    "reviewed_at": "2026-12-15",
     "sample": [
       "Freshness caches are local to one `check()` call, and its Git history and",
       "`--check` (`scripts/freshness_report.py::main`).",
       "`scripts/freshness_report.py::GIT_WORKERS`)."
     ],
-    "reviewed_sha": "sha256:c226b2ca288e3559f4d4785f007c0c4571e1fae2bfe7b3440616750c0bbaf301",
-    "reviewed_note": "model=zroutery/xingchi-gpt-6.1-sol; session=ses_d936692dbffezfI32VFMsPLLU0; requested_model=opencode/subq-savant-1.4-free; agent=independent-reviewer-A"
+    "reviewed_sha": "sha256:417d6342697c0a01f7a716894de63335eb618d7a0ba3d51e36acd38b15142822",
+    "reviewed_note": "model=deepseek-flash; session=review-deepseek"
   },
   "docs/development/architecture.md": {
     "sources": {
@@ -962,7 +962,7 @@
       "crates/zroutery-core/src/upstream/history.rs": "sha256:95fefa3f93ca4f1f96c63f5bb6a3e4a6f03a645448d9f9f8acdcd26d34a23f3f",
       "crates/zroutery-core/src/upstream/json.rs": "sha256:cb7ddd85b7d8dd71330fe838f36f63f32fc64494004a1178bf892ff1570de5a0",
       "crates/zroutery-core/src/upstream/mod.rs": "sha256:d25a8d5fa4a2413d61269483bd7dc16b21dbb2470284452a5bef2068c5d69930",
-      "crates/zroutery-core/src/upstream/transport.rs": "sha256:1f31eb723ec1100ba2001f02e7c7f18739dd1fa9f949c89fac113905a2576854",
+      "crates/zroutery-core/src/upstream/transport.rs": "sha256:fcca61cfa111ff5d63e685e09aab10922f1f0d1648e80ad92b641f4abd666b78",
       "crates/zroutery-core/tests/gateway_safeguards_test.rs": "sha256:845996d2febf7018f85b48f46f7b73fd84e7af667495656e66a89d105f07ae03",
       "crates/zroutery-core/tests/responses_history_test.rs": "sha256:9a66ef258f77d96938a69253f491a1fe04c3d2a9529296f59b54c86ea9ab71b1",
       "crates/zroutery-core/tests/session_refresh_test.rs": "sha256:34f64ac5679414e2839ee8ee1fd22a8d13bd7432885d88b3c2bd07c2da4aae5a",
@@ -983,11 +983,11 @@
       "src-tauri/src/state/snapshot.rs": "sha256:bc1e3112e5eb6ab11c0ed3c635c1a18207aa8b160500ebcc918768a26b4e61d3",
       "ui/src/pages/models/CatalogueImport.tsx": "sha256:55c8151aea122fdf8ed34dde9c33ba30b7ac02af5531a1301f298bbdef89b000"
     },
-    "verified_at": "2026-11-28",
-    "reviewed_by": "independent-review-upstream-urls",
-    "reviewed_at": "2026-12-14",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d8c037c2dffehKLArT5HufG4iI",
-    "reviewed_sha": "sha256:2dd598ceef788371ceae07da3559d4d534759ecdfb2f2dbaaa21fb0b217c3fa5",
+    "verified_at": "2026-12-15",
+    "reviewed_by": "independent-review-main-sync",
+    "reviewed_at": "2026-12-18",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d77df2ae9ffe3X3Icqwqu90KPW",
+    "reviewed_sha": "sha256:c146f066c96eec75a78e96ab507b876cf25d576ec1f186c9afc2297329e40323",
     "sample": [
       "gate (`src-tauri/src/plugins/bindings.rs`).",
       "(`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`, `src-tauri/src/plugins/options.rs::load`,",
@@ -1215,11 +1215,11 @@
       "crates/zroutery-core/src/upstream/http.rs": "sha256:ac5f3353f2e9dd922fee82faea9ee54001d9aa3b95397b9069865e42bd3f29db",
       "crates/zroutery-core/src/upstream/mod.rs": "sha256:d25a8d5fa4a2413d61269483bd7dc16b21dbb2470284452a5bef2068c5d69930",
       "crates/zroutery-core/src/upstream/stream.rs": "sha256:fb8697c10606baf0a29dcd84df79e0a34bbc34fc8f1edb96d12e27152ca4d9c5",
-      "crates/zroutery-core/src/upstream/transport.rs": "sha256:1f31eb723ec1100ba2001f02e7c7f18739dd1fa9f949c89fac113905a2576854",
+      "crates/zroutery-core/src/upstream/transport.rs": "sha256:fcca61cfa111ff5d63e685e09aab10922f1f0d1648e80ad92b641f4abd666b78",
       "crates/zroutery-core/tests/responses_history_test.rs": "sha256:9a66ef258f77d96938a69253f491a1fe04c3d2a9529296f59b54c86ea9ab71b1",
       "crates/zroutery-plugin-api/src/ipc.rs": "sha256:43ee3cd805f528d838747e53fd6ef87bb415d0a99f0a682ac1227374ed321f1d",
       "crates/zroutery-plugin-api/src/options.rs": "sha256:82d56c2ba6b1e65b3ad364d774118f09f700d1fa8fac1e9dc9ba8f1c650d3e46",
-      "crates/zroutery-plugin-host/src/sandbox.rs": "sha256:d3dae60f0dc472458dd5dcb82ea80dd234744560b66266a82fdc6b7db571f5c0",
+      "crates/zroutery-plugin-host/src/sandbox.rs": "sha256:027cf8bde98123203e4560bd94928a8e55e1c85b63822f7096ac20b9ef67a6a9",
       "crates/zroutery-plugin-host/src/sandbox/windows.rs": "sha256:fc4723dd0dea2b830560bfb62678bf4c4d49f65c295413515ab57429f16f4c7c",
       "src-tauri/build.rs": "sha256:035dde4c771cecf8531d0fb997574786b381fac1042f3f1c6319544add77d20b",
       "src-tauri/capabilities/default.json": "sha256:f098c66904f116c96ba29ec7e604d41653bdaf3d2ff76c3d0f72e2b6c762d6d7",
@@ -1235,11 +1235,11 @@
       "src-tauri/src/token_capture/mod.rs": "sha256:b85091be81c04944ebb29009ce8e77b4abadf1d7c2b0014602f8bd1acd8aab68",
       "src-tauri/tauri.conf.json": "sha256:ba1bd4d259ff2a0fc355e3e5a075da8a2c3f64fd27ae289a9565942042c14782"
     },
-    "verified_at": "2026-11-28",
-    "reviewed_by": "independent-review-upstream-urls",
-    "reviewed_at": "2026-12-14",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d8c037c2dffehKLArT5HufG4iI",
-    "reviewed_sha": "sha256:e139fa0f1a7a68d0083df08063a656b8fc5196a5521d22bfa0914c0062cf00ec",
+    "verified_at": "2026-12-15",
+    "reviewed_by": "independent-review-main-sync",
+    "reviewed_at": "2026-12-18",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d77df2ae9ffe3X3Icqwqu90KPW",
+    "reviewed_sha": "sha256:84e951f1fac495d82a03998f5132828345b06d35cb51ede5735bd3c4d71ccaa7",
     "sample": [
       "`crates/zroutery-core/src/config/validate.rs::AppConfig::validate`",
       "(`crates/zroutery-core/src/server/cors.rs::cors_layer`).",
@@ -1326,15 +1326,11 @@
       "ui/src/pages/providers/upstreamUrls.ts": "sha256:90a370d23fd69a4220b199da96f041ad6416df634c0504116eb3ad9ca9f62dd0"
     },
     "verified_at": "2026-11-28",
-    "reviewed_by": "independent-review-upstream-urls",
-    "reviewed_at": "2026-12-14",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d8c037c2dffehKLArT5HufG4iI",
-    "reviewed_sha": "sha256:874e512dfb5ff95c7796ee3bb6cf72b37d5f2f2abded3a0b89e336065454e87c",
-    "sample": [
-      "(add `--include-staged` for staged edits).",
-      "`python3 -B scripts/commit_contract_test.py --base origin/dev --head HEAD`;",
-      "too and compares `agents_sha256`, `state_sha256`, `head`, `state_head`,"
-    ],
+    "reviewed_by": "independent-review-main-sync",
+    "reviewed_at": "2026-12-18",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d77df2ae9ffe3X3Icqwqu90KPW",
+    "reviewed_sha": "sha256:f75d2b52cff0e75e4476114505a94c2f9bb999a2941e01d778ac1d5437a249bd",
+    "sample": ["(add `--include-staged` for staged edits).", "too and compares `agents_sha256`, `state_sha256`, `head`, `state_head`,", "`python3 -B scripts/record_state.py --no-range` and commit it."],
     "reviewed_commit": "3a594aeeaae1e20850b3a57ae4dd2ea2053d66a9"
   }
 }

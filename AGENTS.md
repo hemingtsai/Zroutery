@@ -1,6 +1,6 @@
 # Repository guidance
 
-> Authority: normative · Owner: docs · Last verified: 2026-11-28 · Verified by: `scripts/docs_check.py`
+> Authority: normative · Owner: docs · Last verified: 2026-12-15 · Verified by: `scripts/docs_check.py`
 
 Read [state.json](docs/development/state.json) first: it is the recorded truth,
 validated by `state.schema.json`; each gate says whether it is `recorded` by a
@@ -24,7 +24,7 @@ facts; this file wins for permission and process.
 Before each commit run
 `python3 -B scripts/docs_contracts.py --include-staged --base HEAD`,
 `python3 -B scripts/current_state.py --check` and
-`python3 -B scripts/commit_contract_test.py --base origin/dev --head HEAD`;
+`python3 -B scripts/commit_contract_test.py --base origin/main --head HEAD`;
 `--base HEAD --include-staged` checks the staged change locally, while the CI
 range check covers the pushed commits. A red gate is fixed in the document or
 trigger; if the state differs, run

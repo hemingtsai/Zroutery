@@ -154,7 +154,7 @@
       ],
       "status": "active",
       "owner": "docs",
-      "summary": "Commit content, subject contract, evidence policy and documentation synchronization.",
+      "summary": "Branch model, commit content, subject contract, evidence policy and documentation synchronization.",
       "max_lines": 300
     },
     {

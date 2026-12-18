@@ -29,7 +29,7 @@ This file is generated from `docs/docs.manifest.json`. Do not edit it.
 | [Current state](development\current-state.md) | fact | fact | docs | Generated snapshot: gates, blockers, flaky gates, last full green. |
 | [Verification](development\verification.md) | normative | normative | backend | The only toolchain and gate definition, including what CI does and does not run. |
 | [Architecture](development\architecture.md) | normative | normative | backend | Layers, boundaries and invariants of Core, the desktop shell and the learning stack. |
-| [Development Workflow](development\WORKFLOW.md) | normative | normative | docs | Commit content, subject contract, evidence policy and documentation synchronization. |
+| [Development Workflow](development\WORKFLOW.md) | normative | normative | docs | Branch model, commit content, subject contract, evidence policy and documentation synchronization. |
 | [IPC Reference](development\reference\ipc.md) | reference | reference | frontend | The webview-to-Rust command boundary: registration, capabilities, feature gates and mock fixtures. |
 | [Accounting Reference](development\reference\accounting.md) | reference | reference | backend | Usage semantics, cost arithmetic, settlement, budgets and ledger persistence. |
 | [ML Routing Reference](development\reference\ml-routing.md) | reference | reference | backend | How a learned model reaches a route: ranking, gate, promotion and rollback. |
