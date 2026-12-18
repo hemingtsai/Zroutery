@@ -9,7 +9,7 @@ definitions (`verification.md`), or history (`archive/`); findings follow the
 
 ## 1. Layers
 
-The optional Responses history policy is Rust-owned pre-send processing selected
+The optional Responses history policy is Rust-side pre-send processing selected
 by a verified provider declaration. It clones only the outgoing body; the plugin
 worker receives no prompts or responses
 (`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`,
@@ -27,7 +27,7 @@ worker receives no prompts or responses
 Core is GUI-free: its manifest has no Tauri dependency
 (`crates/zroutery-core/Cargo.toml::dependencies`). The desktop crate composes it
 and enables the product's capability set through named features
-(`src-tauri/Cargo.toml::default`). The headless binary wires the same desktop
+(`src-tauri/Cargo.toml::default`). The headless binary sets up the same desktop
 state and then serves (`crates/zroutery-headless/src/main.rs::main`).
 
 Dependency majors stay with the crate that calls them: Core's weighted attempt
@@ -62,7 +62,7 @@ ingress handler
   -> pipeline::handle_chat           (decode, identity, continuation)
   -> planning                        (admission, policy, candidate plan)
   -> execution                       (prepare, send, retry or fail over)
-  -> buffered reply or SSE handoff   (encode for the client)
+  -> buffered reply or SSE stream     (encode for the client)
   -> RequestLifecycle                (one terminal settlement)
 ```
 
@@ -80,8 +80,8 @@ ingress handler
   (`crates/zroutery-core/src/server/pipeline/entry.rs::handle_chat`,
   `crates/zroutery-core/src/server/pipeline/planning.rs::plan_request`,
   `crates/zroutery-core/src/server/pipeline/rejection.rs::reject`).
-- Execution walks the plan for either a buffered reply or an SSE handoff;
-  candidate preparation and same-candidate retries have separate owners
+- Execution iterates over the plan for either a buffered reply or an SSE
+  stream; candidate preparation and same-candidate retries have separate owners
   (`crates/zroutery-core/src/server/pipeline/execution.rs::buffered_chat`,
   `crates/zroutery-core/src/server/pipeline/execution.rs::stream_chat`,
   `crates/zroutery-core/src/server/pipeline/prepare.rs::shape_for_candidate`,
@@ -144,8 +144,8 @@ test; the evidence table below has 14 test-backed entries and one marked `untest
    `crates/zroutery-core/src/ir/mod.rs::Usage`).
 7. **Currencies do not mix.** Totals keep currencies separate; there is no
    implicit conversion (`crates/zroutery-core/src/billing.rs::CostTotals`).
-8. **Budgets are admission plus a ledger.** Admission serialises the requests
-   that could cross a limit, and the ledger is the durable record
+8. **Budgets combine admission control and a ledger.** Admission serialises the
+   requests that could cross a limit, and the ledger is the durable record
    (`crates/zroutery-core/src/server/state.rs::AdmissionGuard`,
    `crates/zroutery-core/src/budget.rs::Ledger`,
    `crates/zroutery-core/src/server/ledger.rs::charge`).
@@ -168,8 +168,8 @@ test; the evidence table below has 14 test-backed entries and one marked `untest
 13. **Secrets live in the credential store.** Configuration carries a `key_ref`,
     not a key (`crates/zroutery-core/src/config/registry.rs::ProviderConfig`,
     `src-tauri/src/secrets.rs::KeychainSecrets`); a plugin slot whose secret
-    exceeds the platform's per-credential blob cap rides a chunked layout the
-    scoped path reassembles transparently
+    exceeds the platform's per-credential blob limit uses a chunked layout
+    that the scoped path reassembles transparently
     (`src-tauri/src/secrets.rs::set_keyring_plugin`). A plugin provider may
     select a host shaping profile; the profile's session generation,
     registration and environment-block completion run in the core, never in
@@ -182,11 +182,10 @@ test; the evidence table below has 14 test-backed entries and one marked `untest
     request the provider already executed
     (`crates/zroutery-core/src/server/pipeline/lifecycle.rs::RequestLifecycle`).
 15. **Runtime health is process-local; spend is durable.** Health, latency rings,
-    breaker counters and operator-requested cooldown gates start empty on
-    restart; a per-model breaker override is read from the configuration, not
-    from evidence, while the spend ledger is adopted
-    from disk, and the usage projection adopts the durable summary row rather
-    than re-reading the whole usage table
+    breaker counters and operator-requested cooldown windows start empty on
+    restart; a per-model breaker override comes from the configuration, not
+    from runtime observations. The spend ledger is loaded from disk, and the
+    usage view reads the durable summary row rather than the whole usage table
     (`crates/zroutery-core/src/router/cooldown.rs::Router::trip_model`,
     `crates/zroutery-core/src/budget.rs::Ledger`,
     `crates/zroutery-core/src/runtime_store.rs::RuntimeStore`,
@@ -229,7 +228,7 @@ verdicts and separate accounting
 (`crates/zroutery-core/src/server/pipeline/safeguards/mod.rs::ReviewContext`,
 `crates/zroutery-core/src/server/pipeline/safeguards/reviewer.rs::ReviewContext::send_review`).
 
-The desktop shell is not a second Core. It owns five things:
+The desktop shell does not reimplement Core. It owns five responsibilities:
 
 - **Lifecycle.** The proxy runs while the window may be hidden; closing the
   window does not stop it (`src-tauri/src/lib.rs::run`). An explicit stop
@@ -263,13 +262,13 @@ against the frontend contract by `scripts/command_surface_test.py`.
 
 ## 5. Optional subsystems
 
-Feature gates are the switchboard, not an afterthought. A capability that is
-compiled but not requested stays inert.
+Feature gates control optional subsystems: a capability that is compiled but not
+requested stays inert.
 
 - **ML routing** (`ml`). The learned model ranks an already-eligible plan; it
   cannot widen eligibility. A promoted model is attached in-process and can be
   rolled back (`crates/zroutery-core/src/ml/serving/router.rs::MlRouter`). Durable
-  traces are an evidence log, not a second source of truth
+  traces are an evidence log, not a second authoritative record
   (`crates/zroutery-core/src/ml/traces.rs::TraceLog`).
 - **Accounts** (`account`, `newapi`). Panel declarations and runtime observations
   are separate; an account's own credential is a `key_ref`, not a stored secret
@@ -284,9 +283,9 @@ compiled but not requested stays inert.
 - **Response retention** (`ir`). The Responses lifecycle store is bounded and
   in-memory (`crates/zroutery-core/src/ir/response.rs::ResponseStore`).
 - **Plugins** (`plugin`). Declarations are data: a verified binding maps onto the
-  existing provider and transport paths, a package is content-digest addressed,
-  and the worker runs sandboxed and separate. Capability grants, the OS sandbox
-  and safe mode are the boundary (`crates/zroutery-plugin-host/src/lib.rs`,
+  existing provider and transport paths, a package is addressed by content
+  digest, and the worker runs sandboxed and separate. Capability grants, the OS
+  sandbox and safe mode form the boundary (`crates/zroutery-plugin-host/src/lib.rs`,
   `src-tauri/src/plugins/mod.rs`).
 
 ## 6. What this document is not

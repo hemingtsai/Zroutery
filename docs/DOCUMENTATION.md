@@ -76,7 +76,7 @@ compares it with the first commit's committer date (`%cs`). `Supersedes` is `non
 Every document's metadata lives in `docs/docs.manifest.json`; keys follow
 `docs/docs.manifest.schema.json` and unknown keys fail. The document body stays prose. `docs_check.py` fails when a Markdown file is in none of `docs`,
 `pending` or `ignore`. `pending` is a visible migration state, not a permanent
-home; its count must fall to zero before the migration is complete.
+destination; its count must fall to zero before the migration is complete.
 
 Every active `normative` and `reference` document starts with:
 
@@ -127,7 +127,7 @@ The default body limit is 32 MiB (`crates/zroutery-core/src/config/server.rs::Se
 
 ## Writing rules
 
-1. One fact, one home. Normative documents link; they do not restate.
+1. One fact, one owner document. Normative documents link; they do not restate.
 2. Commands are copy-pasteable; a placeholder must name the command that resolves
    it.
 3. Absolute dates (`2026-11-14`), never "recently" or "currently".
@@ -168,7 +168,7 @@ same change.
 - The affected set is computed by `scripts/docs_impact.py` from the documents'
   own source citations and the manifest triggers. It is not a memory exercise.
 - If a document is required and did not change, CI fails. There is no
-  `Docs-Impact: none` escape hatch; if a trigger is wrong, the manifest or the
+  `Docs-Impact: none` bypass; if a trigger is wrong, the manifest or the
   citation is fixed in the same change.
 - Generated documents are regenerated, never hand-edited; CI compares the
   generated output with the committed file.

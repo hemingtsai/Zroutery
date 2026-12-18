@@ -22,7 +22,7 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   `--control-h` but not these; a pack styles the sidebar element itself through
   the `shell.sidebar` part, whose selector is `.sidebar`
   (`ui/src/themes/compiler.ts::compileTheme`, `ui/src/themes/parts.ts::THEME_PARTS`).
-- At 600px and below the six navigation doors wrap above the page in both interface modes. The rail keeps the model count with the end of its label.
+- At 600px and below the six navigation entries wrap above the page in both interface modes. The sidebar keeps the model count with the end of its label.
   Setting rows, route details and request rows stack, and tables can scroll
   locally (`ui/src/shell/nav.ts::NAV`, `ui/src/shell/Sidebar.tsx::Sidebar`,
   `ui/src/themes/compiler.ts::declarations`, `ui/src/industrial.css#L3690-L3708`,
@@ -38,7 +38,7 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
 - Compiled selection and switch transitions reuse the host motion variables (`ui/src/themes/compiler.ts::declarations`, `ui/src/industrial.css::--choice-motion`,
   `ui/src/industrial.css::--switch-motion`).
 - For MD3 dynamic color, a pack's `tonal` expression re-tones the system accent hue per role. The webview resolves the emitted relative `oklch(from …)` color at paint time. A pack can also wrap
-  the rail's active indicator around the icon slot (`ui/src/themes/compiler.ts::compileTheme`).
+  the sidebar's active indicator around the icon slot (`ui/src/themes/compiler.ts::compileTheme`).
 - Theme and skin apply independently. `applyTheme` sets `data-theme` (`ui/src/theme.ts::applyTheme`).
   `applyThemeRef` sets `data-plugin-theme` for a plugin skin and removes the legacy `data-skin`
   (`ui/src/themes/registry.ts::applyThemeRef`).
@@ -47,19 +47,19 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
 
 ## Shell and primitives
 
-- The six task doors are declared once in `NAV`
+- The six main navigation pages are declared once in `NAV`
   (`ui/src/shell/nav.ts::NAV`). The helper pages (`accounts`, `routing`,
-  `cutover`) are tabs inside a task door, not extra doors. Each door carries a
-  static inline icon from a fixed per-page map, not a component tree
+  `cutover`) are tabs inside a main page, not separate pages. Each entry
+  carries a static inline icon from a fixed per-page map, not a component tree
   (`ui/src/shell/navIcons.tsx::NAV_ICONS`).
-- The interaction harness maps each stable helper route to its owning door, opens its tab
+- The interaction harness maps each stable helper route to its parent page, opens its tab
   and waits for the selected panel to mount (`scripts/ui_interaction/driver.py::open_page`).
 - The shell skeleton is one component: `ShellFrame` renders the `.shell` grid
-  — the sidebar door, the main bar, the page column — and owns the frame's
+  — the sidebar, the main bar, the page column — and owns the frame's
   DOM names (`.shell`, `.main`, `.mainbar`, `.content`, `.page`), which are
   compatibility boundaries rather than styling details: a pack styles the
   sidebar element through the `shell.sidebar` part, whose selector is
-  `.sidebar`, and the harnesses drive `.page-title` and `.busybar` by selector
+  `.sidebar`, and the test harnesses locate `.page-title` and `.busybar` by selector
   (`ui/src/shell/ShellFrame.tsx::ShellFrame`,
   `ui/src/themes/parts.ts::THEME_PARTS`, `scripts/ui_layout_test.py::main`,
   `scripts/ui_interaction_test.py::main`). The state behind the frame —
@@ -158,8 +158,8 @@ interaction coverage saves both settings without changing the model pool
   `sandbox_unavailable`; the call is never run unsandboxed
   (`src-tauri/src/plugins/commands.rs::run_sandboxed_process`).
 - Every worker launch runs under a fresh AppContainer profile deleted at exit;
-  the reload command re-runs worker discovery, the sandbox probe and one
-  ledger sweep without a restart
+  the reload command re-runs worker discovery, the sandbox check and one
+  ledger cleanup without a restart
   (`src-tauri/src/plugins/commands.rs::reload_plugins`).
 
 ## Gates
@@ -168,7 +168,7 @@ interaction coverage saves both settings without changing the model pool
   the largest chunk (`scripts/ui_budget_test.py::Budget`, `scripts/ui_budget_test.py::measure`).
 - The layout harness measures control height and row alignment per control kind (`scripts/ui_layout_test.py::main`). It is a local gate, not a CI gate; see
   [verification.md](../verification.md).
-- The entry point owns the ordered registry and runner (`scripts/ui_interaction_test.py::CASES`,
+- The entry point owns the ordered case registry and runner (`scripts/ui_interaction_test.py::CASES`,
   `scripts/ui_interaction_test.py::main`). Behavior modules share navigation and
   seed helpers (`scripts/ui_interaction/driver.py::open_page`, `scripts/ui_interaction/driver.py::seed`)
   and the browser fixture (`scripts/ui_interaction/bridge.py::HARNESS`).
@@ -185,12 +185,12 @@ interaction coverage saves both settings without changing the model pool
   Tokens back to Requests restores the chart (`scripts/ui_interaction/activity.py::case_ui38_chart_quiet_recovery`).
 - Reload invalidates the outgoing document's readiness marker and ends the attempt
   on timeout (`scripts/ui_interaction/driver.py::reload`). Readiness retries may
-  consume only explicit CDP context loss (`scripts/ui_interaction/driver.py::navigation_transient`,
+  retry only on explicit CDP context loss (`scripts/ui_interaction/driver.py::navigation_transient`,
   `scripts/ui_interaction/driver.py::consume_navigation_transient`). Only the read-only probes
   can retry during seeding and case binding (`scripts/ui_interaction/driver.py::seed`, `scripts/ui_interaction/driver.py::begin_case`).
   The runner reports cleanup failures and requires the owned browser to exit before
   replacement or removing its profile (`scripts/ui_interaction_test.py::main`, `scripts/ui_interaction/driver.py::stop_browser`).
-- The headless browser harnesses share a DevTools client. The interaction driver
+- The headless browser tests share a DevTools client. The interaction driver
   adds per-attempt error tracking (`scripts/cdp_client.py::DevTools`, `scripts/ui_interaction/driver.py::DevTools`).
 - The overflow gate runs at the minimum window size (`scripts/ui_overflow_test.py::main`).
 - The theme baseline gate compares computed styles against the frozen v3.2
@@ -199,7 +199,7 @@ interaction coverage saves both settings without changing the model pool
   accumulate in `result.json.errors` and return nonzero even with no style
   differences. Cleanup closes DevTools, verifies its reader/socket, kills only
   its own `Popen` if still running, waits for it, and shuts down/closes its server;
-  a failed reap retains the profile, and no replacement instance is launched
+  a browser that was not reaped retains the profile, and no replacement instance is launched
   (`scripts/plugin_theme_test.py::main`).
 
 ## Invariants

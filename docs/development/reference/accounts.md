@@ -17,15 +17,15 @@ installation's options before mapping each instance's accounts
 
 An account is a declaration on a provider
 (`crates/zroutery-core/src/config/registry.rs::AccountConfig`); plugin
-instances host their own account declarations, but the scoped account
-transport gate keeps them out of native reconciliation until the adapter
-surface is wired
+instances declare their own account declarations, but the scoped account
+transport gate keeps them out of native reconciliation: the adapter surface is
+defined, while the account service transport is not yet scoped
 (`src-tauri/src/plugins/bindings.rs`):
 
 - `account_id` names the panel account;
 - `key_ref` is the **panel token** used to probe balances and sign in;
 - `inference_keys` is a separate ordered pool (`crates/zroutery-core/src/config/registry.rs::InferenceKeyConfig`).
-- `maintenance` carries check-in and panel options (`crates/zroutery-core/src/config/registry.rs::MaintenanceConfig`).
+- `maintenance` holds check-in and panel options (`crates/zroutery-core/src/config/registry.rs::MaintenanceConfig`).
 - a plugin instance can declare its own `accounts`, but those are forced to
   `probe_kind: None` with cleared key and maintenance, so the native probe and
   check-in path never sees them
@@ -56,7 +56,7 @@ stage token
   (`src-tauri/src/account_binding.rs::publish_account_binding`).
 - The identity change is explicit: a token for another account is not accepted
   just because it is valid.
-- A secret never crosses a view or a journal; the preview carries identity and
+- A secret never appears in a view or journal; the preview includes identity and
   verification, not the token.
 
 ## Inference keys
@@ -97,7 +97,7 @@ Two paths exist, and they are not the same claim:
   `src-tauri/src/checkin/profile.rs::profile_dir`,
   `src-tauri/src/checkin/profile.rs::devtools_port_file`). Reattaching to a
   parked browser goes back to the held panel page or the attempt's own OAuth
-  popup, never to whatever tab happens to be first in the target list
+  popup, never to whichever tab happens to be first in the target list
   (`src-tauri/src/checkin/cdp.rs::resume_page`).
 - **HTTP check-in** performs the panel's own API call without a browser
   (`src-tauri/src/checkin_commands.rs::api_checkin`).
@@ -147,9 +147,9 @@ Two paths exist, and they are not the same claim:
   reward triggers the same status read as other accepted responses
   (`crates/zroutery-core/src/account/adapters/sub2api/checkin.rs::Sub2ApiAdapter::read_back`,
   `crates/zroutery-core/src/account/adapters/sub2api/checkin.rs::unconfirmed`).
-- **Relay panels that grant at sign-in** are driven by one executor for the
-  manual command and the scheduler alike: the driver detects the relay's panel
-  root, walks the panel's own sign-in flow in the account's browser session,
+- **Relay panels that grant at sign-in** use one executor for the manual
+  command and the scheduler alike: the driver detects the relay's panel
+  root, runs the panel's own sign-in flow in the account's browser session,
   and reads the settlement back from the page probe. The reward is granted
   while signing in, not by posting a separate check-in endpoint
   (`src-tauri/src/checkin_commands.rs::launch_attempt`,

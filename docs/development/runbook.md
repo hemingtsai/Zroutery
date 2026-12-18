@@ -27,7 +27,10 @@ cargo run -p zroutery-headless
 ```
 
 The headless process prints the listening address and, when authentication is
-on, the token. `Ctrl-C` or `SIGTERM` stops it and flushes the ledger.
+on, the token. `Ctrl-C` or `SIGTERM` stops it and flushes the ledger. It also
+provides `--elect` (print the elected tier order), `--balances` (print provider
+balances), `--experiment` (run the ML routing experiment) and
+`--evaluate-routing` (evaluate recorded traces offline).
 
 ## Configuration and secrets
 

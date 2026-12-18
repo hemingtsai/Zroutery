@@ -84,11 +84,11 @@ Five properties are load-bearing:
 
 ## Consequences
 
-- The desktop byte-gate (`scripts/desktop_artifact_test.py`) is retired, and
+- The desktop binary scan gate (`scripts/desktop_artifact_test.py`) is retired, and
   ADR-0007 removes its CI step outright: once the desktop package gained the
   feature, the binary was *supposed* to contain the ML serving path and a live
   scan would have asserted the opposite of the truth.
-- The anti-wiring assertions in `tests/dataset_production_test.rs`,
+- The anti-integration assertions in `tests/dataset_production_test.rs`,
   `tests/dataset_ingestion_test.rs` and `tests/shadow_integration_test.rs` are
   replaced by the properties they were protecting, not merely deleted.
 - A model can influence a response *when one is attached*. The mechanism is
@@ -107,20 +107,20 @@ Five properties are load-bearing:
   there is no endpoint that promotes. The previous bullet described the mechanism,
   not the product, and this ADR stated the difference away.
 
-  The shape is: the **sink** is wired (`AppState::new` reads the durable pointer and
+  The situation is: the **sink** is connected (`AppState::new` reads the durable pointer and
   attaches a verified predictor) and the **source** does not exist. Everything this
   ADR builds is reachable from a harness and from nowhere else.
 
   This is the same failure class as the Context section above — "every training entry
   point was reachable only from a test" — recurring one level up, at the promotion
-  seam rather than the training one. It went unnoticed because every test that closes
+  boundary rather than the training one. It went unnoticed because every test that closes
   a gate in this ADR builds its own harness, so the loop is closed end to end in the
   suite and open at both ends in the product.
 
   **Amended:** the *sequence* was missing too, which is what let this recur. Two
-  hand-rolled copies of load → fit → compare → gate → install survived in test files,
-  neither obliged to do what the other did, and neither the copy that runs.
-  `ml::round::run_promotion_round` is that spine once, with installation split into
+  separate copies of load → fit → compare → gate → install survived in test files,
+  neither obliged to do what the other did, and neither copy that runs.
+  `ml::round::run_promotion_round` provides that sequence once, with installation split into
   `PromotionRound::install` so a round can be run to find out *why* a model was
   refused. Both copies now call it and all 16 tests across them pass unchanged.
 
@@ -144,7 +144,7 @@ Five properties are load-bearing:
   Both directions are mutation-verified: installing when not asked fails
   `asking_for_a_verdict_does_not_install_anything`, and skipping the live reload fails
   `asking_for_the_install_attaches_the_model_to_the_live_router`. A one-sided test
-  would have left the flag decorative.
+  would have left the flag unused.
 - An operator needs somewhere to see what is active. `RouteDecision::ml_ranking`
   makes the influence visible per request; the active model, its commit and its
   promotion history are in `ml::serving`. **ADR-0007** adds the read-only
@@ -156,8 +156,8 @@ Five properties are load-bearing:
 - `docs/development/decisions/0002-production-ml-boundary.md` (superseded)
 - `docs/development/decisions/0007-ml-operator-surface.md`
 - `docs/development/decisions/0008-nothing-random-decides.md`
-- `docs/development/ml-closed-loop-report.md` (§E9 for the promotion seam)
-- `crates/zroutery-core/src/ml/round.rs` — the promotion round: one spine, install separate
+- `docs/development/ml-closed-loop-report.md` (§E9 for the promotion boundary)
+- `crates/zroutery-core/src/ml/round.rs` — the promotion round: one sequence, install separate
 - `crates/zroutery-core/tests/promotion_reachability_test.rs`
 - `crates/zroutery-core/src/ml/{traces,learning,comparison,shadow_analysis,promotion,serving,status}.rs`
 - `crates/zroutery-core/tests/ml_closed_loop_test.rs`

@@ -28,8 +28,8 @@ Split the former broad `CORE-P1-REPAIR` package into five bounded nodes:
    never wires training or activation.
 5. `CORE-P1-PIPELINE-LIFECYCLE` — sole owner of `server/pipeline.rs`,
    `server/mod.rs`, `stats.rs`, `ir/response.rs`, and the minimal accepted
-   session seam. It consumes the four domain contracts and owns production
-   terminal lifecycle wiring.
+   session boundary. It consumes the four domain contracts and owns production
+   terminal lifecycle integration.
 
 `server/pipeline.rs` has exactly one implementation owner. No two workers may
 edit it concurrently. Existing broad test files and all accepted

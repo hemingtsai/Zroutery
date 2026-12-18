@@ -25,7 +25,7 @@ planned, last-attempted, and actually served identities are not separated.
    compatibility helpers, but runtime code must consume the classified result
    rather than independently reclassifying errors.
 3. Local/configuration failures (missing key, budget denial, no candidate,
-   capability rejection, invalid request) cannot poison provider health. A
+   capability rejection, invalid request) cannot affect provider health. A
    missing key may permit a different-provider attempt, but is not an upstream
    provider failure.
 4. Client cancellation, stream interruption, and premature stream destruction
@@ -37,7 +37,7 @@ planned, last-attempted, and actually served identities are not separated.
    - final served identity: provider/model that produced a successful terminal
      response, otherwise `None`.
 6. Outcome is Core-owned and emitted at most once per request. Feedback is
-   optional; absence of a user signal must not fabricate a positive/negative
+   optional; absence of a user signal must not invent a positive/negative
    rating. Dataset conversion is pure and remains optional-ML-consumable.
 7. Rectifier retries, if retained, must be represented explicitly in attempt
    evidence before they can become training samples.
@@ -47,7 +47,7 @@ planned, last-attempted, and actually served identities are not separated.
 - Failure and router adapters can be implemented and tested independently of
   the production pipeline.
 - The pipeline integration node becomes the sole owner of terminal lifecycle
-  wiring and final served identity.
+  integration and final served identity.
 - No ML shadow contract is reopened; accepted `7E-1A`/`7E-1B-CORE` records
   remain unchanged.
 - No provider execution, session-affinity implementation, or automatic model

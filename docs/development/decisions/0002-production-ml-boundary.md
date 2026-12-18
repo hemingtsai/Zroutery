@@ -17,15 +17,15 @@ request, and there was no accepted commit, no activation path, no rollback proof
 and no stable traffic window to judge one by.
 
 The remedy was wrong. A prohibition does not reduce the risk of an unproven
-model; it removes the only thing that could. With ML fenced out of production,
+model; it removes the only thing that could. With ML excluded from production,
 the system could never accumulate the routing evidence that would make the risk
 manageable, so the risk stayed exactly where it was while a very large amount of
 infrastructure was built to keep the model away. The repository recorded this
-honestly — `7F PARTIAL`, "blocked on VOLUME", a refusal citing twelve decisions
+accurately — `7F PARTIAL`, "blocked on VOLUME", a refusal citing twelve decisions
 against a floor of thirty — without noticing that the volume was zero because
 the collector's output was never made durable and no binary could read it.
 
-Two artefacts made the fence self-enforcing, which is what turned a provisional
+Two artifacts made the exclusion self-enforcing, which is what turned a provisional
 boundary into a permanent one:
 
 - `scripts/desktop_artifact_test.py` failed the build if the shipped desktop
@@ -48,7 +48,7 @@ takeover must not be enabled in the production Tauri path.
 ## Where that reasoning was right, and was kept
 
 The safety concern was real, so it became mechanism rather than prohibition.
-`ml::serving` holds what the fence was standing in for:
+`ml::serving` implements what the exclusion was standing in for:
 
 - a model serves only after a `PromotionGate` promoted it, and the promotion's
   digest is stored beside it;

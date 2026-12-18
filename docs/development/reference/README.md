@@ -44,9 +44,9 @@ module, public or private, is `owned`, `covered_elsewhere` with a named place, o
 
 | Area | Where |
 |---|---|
-| headless entry and subcommands | [README.md](../../../README.md), [runbook.md](../runbook.md) |
+| headless entry and subcommands | [runbook.md](../runbook.md) |
 | lock helpers (`sync.rs`) | internal utility; no user-facing behaviour page |
-| `src-tauri` command plumbing (history imports, logs, usage export, tray/shell) | the IPC pattern in [ipc.md](ipc.md); per-command behaviour has no dedicated page |
+| `src-tauri` command modules (history imports, logs, usage export, tray/shell) | the IPC pattern in [ipc.md](ipc.md); per-command behaviour has no dedicated page |
 | individual UI pages | [ui-design-system.md](ui-design-system.md), [ipc.md](ipc.md); page behaviour is not yet a dedicated reference |
 
 ## Rule

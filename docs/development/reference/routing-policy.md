@@ -103,19 +103,19 @@ exception; it is durable.
 The tunables are global (`routing.circuit_breaker`), and a model can override
 two of them per field: `breaker_failure_threshold` (failures before the breaker
 opens) and `breaker_cooldown_secs` (the open window, and the window a 429 opens
-on the model's default credential). Resolution folds the overrides into the
-global defaults per field, and the evidence knobs — success threshold and the
+on the model's default credential). Resolution merges the overrides into the
+global defaults per field, and the evidence settings — success threshold and the
 error-rate window — are not per-model
 (`crates/zroutery-core/src/config/registry.rs::ModelEntry::effective_breaker`).
 The resolved tunables reach the health rows when the configuration is swapped
 (`crates/zroutery-core/src/router/reporting.rs::Router::set_model_breaker_overrides`)
-and at every report, so a hot-saved override applies to a model that has already
+and at every report, so a newly saved override applies to a model that has already
 been seen.
 
 An operator can also trip a model by hand: `trip_model` opens a bounded window
 during which eligibility filtering and the send-time gate both refuse the model,
 and `reset` releases it early. A manual trip is a decision, not an observation:
-it spends no failure counters, no error-rate totals and no half-open permit, and
+it does not change failure counters, error-rate totals or the half-open permit, and
 it expires back to the health the model already had
 (`crates/zroutery-core/src/router/cooldown.rs::Router::trip_model`,
 `crates/zroutery-core/src/router/reporting.rs::Router::is_circuit_blocked`,

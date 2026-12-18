@@ -12,7 +12,7 @@ facts; this file wins for permission and process.
   [current-state.md](docs/development/current-state.md); they are the current facts.
 - This file owns permission and process; [DOCUMENTATION.md](docs/DOCUMENTATION.md)
   owns document rules; [verification.md](docs/development/verification.md) owns
-  gates; [INDEX.md](docs/INDEX.md) owns reading paths.
+  gates; [INDEX.md](docs/INDEX.md) owns navigation.
 - Before changing code, inspect the citation index with
   `python3 -B scripts/docs_sources.py --index`. Before committing, compute the
   affected set with `python3 -B scripts/docs_impact.py --base <start> --head
@@ -92,7 +92,7 @@ not restate them; plugin capability grants
 
 - Every change updates every affected document in the same change. The affected
   set is computed: `python3 -B scripts/docs_impact.py --base <start> --head HEAD`
-  (add `--include-staged` for staged edits). There is no `none` escape; fix the
+  (add `--include-staged` for staged edits). There is no `none` bypass; fix the
   manifest or citation if a trigger is wrong.
 - Every factual sentence in a normative or reference document cites a source
   read in the same change (`path::symbol` or `path#Lx`). Old documents are leads,

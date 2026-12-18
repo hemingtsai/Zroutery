@@ -10,7 +10,7 @@ clears the durable trace log explicitly.
 
 | Family | Lifetime | Contains | Owner |
 |---|---|---|---|
-| request log (recent ring) | process memory, bounded; durable usage facts live in the runtime store, with a summary row folded forward in the same transaction as every write | metadata for the Activity page | `Stats`, runtime store |
+| request log (recent ring) | process memory, bounded; durable usage facts live in the runtime store, with a summary row updated in the same transaction as every write | metadata for the Activity page | `Stats`, runtime store |
 | spend ledger | durable (`spend.json` / runtime store) | settled cost per scope, period and currency | accounting |
 | routing traces | durable JSONL, operator-cleared | decision-time features, attempt outcomes, execution identity | ML |
 | imported history | durable SQLite facts | a source's accounting rows, normalised | history import |
@@ -41,7 +41,7 @@ merge implementation are in `stats/days.rs`
 - Task evidence is optional: absent means no verifier ran, not that the task
   failed (`crates/zroutery-core/src/ml/traces.rs::RequestTrace`).
 - The log is append-only while the process runs; `TraceLog` owns the append
-  handle and can be counted, tailed or cleared
+  handle and supports counting, tailing and clearing
   (`crates/zroutery-core/src/ml/traces.rs::TraceLog`).
 - There is no automatic retention: the promotion round trains from the whole log,
   so a policy that fired on its own would change what the next model learns.

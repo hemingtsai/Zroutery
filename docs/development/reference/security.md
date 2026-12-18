@@ -41,7 +41,7 @@ That is the model; hiding the token from the same user is not a goal.
   (`crates/zroutery-core/src/server/cors.rs::is_valid_origin`).
 - A configured list where every entry is invalid denies all rather than falling
   back to "any origin".
-- An empty configured list means "any origin" and is surfaced as a warning; that
+- An empty configured list means "any origin" and is reported as a warning; that
   is a deliberate, visible choice, not an accident.
 
 ## Secrets
@@ -74,23 +74,23 @@ That is the model; hiding the token from the same user is not a goal.
   the snapshot clears plugin credential references
   (`src-tauri/src/plugins/scoped_secrets.rs::verify_slot`,
   `src-tauri/src/secrets.rs::KeychainSecrets`).
-- Plugin slot secrets ride a chunked keyring layout — the marker entry holds
+- Plugin slot secrets use a chunked keyring layout — the marker entry holds
   the chunk count and each chunk stays inside the platform's per-credential
-  blob cap, because a real JWT access token exceeds it
+  blob limit, because a real JWT access token exceeds it
   (`src-tauri/src/secrets.rs::set_keyring_plugin`,
   `src-tauri/src/plugins/scoped_secrets.rs::store_plugin_slot`).
 - Every worker launch runs under a fresh AppContainer profile that is deleted
   as soon as that worker's wait returns, timed out or not; profiles whose
-  deletion raced a live worker stay ledgered and are swept by the plugin
+  deletion raced a live worker stay recorded and are removed by the plugin
   reload command
   (`src-tauri/src/plugins/commands.rs::run_sandboxed_process`,
   `crates/zroutery-plugin-host/src/sandbox/windows.rs::probe`,
   `crates/zroutery-plugin-host/src/sandbox/windows.rs::delete_app_container_profile`).
-  Off Windows there are no AppContainer profiles to delete, so the reload sweep
+  Off Windows there are no AppContainer profiles to delete, so the reload cleanup
   removes none
   (`crates/zroutery-plugin-host/src/sandbox.rs::delete_app_container_profile`).
-- The dashboard can re-run the startup plugin wiring without restarting the
-  app: worker discovery, a fresh sandbox attestation and the ledger sweep
+- The dashboard can re-run the startup plugin setup without restarting the
+  app: worker discovery, a fresh sandbox check and the ledger cleanup
   (`src-tauri/src/plugins/commands.rs::reload_plugins`).
 - A plugin provider may select the host's OpenCode shaping profile; the profile
   generates a canonical per-conversation session, registers it through the
@@ -112,7 +112,7 @@ That is the model; hiding the token from the same user is not a goal.
   or a grant names no command.
 - A model-health action is bounded at the command boundary: `trip_model_health`
   rejects a cooldown outside 60–604800 seconds before touching router state, so
-  a webview call cannot latch a model permanently or express a meaningless
+  a webview call cannot lock a model permanently or express a meaningless
   window; neither health command accepts a secret
   (`src-tauri/src/commands/routing.rs::trip_model_health`).
 - Plugin-contributed UI is rendered only through host components, and the tray

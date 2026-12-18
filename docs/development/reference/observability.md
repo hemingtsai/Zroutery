@@ -127,18 +127,18 @@ navigation and keeps outgoing evidence with its case across browser replacement
 Delayed calls from a prior case cannot add unsupported names to the new case
 (`scripts/ui_interaction_harness_test.py::test_delayed_promises_follow_startup_but_cannot_cross_case_boundary`).
 
-The fixture uses prototype-free import tables, rejects missing or stale commits,
+The fixture uses import lookup tables without a prototype, rejects missing or stale commits,
 logs local aliases for preview bindings and omits arguments for cancelled attempts
 (`scripts/ui_interaction/bridge.py::resetImportRuns`, `scripts/ui_interaction/bridge.py#L507-L537`,
 `scripts/ui_interaction/bridge.py#L543-L567`, `scripts/ui_interaction_harness_test.py::test_import_log_distinguishes_previews_and_omits_raw_paths_and_bindings`).
-The stub's `copy_text` checks the string argument
+The mock's `copy_text` checks the string argument
 and returns a simulated unit reply without clipboard access or text retention
 (`scripts/ui_interaction/bridge.py#L830-L837`, `ui/src/api/commands.ts#L514`,
 `src-tauri/src/commands/desktop.rs::copy_text`).
 
 The Activity ledger keeps client identity and its keyboard filter visible for
 both local and standby sources; clear actions exist only for the local source,
-including the folded minor-client rows
+including the collapsed minor-client rows
 (`ui/src/pages/activity/Ledger.tsx::ActivityLedger`,
 `scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`). Request
 rows show a local date and time and localized success/failure words derived from
@@ -176,7 +176,7 @@ read (`scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
   (`crates/zroutery-core/src/observability.rs::project_batch`);
 - `RequestProjection` carries identifiers, attempts in routing order, optional
   decision summary, status, failure class, planned/last-attempted/served labels,
-  usage, costs and the inert recorded clock
+  usage, costs and the recorded clock
   (`crates/zroutery-core/src/observability.rs::RequestProjection`);
 - `CorrelationKeys` names the three request-scoped ids (`out_`, `req_`, `dec-`)
   (`crates/zroutery-core/src/observability.rs::CorrelationKeys`); the attempt id

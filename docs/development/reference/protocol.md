@@ -186,7 +186,7 @@ zero by `crates/zroutery-core/src/ir/mod.rs::Usage::fresh_input_tokens`, never w
   redacted one) and builds the Responses reasoning item; deciding whether the
   target dialect accepts it is the caller's job
   (`crates/zroutery-core/src/protocol/reasoning_bridge.rs::encode_thinking_block`).
-- On a cross-dialect attempt, shaping clears the explicit reasoning disable
+- On a cross-dialect attempt, request shaping clears the explicit reasoning disable
   and legacy thinking field before applying any configured effort-to-budget
   mapping (`crates/zroutery-core/src/server/pipeline/prepare.rs::shape_for_candidate`).
 - Gemini thinking round-trips: `thought` parts decode into thinking blocks and

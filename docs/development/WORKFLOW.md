@@ -102,7 +102,7 @@ python3 -B scripts/docs_impact.py --base <start> --head HEAD
 
 - The affected set is computed from the documents' own source anchors and the
   manifest triggers (`scripts/docs_impact.py`).
-- There is no `none` escape. If a trigger is wrong, fix the manifest or the
+- There is no `none` bypass. If a trigger is wrong, fix the manifest or the
   citation in the same change.
 - Every factual sentence added to a normative or reference document cites a
   source read in the same change; see [../DOCUMENTATION.md](../DOCUMENTATION.md).
@@ -113,7 +113,7 @@ The repository has three kinds of branches:
 
 | Branch | Lifetime | Base | Role |
 |---|---|---|---|
-| `main` | permanent | — | the integration branch; all development lands here |
+| `main` | permanent | — | the integration branch; all development is merged here |
 | `release` | permanent | — | only the latest stable release |
 | `<prefix>/<slug>` | short-lived | `main` | one change, merged back into `main` |
 
@@ -157,7 +157,7 @@ git push origin release
 
 ### Backport
 
-- A backport copies a commit that already landed on `main`. A fix is never
+- A backport copies a commit that is already on `main`. A fix is never
   written on `release`.
 - The maintainer cherry-picks the commit onto `release` and pushes it directly.
   This is the only direct-push path for a backport; it uses the maintainer's
@@ -172,7 +172,7 @@ git push origin release
 - If the cherry-pick conflicts, abort it (`git cherry-pick --abort`), repair the
   change on `main` so that it cherry-picks cleanly, and cherry-pick again.
   Conflicts are not resolved on `release`.
-- Every backport is released as a patch immediately. After the fix lands on
+- Every backport is released as a patch immediately. After the fix is merged on
   `main`, bump the patch version on `main` in its own commit, cherry-pick the
   fix's commits and then the bump commit onto `release`, and tag that `release`
   commit `vX.Y.Z`.

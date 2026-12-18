@@ -27,13 +27,10 @@ The error's `classified` method is the single mapping from an error to a
   history-resource 400
   (`crates/zroutery-core/src/upstream/errors.rs::retry_advice`).
 - A new OpenCode gateway session registers through the ungated models
-  catalog before its first chat call; a registration failure is logged and
-  left unregistered, so the next call retries it rather than surfacing a
-  quota-flavored rejection to the client
+  catalog before its first chat call. Registration is best-effort: a failure is
+  logged and the session stays unregistered, so the next call retries it rather
+  than returning the gateway's quota-style rejection to the client
   (`crates/zroutery-core/src/upstream/mod.rs::register_opencode_session`).
-  The registration is best-effort: a failure is logged, the session stays
-  unregistered, and the next call retries rather than surfacing the gateway's
-  quota-flavored rejection to the client.
 
 ## Retry and failover
 
@@ -95,7 +92,7 @@ against the same provider.
 
 ## Terminal states
 
-A failed request is not a success, and a client that walks away is not a served
+A failed request is not a success, and a client disconnect is not a served
 request (`crates/zroutery-core/src/server/pipeline/lifecycle.rs::TerminalKind`):
 
 | Terminal | Meaning |

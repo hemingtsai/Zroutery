@@ -45,7 +45,7 @@ would claim the call was free (`crates/zroutery-core/src/outcome/attempt.rs::Att
 - `Outcome::classify_final(attempts, cancelled)` derives the terminal status
   from the attempt evidence (`crates/zroutery-core/src/outcome/mod.rs::Outcome::classify_final`).
 - The builder is consuming; `served_candidate` records the identity, `build()`
-  clears it on a non-success terminal, and the accessors refuse to surface it
+  clears it on a non-success terminal, and the accessors do not expose it
   (`crates/zroutery-core/src/outcome/builder.rs::OutcomeBuilder`).
 
 ## Validation

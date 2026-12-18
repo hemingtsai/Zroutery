@@ -1,15 +1,5 @@
 # Zroutery
 
-The optional [Xingchi native history package](docs/development/runbook.md#xingchi-native-history-policy)
-sets Responses history thresholds shared by provider instances of one plugin
-installation. Only over-threshold history with a safe cut is rewritten: earlier
-JSON values are re-serialized as text inside an assistant message, while recent
-messages stay native. This preserves values, not original wire bytes or layout,
-and does not reduce tokens or establish real upstream acceptance
-(`crates/zroutery-core/src/plugin/responses_history.rs::pack`,
-`crates/zroutery-core/src/plugin/responses_history.rs::archive`,
-`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`).
-
 English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
 [![CI](https://github.com/hemingtsai/Zroutery/actions/workflows/ci.yml/badge.svg)](https://github.com/hemingtsai/Zroutery/actions/workflows/ci.yml)
@@ -27,8 +17,9 @@ Clients can speak Anthropic, OpenAI Chat, OpenAI Responses, or Gemini; Claude Co
 
 ## Features
 
-- **Multi-protocol**: supports Anthropic, OpenAI Chat, OpenAI Responses, and Gemini client protocols; upstream providers speak Anthropic, OpenAI-compatible (Chat Completions or Responses), and the OpenCode Zen/Console kinds.
-- **Themes and plugins**: the dashboard ships bundled data-themes with pinned token sources, and desktop builds carry a capability-scoped plugin host whose declarations stay inert without the `plugin` feature. Community relay packages declare static client-look identity headers and their own version-segmented bases through the manifest, and the plugin manager can reload the wiring without a restart. A provider may also select the host's OpenCode shaping profile, which generates per-conversation sessions, registers them and completes the environment block.
+- **Multi-protocol**: supports Anthropic, OpenAI Chat, OpenAI Responses, and Gemini client protocols; upstream providers speak Anthropic Messages or OpenAI-compatible Chat Completions/Responses, and OpenCode Zen, OpenCode Console and Decision models are also supported.
+- **Themes and plugins**: the dashboard ships bundled themes and a plugin manager for local plugin packages; plugins can be reloaded without restarting the app, and a provider can present the OpenCode client identity.
+- **Optional history plugin**: the Xingchi native history package sets Responses history thresholds per plugin installation and rewrites only over-threshold history with a safe cut; see the [runbook](docs/development/runbook.md#xingchi-native-history-policy).
 - **Model tiers**: models are grouped into fast / standard / reasoning / frontier; clients just request `standard-class`, and the model actually used is decided by your priority order, routing policy, and upstream health.
 - **Failover**: errors are classified to decide between retrying and switching models; repeated failures trip a per-model circuit breaker, and half-open probes detect recovery. Failover and breaker parameters are configurable, including per-model failure thresholds and cooldowns; a model can also be tripped manually for a bounded window and restored early.
 - **Budgets**: daily / monthly limits per total, provider, or tier; over-budget requests can be rejected or downgraded to a cheaper tier. Ledgers persist across restarts.
@@ -37,7 +28,7 @@ Clients can speak Anthropic, OpenAI Chat, OpenAI Responses, or Gemini; Claude Co
 
 ## Quick start
 
-Requirements: Rust 1.90 (the minimum required by Tauri 2.12), Node 22, and pnpm 11; the Tauri CLI and API pins are in `package.json` and `ui/package.json`.
+Requirements: Rust 1.90 (the minimum required by Tauri 2.12), Node 22, and pnpm 11.
 
 ```sh
 rustup toolchain install 1.90.0
@@ -45,7 +36,7 @@ rustup override set 1.90.0     # optional: pin this directory
 corepack enable                # provides pnpm
 pnpm install
 
-pnpm dev      # development mode
+pnpm dev      # start in development mode
 pnpm build    # macOS produces .app/.dmg; Windows produces .msi and an NSIS installer
 ```
 
@@ -57,11 +48,11 @@ Proxy only, no UI:
 cargo run -p zroutery-headless
 ```
 
-In headless mode, keys are read from environment variables, e.g. `ZROUTERY_KEY_PROVIDER_DEEPSEEK=sk-...` (provider `provider:deepseek` maps to `ZROUTERY_KEY_PROVIDER_DEEPSEEK`). Point `ZROUTERY_CONFIG_DIR` at a custom config directory. To share usage records between multiple instances, point `ZROUTERY_RUNTIME_DB` at the same `runtime.sqlite3`.
+In headless mode, keys are read from environment variables, e.g. `ZROUTERY_KEY_PROVIDER_DEEPSEEK=sk-...` (provider `provider:deepseek` maps to `ZROUTERY_KEY_PROVIDER_DEEPSEEK`). Point `ZROUTERY_CONFIG_DIR` at a custom config directory. To share usage records between multiple instances, point `ZROUTERY_RUNTIME_DB` at the same `runtime.sqlite3`. See the [runbook](docs/development/runbook.md#start-and-stop) for headless options.
 
 ## Setup
 
-1. On **Providers**, enter a name, protocol (Anthropic, OpenAI-compatible, OpenCode Zen/Console, or a Decision model) and **Default upstream URL**. If a relay uses separate addresses for Chat Completions, Responses or Messages, open **Set URLs by protocol**. Blank fields inherit the default. Add the API key in the drawer to store it in the system credential store. Zen's free tier has no key field, and Console uses the OAuth credential stored by its sign-in. Bulk import from CC Switch is supported.
+1. On **Providers**, enter a name, protocol (Anthropic, OpenAI-compatible, OpenCode Zen/Console, or a Decision model) and **Default upstream URL**. If a relay uses separate addresses for Chat Completions, Responses or Messages, open **Set URLs by protocol**; blank fields inherit the default. Add the API key in the drawer to store it in the system credential store. Zen's free tier has no key field, and Console uses the OAuth credential stored by its sign-in. Bulk import from CC Switch is supported.
 
    ![Providers](docs/images/providers.png)
 
@@ -125,15 +116,13 @@ export OPENAI_API_KEY=<paste token>
 ## Platform support
 
 - **macOS 11+**: ships `.app` and `.dmg`; menu bar resident; launch-at-login via LaunchAgent. Ad-hoc signing, no notarization.
-- **Windows**: ships `.msi` and NSIS installers; CI installs, reinstalls, and uninstalls them nightly to verify the installers.
+- **Windows**: ships `.msi` and NSIS installers.
 - **Linux**: not a supported release target. There is no Linux packaging target; the credential-store dependency for Linux is compiled in `src-tauri/Cargo.toml`, so a source build may run, but it is not tested or shipped.
 - **Upstream**: Anthropic, OpenAI-compatible (Chat Completions or Responses), OpenCode Zen/Console, and Decision models (typed questions, not chat); Gemini is a client-entry protocol only, not an upstream.
 
 ## Statistics
 
 The **Activity** page lists each request's entry protocol, the model actually used, attempt count, latency, tokens, and cost, and aggregates success rate and spend per model; circuit breaker counters can be reset individually. Moderation-side requests are tracked separately from main traffic.
-
-History reports use a separate read-only database connection so their scans do not hold the connection lock used for request accounting.
 
 ![Activity](docs/images/activity.png)
 
@@ -145,20 +134,13 @@ Desktop builds include the `ml` module, disabled by default: no collection, no t
 
 ![Learning](docs/images/learning.png)
 
-## Development
+## Documentation
 
-```sh
-pnpm test                                 # cargo test --workspace
-pnpm smoke                                # end-to-end tests against a fake upstream
-pnpm test:layout                          # UI layout regression
-python3 scripts/ui_interaction_test.py    # UI interaction regression (mock IPC + headless Chromium)
-cargo clippy --workspace --all-features --all-targets -- -D warnings
-cargo fmt --all -- --check
-```
-
-Code layout: `crates/zroutery-core` is the engine, with no GUI dependency; `src-tauri` is the desktop shell (tray, credential store, CC Switch import); `crates/zroutery-headless` is the headless proxy, with `--elect`, `--balances`, and `--experiment` subcommands; `ui/` is the React dashboard (English, Simplified Chinese and Traditional Chinese); `scripts/` holds the verification scripts.
-
-Commit messages follow Conventional Commits and are validated by CI. Architecture decisions and stage records live in `docs/development/`; read `CONTRIBUTING.md` and `AGENTS.md` before making changes. The branch and release workflow is in [docs/development/WORKFLOW.md](docs/development/WORKFLOW.md).
+- [Contributing](CONTRIBUTING.md) — development setup, commit rules, and verification pointers.
+- [Runbook](docs/development/runbook.md) — start, stop, release, rollback, and recovery.
+- [Reference](docs/development/reference/README.md) — protocol, routing, accounting, accounts, plugins, and UI references.
+- [Architecture](docs/development/architecture.md) — layers, boundaries, and invariants.
+- [Development workflow](docs/development/WORKFLOW.md) — branch model, commits, and documentation synchronization.
 
 ## License
 
@@ -179,5 +161,4 @@ MIT (see the `license` field in `Cargo.toml`).
 - Linux credential dependency: `src-tauri/Cargo.toml::keyring`.
 - Server auto review: `crates/zroutery-core/src/server/pipeline/safeguards/mod.rs::ReviewContext`, `ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`.
 - Data locations: `src-tauri/src/platform.rs::default_config_dir`, `crates/zroutery-core/src/runtime_store.rs::RuntimeStore`, `crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`.
-
-The canonical owner of each repeated fact is [config.md](docs/development/reference/config.md) for bind/port, [protocol.md](docs/development/reference/protocol.md) for dialects, and [routing-data.md](docs/development/reference/routing-data.md) for data locations. This guide is a pointer; the reference wins.
+- Optional history plugin: `crates/zroutery-core/src/plugin/responses_history.rs::pack`, `crates/zroutery-core/src/plugin/responses_history.rs::archive`, `src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`.

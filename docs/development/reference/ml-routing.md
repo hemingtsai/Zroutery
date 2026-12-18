@@ -3,7 +3,7 @@
 > Authority: reference · Owner: backend · Last verified: 2026-11-28 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page describes how a learned model can change a route. It is a mechanism
-reference, not a claim that a model has earned promotion; current status is in
+reference, not a claim that a model has been promoted; current status is in
 [current-state.md](../current-state.md).
 
 ## What it does
@@ -36,7 +36,7 @@ eligibility, adds a candidate, or bypasses the circuit breaker
    (`crates/zroutery-core/src/ml/round.rs::PromotionRound::install`,
    `crates/zroutery-core/src/server/ml_state.rs::ml_run_promotion_round`).
 3. **The gate names its baseline.** "Beats the baseline" is a claim about a
-   named baseline, not whichever was convenient. The evidence floors are not
+   named baseline, not whichever was convenient. The evidence thresholds are not
    caller-controlled (`crates/zroutery-core/src/ml/promotion.rs::PromotionConfig`).
 4. **Rollback is the same path in reverse.** Reloading the previous pointer
    detaches the model from the live router; no restart is required
@@ -48,20 +48,20 @@ eligibility, adds a candidate, or bypasses the circuit breaker
 6. **No model means the production plan.** No attached model, no candidates, or a
    non-finite prediction falls back to the router's order; the fallback is
    counted (`crates/zroutery-core/src/ml/serving/router.rs::MlRouter::rank`).
-7. **Traces are evidence, not a second truth.** The durable log is appended after
+7. **Traces are evidence, not an authoritative record.** The durable log is appended after
    settlement and can be read or cleared by the operator; clearing is explicit
    because the next round trains from the whole log
    (`crates/zroutery-core/src/ml/traces.rs::TraceLog`).
 
 ## Promotion gate
 
-The shipped defaults are a policy, not a suggestion
+The shipped defaults are fixed policy values
 (`crates/zroutery-core/src/ml/promotion.rs::PromotionConfig`):
 
 | Criterion | Default |
 |---|---|
 | required baseline | `baseline.lowest_latency`, or the caller's named baseline |
-| minimum paired requests | comparison floor (`MIN_PAIRED_REQUESTS`) |
+| minimum paired requests | comparison threshold (`MIN_PAIRED_REQUESTS`) |
 | minimum utility delta | comparison threshold (`UTILITY_DELTA_THRESHOLD`) |
 | success regressions | 0 |
 | fallback-rate increase | at most 0.02 |
@@ -81,13 +81,13 @@ configuration identity, so a decision can be re-derived rather than trusted
 - `run_promotion_round` reads the durable traces, deduplicates samples, trains,
   runs the comparison and evaluates the gate
   (`crates/zroutery-core/src/ml/round.rs::run_promotion_round`).
-- With the `ml` feature, the operator surface is the authenticated `/v1/ml/*`
+- With the `ml` feature, the operator API is the authenticated `/v1/ml/*`
   endpoints; installation and rollback are explicit calls, not a background
   loop (`crates/zroutery-core/src/server/handlers.rs::ml_promote`). A build
   without `ml` registers the same routes, but they are inert stubs
   (`crates/zroutery-core/src/server/handlers.rs::ml_status`). These endpoints
-  sit behind the same handler conventions as the rest of the surface: a fault
-  serializing stored data answers as a typed error response rather than
+  follow the same handler conventions as the rest of the API: a fault
+  serializing stored data returns a typed error response rather than
   panicking the request task
   (`crates/zroutery-core/src/server/handlers.rs::stored_response_body`).
 
@@ -105,8 +105,8 @@ configuration identity, so a decision can be re-derived rather than trusted
 - No production exploration without passing the controlled-takeover gates; the
   current state records what is blocked.
 - The benefit of a learned model on **real** provider traffic is not established
-  by the offline fixtures; a promoted model is evidence of a closed loop, not of
-  a production cost saving.
+  by the offline fixtures; a promoted model is evidence that the learning loop
+  works, not of a production cost saving.
 
 ## Sources
 

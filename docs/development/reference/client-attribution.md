@@ -7,7 +7,7 @@ not the routing identity: routing decides which upstream identity a request
 should present, and a request routed as `native` because nothing was detected is
 not evidence that the caller is "not Codex".
 
-## The ladder
+## Detection order
 
 `identify(headers, binding)` is the only implementation, shared by every ingress
 (`crates/zroutery-core/src/client.rs::identify`). It runs in this order:
@@ -18,7 +18,7 @@ not evidence that the caller is "not Codex".
 4. an exact `User-Agent` prefix or canonical bare name (library, SDK and HTTP
    families are `Weak` here);
 5. an unregistered but real `User-Agent`, kept as a weak sanitised custom
-   bucket;
+   value;
 6. a held declaration at `Weak`, otherwise `unknown`.
 
 A declaration that does not match a known client is held to the end, so a typo
@@ -30,7 +30,7 @@ cannot outrank a rule that would have answered correctly.
 (`crates/zroutery-core/src/client.rs::ClientFingerprint`):
 
 - `client_id`, `client_name`, `family`;
-- `source`: which ladder rung matched
+- `source`: which rule in the ordered list matched
   (`crates/zroutery-core/src/client.rs::AttributionSource`);
 - `confidence`: `Strong`, `Probable`, `Weak` or `Unknown`
   (`crates/zroutery-core/src/client.rs::Confidence`).
@@ -56,7 +56,7 @@ A client id is never a free-form echo of a header
   result to `unknown` (`crates/zroutery-core/src/client.rs::ClientId::sanitised`);
 - the cap is `MAX_CUSTOM_CLIENT_ID_LEN` (`crates/zroutery-core/src/client.rs::MAX_CUSTOM_CLIENT_ID_LEN`);
 - `ClientRegistry` keeps at most 256 distinct ids; beyond that new ids share
-  `custom-other`, a count rather than a dropped request
+  `custom-other`, which is counted rather than dropping the request
   (`crates/zroutery-core/src/client.rs::ClientRegistry`,
   `crates/zroutery-core/src/client.rs::MAX_TRACKED_CLIENTS`).
 
@@ -79,10 +79,10 @@ per request must not get a new aggregation dimension for free.
 
 - No header attribution makes an unauthenticated request succeed; authentication
   runs before attribution.
-- No second ladder inside a protocol.
-- No guarantee that a caller-controlled `User-Agent` is truthful; confidence is
-  the honest part of the answer.
-- No unbounded per-client table; overflow is a visible bucket.
+- No second detection order inside a protocol.
+- No guarantee that a caller-controlled `User-Agent` is truthful; confidence
+  reflects how strongly the evidence supports the answer.
+- No unbounded per-client table; overflow goes into a visible shared entry.
 
 ## Sources
 

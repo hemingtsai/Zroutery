@@ -43,7 +43,7 @@ points `ml_routing.state_dir` at `<config_dir>/ml` unless the document already
 names one.
 
 The document's value always wins. An operator who wants the history elsewhere
-gets that; the default is a floor, not an override.
+gets that; the default is a fallback, not an override.
 
 Claiming a directory changes nothing an operator can observe. `ml_routing.enabled`
 still defaults to false, `state_dir` still defaults to empty, and no default
@@ -64,7 +64,7 @@ because a bare one cannot be turned off without editing the manifest. `cargo bui
 -p zroutery --no-default-features` still produces a desktop app with no learning
 stack, and CI now builds it, because "ship without learning" is a legitimate
 choice for someone who does not want their routing history on disk and a promise
-nothing else keeps honest.
+nothing else enforces.
 
 ### Capability is declared, not discovered
 
@@ -143,7 +143,7 @@ everything else, and the tests assert the 401.
   counterfactuals, and can remove it in one action without stopping the proxy.
 - `ModelEnsemble` and the four models derive `Clone`, so an analysis can snapshot
   the serving weights rather than hold the router's lock for a whole replay.
-- The retired desktop byte-scan gate is gone from CI, not merely parked. Its
+- The retired desktop binary scan gate is gone from CI, not merely disabled. Its
   premise inverted when the desktop package gained the feature: the binary is now
   *supposed* to contain the ML serving path, so a live scan would assert the
   opposite of the truth.

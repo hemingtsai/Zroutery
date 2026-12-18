@@ -70,19 +70,19 @@ cross-provider because each relay's auto pool is a different service.
 already-fetched one (`crates/zroutery-core/src/models_dev.rs::enrich`,
 `crates/zroutery-core/src/models_dev.rs::enrich_from`).
 
-The provider's own `/models` response wins where it already spoke:
+The provider's own `/models` response takes precedence where it already provides the value:
 
 - prices are never replaced by models.dev;
 - `free` is only raised, never lowered, because a provider that says a model is
   free is better evidence than a catalogue default;
 - capabilities and effort levels are filled from the catalogue.
 
-## Manual corrections win
+## Manual corrections take precedence
 
 The module only shapes the *discovery* result. The candidate values are copied
 into a `ModelEntry` when the user imports a model; after that the saved
 configuration is the authority. Re-fetching cannot overwrite an edited field,
-because the import surface does not add a model the configuration already has;
+because the import UI does not add a model the configuration already has;
 the backend never merges into configured entries
 (`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`,
 `crates/zroutery-core/src/models_dev.rs::enrich_from`).

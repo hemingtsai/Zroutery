@@ -21,7 +21,7 @@ It does not cover model resolution; see [routing-policy.md](routing-policy.md).
 `SideQueryKind` also records the verdict contract: `AutoMode` uses
 `<block>yes|no</block>`, `CodexGuardian` uses JSON, and `CodexGuardianRisk`
 answers a bare `low`/`high` token (low allows, high blocks; anything else is
-unparseable and is spoken as high)
+unparseable and treated as high)
 (`crates/zroutery-core/src/query.rs::SideQueryKind`,
 `crates/zroutery-core/src/query.rs::SideQueryKind::uses_block_verdict`,
 `crates/zroutery-core/src/classifier.rs::codex_guardian_kind`).
@@ -173,7 +173,7 @@ in the review budget check
 This is compatible gateway review, not Anthropic's proprietary safety model,
 policy calibration or billing eligibility. No-tool turns require no classifier
 call; unknown context versions and upstream-only thread continuations without
-local history cannot acquire invented approval
+local history cannot receive approval
 (`crates/zroutery-core/src/server/pipeline/safeguards/mod.rs::ReviewContext::evaluate`).
 The opt-in installed-client test exercises allow, deny and continued conversation
 without a standalone fallback against loopback fixtures

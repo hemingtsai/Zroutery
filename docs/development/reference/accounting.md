@@ -84,7 +84,7 @@ A request reaches exactly one terminal state and is charged once
   disconnect is not a success and is settled through the same path
   (`crates/zroutery-core/src/server/pipeline/lifecycle.rs::TerminalKind`).
 - An auxiliary call made on a request's behalf (a vision description) is charged
-  to the provider and tier that answered it; it is not folded into the main
+  to the provider and tier that answered it; it is not merged into the main
   request's settlement. It settles through the same durable attempt path as any
   other attempt
   (`crates/zroutery-core/src/server/pipeline/auxiliary.rs::AuxiliaryAttempt`,
@@ -130,7 +130,7 @@ attempts and settlements commit there
 `crates/zroutery-core/src/runtime_store/accounting.rs::settle`), and the server
 publishes the committed ledger to the in-process one
 (`crates/zroutery-core/src/server/accounting.rs::publish_accounting_ledger`).
-The settlement transaction also folds the settled usage row into the runtime
+The settlement transaction also merges the settled usage row into the runtime
 store's durable usage summary — replacing the contribution of any provisional
 row it superseded — so the aggregate a dashboard reads is updated by the same
 commit that made it
@@ -148,7 +148,7 @@ degrades a side request, because the pool is chosen by classifier configuration
 rather than tier policy. Global and provider limits still apply
 (`crates/zroutery-core/src/server/ledger.rs::classifier_budget_verdict`).
 
-Embedded review acquires the union of generator and reviewer scopes once in
+Embedded review takes the union of generator and reviewer scopes once in
 canonical order, avoiding recursive acquisition of the same budget permit. Its
 budget check includes the generator's pending known cost without charging that
 cost twice (`crates/zroutery-core/src/server/pipeline/budget.rs::apply_budgets_with_scopes`,

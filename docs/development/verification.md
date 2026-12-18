@@ -89,8 +89,8 @@ surface they cover; the "CI" column says whether the pipeline runs them.
 | packaging | `.github/workflows/packaging.yml::installer` | installer or release changes | nightly |
 | advisories | `cargo audit --file Cargo.lock`, `pnpm audit --prod` | dependency changes and nightly | PR warning / nightly |
 
-A budget or layout ceiling is a ratchet, not a policy number: a raise must
-carry its measured justification as a comment beside the constant
+A budget or layout limit may only be raised together with a measured
+justification comment beside the constant
 (`scripts/ui_budget_test.py::CSS_TOTAL_MAX`).
 
 Overview requires localized outcome words (`scripts/ui_layout_test.py::measure_surfaces`).
@@ -114,7 +114,7 @@ direct-command account IDs (`scripts/sub2api_ui_test.py::case_sub2api_account`).
 ## What CI actually runs
 
 CI runs on every pull request and on every push to `main` and `release` (`.github/workflows/ci.yml`).
-This table is the truth about coverage, including what is missing. It is deliberately not flattering.
+This table lists what CI covers and what it does not.
 
 | Gate | CI job | Blocking | Note |
 |---|---|---|---|
@@ -145,8 +145,8 @@ This table is the truth about coverage, including what is missing. It is deliber
 
 Consequences, stated rather than discovered:
 
-- Keep helper-page doors and tabs in sync with the local interaction driver
-  when changing navigation (`scripts/ui_interaction/driver.py::open_page`).
+- Keep helper-page navigation entries and tabs in sync with the local
+  interaction driver when changing navigation (`scripts/ui_interaction/driver.py::open_page`).
 - Diagnostic retries preserve caught and superseded errors (`scripts/ui_interaction_test.py::drive_attempt`, `scripts/ui_interaction/driver.py::audit_operation`).
 - UI-19 requires `Trip duration` to be the only enabled combobox in the
   decision model drawer and checks that the missing tier is explained

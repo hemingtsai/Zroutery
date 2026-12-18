@@ -1,11 +1,5 @@
 # Zroutery
 
-可选的[星驰原生历史插件包](docs/development/runbook.md#xingchi-native-history-policy)
-按插件安装设置 Responses 历史阈值，同一安装下的提供商实例共享设置。只有历史超出阈值且存在安全切分点时才改写：较早记录的 JSON 值会重新序列化为助手消息中的文本，近期消息保持原生。这保留的是值，不是原始线上字节或排版；它不减少 token，也不代表真实上游已验收
-（`crates/zroutery-core/src/plugin/responses_history.rs::pack`、
-`crates/zroutery-core/src/plugin/responses_history.rs::archive`、
-`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`）。
-
 [English](README.md) | 简体中文 | [繁體中文](README.zh-TW.md)
 
 [![CI](https://github.com/hemingtsai/Zroutery/actions/workflows/ci.yml/badge.svg)](https://github.com/hemingtsai/Zroutery/actions/workflows/ci.yml)
@@ -23,8 +17,9 @@ Zroutery 是一个本地 LLM 网关：把多家模型供应商接到同一个本
 
 ## 功能
 
-- **多协议**：支持 Anthropic、OpenAI Chat、OpenAI Responses、Gemini 四种客户端协议；上游支持 Anthropic、OpenAI 兼容（Chat Completions 或 Responses）以及 OpenCode Zen/Console。
-- **主题与插件**：仪表盘内置数据主题（token 来源固定），桌面构建包含按能力授权的插件宿主；未启用 `plugin` feature 的构建不会激活任何插件声明。社区中继包通过 manifest 声明静态的客户端观感身份头与自己的版本分段基座，插件管理页可不重启重载接线。提供方还可选用宿主的 OpenCode 整形档位：按对话生成会话、登记会话并补齐环境块。
+- **多协议**：支持 Anthropic、OpenAI Chat、OpenAI Responses、Gemini 四种客户端协议；上游支持 Anthropic Messages 或 OpenAI 兼容的 Chat Completions/Responses，也支持 OpenCode Zen、OpenCode Console 和决策模型。
+- **主题与插件**：仪表盘内置多套主题和本地插件包管理；插件可不重启重载，供应商也可以使用 OpenCode 客户端身份。
+- **可选历史插件**：星驰原生历史插件包按插件安装设置 Responses 历史阈值，只在存在安全切分点时改写超出阈值的历史；详见[运维手册](docs/development/runbook.md#xingchi-native-history-policy)。
 - **模型分档**：模型分为 fast / standard / reasoning / frontier 四档，客户端只写 `standard-class`，由优先级、路由策略和上游健康状态决定实际使用的模型。
 - **失败转移**：按错误类型决定重试或切换模型；模型连续失败触发熔断，熔断期间通过半开探针探测恢复，失败转移次数和熔断参数均可配置，也能为单个模型设置失败阈值和冷却时长；还可以手动熔断模型一段时间并提前恢复。
 - **预算控制**：按总量、供应商或档位设置日 / 月上限，超限后可拒绝请求或自动降级到更便宜的档位；账本落盘，重启不丢。
@@ -33,7 +28,7 @@ Zroutery 是一个本地 LLM 网关：把多家模型供应商接到同一个本
 
 ## 快速开始
 
-环境：Rust 1.90（Tauri 2.12 要求的最低版本）、Node 22 和 pnpm 11；Tauri CLI 与 API 的版本固定在 `package.json` 和 `ui/package.json` 中。
+环境：Rust 1.90（Tauri 2.12 要求的最低版本）、Node 22 和 pnpm 11。
 
 ```sh
 rustup toolchain install 1.90.0
@@ -41,7 +36,7 @@ rustup override set 1.90.0     # 可选：固定本目录的版本
 corepack enable                # 提供 pnpm
 pnpm install
 
-pnpm dev      # 开发模式
+pnpm dev      # 启动开发模式
 pnpm build    # macOS 出 .app/.dmg，Windows 出 .msi 和 NSIS 安装器
 ```
 
@@ -53,7 +48,7 @@ pnpm build    # macOS 出 .app/.dmg，Windows 出 .msi 和 NSIS 安装器
 cargo run -p zroutery-headless
 ```
 
-无界面模式下 key 从环境变量读取，比如 `ZROUTERY_KEY_PROVIDER_DEEPSEEK=sk-...`（供应商 `provider:deepseek` 对应这个变量名）。配置目录用 `ZROUTERY_CONFIG_DIR` 指定；多个实例要共用用量记录时，让 `ZROUTERY_RUNTIME_DB` 指向同一个 `runtime.sqlite3`。
+无界面模式下 key 从环境变量读取，比如 `ZROUTERY_KEY_PROVIDER_DEEPSEEK=sk-...`（供应商 `provider:deepseek` 对应这个变量名）。配置目录用 `ZROUTERY_CONFIG_DIR` 指定；多个实例要共用用量记录时，让 `ZROUTERY_RUNTIME_DB` 指向同一个 `runtime.sqlite3`。无界面选项见[运维手册](docs/development/runbook.md#start-and-stop)。
 
 ## 配置
 
@@ -92,11 +87,7 @@ export ANTHROPIC_AUTH_TOKEN=<粘贴 token>
 export ANTHROPIC_MODEL=standard-class
 ```
 
-使用服务端 auto 模式时，开启 **自动审查** 和 **Claude Code 服务端 auto 审核**，
-并向模型池加入可信的审核模型。原生审核结果原样保留；其他上游由本池审核，逐工具结果
-随流式终态返回。审核模型会看到会话及工具输入，实际用量单独记账。这是客户端协议兼容，
-不代表官方私有分类器或官方免费审核资格。
-详见 [Auto 审核](docs/development/reference/request-purpose.md#embedded-claude-code-auto-review)。
+使用服务端 auto 模式时，开启 **自动审查** 和 **Claude Code 服务端 auto 审核**，并向模型池加入可信的审核模型。原生审核结果原样保留；其他上游由本池审核，逐工具结果随流式终态返回。审核模型会看到会话及工具输入，实际用量单独记账。这是客户端协议兼容，不代表官方私有分类器或官方免费审核资格。详见 [Auto 审核](docs/development/reference/request-purpose.md#embedded-claude-code-auto-review)。
 
 OpenAI 系客户端：
 
@@ -119,15 +110,13 @@ export OPENAI_API_KEY=<粘贴 token>
 ## 平台支持
 
 - **macOS 11+**：提供 `.app` 和 `.dmg`；常驻菜单栏；开机启动通过 LaunchAgent 实现。签名是 ad-hoc，没有公证。
-- **Windows**：提供 `.msi` 和 NSIS 安装器；CI 每晚会实际安装、重装、卸载一次安装器来验证。
+- **Windows**：提供 `.msi` 和 NSIS 安装器。
 - **Linux**：不是支持的发布目标。没有 Linux 打包配置；`src-tauri/Cargo.toml` 中确实包含 Linux 凭据库依赖，因此源码构建或许能运行，但未经验证、也不随版本发布。
 - **上游**：Anthropic、OpenAI 兼容（Chat Completions 或 Responses）、OpenCode Zen/Console，以及只回答判定问题、不做对话的决策模型；Gemini 只能作为客户端入口协议，不能作为上游。
 
 ## 统计
 
 **活动**页列出每个请求的入口协议、实际使用的模型、尝试次数、延迟、token 和花费，并按模型汇总成功率和支出；熔断计数可以单独清零。自动审查产生的侧请求单独统计，不和主流量混在一起。
-
-历史报表使用独立的只读数据库连接，扫描历史时不会占用请求记账所需的连接锁。
 
 ![请求记录](docs/images/activity.png)
 
@@ -139,20 +128,13 @@ export OPENAI_API_KEY=<粘贴 token>
 
 ![学习型路由](docs/images/learning.png)
 
-## 开发
+## 文档
 
-```sh
-pnpm test                                 # cargo test --workspace
-pnpm smoke                                # 端到端测试（假上游）
-pnpm test:layout                          # UI 布局回归
-python3 scripts/ui_interaction_test.py    # UI 交互回归（假 IPC + 无头 Chromium）
-cargo clippy --workspace --all-features --all-targets -- -D warnings
-cargo fmt --all -- --check
-```
-
-代码结构：`crates/zroutery-core` 是引擎，不依赖 GUI；`src-tauri` 是桌面外壳（托盘、凭据库、CC Switch 导入）；`crates/zroutery-headless` 是无界面代理，带 `--elect`、`--balances`、`--experiment` 子命令；`ui/` 是 React 仪表盘，支持英文、简体中文、繁体中文；`scripts/` 存放验证脚本。
-
-提交信息按 Conventional Commits 书写，CI 会逐条检查。架构决策和各阶段的记录在 `docs/development/`；改代码前先看 `CONTRIBUTING.md` 和 `AGENTS.md`。分支与发布流程见 [docs/development/WORKFLOW.md](docs/development/WORKFLOW.md)。
+- [贡献指南](CONTRIBUTING.md)：开发环境、提交规范和验证入口。
+- [运维手册](docs/development/runbook.md)：启动、停止、发布、回滚和恢复。
+- [参考文档](docs/development/reference/README.md)：协议、路由、记账、账号、插件和界面参考。
+- [架构](docs/development/architecture.md)：分层、边界和不变量。
+- [开发流程](docs/development/WORKFLOW.md)：分支模型、提交和文档同步。
 
 ## 许可
 
@@ -173,5 +155,4 @@ MIT（见 `Cargo.toml` 的 `license`）。
 - Linux 凭据依赖：`src-tauri/Cargo.toml::keyring`。
 - 服务端 auto 审核：`crates/zroutery-core/src/server/pipeline/safeguards/mod.rs::ReviewContext`、`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`。
 - 数据位置：`src-tauri/src/platform.rs::default_config_dir`、`crates/zroutery-core/src/runtime_store.rs::RuntimeStore`、`crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`。
-
-每个重复事实的权威归属：[config.md](docs/development/reference/config.md) 负责监听地址/端口，[protocol.md](docs/development/reference/protocol.md) 负责协议，[routing-data.md](docs/development/reference/routing-data.md) 负责数据位置。本指南只是指针；冲突时以 reference 为准。
+- 可选历史插件：`crates/zroutery-core/src/plugin/responses_history.rs::pack`、`crates/zroutery-core/src/plugin/responses_history.rs::archive`、`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`。

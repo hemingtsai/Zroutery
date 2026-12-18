@@ -75,7 +75,7 @@ The webview calls Rust through Tauri commands (`ui/src/api/commands.ts::api`, `s
 | CC Switch configuration | `ccswitch_preview`, `ccswitch_import` | preview and import use the same planning rule; import skips providers already configured (`src-tauri/src/commands/ccswitch.rs::draft_preview`, `src-tauri/src/commands/ccswitch.rs::ccswitch_import`) |
 | Check-in and token capture | `start_checkin`, `start_token_capture`, `complete_token_capture` | check-in needs `account-maint`; `api_checkin` also needs `newapi`; token capture needs `account-maint` + `account`; browser-driven |
 | Migration and takeover | `migration_previews`, `migration_apply`, `takeover_adopt` | file-writing; preview and fingerprint required |
-| Plugins | `list_plugins`, `reload_plugins`, `inspect_plugin_package`, `install_plugin_package`, `activate_plugin`, `disable_plugin`, `remove_plugin`, `update_plugin`, `rollback_plugin`, `get_plugin_themes`, `render_plugin_ui`, `invoke_plugin_ui_action`, `enter_safe_appearance`, `instantiate_plugin_provider`, `store_plugin_credential`, `clear_plugin_credential`, `get_plugin_credential_status` | registered and granted unconditionally; lifecycle commands work without the `plugin` feature; the instance and credential commands in `credentials.rs` answer `unsupported_host_service` in that build; `reload_plugins` re-runs worker discovery, the sandbox probe and one AppContainer ledger sweep in-process (`src-tauri/src/plugins/views.rs::reload_state`) |
+| Plugins | `list_plugins`, `reload_plugins`, `inspect_plugin_package`, `install_plugin_package`, `activate_plugin`, `disable_plugin`, `remove_plugin`, `update_plugin`, `rollback_plugin`, `get_plugin_themes`, `render_plugin_ui`, `invoke_plugin_ui_action`, `enter_safe_appearance`, `instantiate_plugin_provider`, `store_plugin_credential`, `clear_plugin_credential`, `get_plugin_credential_status` | registered and granted unconditionally; lifecycle commands work without the `plugin` feature; the instance and credential commands in `credentials.rs` answer `unsupported_host_service` in that build; `reload_plugins` re-runs worker discovery, the sandbox check and one AppContainer profile cleanup in-process (`src-tauri/src/plugins/views.rs::reload_state`) |
 | Tray panel | `get_tray_snapshot`, `tray_set_gateway_running` | second capability file, minimal surface |
 
 The command-surface gate scans the `api.ts` facade and recursively scans its
@@ -100,10 +100,9 @@ Auto server review adds no command or window capability: configuration uses
 the existing typed save path with `server_review` and the total review timeout,
 and usage attempts expose optional parent IDs and per-iteration quotes
 (`ui/src/api/types/config.ts::ClassifierConfig`, `ui/src/api/types/usage.ts::UsageAttempt`,
-`ui/src/api/types/usage.ts::UsageIteration`, `ui/src/api/types/accounts.ts::RateQuote`). The browser mock
-declares the server-review defaults without inventing measured review usage
+`ui/src/api/types/usage.ts::UsageIteration`, `ui/src/api/types/accounts.ts::RateQuote`). The browser mock declares the server-review defaults without inventing measured review usage
 (`ui/mock-bridge.ts::appConfig`, `ui/mock-bridge.ts::handlers`), and models the
-browser token-capture flow as a canned phase timeline
+browser token-capture flow as a fixed phase sequence
 (`ui/mock/handlers/token-capture.ts::captureView`).
 
 The browser mock installs Tauri invoke and callback globals through a separate runtime adapter
@@ -160,7 +159,7 @@ together; Accounts exposes them through `BrowserTokenButton` and the typed API
 (`ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`,
 `ui/src/pages/Accounts.tsx#L498-L505`, `ui/src/BrowserTokenButton.tsx::BrowserTokenButton`,
 `ui/src/api/commands.ts::api`, `ui/src/api/types/accounts.ts::TokenCaptureView`).
-The canned polls advance opening, waiting, captured and stored; a duplicate live
+The fixed polls advance opening, waiting, captured and stored; a duplicate live
 start returns the current view, cancelling stored leaves it stored, and successful
 completion updates the latest configuration's account key reference and clears
 the capture. Identity confirmation is ignored, and there is no binding preview,
@@ -180,7 +179,7 @@ and fresh views through the typed API; it does not cover the current entry
 `ui/src/mockTokenCapture.baseline.json::freshValues`).
 
 The local-history group preserves five registered fixtures: paginated query,
-archive text, the canned native-export path, legacy import and client clear.
+archive text, the fixed native-export path, legacy import and client clear.
 Only the query interprets its input; import and clear return an unchanged fresh
 snapshot. The fixture archive retains `version` and `exported_at`, whereas native
 archives use `schema_version` and redact live diagnostics. This structural replay

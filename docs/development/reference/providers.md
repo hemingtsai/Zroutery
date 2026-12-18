@@ -2,7 +2,7 @@
 
 > Authority: reference · Owner: backend · Last verified: 2026-12-15 · Verified by: `cargo test --workspace --all-features --locked`
 
-This reference covers provider surfaces without claiming real upstream acceptance (`current-state.md`).
+This reference covers provider kinds and endpoints without claiming real upstream acceptance (`current-state.md`).
 
 A plugin operation binds a native `Anthropic` or `OpenAICompatible` provider.
 Its verified binding owns credentials; synthesis retains the scoped reference,
@@ -68,18 +68,18 @@ check-in extensions described in [Accounts](accounts.md)
 ## OpenCode Zen
 
 OpenCode has two upstream kinds, and both variants are unconditional
-(`crates/zroutery-core/src/config/provider.rs::ProviderKind`); the shaping module
-they need is behind the `opencode` feature
+(`crates/zroutery-core/src/config/provider.rs::ProviderKind`); the request-shaping
+code they need is behind the `opencode` feature
 (`crates/zroutery-core/src/lib.rs::opencode`):
 
-- **Free tier.** The gateway checks a fixed client fingerprint. The request is
-  shaped with the OpenCode identity and a request id generated locally
+- **Free tier.** The gateway checks a fixed client fingerprint. The request
+  carries the OpenCode identity and a request id generated locally
   (`crates/zroutery-core/src/opencode/mod.rs::request_id`). The session is owned
   here, never forwarded from the client.
 - **Console.** Device-code OAuth tokens are stored in the credential store and resolved by reference (`crates/zroutery-core/src/opencode/console.rs::resolve`). Its catalog comes from the recorded server's `/api/config`, not the provider's `/models` URL (`crates/zroutery-core/src/opencode/console.rs::discover`, `src-tauri/src/commands/accounts.rs::fetch_native_provider_models`); inference requires the billing org id.
 
 Neither kind is a generic OpenAI relay. A build without the `opencode` feature
-still accepts the configuration and sends the request unshaped — no OpenCode
+still accepts the configuration and sends the request without OpenCode shaping — no OpenCode
 headers or session, no OAuth refresh — and the upstream then rejects it.
 
 ## Client identity
@@ -139,7 +139,7 @@ CC Switch is a client provider database, imported read-only.
 
 ## Failure modes
 
-Native Messages ingress/egress bypasses OpenCode agent-body shaping and injected
+Native Messages ingress/egress bypasses OpenCode request shaping and injected
 tool filtering so signed history and opaque native response blocks remain
 unchanged (`crates/zroutery-core/src/upstream/encode.rs::encode_for_mode`,
 `crates/zroutery-core/src/server/pipeline/repair.rs::maybe_filter_stream`).
@@ -158,33 +158,33 @@ every member is a decision endpoint
 | panel token rejected as expired | wrong panel root or missing user id | check `panel_root` and the account user id |
 | balance reports zero | the panel answered a different account | compare the account/user binding |
 | request refused 403 `client_not_allowed` | the upstream admits coding clients by name and saw `zroutery/<version>` | pin the profile that upstream admits; OpenCode through a custom provider presents the AI SDK's agent, so an OpenCode-only relay needs `opencode_cli` |
-| OpenCode request refused 403 | missing or wrong shaping | check the provider kind and profile |
+| OpenCode request refused 403 | missing or wrong OpenCode shaping | check the provider kind and profile |
 | Console token refresh fails | expired refresh token | re-run the device-code flow |
 | CC Switch import finds nothing | wrong database or no usage rows | check the source path and range |
 | re-import duplicates rows | source identity missing | use the source constant and entity id |
 
-## Relay plugins: version bases, identity headers, catalog
+## Relay plugins: versioned base URLs, identity headers, catalog
 
 A community relay (the WorkBuddy package is the shipped example) declares its
 upstream with the relay's own version segment, and the host keeps it:
 `chat_url`, `models_url` and the plugin path authorization all accept a base
-whose final segment is `v<digits>` and never grow a second one
+whose final segment is `v<digits>` and never add a second version segment
 (`crates/zroutery-core/src/config/registry.rs::versioned_suffix`,
 `crates/zroutery-core/src/plugin/bindings.rs::PluginBinding::operation_for_url`).
 
-A manifest may also select the host's shaping profile for the provider
+A manifest may also select the host's request-shaping profile for the provider
 (`shaping: "opencode_cli"`): the core then applies the OpenCode CLI identity to
 every upstream request — per-conversation canonical session generation and
 injection, the profile's identity headers, environment-block completion in the
 system prompt, and pre-use catalog registration. The free tier rejects unknown
-sessions and stale client versions with a quota-flavored 429, which is why the
-registration and the version-fresh identity matter
+sessions and stale client versions with a 429 that looks like a quota error,
+which is why the registration and the version-fresh identity matter
 (`crates/zroutery-core/src/opencode/mod.rs::environment_block`,
 `crates/zroutery-core/src/upstream/mod.rs::register_opencode_session`).
 
 The manifest may carry static identity headers for the provider
 (`ProviderDescriptor.extra_headers`, names from the same closed allowlist the
-transport profiles use — client-look names only, auth and framing denied);
+transport profiles use — client-identity header names only, auth and framing denied);
 synthesis copies them onto the provider and `build_headers_for_identity`
 merges them under the same precedence as native `extra_headers`
 (`crates/zroutery-plugin-api/src/provider.rs::ProviderDescriptor`,
@@ -281,7 +281,7 @@ Local recovery establishes no Xingchi hard-limit bypass (`crates/zroutery-core/t
   `crates/zroutery-core/src/upstream/json.rs`). Plugin account probing
   (multi-account, quota, check-in) stays behind the scoped account transport
   gate (`src-tauri/src/plugins/bindings.rs`).
-- Plugin secrets ride a chunked keyring layout (`plugin:<uuid>` marker +
+- Plugin secrets use a chunked keyring layout (`plugin:<uuid>` marker +
   `plugin:<uuid>.<i>` chunks) because one Windows Credential Manager entry
   caps at 2560 bytes and a real JWT access token exceeds it
   (`src-tauri/src/secrets.rs::set_keyring_plugin`).

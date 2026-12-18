@@ -8,7 +8,7 @@ This directory holds the current development documentation. The generated map is
 
 ## Reading order
 
-1. [state.json](state.json) — the machine truth, validated by
+1. `state.json` — the machine-readable facts, validated by
    [state.schema.json](state.schema.json); [current-state.md](current-state.md)
    is its rendered view.
 2. [../../AGENTS.md](../../AGENTS.md) — what an agent may do.
@@ -38,5 +38,5 @@ findings are reported to the user; Issues are opened only on request.
 - Every factual sentence cites a source you read; run
   `python3 -B scripts/docs_sources.py --check`.
 - Regenerate the index with `python3 -B scripts/docs_check.py --write-index`.
-- The source hash ledger is `docs/verified.json`; a changed source forces a
+- The source hash ledger is `docs/verified.json`; a changed source requires a
   re-read.

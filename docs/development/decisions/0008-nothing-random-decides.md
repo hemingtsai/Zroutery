@@ -27,7 +27,7 @@ That is a closed loop. The dataset is built from outcomes of requests that
 actually happened, so it can only contain candidates the deterministic plan
 already reached. A provider at the bottom of the priority order is never tried,
 therefore never measured, therefore never learned about, therefore never
-preferred — and no amount of retraining breaks it.
+preferred — and no amount of retraining breaks this.
 
 Measured on a three-provider fixture with exploration configured at 30% and no
 model promoted: the unobserved provider received **0 requests out of 60**, and

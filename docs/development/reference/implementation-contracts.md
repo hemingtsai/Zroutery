@@ -2,7 +2,7 @@
 
 > Authority: reference · Owner: backend · Last verified: 2026-12-13 · Verified by: `cargo test --workspace --all-features --locked`
 
-These are the boundaries a change must preserve. `AGENTS.md` routes here; it does
+These are the boundaries a change must preserve. `AGENTS.md` links here; it does
 not restate them.
 
 ## Module and wire boundaries
@@ -31,7 +31,7 @@ not restate them.
 
 - Define the `api.ts` contract, implement Rust, then synchronize
   `ui/mock-bridge.ts`; its fixtures model the browser token-capture flow as a
-   canned phase timeline (`ui/mock/handlers/token-capture.ts::captureView`).
+  fixed phase sequence (`ui/mock/handlers/token-capture.ts::captureView`).
 - The browser mock composes its command fixtures in `ui/mock-bridge.ts`; ML,
   plugin, imported-usage, takeover, migration, token-capture and local-history handlers live in `ui/mock/handlers/`. The imported-
   usage group owns source discovery and selection, preview/commit/cancel state,
@@ -56,7 +56,7 @@ not restate them.
   integration test records full responses and both resolved and rejected calls
   (`ui/mock/handlers/takeover.ts::createTakeoverHandlers`,
   `ui/src/mockTakeover.integration.test.ts#L125-L132`).
-- The migration group returns fresh canned status, previews, apply and rollback
+- The migration group returns fresh fixed status, previews, apply and rollback
   responses; apply ignores its inputs, rollback always succeeds, and the status
   stays completed. Its real-entry baseline test checks full responses and fresh
   references without claiming Rust refusal or state-transition coverage
@@ -64,7 +64,7 @@ not restate them.
   `ui/src/mockMigration.integration.test.ts::FIXTURE_COMMANDS`,
   `ui/src/mockMigration.baseline.json::trace`,
   `ui/src/mockMigration.baseline.json::freshValues`).
-- The token-capture group owns the per-account canned timeline and completion
+- The token-capture group owns the per-account fixed phase sequence and completion
   cleanup, reading and persisting configuration through the bridge's callbacks.
   Its pinned legacy test compares complete responses, refusals, cancellation,
   restarts, account isolation, configuration publication and fresh references
@@ -161,7 +161,6 @@ operation: its fixed refusal performs no health mutation and logs no arguments
 - Sub2API panel selection uses the account's existing `probe_kind` field;
   its localized choice and token hint stay in the provider account editor
   (`ui/src/pages/providers/AccountSection.tsx::AccountSection`).
-
 - Use platform-specific dependencies for native features; preserve Windows,
   macOS and Linux target boundaries (`src-tauri/Cargo.toml`).
 - A model-health action is a router runtime action, not a configuration write:

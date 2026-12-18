@@ -34,8 +34,8 @@ carries pricing, tier, capabilities and aliases
 per-model breaker overrides tune only that model's circuit:
 `breaker_failure_threshold` (consecutive failures before the breaker opens)
 and `breaker_cooldown_secs` (seconds the breaker stays open, and the window a
-429 opens on the model's default credential); unset fields fold into
-`routing.circuit_breaker` per field, and the evidence knobs (success
+429 opens on the model's default credential); unset fields inherit
+`routing.circuit_breaker` per field, and the evidence settings (success
 threshold, error-rate window) are not per-model
 (`crates/zroutery-core/src/config/registry.rs::ModelEntry::effective_breaker`).
 For the chat, models and plugin paths, a provider base URL that already ends in a version
@@ -108,11 +108,11 @@ order (`crates/zroutery-core/src/config/validate.rs::AppConfig::validate_plugin_
   or an invalid plugin binding
   (`crates/zroutery-core/src/config/validate.rs::AppConfig::validate`,
   `crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`).
-- A **warning** is surfaced but does not block: a network-exposed bind, auth off,
+- A **warning** is reported but does not block: a network-exposed bind, auth off,
   a wide-open CORS policy, a budget in a currency nothing bills, an
   `extra_headers` key that overrides a managed header, or an orphan model whose
   provider is a declared plugin instance.
-- `normalize` folds legacy ids, aliases and deprecated fields before validation
+- `normalize` rewrites legacy ids, aliases and deprecated fields before validation
   (`crates/zroutery-core/src/config/validate.rs::AppConfig::normalize`).
 
 An `extra_headers` entry can override `authorization` or `x-api-key`; the warning
