@@ -38,6 +38,32 @@ export function useSystemAccent(themePref: unknown): void {
   }, [themePref]);
 }
 
+export type ModalDocument = { querySelector(selector: string): Element | null };
+
+/**
+ * Whether a drawer or confirmation dialog is open. Both are modal Radix
+ * dialogs and stay in the DOM only while open; a global navigation must not
+ * unmount the page underneath and discard the drawer's state.
+ */
+export function modalLayerOpen(doc: ModalDocument): boolean {
+  return doc.querySelector('[role="dialog"], [role="alertdialog"]') !== null;
+}
+
+/**
+ * Open the page a `zroutery://` link names unless a modal layer owns the
+ * window. Exported so the guard can be asserted without a browser.
+ */
+export function openDeepLink(
+  url: string,
+  onNavigate: (page: Page) => void,
+  doc: ModalDocument,
+): void {
+  if (modalLayerOpen(doc)) return;
+  const target = pageForLink(url);
+  if (!target) return;
+  onNavigate(target);
+}
+
 /*
  * A `zroutery://` link opens the page it names.
  *
@@ -49,7 +75,9 @@ export function useSystemAccent(themePref: unknown): void {
  *
  * A link that names a page this build does not have opens none. The shell
  * has already brought the window forward by then, so the operator sees the
- * dashboard rather than a page that does not exist.
+ * dashboard rather than a page that does not exist. A link that arrives
+ * while a drawer or confirmation is open is ignored so the modal layer and
+ * the page beneath it keep their state.
  */
 export function useDeepLink(onNavigate: (page: Page) => void): void {
   // Runs once on mount, exactly as when it lived in the shell: onNavigate is
@@ -60,9 +88,7 @@ export function useDeepLink(onNavigate: (page: Page) => void): void {
     let unlisten: (() => void) | undefined;
 
     const open = (url: string) => {
-      const target = pageForLink(url);
-      if (!target) return;
-      onNavigate(target);
+      openDeepLink(url, onNavigate, document);
     };
 
     void onDeepLink(open)
@@ -92,6 +118,36 @@ export function useDeepLink(onNavigate: (page: Page) => void): void {
   }, []);
 }
 
+export type KeydownTarget = {
+  addEventListener(type: "keydown", listener: (event: KeyboardEvent) => void): void;
+  removeEventListener(type: "keydown", listener: (event: KeyboardEvent) => void): void;
+};
+
+/**
+ * Install the Alt+digit navigation listener and return its cleanup. Exported
+ * so the keyboard contract, including the modal guard, can be asserted without
+ * a browser.
+ */
+export function installAltDigitNav(
+  entries: { id: Page }[],
+  onNavigate: (page: Page) => void,
+  win: KeydownTarget,
+  doc: ModalDocument,
+): () => void {
+  const onKey = (e: KeyboardEvent) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const digit = /^Digit([1-9])$/.exec(e.code);
+    if (!digit) return;
+    const target = entries[Number(digit[1]) - 1];
+    if (!target) return;
+    if (modalLayerOpen(doc)) return;
+    e.preventDefault();
+    onNavigate(target.id);
+  };
+  win.addEventListener("keydown", onKey);
+  return () => win.removeEventListener("keydown", onKey);
+}
+
 /*
  * Alt+1..9 jumps straight to the page at that position in the nav.
  *
@@ -103,25 +159,18 @@ export function useDeepLink(onNavigate: (page: Page) => void): void {
  * some layouts — Option+1 on a Mac keyboard types "¡", and a shortcut that
  * only worked on US layouts would be a shortcut that mostly did not work.
  * Plain digits are left alone — they are typing — and so are every other
- * modifier combination, which belongs to the OS and the webview.
+ * modifier combination, which belongs to the OS and the webview. A modal
+ * layer owns the keyboard: while a drawer or confirmation is open, the
+ * shortcut does not navigate.
  */
 export function useAltDigitNav(
   entries: { id: Page }[],
   onNavigate: (page: Page) => void,
 ): void {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      const digit = /^Digit([1-9])$/.exec(e.code);
-      if (!digit) return;
-      const target = entries[Number(digit[1]) - 1];
-      if (!target) return;
-      e.preventDefault();
-      onNavigate(target.id);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [entries, onNavigate]);
+  useEffect(
+    () => installAltDigitNav(entries, onNavigate, window, document),
+    [entries, onNavigate],
+  );
 }
 
 // Overview and Activity show live state; their pages poll the counters

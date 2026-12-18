@@ -19,6 +19,7 @@ export function routeForDeepLink(value: string): Page | null {
     if (host === "providers" && area === "accounts") return "accounts";
     if (host === "models" && area === "routing") return "routing";
     if (host === "takeover" && area === "cutover") return "cutover";
+    if (area !== undefined) return null;
     if ([...TASK_PAGES, "accounts", "routing", "cutover"].includes(host)) return host as Page;
   } catch { /* Not this application's valid address. */ }
   return null;
