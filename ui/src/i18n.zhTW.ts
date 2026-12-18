@@ -187,6 +187,7 @@ export const zhTW: Dict = {
   "skin.industrial": "預設",
   "skin.md3": "Material 3",
   "skin.fluent": "Fluent",
+  "skin.fallback": "所選面板不可用，已退回預設面板。",
   "lang.zh": "簡體中文",
   "lang.zh_tw": "繁體中文",
   "lang.en": "English",

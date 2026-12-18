@@ -25,13 +25,31 @@ export function storeSkin(skin: Skin): void {
 }
 
 /**
- * Put the skin on the document.
+ * Put the skin on the document and return the skin actually in effect.
  *
  * A reference selects compiled host recipes. No stored string becomes CSS,
- * and there are no MD3/Fluent identity branches in the runtime renderer.
+ * and there are no MD3/Fluent identity branches in the runtime renderer. A
+ * missing, disabled or unsafe skin recovers to Industrial without changing
+ * the stored preference.
  */
-export function applySkin(skin: Skin): void {
-  applyThemeRef(skin);
+export function applySkin(skin: Skin): Skin {
+  return applyThemeRef(skin);
+}
+
+/** The applied skin and whether the stored preference had to fall back. */
+export function resolveSkin(preferred: Skin): { skin: Skin; fallback: boolean } {
+  const applied = applySkin(preferred);
+  return { skin: applied, fallback: applied !== preferred };
+}
+
+/**
+ * Persist an explicit operator choice and report the skin now in effect.
+ * Choosing the skin already on screen is still an explicit choice: it replaces
+ * a stored preference that had been falling back, so the notice can clear.
+ */
+export function selectSkin(next: Skin): { skin: Skin; fallback: boolean } {
+  storeSkin(next);
+  return resolveSkin(loadSkin());
 }
 
 /**

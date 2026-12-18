@@ -25,6 +25,7 @@ export default function Settings({
   themePref,
   onThemePref,
   skin,
+  skinFallback,
   onSkinChange,
   mode,
   onModeChange,
@@ -36,6 +37,7 @@ export default function Settings({
   themePref: "system" | "light" | "dark";
   onThemePref: (pref: "system" | "light" | "dark") => void;
   skin: Skin;
+  skinFallback: boolean;
   onSkinChange: (id: Skin) => void;
   mode: UiMode;
   onModeChange: (mode: UiMode) => void;
@@ -57,6 +59,7 @@ export default function Settings({
       themePref={themePref}
       onThemePref={onThemePref}
       skin={skin}
+      skinFallback={skinFallback}
       onSkinChange={onSkinChange}
       simpleOnly={simpleOnly}
     />

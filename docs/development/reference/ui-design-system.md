@@ -43,7 +43,7 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   `applyThemeRef` sets `data-plugin-theme` for a plugin skin and removes the legacy `data-skin`
   (`ui/src/themes/registry.ts::applyThemeRef`).
 - The desktop accent supplies CSS variables. A null accent leaves the skin's own accent (`ui/src/accent.ts::applySystemAccent`).
-- Theme, skin and accent are presentation preferences. They are not part of the configuration document and do not change routing.
+- Theme, skin and accent are presentation preferences. They are not part of the configuration document and do not change routing. When a selected skin is unavailable or disabled, the effective skin falls back to Industrial without changing the stored preference, and Settings shows the fallback notice (`ui/src/skin.ts::resolveSkin`, `ui/src/App.tsx::Shell`, `ui/src/pages/settings/general.tsx::GeneralPane`, `ui/src/i18n/en.ts::en`).
 
 ## Shell and primitives
 

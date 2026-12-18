@@ -181,6 +181,7 @@ export const zh: Dict = {
   "skin.industrial": "默认",
   "skin.md3": "Material 3",
   "skin.fluent": "Fluent",
+  "skin.fallback": "所选皮肤不可用，已回退到默认皮肤。",
   "lang.zh": "简体中文",
   "lang.zh_tw": "繁體中文",
   "lang.en": "English",

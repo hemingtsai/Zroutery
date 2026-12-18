@@ -22,8 +22,9 @@ import {
   type SaveStatus,
   type SaveVerdict,
 } from "./saveQueue";
-import { applySkin, loadSkin, SkinContext, storeSkin, type Skin } from "./skin";
+import { loadSkin, resolveSkin, selectSkin, SkinContext, type Skin } from "./skin";
 import { applyTheme, loadThemePref, storeThemePref, type ThemePref } from "./theme";
+import { subscribeThemes } from "./themes/registry";
 import { taskFor, type Page } from "./navigation";
 import { applyActivityPoll } from "./contentEqual";
 import { Accounts, Activity, Cutover, Models, Overview, Providers, Routing, Settings, Takeover } from "./shell/pages";
@@ -129,16 +130,23 @@ function Shell() {
   const [mode, setMode] = useState<UiMode>(loadMode);
   // So is the skin, and by the same mechanism — one attribute on the document,
   // applied here so a stored md3/fluent choice lands before the first paint of
-  // anything that reads the tokens.
+  // anything that reads the tokens. The state holds the skin actually in
+  // effect, and records when a stored preference had to fall back.
   const [skin, setSkin] = useState<Skin>(loadSkin);
+  const [skinFallback, setSkinFallback] = useState(false);
+  const syncSkin = useCallback(() => {
+    const resolved = resolveSkin(loadSkin());
+    setSkin(resolved.skin);
+    setSkinFallback(resolved.fallback);
+  }, []);
   useEffect(() => {
-    applySkin(skin);
-  }, [skin]);
+    syncSkin();
+    return subscribeThemes(syncSkin);
+  }, [syncSkin]);
   const changeSkin = (next: Skin) => {
-    if (next === skin) return;
-    storeSkin(next);
-    applySkin(next);
-    setSkin(next);
+    const resolved = selectSkin(next);
+    setSkin(resolved.skin);
+    setSkinFallback(resolved.fallback);
   };
   const changeThemePref = (next: ThemePref) => {
     storeThemePref(next);
@@ -254,7 +262,11 @@ function Shell() {
   useEffect(() => {
     void run(api.snapshot, "observe");
   }, [run]);
-  useEffect(() => { if (snapshot?.safe_appearance) safeAppearance(); }, [snapshot?.safe_appearance]);
+  useEffect(() => {
+    if (!snapshot?.safe_appearance) return;
+    safeAppearance();
+    syncSkin();
+  }, [snapshot?.safe_appearance, syncSkin]);
 
   /**
    * Re-read the whole snapshot without touching the save queue, coalesced.
@@ -416,6 +428,7 @@ function Shell() {
           themePref={themePref}
           onThemePref={changeThemePref}
           skin={skin}
+          skinFallback={skinFallback}
           onSkinChange={changeSkin}
           mode={mode}
           onModeChange={applyMode}

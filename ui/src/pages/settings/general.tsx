@@ -28,6 +28,7 @@ export function GeneralPane({
   themePref,
   onThemePref,
   skin,
+  skinFallback,
   onSkinChange,
   simpleOnly,
 }: {
@@ -38,6 +39,7 @@ export function GeneralPane({
   themePref: "system" | "light" | "dark";
   onThemePref: (pref: "system" | "light" | "dark") => void;
   skin: Skin;
+  skinFallback: boolean;
   onSkinChange: (id: Skin) => void;
   simpleOnly: boolean;
 }) {
@@ -130,6 +132,9 @@ export function GeneralPane({
         <div className="setting-row">
           <div className="setting-left">
             <span className="setting-title">{t("settings.skin")}</span>
+            {skinFallback && (
+              <span className="setting-desc" role="status">{t("skin.fallback")}</span>
+            )}
           </div>
           <div className="setting-right">
             <Select<Skin>

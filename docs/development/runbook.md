@@ -70,6 +70,11 @@ unchanged state updates, so the Overview page is not re-rendered while it sits
 still (`ui/src/App.tsx::Shell`, `ui/src/pages/Takeover.tsx::Takeover`,
 `ui/src/contentEqual.ts::sameContent`).
 
+When a selected skin is unavailable or disabled, the effective skin falls back
+to Industrial without changing the stored preference, and Settings shows the
+fallback notice (`ui/src/skin.ts::resolveSkin`, `ui/src/App.tsx::Shell`,
+`ui/src/pages/settings/general.tsx::GeneralPane`).
+
 ## Xingchi native history policy
 
 Build the local package, then open Settings → Plugins, choose **Inspect

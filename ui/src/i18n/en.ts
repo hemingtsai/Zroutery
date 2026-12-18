@@ -187,6 +187,7 @@ export const en = {
   "skin.industrial": "Default",
   "skin.md3": "Material 3",
   "skin.fluent": "Fluent",
+  "skin.fallback": "The selected skin is unavailable; using the default skin.",
   "lang.zh": "简体中文",
   "lang.zh_tw": "繁體中文",
   "lang.en": "English",
