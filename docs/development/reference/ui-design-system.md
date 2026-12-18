@@ -1,6 +1,6 @@
 # UI Design System Reference
 
-> Authority: reference · Owner: frontend · Last verified: 2026-12-13 · Verified by: `pnpm --dir ui build && pnpm --dir ui test`
+> Authority: reference · Owner: frontend · Last verified: 2026-12-18 · Verified by: `pnpm --dir ui build && pnpm --dir ui test`
 
 This page covers the tokens, skins, primitives and gates of the dashboard. It is
 a reference, not a pixel specification; the shipped values are in the stylesheet.
@@ -108,6 +108,9 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   (`ui/src/pages/Accounts.tsx::Accounts`, `ui/src/accountCheckin.ts::hasLiveCheckin`);
   its browser regression changes only the fake backend and checks completion
   without a focus event (`scripts/checkin_status_test.py::completed_without_focus`).
+- Activity and takeover polls compare replies structurally and skip unchanged
+  updates, leaving the Overview snapshot and a drag untouched (`ui/src/App.tsx::Shell`,
+  `ui/src/contentEqual.ts::sameContent`, `ui/src/pages/Takeover.tsx::Takeover`).
 - Plugin-contributed UI is data-only: the host renders declared components, and
   privileged prompts are isolated under `[data-host-security]`
   (`ui/src/styles.css`, `ui/src/components/confirm.tsx`,

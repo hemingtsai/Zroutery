@@ -39,6 +39,7 @@ import {
   type ClientSetupPreview,
 } from "../api";
 import { SaveFeedbackReset } from "../saveQueue";
+import { sameContent } from "../contentEqual";
 
 const AGENTS: TakeoverAgent[] = ["claude", "codex", "opencode", "gemini"];
 const MENU_AGENTS: TakeoverAgent[] = ["claude", "codex", "opencode"];
@@ -85,6 +86,8 @@ export default function Takeover() {
 
   const [views, setViews] = useState<TakeoverView[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const viewsRef = useRef<TakeoverView[] | null>(null);
+  const loadErrorRef = useRef<string | null>(null);
   // A per-row in-flight marker, not a page-wide lock: one client's adopt must
   // not freeze the other three rows. Each button answers only for its own
   // agent; the 3s poll still pauses while anything is in flight, which keeps
@@ -174,8 +177,15 @@ export default function Takeover() {
       // Reorder to the page's fixed presentation order, whatever the backend
       // enumerated; an agent added server-side still shows up (appended).
       const order = new Map(AGENTS.map((agent, index) => [agent, index]));
-      setViews([...next].sort((a, b) => (order.get(a.agent) ?? 99) - (order.get(b.agent) ?? 99)));
-      setLoadError(null);
+      const sorted = [...next].sort((a, b) => (order.get(a.agent) ?? 99) - (order.get(b.agent) ?? 99));
+      if (!sameContent(viewsRef.current, sorted)) {
+        viewsRef.current = sorted;
+        setViews(sorted);
+      }
+      if (loadErrorRef.current !== null) {
+        loadErrorRef.current = null;
+        setLoadError(null);
+      }
     } catch (e) {
       if (quiet) return;
       notify("error", describeBackendError(t, errorText(e)));
@@ -183,8 +193,15 @@ export default function Takeover() {
       // that could not read the takeover record must not render as though
       // there were no external agents: "this build knows no external agent" and
       // "the call failed" are different facts, and only one of them is true.
-      setViews([]);
-      setLoadError(errorText(e));
+      if (!sameContent(viewsRef.current, [])) {
+        viewsRef.current = [];
+        setViews([]);
+      }
+      const message = errorText(e);
+      if (loadErrorRef.current !== message) {
+        loadErrorRef.current = message;
+        setLoadError(message);
+      }
     }
   }, [notify, t]);
 

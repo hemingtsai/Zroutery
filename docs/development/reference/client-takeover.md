@@ -1,6 +1,6 @@
 # Client Takeover Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-11-28 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-18 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page describes how Zroutery takes over an external client's configuration,
 previews the change, and gives it back. It does not claim a production takeover;
@@ -180,6 +180,10 @@ The takeover page keeps the release confirmation tied to the selected agent,
 while rebuilding its strategy control and confirmation callback from current
 state; changing the strategy before confirmation therefore changes the
 strategy sent to release (`ui/src/pages/Takeover.tsx::Takeover`).
+
+The takeover page's three-second status poll compares the sorted client views
+structurally and keeps the previous state when nothing changed
+(`ui/src/pages/Takeover.tsx::Takeover`, `ui/src/contentEqual.ts::sameContent`).
 
 ## Failure modes
 

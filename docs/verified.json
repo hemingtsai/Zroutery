@@ -289,7 +289,7 @@
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d7768e7d9ffeBbLDxrKKzZ8Q52"
   },
   "docs/development/reference/client-takeover.md": {
-    "verified_at": "2026-11-28",
+    "verified_at": "2026-12-18",
     "sources": {
       "crates/zroutery-core/src/agent_takeover/clients.rs": "sha256:4dd54c3ea07e315dd555dca583448c9fb22878a0cb64e1eb36e87fbf0a876f9d",
       "crates/zroutery-core/src/agent_takeover/declarations.rs": "sha256:f6a5c6b07118aeb5048086db3bb80c7af477001bbdd1c3a4ab1d87a2c898e52f",
@@ -305,22 +305,23 @@
       "src-tauri/src/plugins/clients.rs": "sha256:bc6990f2dd2bdb8d33adc7b85feb01e9dfe1330b747dc38b94e99a2db113870b",
       "src-tauri/src/state/takeover.rs": "sha256:26886c507df09f9d462288cb4af625e8634b34026ee7e04c813ac8815722591f",
       "src-tauri/src/takeover_commands.rs": "sha256:a3113e7a4e3ecff39306855f16b0a980415e0537fcc7a5651d59c54c41fe70f9",
-      "ui/src/pages/Takeover.tsx": "sha256:d7ef8a4eb6cbb11ee828020433a9e8d7ca8e976be981963a4c341ae80784785b"
+      "ui/src/contentEqual.ts": "sha256:1e2c55cc2f5d99f81b3fb2a9fd9e2707a59765b47bc5a1ad42b67c65a1ff34ba",
+      "ui/src/pages/Takeover.tsx": "sha256:9cc5281679975747f29c3451dde9b98c034045579481211e099edf97fe0ed677"
     },
     "commands": [
       "cargo test --workspace --all-features --locked"
     ],
     "note": "The ownership state machine and manifest are the source; the production takeover status is deliberately not claimed.",
     "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671",
-    "reviewed_by": "independent-review-ui-narrow",
-    "reviewed_at": "2026-12-13",
+    "reviewed_by": "independent-review-a3-poll-content",
+    "reviewed_at": "2026-12-18",
     "sample": [
       "`crates/zroutery-core/src/agent_takeover/plugin_client.rs::remove_slot`,",
       "(`crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipState`).",
       "`src-tauri/src/plugins/clients.rs::plugin_client_preview`)."
     ],
-    "reviewed_sha": "sha256:4de19591cf66a68e316bac84f639396e2e3e0c01faf40626e5a67a340f331e0e",
-    "reviewed_note": "model=zroutery/xingchi-gpt-6.3-astra; session=ses_d91103db2ffe3elgy3YvAUKQQ5"
+    "reviewed_sha": "sha256:310f7e852fe79ab29b65adc6cdad3ba8bb09c4da8815cb8e587b2e9b69b3adb2",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG"
   },
   "docs/development/reference/routing-data.md": {
     "verified_at": "2026-11-28",
@@ -396,7 +397,7 @@
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d7768e7e4ffe09aiUpT82pdSlc"
   },
   "docs/development/runbook.md": {
-    "verified_at": "2026-11-27",
+    "verified_at": "2026-12-18",
     "sources": {
       "crates/zroutery-core/src/agent_takeover/ownership.rs": "sha256:29be578e89eaa58afa7f343f8aeffb5980bbfc6d882499ddf4bc57996e9cd594",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
@@ -419,10 +420,11 @@
       "src-tauri/src/plugins/options.rs": "sha256:3b169fb6532e434a4097aec6ae0daa83e38e36892e4796803d08e69e6f122db8",
       "src-tauri/src/store.rs": "sha256:690bdbeffb7a1bcd5a802303e404d17cdbb81830d29070f0e6927935e96149ab",
       "src-tauri/tauri.conf.json": "sha256:ba1bd4d259ff2a0fc355e3e5a075da8a2c3f64fd27ae289a9565942042c14782",
-      "ui/src/App.tsx": "sha256:57a948de25768e9aee3cb8c48dfc304b0ce00fb8758dd8f44398fe91ba0d9bfa",
+      "ui/src/App.tsx": "sha256:88a8e4d710bde1de8394d97ef7873d574ada17349956192891a9926bbc63907a",
+      "ui/src/contentEqual.ts": "sha256:1e2c55cc2f5d99f81b3fb2a9fd9e2707a59765b47bc5a1ad42b67c65a1ff34ba",
       "ui/src/i18n/en.ts": "sha256:612646d97c6df59d507720881f784ae930e2d3480939ce52fee539f6ded590a7",
       "ui/src/pages/Cutover.tsx": "sha256:18f3bdf94a0efcf6be54409219330fda7114e8f265331eb8e2e0d04ed80cb3fe",
-      "ui/src/pages/Takeover.tsx": "sha256:d7ef8a4eb6cbb11ee828020433a9e8d7ca8e976be981963a4c341ae80784785b",
+      "ui/src/pages/Takeover.tsx": "sha256:9cc5281679975747f29c3451dde9b98c034045579481211e099edf97fe0ed677",
       "ui/src/pages/providers/UpstreamUrlFields.tsx": "sha256:19700e72e428f9b13e119c1cb4563df8045e7242f16d20a97e35387691f4ce07",
       "ui/src/pages/providers/upstreamUrls.ts": "sha256:90a370d23fd69a4220b199da96f041ad6416df634c0504116eb3ad9ca9f62dd0",
       "ui/src/plugins/manager.tsx": "sha256:f5207b63af9377d9b5f7f0cc298727cb20f880411ad12ddf46d2aca14f685366"
@@ -432,15 +434,15 @@
     ],
     "note": "Operational facts are anchored to the commands, config paths, bundle and rollback state; the start/stop steps are exercised manually.",
     "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671",
-    "reviewed_by": "independent-review-vocab-cleanup",
+    "reviewed_by": "independent-review-a3-poll-content",
     "reviewed_at": "2026-12-18",
     "sample": [
       "`plugins/opencode-xingchi-guard/guard.mjs::setup`).",
       "`plugins/opencode-xingchi-guard/guard.mjs::setup`).",
       "`plugins/opencode-xingchi-guard/guard.mjs::setup`)."
     ],
-    "reviewed_sha": "sha256:6577662a1a0b63093e68c2b58eb2dfb72ae4bff2d12ecc8a1a0f8d41bb9d5c81",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d7768e7e4ffe09aiUpT82pdSlc"
+    "reviewed_sha": "sha256:d869a97b3a6d6f8b510d2b0317c9c7db95ddc39d95f06e9a85ff6e8532f77360",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG"
   },
   "docs/development/reference/migration.md": {
     "verified_at": "2026-11-28",
@@ -1013,12 +1015,13 @@
       "scripts/ui_layout_test.py": "sha256:e7c1d6f9bd4f121e85b6326ff4e9fce029b97f78811fd78de6439d08c974fd2c",
       "scripts/ui_overflow_test.py": "sha256:edfe7a4ebd310c8015c1a14dc9d78335aa8378d3a65d7176c7d7412db8e5fba3",
       "src-tauri/src/plugins/commands.rs": "sha256:8c98e2f1341c7f69ec7a53380bf6e496e4d6def1bcbccea8afaac9735aecc22f",
-      "ui/src/App.tsx": "sha256:57a948de25768e9aee3cb8c48dfc304b0ce00fb8758dd8f44398fe91ba0d9bfa",
+      "ui/src/App.tsx": "sha256:88a8e4d710bde1de8394d97ef7873d574ada17349956192891a9926bbc63907a",
       "ui/src/accent.ts": "sha256:a4d18a28be58bfe586a90d682934b94a66381587569301fe11ec8e4cb6608662",
       "ui/src/accountCheckin.ts": "sha256:7691e7ea33a765f78b27c38af18917864bfe19b6af1ddfb481d3ac0678203fd0",
       "ui/src/components/atoms.tsx": "sha256:d5c624874cfdc864fc810a0cfe22427458cee652ff7fe23fca6fc57ff4a73da5",
       "ui/src/components/drawer.tsx": "sha256:b5a2526ed45ab2ff4bb8818b99f0a5a12b257e2b6590767f508a19435ef305c1",
       "ui/src/components/tabs.tsx": "sha256:076f7c93459c18b81269d04066fb4e0ecafc062a8c20f81f3081949ada346db7",
+      "ui/src/contentEqual.ts": "sha256:1e2c55cc2f5d99f81b3fb2a9fd9e2707a59765b47bc5a1ad42b67c65a1ff34ba",
       "ui/src/i18n.placeholder.test.ts": "sha256:e74b43dd5bfa8eb7f85178f6fe06b5f043747c49adcd9b7cd5e15df9dbaf180c",
       "ui/src/i18n.tsx": "sha256:3020ad8c7e3c1fe921c0ded9308534527a6a02abadc8957e668359793586a424",
       "ui/src/i18n.zhTW.ts": "sha256:c9e424ec6b6140c65c0f17bdff837e7a9258c51a1247a0aad10a714632b6da4e",
@@ -1032,7 +1035,7 @@
       "ui/src/pages/Cutover.tsx": "sha256:18f3bdf94a0efcf6be54409219330fda7114e8f265331eb8e2e0d04ed80cb3fe",
       "ui/src/pages/Models.tsx": "sha256:015d78cea63f3c4998eeef0e5941778375eead80a45334e2149481011d10abc0",
       "ui/src/pages/Overview.tsx": "sha256:2aa169dba8bdcbe5bb9eeef392b8773b15e3e81342f5d252a3dad7eeb8f81ec3",
-      "ui/src/pages/Takeover.tsx": "sha256:d7ef8a4eb6cbb11ee828020433a9e8d7ca8e976be981963a4c341ae80784785b",
+      "ui/src/pages/Takeover.tsx": "sha256:9cc5281679975747f29c3451dde9b98c034045579481211e099edf97fe0ed677",
       "ui/src/pages/UsageCharts.tsx": "sha256:5863da9d30152d29bdb64f1d4dbfc81e131833865ded5befee0b4526794e78fd",
       "ui/src/pages/activity/Kpi.tsx": "sha256:8efcb68b9b090d917ee2b267652f2154d20cbfec2c9bcff7f44bd2614673e965",
       "ui/src/pages/activity/TimelineRow.tsx": "sha256:479d814296424b987ef2a2da56aa91e6cef43d6885ea178220151af0918ed8b0",
@@ -1058,11 +1061,11 @@
       "ui/src/themes/parts.ts": "sha256:db7211b7d1cf27ecc3d93c0a107df75a94dcda28bbdbc24ec36fe0d72c615155",
       "ui/src/themes/registry.ts": "sha256:1e32a653b0cad0be3ef3508420f3c5ab56fd01fdc8bbe063be4541c573135222"
     },
-    "verified_at": "2026-12-13",
-    "reviewed_by": "independent-review-vocab-cleanup",
+    "verified_at": "2026-12-18",
+    "reviewed_by": "independent-review-a3-poll-content",
     "reviewed_at": "2026-12-18",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d7768e6bcffehATGBxsdqTFmkd",
-    "reviewed_sha": "sha256:0e2d6e4ac339562a5da058141f71c1f5d47ca0ac73a8b1281452f67779270491",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG",
+    "reviewed_sha": "sha256:4bbf7a82dedb01cf8565ccafbc3b2f36ff7a6bd673b98cdbbac937916289847d",
     "sample": [
       "Application: `ui/src/themes/registry.ts::applyThemeRef`, `ui/src/theme.ts::applyTheme`, `ui/src/accent.ts::applySystemAccent`",
       "sidebar element through the `shell.sidebar` part, whose selector is",

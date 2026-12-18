@@ -25,6 +25,7 @@ import {
 import { applySkin, loadSkin, SkinContext, storeSkin, type Skin } from "./skin";
 import { applyTheme, loadThemePref, storeThemePref, type ThemePref } from "./theme";
 import { taskFor, type Page } from "./navigation";
+import { applyActivityPoll } from "./contentEqual";
 import { Accounts, Activity, Cutover, Models, Overview, Providers, Routing, Settings, Takeover } from "./shell/pages";
 import { NAV } from "./shell/nav";
 import { toggleGateway } from "./shell/menus";
@@ -93,7 +94,12 @@ export default function App() {
 function Shell() {
   const { t, plural } = useI18n();
   const notify = useToast();
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [snapshot, setSnapshotState] = useState<Snapshot | null>(null);
+  const snapshotRef = useRef<Snapshot | null>(null);
+  const setSnapshot = useCallback((next: Snapshot | null) => {
+    snapshotRef.current = next;
+    setSnapshotState(next);
+  }, []);
   const [page, setPage] = useState<Page>("overview");
   const taskPage = taskFor(page);
   // Skins that render the nav indicator pill morph it across items with a
@@ -287,8 +293,11 @@ function Shell() {
   // as when this effect lived inline with `[taskPage]` deps.
   const onPollSample = useCallback((activity: Awaited<ReturnType<typeof api.activity>>) => {
     setPollError(null);
-    setSnapshot((current) => (current ? { ...current, ...activity } : current));
-  }, []);
+    const current = snapshotRef.current;
+    if (!current) return;
+    const next = applyActivityPoll(current, activity);
+    if (next) setSnapshot(next);
+  }, [setSnapshot]);
   const onPollError = useCallback((message: string | null) => setPollError(message), []);
   useActivityPolling(taskPage, onPollSample, onPollError);
 

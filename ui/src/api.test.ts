@@ -7,11 +7,16 @@ import {
   emptyProvider,
   isZenJevProvider,
   modelName,
+  modelRows,
   ms,
+  tierMembers,
   ZEN_JEV_BASE_URL,
+  type Activity,
   type AppConfig,
   type ModelEntry,
+  type Snapshot,
 } from "./api";
+import { applyActivityPoll } from "./contentEqual";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn() }));
@@ -193,6 +198,40 @@ describe("applyTierOrder", () => {
     const models = [entry("a", "m1", "standard", 40), entry("a", "m2", "reasoning", 20)];
     expect(applyTierOrder(models, "standard", order(["a", "m2"]))).toBeNull();
     expect(applyTierOrder(models, "standard", order(["a", "m1"], ["a", "m1"]))).toBeNull();
+  });
+
+  it("keeps a drag's order valid when a poll arrives mid-gesture", () => {
+    const models = [
+      entry("a", "m1", "standard", 40),
+      entry("a", "m2", "standard", 30),
+      entry("a", "m3", "standard", 20),
+    ];
+    const snapshot = {
+      config: { models, providers: [{ id: "a", enabled: true }] },
+      exposed_ids: ["a-m1", "a-m2", "a-m3"],
+      health: [],
+      summary: { requests: 3, per_model: [] },
+      recent: [{ id: "r1" }],
+    } as unknown as Snapshot;
+    const dragOrder = tierMembers(modelRows(snapshot), snapshot.config.providers, "standard")
+      .map((row) => ({ provider_id: row.model.provider_id, upstream_model: row.model.upstream_model }));
+    const sameActivity = {
+      health: [],
+      summary: { requests: 3, per_model: [] },
+      recent: [{ id: "r1" }],
+    } as unknown as Activity;
+
+    const unchanged = applyActivityPoll(snapshot, sameActivity);
+    expect(unchanged).toBeNull();
+    const changed = applyActivityPoll(snapshot, {
+      ...sameActivity,
+      summary: { ...sameActivity.summary, requests: 4 },
+    });
+    expect(changed).not.toBeNull();
+    expect(changed!.config).toBe(snapshot.config);
+    for (const next of [snapshot, changed!]) {
+      expect(applyTierOrder(next.config.models, "standard", dragOrder)).not.toBeNull();
+    }
   });
 });
 
