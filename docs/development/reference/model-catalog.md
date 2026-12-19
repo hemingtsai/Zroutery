@@ -1,6 +1,6 @@
 # Model Catalog Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-11-28 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-19 · Verified by: `cargo test --workspace --all-features --locked`
 
 models.dev supplies the capabilities a provider's own `/models` route rarely
 answers: context window, max output, vision/audio/video/file support, tools,
@@ -93,7 +93,11 @@ configuration already has contributes its configured entry, so the row cannot
 read differently from the page that routes it
 (`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`,
 `ui/src/components/modelPicker.tsx::ModelSummary`,
-`ui/src/modelChoices.ts::catalogueChoice`).
+`ui/src/modelChoices.ts::catalogueChoice`). The panel draws a bounded first
+screen and states when rows were left out, refreshes on demand, keeps a failed
+fetch's reason in the panel with a Retry, and counts a selection across the
+whole catalogue: a row the filter hides stays counted and is imported, and each
+row shows its price (`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`).
 
 ## Boundaries
 

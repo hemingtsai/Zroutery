@@ -647,6 +647,13 @@ export default function Models({
                 }
                 save={save}
                 busy={busy}
+                onImported={(id) => {
+                  // The import is done with the form: hand the reader the new
+                  // model's drawer and the list's first page behind it.
+                  setAdding(false);
+                  setPage(0);
+                  setOpenId(id);
+                }}
               />
             )}
           </Section>

@@ -9,6 +9,7 @@ import {
   api,
   emptyModel,
   errorText,
+  previewId,
   virtualId,
   type DiscoveredModel,
   type ModelEntry,
@@ -18,6 +19,14 @@ import {
 import { describeBackendError, useI18n } from "../../i18n";
 import { Badge, Button, EmptyState, Loading, ModelSummary, Select, Toggle, useToast } from "../../components";
 import { catalogueChoice } from "../../modelChoices";
+import { modelPriceText } from "./priceText";
+
+/**
+ * Rows drawn at once. A catalogue is a remote list of unbounded length; the
+ * panel is a picker, not a table to read end to end, so it draws a bounded
+ * first screen and says how many it left out.
+ */
+const CATALOGUE_LIMIT = 200;
 
 /**
  * Add several models from the selected provider's own catalogue.
@@ -37,18 +46,22 @@ export function CatalogueImport({
   configured,
   save,
   busy,
+  onImported,
 }: {
   provider: Provider | undefined;
   /** Upstream name to configured entry, for the models this provider already has. */
   configured: Map<string, ModelEntry>;
   save: (mutate: (config: AppConfig) => AppConfig | null) => Promise<boolean>;
   busy: boolean;
+  /** The exposed id of the first model an import added, to open its drawer. */
+  onImported?: (id: string) => void;
 }) {
   const { t } = useI18n();
   const notify = useToast();
   const [open, setOpen] = useState(false);
   const [models, setModels] = useState<DiscoveredModel[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [freeOnly, setFreeOnly] = useState(provider?.kind === "opencode_zen_free");
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
@@ -76,6 +89,7 @@ export function CatalogueImport({
   const load = async () => {
     const request = ++generation.current;
     setLoading(true);
+    setError(null);
     try {
       const found = await api.fetchModels(provider);
       if (request !== generation.current) return;
@@ -85,7 +99,9 @@ export function CatalogueImport({
       }
     } catch (e) {
       if (request !== generation.current) return;
-      notify("error", describeBackendError(t, errorText(e)));
+      // The panel keeps the failure until a retry replaces it: a toast is
+      // gone before the operator has read the reason.
+      setError(describeBackendError(t, errorText(e)));
     } finally {
       if (request === generation.current) setLoading(false);
     }
@@ -100,15 +116,18 @@ export function CatalogueImport({
     });
   };
 
-  const chosenCount = visible.filter(
+  // The selection is the whole catalogue's, not the filtered view's: a row
+  // hidden by the search stays chosen, is counted, and is imported.
+  const chosen = (models ?? []).filter(
     (d) => selected.has(d.id) && !configured.has(d.id),
-  ).length;
+  );
+  const chosenCount = chosen.length;
+  const hiddenChosen =
+    chosenCount -
+    visible.filter((d) => selected.has(d.id) && !configured.has(d.id)).length;
 
   const addSelected = async () => {
-    const chosen = visible.filter(
-      (d) => selected.has(d.id) && !configured.has(d.id),
-    );
-    if (chosen.length === 0) return;
+    if (chosenCount === 0) return;
     const ok = await save((cfg) => {
       const next = structuredClone(cfg);
       for (const entry of chosen) {
@@ -134,9 +153,18 @@ export function CatalogueImport({
     });
     if (ok) {
       setSelected(new Set());
-      notify("ok", t("models.imported", { n: chosen.length }));
+      notify("ok", t("models.imported", { n: chosenCount }));
+      onImported?.(previewId(provider.id, chosen[0].id));
     }
   };
+
+  /** Add every visible, not-yet-configured row to the selection. */
+  const selectAll = () =>
+    setSelected((current) => {
+      const next = new Set(current);
+      for (const entry of visible) if (!configured.has(entry.id)) next.add(entry.id);
+      return next;
+    });
 
   return (
     <>
@@ -152,8 +180,23 @@ export function CatalogueImport({
         >
           {open ? t("models.import_hide") : t("models.import_browse")}
         </Button>
+        {open && (
+          <Button kind="ghost" disabled={loading} onClick={() => void load()}>
+            {t("models.refresh")}
+          </Button>
+        )}
         {loading && <Loading>{t("common.loading")}</Loading>}
       </div>
+      {open && error && (
+        <>
+          <p className="field-hint field-hint-danger" role="alert">
+            {error}
+          </p>
+          <Button kind="ghost" onClick={() => void load()}>
+            {t("models.retry")}
+          </Button>
+        </>
+      )}
       {open && models !== null && (
         <>
           <div className="controls">
@@ -195,6 +238,18 @@ export function CatalogueImport({
               {t("models.import_add", { n: chosenCount })}
             </Button>
           </div>
+          <div className="controls">
+            <Button kind="ghost" onClick={selectAll}>
+              {t("models.select_all")}
+            </Button>
+            <Button kind="ghost" onClick={() => setSelected(new Set())}>
+              {t("common.clear")}
+            </Button>
+            <span className="muted">{t("models.selected", { n: chosenCount })}</span>
+            {hiddenChosen > 0 && (
+              <span className="muted">{t("models.hidden", { n: hiddenChosen })}</span>
+            )}
+          </div>
           <p className="muted">
             {freeOnly
               ? t("providers.catalogue_shown", {
@@ -202,6 +257,12 @@ export function CatalogueImport({
                   total: models.length,
                 })
               : t("providers.catalogue_total", { total: models.length })}
+            {visible.length > CATALOGUE_LIMIT
+              ? ` · ${t("models.capped", {
+                  shown: CATALOGUE_LIMIT,
+                  total: visible.length,
+                })}`
+              : ""}
           </p>
           {visible.length === 0 ? (
             <EmptyState
@@ -213,28 +274,34 @@ export function CatalogueImport({
             />
           ) : (
             <div className="list">
-              {visible.map((entry) => (
-                <label key={entry.id} className={`list-row ${configured.has(entry.id) ? "muted" : ""}`}>
-                  <input
-                    type="checkbox"
-                    aria-label={entry.id}
-                    checked={configured.has(entry.id) || selected.has(entry.id)}
-                    disabled={configured.has(entry.id)}
-                    onChange={() => toggle(entry.id)}
-                  />
-                  <ModelSummary
-                    choice={{
-                      ...catalogueChoice(entry, provider, configured.get(entry.id)),
-                      badges: entry.free ? (
-                        <Badge>{t("providers.free_badge")}</Badge>
-                      ) : undefined,
-                    }}
-                  />
-                  {configured.has(entry.id) && (
-                    <Badge tone="ok">{t("models.import_added")}</Badge>
-                  )}
-                </label>
-              ))}
+              {visible.slice(0, CATALOGUE_LIMIT).map((entry) => {
+                const price = modelPriceText(entry.pricing, t);
+                return (
+                  <label key={entry.id} className={`list-row ${configured.has(entry.id) ? "muted" : ""}`}>
+                    <input
+                      type="checkbox"
+                      aria-label={entry.id}
+                      checked={configured.has(entry.id) || selected.has(entry.id)}
+                      disabled={configured.has(entry.id)}
+                      onChange={() => toggle(entry.id)}
+                    />
+                    <div className="row-main">
+                      <ModelSummary
+                        choice={{
+                          ...catalogueChoice(entry, provider, configured.get(entry.id)),
+                          badges: entry.free ? (
+                            <Badge>{t("providers.free_badge")}</Badge>
+                          ) : undefined,
+                        }}
+                      />
+                      <span className="row-sub">{price.line}</span>
+                    </div>
+                    {configured.has(entry.id) && (
+                      <Badge tone="ok">{t("models.import_added")}</Badge>
+                    )}
+                  </label>
+                );
+              })}
             </div>
           )}
         </>
