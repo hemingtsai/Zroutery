@@ -29,7 +29,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { useI18n, describeBackendError, type TKey } from "../i18n";
-import { Badge, Button, ConfirmDialog, EmptyState, Failure, Loading, Section, useToast } from "../components";
+import { Badge, Button, ConfirmDialog, EmptyState, Failure, Loading, Section, pathText, useToast } from "../components";
 import type { ConfirmRequest } from "../components";
 import {
   api,
@@ -169,7 +169,9 @@ export default function Cutover() {
     <>
       <Section title={t("cutover.state.section")}>
         {loadError ? (
-          <Failure role="status">{t("cutover.load_failed", { err: loadError })}</Failure>
+          <Failure retry={{ label: t("cutover.reload"), onClick: () => void load() }}>
+            {t("cutover.load_failed", { err: loadError })}
+          </Failure>
         ) : status === null ? (
           <Loading>{t("common.loading")}</Loading>
         ) : (
@@ -194,9 +196,7 @@ export default function Cutover() {
       {result && <ResultPanel result={result} />}
 
       <Section title={t("cutover.plans.section")} hint={t("cutover.plans.hint")}>
-        {loadError ? (
-          <Failure>{t("cutover.load_failed", { err: loadError })}</Failure>
-        ) : previews === null ? (
+        {loadError ? null : previews === null ? (
           <Loading>{t("common.loading")}</Loading>
         ) : previews.length === 0 ? (
           <EmptyState title={t("cutover.none")} />
@@ -242,10 +242,11 @@ function RecordRow({
 }) {
   const { t } = useI18n();
   return (
-    <div className="list-row">
+    <div className="list-row" style={{ cursor: "default" }}>
       <div className="row-main">
         <Badge primary={status.state === "completed"} tone={stateTone(status.state)}>{t(`cutover.state.${status.state}` as TKey)}</Badge>
         <p className="row-sub">{t(`cutover.state.hint.${status.state}` as TKey)}</p>
+        {status.interrupted && <p className="row-sub warn-text">{t("cutover.interrupted")}</p>}
         <div className="row-sub controls">
           {status.has_snapshot
             ? t("cutover.snapshot.files", { n: status.snapshot_files.length })
@@ -256,6 +257,12 @@ function RecordRow({
             </Button>
           ) : <span>{t("cutover.rollback_unavailable")}</span>}
         </div>
+        {status.owned_processes.length > 0 && (
+          <p className="row-sub">
+            {t("cutover.owned_processes")}{" "}
+            <span className="mono">{status.owned_processes.join(", ")}</span>
+          </p>
+        )}
         {!status.durable && <p className="row-sub warn-text">{t("cutover.not_durable")}</p>}
         {status.persist_error && (
           <p className="row-sub warn-text">
@@ -303,11 +310,11 @@ function PlanRow({
   const applicable = preview.blocked_reason === null && preview.steps.length > 0;
 
   return (
-    <div className="list-row">
+    <div className="list-row" style={{ cursor: "default" }}>
       <div className="row-main">
         <span className="row-title mono">{agentName}</span>
         {preview.config_path && (
-          <span className="row-sub mono muted">{preview.config_path}</span>
+          <span className="row-sub mono muted">{pathText(preview.config_path)}</span>
         )}
         {preview.blocked_reason ? (
           <p className="row-sub warn-text">{blockedReason(preview, agentName, i18n)}</p>
@@ -336,24 +343,26 @@ function PlanRow({
 function StepsTable({ steps }: { steps: MigrationPreview["steps"] }) {
   const { t } = useI18n();
   return (
-    <table className="table">
-      <thead>
-        <tr>
-          <th scope="col">{t("cutover.table.undo")}</th>
-          <th scope="col">{t("cutover.table.step")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {steps.map((step, index) => (
-          <tr key={`${step.kind}-${index}`}>
-            <td className="muted">
-              {step.reversible ? t("cutover.step.reversible") : t("cutover.step.not_reversible")}
-            </td>
-            <td>{stepSentence(t, step)}</td>
+    <div className="table-scroll">
+      <table className="table">
+        <thead>
+          <tr>
+            <th scope="col">{t("cutover.table.undo")}</th>
+            <th scope="col">{t("cutover.table.step")}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {steps.map((step, index) => (
+            <tr key={`${step.kind}-${index}`}>
+              <td className="muted">
+                {step.reversible ? t("cutover.step.reversible") : t("cutover.step.not_reversible")}
+              </td>
+              <td>{stepSentence(t, step)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -427,11 +436,14 @@ function ResultPanel({ result }: { result: MigrationResult }) {
           )}
           {result.state === "rolled_back" && !result.rolled_back && (
             <p className="row-sub warn-text">
-              {result.restored_files.length === 0
-                ? t("cutover.result.rolled_back_nothing")
-                : t("cutover.result.restore_failed", { n: result.failed_restores.length })}
+              {result.failed_restores.length > 0
+                ? t("cutover.result.restore_failed", { n: result.failed_restores.length })
+                : t("cutover.result.rolled_back_nothing")}
             </p>
           )}
+          {result.failed_restores.map((path) => (
+            <p key={path} className="row-sub warn-text mono">{pathText(path)}</p>
+          ))}
 
           {result.errors.map((message, index) => (
             <p key={index} className="row-sub warn-text">

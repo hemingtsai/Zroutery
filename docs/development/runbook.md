@@ -56,8 +56,8 @@ balances), `--experiment` (run the ML routing experiment) and
   `ui/src/shell/BannerStack.tsx::BannerStack`, `ui/src/saveFeedback.ts::saveStatusLabel`,
   `ui/src/saveFeedback.ts::revealFailureBanner`).
 - Loading, failure and empty feedback share the Loading, Failure and EmptyState
-  primitives; a repeated read failure uses status in one section so the page
-  keeps exactly one alert (`ui/src/components/states.tsx::Failure`,
+  primitives; a failed cutover read renders one page alert with a re-read action
+  (`ui/src/components/states.tsx::Failure`,
   `ui/src/pages/Cutover.tsx::Cutover`, `ui/src/plugins/manager.tsx::PluginManager`).
 - Config directory: macOS
   `~/Library/Application Support/app.zroutery.desktop/`, Windows
@@ -407,7 +407,7 @@ gate you did not run. A development build is not an authorized deployment.
 | a learned model | Routing → rollback; the pointer returns to deterministic routing |
 | a configuration change | restore the previous `config.json` from its backup |
 | a client takeover | Client setup → Takeover → Release on the client's row. Choose how to handle changed fields before confirming; the setup drawer's model menu lists the gateway's aggregated classes (tier pools by their common intersection), not a second candidate list (`ui/src/App.tsx#L404-L408`, `ui/src/pages/Takeover.tsx::Takeover`, `ui/src/modelChoices.ts::setupClassChoice`, `ui/src/i18n/en.ts::en`). |
-| a migration | Client setup → Migrate and restore → Migration record. A failed run with a saved snapshot offers **Roll back**. Check the last run for files actually restored (`ui/src/pages/Cutover.tsx::RecordRow`, `ui/src/pages/Cutover.tsx::ResultPanel`, `ui/src/i18n/en.ts::en`). |
+| a migration | Client setup → Migrate and restore → Migration record. A failed run with a saved snapshot offers **Roll back**. Check the last run for files actually restored and for the names of files a failed restore left behind (`ui/src/pages/Cutover.tsx::RecordRow`, `ui/src/pages/Cutover.tsx::ResultPanel`, `ui/src/i18n/en.ts::en`). |
 | the gateway | stop it from the tray; a stale process holding the port must be stopped before a restart |
 
 ## Common failures
