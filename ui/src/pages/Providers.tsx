@@ -308,7 +308,7 @@ export default function Providers({
                 status={
                   !p.enabled
                     ? "off"
-                    : !needsKey(p.kind) || hasChatCredential(p, keys)
+                    : !needsKey(p.kind, p.base_url) || hasChatCredential(p, keys)
                       ? "ok"
                       : "warn"
                 }
@@ -329,7 +329,7 @@ export default function Providers({
                   status={
                     !d.enabled
                       ? "off"
-                      : !needsKey(d.kind) || hasChatCredential(d, keys)
+                      : !needsKey(d.kind, d.base_url) || hasChatCredential(d, keys)
                         ? "ok"
                         : "warn"
                   }

@@ -77,17 +77,53 @@ export function isOpencodeKind(kind: ProviderKind): boolean {
 }
 
 /**
- * Whether this kind answers only with a stored key.
+ * Whether an upstream URL points at this machine.
+ *
+ * A server on loopback can accept unauthenticated requests, so a missing key
+ * there is a valid configuration rather than a warning. Only loopback forms
+ * count: `localhost` and names below it, every IPv4 address in `127.0.0.0/8`,
+ * and the IPv6 loopback `::1` (including its IPv4-mapped form). Unspecified
+ * (`0.0.0.0`, `::`), LAN and `.local` addresses can name another machine and
+ * keep the normal key requirement.
+ */
+export function isLocalHost(baseUrl: string): boolean {
+  let host: string;
+  try {
+    const url = new URL(baseUrl.trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+    host = url.hostname.toLowerCase().replace(/\.+$/, "");
+  } catch {
+    return false;
+  }
+  if (host === "localhost" || host.endsWith(".localhost")) return true;
+  if (host.startsWith("[") && host.endsWith("]")) {
+    const ip = host.slice(1, -1);
+    // WHATWG URL canonicalizes expanded and IPv4-mapped IPv6 literals, so the
+    // loopback and mapped-loopback forms arrive as ::1 or ::ffff:7fxx:xxxx.
+    return ip === "::1" || /^::ffff:7f[0-9a-f]{2}:[0-9a-f]{1,4}$/.test(ip);
+  }
+  const octets = host.split(".");
+  return (
+    octets.length === 4 &&
+    octets[0] === "127" &&
+    octets.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255)
+  );
+}
+
+/**
+ * Whether this kind at this address answers only with a stored key.
  *
  * The Zen free gateway identifies its clients by a fixed fingerprint and sells
  * nothing, so it issues no keys: a free provider with the default
  * `provider:{id}` reference is *complete*, not missing a credential. The
  * reference-based check alone called every free provider "warn" — a yellow dot
  * with no action anywhere that could clear it, on the one kind of provider
- * that needs nothing.
+ * that needs nothing. A loopback endpoint is the other keyless case: local
+ * servers are commonly unauthenticated, and a warning plus a key field would
+ * never clear.
  */
-export function needsKey(kind: ProviderKind): boolean {
-  return kind !== "opencode_zen_free";
+export function needsKey(kind: ProviderKind, baseUrl: string): boolean {
+  return kind !== "opencode_zen_free" && !isLocalHost(baseUrl);
 }
 
 /** Mirrors `ProviderKind::default_base_url` in `zroutery-core::config`. */

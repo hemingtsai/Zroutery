@@ -80,9 +80,9 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   Each override shows its inherited or custom address and a preview, with an inline error for invalid input (`ui/src/pages/providers/UpstreamUrlFields.tsx::UpstreamUrlFields`,
   `ui/src/pages/providers/upstreamUrls.ts::requestUrl`).
 - Routing inputs capture event values before enqueueing; provider decision path and
-  threshold use shared commit inputs that save on commit and clamp threshold to
-  0.5–1 (`ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`,
-  `ui/src/components/commit-inputs.tsx::numberDraftCommit`, `ui/src/pages/deferredEventRead.test.ts::change`).
+  threshold use shared commit inputs saving on commit and clamping threshold to 0.5–1;
+  loopback providers show green rows and omit the key field (`ui/src/pages/providers/kindMeta.ts::isLocalHost`,
+  `ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`, `ui/src/components/commit-inputs.tsx::numberDraftCommit`, `ui/src/pages/deferredEventRead.test.ts::change`).
 - Overview's recent requests show the outcome as localized words below the
   request kind, using the shared `StatusDot` label; both modes derive success
   or failure from `ok`, including a failed stream with HTTP 200

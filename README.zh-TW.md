@@ -52,7 +52,7 @@ cargo run -p zroutery-headless
 
 ## 設定
 
-1. 在**供應商**頁填寫名稱、協定（Anthropic、OpenAI 相容、OpenCode Zen/Console 或決策模型）和**預設上游 URL**。如果中繼服務為 Chat Completions、Responses 或 Messages 分配了不同網址，展開**按協議設定**逐項填寫，留空則沿用預設網址。在詳細資料中新增 API key，金鑰直接存入系統憑證庫；Zen 免費層沒有金鑰輸入框，Console 使用登入後已儲存的 OAuth 憑據。支援從 CC Switch 批次匯入。決策模型的路徑與信心閾值在失焦或 Enter 提交時儲存，不逐鍵儲存；閾值範圍為 0.5–1（`ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`、`crates/zroutery-core/src/config/validate.rs#L371-L382`）。
+1. 在**供應商**頁填寫名稱、協定（Anthropic、OpenAI 相容、OpenCode Zen/Console 或決策模型）和**預設上游 URL**。如果中繼服務為 Chat Completions、Responses 或 Messages 分配了不同網址，展開**按協議設定**逐項填寫，留空則沿用預設網址。在詳細資料中新增 API key，金鑰直接存入系統憑證庫；Zen 免費層沒有金鑰輸入框，Console 使用登入後已儲存的 OAuth 憑據；指向本機回環位址（localhost、127.0.0.0/8 或 ::1）的供應商同樣不需要金鑰，列狀態保持綠點且詳細資料不顯示金鑰輸入框（`ui/src/pages/providers/kindMeta.ts::isLocalHost`）。支援從 CC Switch 批次匯入。決策模型的路徑與信心閾值在失焦或 Enter 提交時儲存，不逐鍵儲存；閾值範圍為 0.5–1（`ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`、`crates/zroutery-core/src/config/validate.rs#L371-L382`）。
 
    ![供應商](docs/images/providers.png)
 

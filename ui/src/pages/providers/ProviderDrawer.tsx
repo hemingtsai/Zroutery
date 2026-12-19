@@ -133,6 +133,7 @@ export function ProviderDrawer({
   // The two modes share endpoint selection and the enabled switch.
   const geek = useMode() === "geek";
   const hasKey = snapshot.keys[provider.id] ?? false;
+  const requiresKey = needsKey(provider.kind, provider.base_url);
   // Chat credentials an account declares: the auth row would otherwise say
   // "no key" beside a green dot, because the provider's own reference is empty
   // while the account's inference key is what requests are signed with.
@@ -185,7 +186,7 @@ export function ProviderDrawer({
                     ? hasKey ||
                       accountKeys > 0 ||
                       provider.key_ref === "" ||
-                      !needsKey(provider.kind)
+                      !requiresKey
                       ? "ok"
                       : "warn"
                     : "off"
@@ -215,7 +216,7 @@ export function ProviderDrawer({
               </span>
             ) : accountKeys > 0 ? (
               t("providers.auth_account_key")
-            ) : provider.key_ref === "" || !needsKey(provider.kind) ? (
+            ) : provider.key_ref === "" || !requiresKey ? (
               t("providers.no_cred")
             ) : (
               t("providers.no_key")
@@ -280,9 +281,9 @@ export function ProviderDrawer({
           </div>
         </Section>
       )}
-      {/* A free provider has nothing to paste: the field asks for a credential
-          the kind cannot use, and the row beside it already says so. */}
-      {!hasKey && needsKey(provider.kind) && provider.key_ref !== "" && (
+      {/* A free or loopback provider has nothing to paste: the field asks for a
+          credential the endpoint does not need, and the row beside it says so. */}
+      {!hasKey && requiresKey && provider.key_ref !== "" && (
         <ApiKeyField providerId={providerId} busy={busy} run={run} />
       )}
 
