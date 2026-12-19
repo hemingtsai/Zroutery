@@ -104,10 +104,9 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   synchronization only after the save succeeds (`ui/src/App.tsx::Shell`, `ui/src/pages/Takeover.tsx::Takeover`,
   `ui/src/pages/Cutover.tsx::Cutover`, `ui/src/pages/Models.tsx::Models`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
 - The accounts page refreshes snapshots while check-ins are running or waiting
-  for the operator, then stops polling after they settle
-  (`ui/src/pages/Accounts.tsx::Accounts`, `ui/src/accountCheckin.ts::hasLiveCheckin`);
-  its browser regression changes only the fake backend and checks completion
-  without a focus event (`scripts/checkin_status_test.py::completed_without_focus`).
+  for the operator, then stops polling after they settle; its token-capture
+  button renders only for `authentication_expired` balances or unverified bindings
+  (`ui/src/pages/Accounts.tsx::Accounts`, `ui/src/pages/Accounts.tsx::AccountRow`, `ui/src/accountCheckin.ts::hasLiveCheckin`); its browser regression changes only the fake backend and checks completion without a focus event (`scripts/checkin_status_test.py::completed_without_focus`).
 - Activity and takeover polls compare replies structurally and skip unchanged
   updates, leaving the Overview snapshot and a drag untouched (`ui/src/App.tsx::Shell`,
   `ui/src/contentEqual.ts::sameContent`, `ui/src/pages/Takeover.tsx::Takeover`).

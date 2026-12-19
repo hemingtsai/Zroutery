@@ -918,7 +918,7 @@
       "ui/src/mockTokenCapture.integration.test.ts": "sha256:0c81b71fb4f5da28bcff2d17f1b964a14ad587b703f021d5d216b92034e12582",
       "ui/src/mockUsageImports.current.integration.test.ts": "sha256:d82e59088edb9229ef78a589b5e24c27f561c27a5341ccf8ba35888e69250a3a",
       "ui/src/mockUsageImports.integration.test.ts": "sha256:856d275b280c1aa405095b18c448cb37fd5eee3191cdd074bd303793ac09e1af",
-      "ui/src/pages/Accounts.tsx": "sha256:ae2a30edbacccbfd0c5cb2a92e773b91bc62fe974fbc1837c35618450161f6df",
+      "ui/src/pages/Accounts.tsx": "sha256:09744fd3b3b1460d427de2c031e9536118cf5c7f5ca139ef1cf32c2eb963db9e",
       "ui/src/pages/Activity.tsx": "sha256:fe64522b1fad988a6c99e4e532ae313e831d66ab4ecff7b4e41c041ec8b6ed92",
       "ui/src/pages/Cutover.tsx": "sha256:18f3bdf94a0efcf6be54409219330fda7114e8f265331eb8e2e0d04ed80cb3fe",
       "ui/src/pages/activity/importClear.ts": "sha256:e790563910cb8cc86060c071c0e46db55d0b0a65e390ad54cbddb0ef7c5467b3",
@@ -926,10 +926,10 @@
       "ui/src/plugins/provider.tsx": "sha256:75415877af02940c6a88c66ce94db9c0c16297c08e33cda8df228bb3153db1b8"
     },
     "verified_at": "2026-12-13",
-    "reviewed_by": "independent-review-a10-settings-appearance",
+    "reviewed_by": "independent-review-a11-token-capture",
     "reviewed_at": "2026-12-19",
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG",
-    "reviewed_sha": "sha256:5ef31a22e7b96b1eda2ed39e2046352e08d4a3f49eaec35f19a7a0c892c354c8",
+    "reviewed_sha": "sha256:e89f6bafc9a0078392349f2c7b7136bab537f6833760cda01e0f2bc3eec2f62a",
     "sample": [
       "`unsupported_host_service` in that build, and per-installation availability",
       "(`ui/src/api/types/config.ts::Provider`, `ui/src/api/types/config.ts::ProviderUpstreamUrls`, `ui/src/api/commands.ts::saveConfig`, `src-tauri/src/commands/desktop.rs::save_config`).",
@@ -1038,7 +1038,7 @@
       "ui/src/i18n/namespace.ts": "sha256:8adf847ac0383e35e3b8bbf18cccaa8c4f99cdce2d3259ac8e145244d047774e",
       "ui/src/i18n/zh.ts": "sha256:f2a01882ea64ff9d57dac4ad22a67db98f96e78dbb2b27b322cdad1144346ff1",
       "ui/src/industrial.css": "sha256:f855fbe075fe9aebe23fa5fdd188780698d2e1c165ec6ffc83a9502748f40829",
-      "ui/src/pages/Accounts.tsx": "sha256:ae2a30edbacccbfd0c5cb2a92e773b91bc62fe974fbc1837c35618450161f6df",
+      "ui/src/pages/Accounts.tsx": "sha256:09744fd3b3b1460d427de2c031e9536118cf5c7f5ca139ef1cf32c2eb963db9e",
       "ui/src/pages/Activity.tsx": "sha256:fe64522b1fad988a6c99e4e532ae313e831d66ab4ecff7b4e41c041ec8b6ed92",
       "ui/src/pages/Budgets.tsx": "sha256:2bf534fae5403d0b3f681811f39eb4a80e4f7c1d53745ed2716e201ab6740fa4",
       "ui/src/pages/Cutover.tsx": "sha256:18f3bdf94a0efcf6be54409219330fda7114e8f265331eb8e2e0d04ed80cb3fe",
@@ -1074,10 +1074,10 @@
       "ui/src/themes/registry.ts": "sha256:1e32a653b0cad0be3ef3508420f3c5ab56fd01fdc8bbe063be4541c573135222"
     },
     "verified_at": "2026-12-19",
-    "reviewed_by": "independent-review-a10-settings-appearance",
+    "reviewed_by": "independent-review-a11-token-capture",
     "reviewed_at": "2026-12-19",
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG",
-    "reviewed_sha": "sha256:7eb8301580ddac5f0af452f80b70e5b93f9173bdcb74eef40d61f46f804d9850",
+    "reviewed_sha": "sha256:4ea0d97d6a31bbe857f586761690daf5a29e14d44856cd155f0a297448617c83",
     "sample": [
       "Application: `ui/src/themes/registry.ts::applyThemeRef`, `ui/src/theme.ts::applyTheme`, `ui/src/accent.ts::applySystemAccent`",
       "sidebar element through the `shell.sidebar` part, whose selector is",
@@ -1111,13 +1111,14 @@
       "src-tauri/src/plugins/options.rs": "sha256:3b169fb6532e434a4097aec6ae0daa83e38e36892e4796803d08e69e6f122db8",
       "src-tauri/src/token_capture/mod.rs": "sha256:b85091be81c04944ebb29009ce8e77b4abadf1d7c2b0014602f8bd1acd8aab68",
       "ui/src/accountCheckin.ts": "sha256:7691e7ea33a765f78b27c38af18917864bfe19b6af1ddfb481d3ac0678203fd0",
-      "ui/src/pages/Accounts.tsx": "sha256:ae2a30edbacccbfd0c5cb2a92e773b91bc62fe974fbc1837c35618450161f6df"
+      "ui/src/api/types/accounts.ts": "sha256:4169a6cf524bf5397bccaaeea0c89d9301702f3614772c6b9f7857a3b48e494b",
+      "ui/src/pages/Accounts.tsx": "sha256:09744fd3b3b1460d427de2c031e9536118cf5c7f5ca139ef1cf32c2eb963db9e"
     },
     "verified_at": "2026-11-28",
-    "reviewed_by": "independent-review-vocab-cleanup",
-    "reviewed_at": "2026-12-18",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d7768e6bcffehATGBxsdqTFmkd",
-    "reviewed_sha": "sha256:6cce88cf7878cf4515f2b51476f1381405fcbc113df4a983e8d95b8ca8be113d",
+    "reviewed_by": "independent-review-a11-token-capture",
+    "reviewed_at": "2026-12-19",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG",
+    "reviewed_sha": "sha256:edd758e2665e946f17a717411888eba879d85b7005feea0f6bf32dc25001e376",
     "sample": [
       "(`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`,",
       "Status and HTTP: `src-tauri/src/checkin_commands.rs::get_checkin_status`, `src-tauri/src/checkin_commands.rs::api_checkin`",

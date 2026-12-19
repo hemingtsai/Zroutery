@@ -209,7 +209,8 @@ Token capture is for a panel token the operator cannot copy by hand:
   (`src-tauri/src/token_capture/mod.rs::CapturePhase`).
 
 The browser's own access token and HttpOnly refresh cookie never leave the page;
-only the minted durable token is stored.
+only the minted durable token is stored. Accounts offers browser capture only on
+rows whose balance status is `authentication_expired` or whose binding is not `verified` (`ui/src/pages/Accounts.tsx::AccountRow`, `ui/src/api/types/accounts.ts::AccountBinding`).
 
 ## Failure modes
 

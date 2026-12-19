@@ -337,6 +337,7 @@ function AccountRow({
   const balance = (snapshot.account_balances ?? []).find(
     (b) => b.provider_id === provider.id && b.account_id === accountId,
   );
+  const declaration = (provider.accounts ?? []).find((a) => a.account_id === accountId);
   const paused = view.awaiting_user;
   const loginSettled = isLoginSettledCheckin(provider, maintenance);
 
@@ -357,6 +358,13 @@ function AccountRow({
   const ownStored = ownRef && (snapshot.keys ?? {})[accountKeyRef(provider, accountId)];
 
   const status = balance?.status ?? "unprobed";
+  // Capture is a recovery action: an account whose credential was rejected,
+  // or whose remote identity has not been verified, is the one that needs a
+  // new panel token. A healthy, verified account keeps its row quiet.
+  const showTokenCapture =
+    snapshot.token_capture_available &&
+    (status === "authentication_expired" ||
+      declaration?.binding?.verification !== "verified");
   const statusTone =
     status === "active"
       ? "ok"
@@ -495,7 +503,7 @@ function AccountRow({
             )}
           </>
         )}
-        {snapshot.token_capture_available && (
+        {showTokenCapture && (
           <BrowserTokenButton
             providerId={provider.id}
             accountId={accountId}
