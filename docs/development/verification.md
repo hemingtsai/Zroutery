@@ -79,8 +79,8 @@ surface they cover; the "CI" column says whether the pipeline runs them.
 
 | Gate | Command | When | CI |
 |---|---|---|---|
-| overflow | `python3 -B scripts/ui_overflow_test.py` | UI structure or styles (`scripts/ui_overflow_test.py::main`) | blocking (reachability) |
-| layout | `python3 -B scripts/ui_layout_test.py` | UI controls, form structure and settings persistence through real edits (`scripts/ui_layout_test.py::main`) | local only |
+| overflow | `python3 -B scripts/ui_overflow_test.py` | UI structure or styles, including open Providers search and zero-match state (`scripts/ui_overflow_test.py::main`) | blocking (reachability) |
+| layout | `python3 -B scripts/ui_layout_test.py` | UI controls, form structure, opened Providers search and settings persistence through real edits (`scripts/ui_layout_test.py::main`, `scripts/ui_layout_test.py::SURFACES`) | local only |
 | interaction | `python3 -B scripts/ui_interaction_test.py`<br>`python3 -B scripts/ui_interaction_harness_test.py -v` (offline) | keyboard, drawers, dialogs, mock IPC (`scripts/ui_interaction/bridge.py::HARNESS`), confirmed release strategy (`scripts/ui_interaction/takeover.py::case_ui35_takeover_release_uses_current_strategy`). Offline checks use Node and simulated resources (`scripts/ui_interaction_harness_test.py::run_bridge`, `scripts/ui_interaction_harness_test.py::RunnerContracts`). | local only |
 | theme baselines | `python3 -B scripts/plugin_theme_test.py`<br>Offline lifecycle only: `python3 -B scripts/plugin_theme_lifecycle_test.py -v` | theme, token or stylesheet changes; differences or `result.json` [harness errors](reference/ui-design-system.md#gates) fail the run (`scripts/plugin_theme_test.py::main`). Simulated resources do not establish parity (`scripts/plugin_theme_lifecycle_test.py::ThemeLifecycleTests`). | local only |
 | budget | `python3 -B scripts/ui_budget_test.py` | shipped bundle (`scripts/ui_budget_test.py::main`) | blocking (reachability) |

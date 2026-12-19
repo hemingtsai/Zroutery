@@ -267,6 +267,76 @@ def main() -> int:
                         "  ok   %-9s document %dpx in a %dpx window, content fits %dpx"
                         % (name, result["documentWidth"], result["innerWidth"], result["contentBox"])
                     )
+                if name == "providers":
+                    # The search field is folded by default; open it and also
+                    # check the zero-match state with its clear action at this
+                    # narrow width.
+                    devtools.wait_for(
+                        "document.querySelector('.provider-search-toggle') !== null",
+                        "provider search toggle",
+                    )
+                    devtools.click_selector(".provider-search-toggle")
+                    devtools.wait_for(
+                        "document.querySelector('#providers-search input') !== null",
+                        "provider search input",
+                    )
+                    time.sleep(0.05)
+                    opened = measure(devtools)
+                    over = opened["documentWidth"] - opened["innerWidth"]
+                    clipped = opened["contentWidth"] - opened["contentBox"]
+                    if over > TOLERANCE or clipped > TOLERANCE:
+                        failures += 1
+                        print(
+                            "  FAIL providers search document %dpx in a %dpx window (+%dpx), "
+                            "content %dpx wide in %dpx (+%dpx)"
+                            % (
+                                opened["documentWidth"],
+                                opened["innerWidth"],
+                                over,
+                                opened["contentWidth"],
+                                opened["contentBox"],
+                                clipped,
+                            )
+                        )
+                    else:
+                        print(
+                            "  ok   providers search document %dpx in a %dpx window, content fits %dpx"
+                            % (opened["documentWidth"], opened["innerWidth"], opened["contentBox"])
+                        )
+                    devtools.click_selector("#providers-search input")
+                    devtools.insert_text("no-such-provider")
+                    devtools.wait_for(
+                        "document.querySelector('.empty-state[role=status]') !== null",
+                        "provider search zero-match state",
+                    )
+                    time.sleep(0.05)
+                    empty = measure(devtools)
+                    over = empty["documentWidth"] - empty["innerWidth"]
+                    clipped = empty["contentWidth"] - empty["contentBox"]
+                    if over > TOLERANCE or clipped > TOLERANCE:
+                        failures += 1
+                        print(
+                            "  FAIL providers search empty document %dpx in a %dpx window (+%dpx), "
+                            "content %dpx wide in %dpx (+%dpx)"
+                            % (
+                                empty["documentWidth"],
+                                empty["innerWidth"],
+                                over,
+                                empty["contentWidth"],
+                                empty["contentBox"],
+                                clipped,
+                            )
+                        )
+                    else:
+                        print(
+                            "  ok   providers search empty document %dpx in a %dpx window, content fits %dpx"
+                            % (empty["documentWidth"], empty["innerWidth"], empty["contentBox"])
+                        )
+                    devtools.click_selector(".provider-search-toggle")
+                    devtools.wait_for(
+                        "document.querySelector('#providers-search') === null",
+                        "provider search to close",
+                    )
 
             # The containment probe, on the first page that has a table.
             probed = False

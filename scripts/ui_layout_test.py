@@ -863,6 +863,18 @@ SURFACES = (
         unfold_anchor='[data-panel="providers"] .field-actions',
     ),
     Surface(
+        "providers-search",
+        "Providers search",
+        {"native": 1, "action": 1},
+        nav="providers",
+        anchor=".list-row",
+        # The search field is folded under the page head's Search providers
+        # action; opening it measures the input and its clear/close actions.
+        unfold=0,
+        unfold_selector='[data-panel="providers"] .provider-search-toggle',
+        unfold_anchor='[data-panel="providers"] #providers-search input',
+    ),
+    Surface(
         "accounts",
         "Accounts page",
         # Two buttons per declared account row — the direct check-in and the

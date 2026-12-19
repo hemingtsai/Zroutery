@@ -39,6 +39,11 @@ balances), `--experiment` (run the ML routing experiment) and
   **Request URL** preview after changing the API surface. Clear a protocol field
   to return to the default (`ui/src/pages/providers/UpstreamUrlFields.tsx::UpstreamUrlFields`,
   `ui/src/pages/providers/upstreamUrls.ts::setUpstreamUrl`).
+- On **Providers**, **Search providers** opens a filter over provider name, id,
+  base URL and its own model names. Escape or **Clear search** restores the full
+  list, and a zero-match result offers the same clear action
+  (`ui/src/pages/Providers.tsx::Providers`,
+  `ui/src/pages/providers/providerSearch.ts::filterProviders`).
 - Config directory: macOS
   `~/Library/Application Support/app.zroutery.desktop/`, Windows
   `%APPDATA%\app.zroutery.desktop\`; override with `ZROUTERY_CONFIG_DIR`.

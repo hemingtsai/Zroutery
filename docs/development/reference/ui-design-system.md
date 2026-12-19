@@ -74,11 +74,11 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
 - The `Drawer` editing overlay traps focus while open and returns it to the opener on close
   (`ui/src/components/drawer.tsx::Drawer`).
 - Save feedback is carried by the save queue, not by a page-local spinner (`ui/src/saveQueue.ts::createSaveQueue`).
-- The native provider form and drawer share the default URL and protocol fields in Simple and Geek modes (`ui/src/pages/providers/AddProviderForm.tsx::AddProviderForm`,
-  `ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`,
-  `ui/src/pages/providers/UpstreamUrlFields.tsx::UpstreamUrlFields`).
-  Each override shows its inherited or custom address and a preview, with an inline error for invalid input (`ui/src/pages/providers/UpstreamUrlFields.tsx::UpstreamUrlFields`,
-  `ui/src/pages/providers/upstreamUrls.ts::requestUrl`).
+- The native provider form and drawer share the default URL and protocol fields in Simple and Geek modes (`ui/src/pages/providers/AddProviderForm.tsx::AddProviderForm`, `ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`,
+  `ui/src/pages/providers/UpstreamUrlFields.tsx::UpstreamUrlFields`, `ui/src/pages/providers/upstreamUrls.ts::requestUrl`); each override previews its URL and explains invalid input inline.
+- Providers search starts closed, matches provider name, id, base URL and its own model names;
+  Escape or Clear search restores the full list, with an explicit zero-match message and clear
+  action rather than an unexplained empty list (`ui/src/pages/Providers.tsx::Providers`, `ui/src/pages/providers/providerSearch.ts::filterProviders`).
 - Routing inputs capture event values before enqueueing; provider decision path and
   threshold use shared commit inputs saving on commit and clamping threshold to 0.5–1;
   loopback providers show green rows and omit the key field (`ui/src/pages/providers/kindMeta.ts::isLocalHost`,
@@ -169,7 +169,7 @@ interaction coverage saves both settings without changing the model pool
 
 - After `pnpm --dir ui build`, the budget gate measures total JavaScript, total CSS and
   the largest chunk (`scripts/ui_budget_test.py::Budget`, `scripts/ui_budget_test.py::measure`).
-- The layout harness measures control height and row alignment per control kind (`scripts/ui_layout_test.py::main`). It is a local gate, not a CI gate; see
+- The layout harness measures control height and row alignment per control kind, including the open Providers search (`scripts/ui_layout_test.py::main`, `scripts/ui_layout_test.py::SURFACES`). It is a local gate, not a CI gate; see
   [verification.md](../verification.md).
 - The entry point owns the ordered case registry and runner (`scripts/ui_interaction_test.py::CASES`,
   `scripts/ui_interaction_test.py::main`). Behavior modules share navigation and
@@ -195,7 +195,7 @@ interaction coverage saves both settings without changing the model pool
   replacement or removing its profile (`scripts/ui_interaction_test.py::main`, `scripts/ui_interaction/driver.py::stop_browser`).
 - The headless browser tests share a DevTools client. The interaction driver
   adds per-attempt error tracking (`scripts/cdp_client.py::DevTools`, `scripts/ui_interaction/driver.py::DevTools`).
-- The overflow gate runs at the minimum window size (`scripts/ui_overflow_test.py::main`).
+- The overflow gate runs at the minimum window size and checks the open Providers search and zero-match state (`scripts/ui_overflow_test.py::main`).
 - The theme baseline gate compares computed styles against the frozen v3.2
   baseline (`scripts/plugin_theme_test.py::main`); it is local-only and is not a
   pixel diff. Execution failures, including case/CDP timeouts, and cleanup errors

@@ -18,6 +18,7 @@ import { ProviderRow } from "./providers/ProviderRow";
 import { hasBalanceSource } from "./providers/balance";
 import { needsKey } from "./providers/kindMeta";
 import { ProviderDrawer } from "./providers/ProviderDrawer";
+import { filterProviders } from "./providers/providerSearch";
 import { PluginProviderDrawer, PluginProviderPicker } from "../plugins/provider";
 
 /**
@@ -48,6 +49,24 @@ export default function Providers({
   // when a provider is added, because the drawer that opens over it is the
   // continuation of that task.
   const [adding, setAdding] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (searching) searchInputRef.current?.focus();
+  }, [searching]);
+  const clearSearch = () => {
+    setQuery("");
+    searchInputRef.current?.focus();
+  };
+  const closeSearch = () => {
+    setSearching(false);
+    setQuery("");
+  };
+  const toggleSearch = () => {
+    if (searching) closeSearch();
+    else setSearching(true);
+  };
   /*
    * …and when it opens, the reader is handed it: the landing under the head
    * is brought into the viewport (a no-op from the top, where the trigger
@@ -82,13 +101,17 @@ export default function Providers({
   }, [config.models]);
 
   /*
-   * The list, grouped by vendor.
-   *
-   * `groupProviders` owns the rule and its tests; this page only draws the
-   * result, so a change to what counts as the same vendor cannot be made here
-   * without the case that motivated it.
+   * The list, grouped by vendor. Search filters the providers before grouping
+   * so a model match finds its provider and a closed search leaves the full
+   * list untouched. `groupProviders` owns the grouping rule and its tests;
+   * this page only draws the result.
    */
-  const grouped = useMemo(() => groupProviders(config.providers), [config.providers]);
+  const visibleProviders = useMemo(
+    () => (searching ? filterProviders(config.providers, config.models, query) : config.providers),
+    [searching, query, config.providers, config.models],
+  );
+  const grouped = useMemo(() => groupProviders(visibleProviders), [visibleProviders]);
+  const searchActive = searching && query.trim().length > 0;
 
   /**
    * Opening a provider, and nothing else.
@@ -242,6 +265,15 @@ export default function Providers({
             >
               {adding ? t("common.collapse") : t("providers.add")}
             </button>
+            <button
+              type="button"
+              className="linky provider-search-toggle"
+              aria-expanded={searching}
+              aria-controls={searching ? "providers-search" : undefined}
+              onClick={toggleSearch}
+            >
+              {searching ? t("providers.search_close") : t("providers.search")}
+            </button>
             {/*
               `refresh_balances` asks every provider for its balance and probes
               every account, then answers with one snapshot — so the chips on this
@@ -265,6 +297,30 @@ export default function Providers({
           </>
         }
       />
+
+      {searching && (
+        <div id="providers-search" className="controls provider-search" role="search">
+          <input
+            ref={searchInputRef}
+            type="search"
+            aria-label={t("providers.search")}
+            placeholder={t("providers.search_placeholder")}
+            value={query}
+            onChange={(e) => setQuery(e.currentTarget.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                closeSearch();
+              }
+            }}
+          />
+          {query.trim() && (
+            <Button kind="ghost" onClick={clearSearch}>
+              {t("providers.search_clear")}
+            </Button>
+          )}
+        </div>
+      )}
 
       {/*
        * The form unfolds from the page head's entry — and it unfolds here,
@@ -294,6 +350,13 @@ export default function Providers({
         <div className="empty-state">
           <p>{t("providers.empty")}</p>
           <p className="muted">{t("providers.empty_hint")}</p>
+        </div>
+      ) : searchActive && visibleProviders.length === 0 ? (
+        <div className="empty-state" role="status">
+          <p>{t("providers.search_none", { query: query.trim() })}</p>
+          <Button kind="ghost" onClick={clearSearch}>
+            {t("providers.search_clear")}
+          </Button>
         </div>
       ) : (
         <div className="list">
