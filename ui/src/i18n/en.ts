@@ -220,6 +220,7 @@ export const en = {
       "Its {n} model and stored key are removed with it. | Its {n} models and stored key are removed with it.",
     "remove_model": "Remove model",
     "remove_model_body": "Clients calling it by id will get errors.",
+    "remove_models": "Delete {n} model? | Delete {n} models?",
     "remove_budget": "Delete budget",
     "reset_stats": "Reset counters",
     "reset_stats_body":
@@ -528,6 +529,31 @@ export const en = {
     "price_side_unset": "not set",
     "price_hint":
       "Leave empty and requests are logged without a cost rather than a guessed one",
+  }),
+  ...namespace("models", {
+    // The batch bar and the drawer's "Used by" section.
+    "select_row": "Select {id}",
+    "bulk_tier": "Set tier for selected…",
+    "bulk_enable": "Enable",
+    "bulk_disable": "Disable",
+    "bulk_delete": "Delete selected models",
+    "bulk_tier_skipped":
+      "{n} decision model skipped: it has no tier | {n} decision models skipped: they have no tier",
+    "bulk_delete_refs": "Deleting these models also removes:",
+    "bulk_delete_plain":
+      "Nothing else references these models; only the model entries are deleted.",
+    "bulk_ref_auto": "Auto Mode candidate · {model} (priority {priority})",
+    "bulk_ref_vision": "Vision fallback · {model}",
+    "used_by": "Used by",
+    "used_tier": "Tier pool",
+    "used_no_tier": "No tier",
+    "used_pool": "{tier} · priority {place} of {total} enabled",
+    "used_pool_absent": "{tier} · not in the enabled pool",
+    "used_elected": "elected #{n}",
+    "used_auto": "Auto Mode pool",
+    "used_auto_entry": "{model} · priority {priority}",
+    "used_auto_none": "Not in the pool",
+    "used_vision": "Vision fallback",
   }),
   ...namespace("field", {
     "currency": "Currency",

@@ -1,6 +1,6 @@
 # Verification
 
-> Authority: normative · Owner: backend · Last verified: 2026-12-15 · Verified by: `scripts/docs_check.py`
+> Authority: normative · Owner: backend · Last verified: 2026-12-20 · Verified by: `scripts/docs_check.py`
 
 This is the only document that defines the toolchain and the gates. Other
 documents point here; they do not restate a command. Current pass/fail status
@@ -101,7 +101,7 @@ then clears both fixtures in `finally` and restores Geek mode
 UI-28 checks read-only standby usage; UI-33 checks failed reads and recovery
 (`scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
 UI-34 uses a DOM focus walker for chart navigation (`scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`, `scripts/ui_interaction/bridge.py#L1007-L1026`).
-UI-36–38 cover [chart recovery](reference/ui-design-system.md#gates) in Chromium (`scripts/ui_interaction_test.py::CASES`).
+UI-36–38 cover [chart recovery](reference/ui-design-system.md#gates) in Chromium (`scripts/ui_interaction_test.py::CASES`). UI-39–41 cover the model list's batch bar: one save for a batch disable, one tier with decision models skipped and counted, and a batch delete whose confirmation lists the Auto Mode and vision references the save then clears (`scripts/ui_interaction/config_models.py::case_ui39_the_batch_bar_disables_several_models`, `scripts/ui_interaction/config_models.py::case_ui40_the_batch_bar_sets_one_tier_and_skips_decision_models`, `scripts/ui_interaction/config_models.py::case_ui41_batch_delete_lists_and_clears_references`).
 
 The runner accepts one optional label substring such as `--only=UI-19` (`scripts/ui_interaction_test.py::select_cases`).
 Invalid or empty selections, timeouts and incomplete cleanup return 2 (UNRUN), taking precedence over assertion and other driver failures (1)

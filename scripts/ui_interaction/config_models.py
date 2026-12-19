@@ -890,3 +890,272 @@ def case_ui31_the_add_form_lands_in_view_and_takes_focus(devtools: DevTools) -> 
         "the reopened add form to take focus again",
     )
     return failures
+
+
+# --------------------------------------------------------------------------
+# Batch operations on the model list (C4).
+# --------------------------------------------------------------------------
+
+
+def case_ui39_the_batch_bar_disables_several_models(devtools) -> list[str]:
+    """A checkbox makes the list a batch, and Disable is one save for all of it.
+
+    The checkbox is the row's own control, so checking a row must not open the
+    drawer as a side effect of the row's click. The bar appears with the count,
+    and the action writes every checked model in a single save rather than one
+    save per row.
+    """
+    failures: list[str] = []
+    seed(devtools)
+    open_page(devtools, "models")
+    devtools.wait_for("Boolean(document.querySelector('.list-row'))", "the model rows")
+
+    devtools.click_selector("input[aria-label='Select deepseek-chat']")
+    devtools.click_selector("input[aria-label='Select mystery']")
+    if devtools.evaluate("document.querySelector('.drawer') !== null"):
+        failures.append("checking a row opened its drawer")
+    devtools.wait_for(
+        "Boolean([...document.querySelectorAll('button')]"
+        ".find((b) => b.textContent.trim() === 'Disable'))",
+        "the batch bar",
+    )
+    count = devtools.evaluate(
+        "[...document.querySelectorAll('.muted')]"
+        ".map((s) => s.textContent.trim()).find((text) => text.includes('selected'))"
+    )
+    if count != "2 selected":
+        failures.append("the batch bar does not count the checked rows: %r" % count)
+
+    before = devtools.evaluate("window.__zrStub.log('save_config').length")
+    devtools.evaluate(
+        """
+        (() => {
+          const b = [...document.querySelectorAll('button')]
+            .find((x) => x.textContent.trim() === 'Disable');
+          if (b) b.click();
+        })()
+        """
+    )
+    devtools.wait_for(
+        "window.__zrStub.log('save_config').length > %d" % before,
+        "the batch save",
+        timeout=20.0,
+    )
+    devtools.wait_for("!document.querySelector('.busybar')", "the save to drain", timeout=20.0)
+    saved = devtools.evaluate(
+        "(window.__zrStub.last('save_config')||{args:{config:null}}).args.config"
+    )
+    if saved is None:
+        return failures + ["the batch disable issued no save_config"]
+    for exposed in ("deepseek-deepseek-chat", "anthropic-mystery"):
+        model = next(
+            (
+                m
+                for m in saved["models"]
+                if "%s-%s" % (m["provider_id"], m["upstream_model"]) == exposed
+            ),
+            None,
+        )
+        if model is None:
+            failures.append("the save lost %s" % exposed)
+        elif model["enabled"]:
+            failures.append("%s is still enabled after Disable" % exposed)
+    saves = devtools.evaluate("window.__zrStub.log('save_config').length") - before
+    if saves != 1:
+        failures.append("the batch took %d saves, not one" % saves)
+    return failures
+
+
+def case_ui40_the_batch_bar_sets_one_tier_and_skips_decision_models(devtools) -> list[str]:
+    """One tier for the batch, written once; a decision model is skipped and counted.
+
+    A decision model answers typed questions and cannot serve a chat request,
+    so it holds no tier. The batch must not write one to it, and must say how
+    many it skipped instead of quietly doing less than the button promised.
+    """
+    failures: list[str] = []
+    seed(
+        devtools,
+        decisionProvider=DECISION_PROVIDER,
+        decisionModel=DECISION_MODEL,
+        delays={"save_config": 200},
+    )
+    open_page(devtools, "models")
+    devtools.wait_for("Boolean(document.querySelector('.list-row'))", "the model rows")
+    for name in ("deepseek-chat", "mystery", "jev"):
+        devtools.click_selector("input[aria-label='Select %s']" % name)
+    devtools.wait_for(
+        "Boolean(document.querySelector(\"[aria-label^='Set tier']\"))",
+        "the batch tier picker",
+    )
+    devtools.click_selector("[aria-label^='Set tier']")
+    devtools.wait_for(
+        "Boolean(document.querySelector('.select-menu [role=\"option\"]'))",
+        "the tier menu",
+    )
+    point = devtools.evaluate(
+        """
+        (() => {
+          const item = [...document.querySelectorAll('.select-menu [role="option"]')]
+            .find((option) => option.textContent.trim() === 'Reasoning');
+          if (!item) return null;
+          const rect = item.getBoundingClientRect();
+          return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2};
+        })()
+        """
+    )
+    if point is None:
+        return failures + ["the tier menu did not offer Reasoning"]
+    devtools.click(point)
+    devtools.wait_for(
+        "Boolean(window.__zrStub.last('save_config'))", "the batch tier save", timeout=20.0
+    )
+    devtools.wait_for("!document.querySelector('.busybar')", "the save to drain", timeout=20.0)
+    saved = devtools.evaluate("window.__zrStub.last('save_config').args.config")
+    tiers = {
+        "%s-%s" % (m["provider_id"], m["upstream_model"]): m.get("tier")
+        for m in saved["models"]
+    }
+    if tiers.get("deepseek-deepseek-chat") != "reasoning":
+        failures.append("the tier was not applied to deepseek: %r" % tiers)
+    if tiers.get("anthropic-mystery") != "reasoning":
+        failures.append("the tier was not applied to anthropic: %r" % tiers)
+    if tiers.get("jev-jev") is not None:
+        failures.append("a decision model was given a tier: %r" % tiers)
+    saves = devtools.evaluate("window.__zrStub.log('save_config').length")
+    if saves != 1:
+        failures.append("the batch took %d saves, not one" % saves)
+
+    deadline = time.monotonic() + 10.0
+    toast = ""
+    while time.monotonic() < deadline:
+        toast = devtools.evaluate(
+            "(document.querySelector('.toast')||{innerText:''}).innerText"
+        )
+        if "decision model" in toast:
+            break
+        time.sleep(0.05)
+    if "decision model" not in toast:
+        failures.append("the skipped decision model was not reported: %r" % toast)
+    return failures
+
+
+def case_ui41_batch_delete_lists_and_clears_references(devtools) -> list[str]:
+    """The delete confirmation names every reference, and the save removes exactly those.
+
+    A model can be named from outside its own entry by the Auto Mode pool (by
+    exposed id *or* alias) and by the vision fallback. The confirmation lists
+    them before anything is deleted, the save cleans them in the same write,
+    and a model with no references gets a sentence instead of an empty list.
+    """
+    failures: list[str] = []
+    config = json.loads(json.dumps(BASE_CONFIG))
+    config["vision"]["model"] = "deepseek-deepseek-chat"
+    for model in config["models"]:
+        if model["provider_id"] == "deepseek":
+            model["aliases"] = ["ds-chat"]
+    config["classifier"]["candidates"] = [
+        {"model": "deepseek-deepseek-chat", "priority": 10, "enabled": True},
+        {"model": "ds-chat", "priority": 30, "enabled": False},
+    ]
+    seed(devtools, config=config)
+    open_page(devtools, "models")
+    devtools.wait_for("Boolean(document.querySelector('.list-row'))", "the model rows")
+
+    devtools.click_selector("input[aria-label='Select deepseek-chat']")
+    devtools.evaluate(
+        """
+        (() => {
+          const row = [...document.querySelectorAll('.list-row [aria-label]')]
+            .find((r) => r.getAttribute('aria-label')?.startsWith('Open deepseek-chat —'));
+          if (row) row.click();
+        })()
+        """
+    )
+    devtools.wait_for("Boolean(document.querySelector('.drawer'))", "the model drawer")
+    used = devtools.evaluate("document.querySelector('.drawer').innerText")
+    for wanted in (
+        "Used by",
+        "Tier pool",
+        "Standard",
+        "priority 1 of 1 enabled",
+        "Auto Mode pool",
+        "deepseek-deepseek-chat · priority 10",
+        "ds-chat · priority 30",
+        "Vision fallback",
+    ):
+        if wanted not in used:
+            failures.append("the drawer does not show %r: %r" % (wanted, used))
+
+    # The batch bar sits behind the drawer's veil, so the click is dispatched to
+    # its button directly; the drawer stays open for the close assertion below.
+    devtools.evaluate(
+        """
+        (() => {
+          const b = document.querySelector("[aria-label='Delete selected models']");
+          if (b) b.click();
+        })()
+        """
+    )
+    devtools.wait_for("Boolean(document.querySelector('.confirm'))", "the delete confirmation")
+    question = devtools.evaluate("document.querySelector('.confirm').innerText")
+    for wanted in (
+        "Delete 1 model?",
+        "Auto Mode candidate · deepseek-deepseek-chat (priority 10)",
+        "Auto Mode candidate · ds-chat (priority 30)",
+        "Vision fallback · deepseek-deepseek-chat",
+    ):
+        if wanted not in question:
+            failures.append("the confirmation does not name %r: %r" % (wanted, question))
+
+    before = devtools.evaluate("window.__zrStub.log('save_config').length")
+    devtools.click_selector(".confirm-actions button", 1)
+    devtools.wait_for(
+        "window.__zrStub.log('save_config').length > %d" % before,
+        "the delete save",
+        timeout=20.0,
+    )
+    devtools.wait_for("!document.querySelector('.busybar')", "the save to drain", timeout=20.0)
+    saved = devtools.evaluate(
+        "(window.__zrStub.last('save_config')||{args:{config:null}}).args.config"
+    )
+    if saved is None:
+        return failures + ["the delete issued no save_config"]
+    if any(
+        m["provider_id"] == "deepseek" and m["upstream_model"] == "deepseek-chat"
+        for m in saved["models"]
+    ):
+        failures.append("the model was not deleted")
+    remaining = [c["model"] for c in saved["classifier"]["candidates"]]
+    if remaining:
+        failures.append("the pool was not cleaned: %r" % remaining)
+    if saved["vision"]["model"] is not None:
+        failures.append(
+            "the vision fallback still names a deleted model: %r" % saved["vision"]["model"]
+        )
+    if devtools.evaluate("document.querySelector('.drawer') !== null"):
+        failures.append("the drawer stayed open on a model that no longer exists")
+    checked = devtools.evaluate(
+        "document.querySelectorAll('.list-row input[type=checkbox]:checked').length"
+    )
+    if checked != 0:
+        failures.append("the selection was not cleared: %d checked" % checked)
+
+    # Nothing else names the remaining model, and the dialog says so rather than
+    # listing an empty reference set.
+    devtools.click_selector("input[aria-label='Select mystery']")
+    devtools.wait_for(
+        "Boolean(document.querySelector(\"[aria-label='Delete selected models']\"))",
+        "the batch bar again",
+    )
+    devtools.click_selector("[aria-label='Delete selected models']")
+    devtools.wait_for("Boolean(document.querySelector('.confirm'))", "the second confirmation")
+    plain = devtools.evaluate("document.querySelector('.confirm').innerText")
+    if "Nothing else references" not in plain:
+        failures.append("the no-reference confirmation does not say only the model goes: %r" % plain)
+    devtools.click_selector(".confirm-actions button", 0)
+    devtools.wait_for("document.querySelector('.confirm') === null", "the cancelled confirmation")
+    after = devtools.evaluate("window.__zrStub.log('save_config').length")
+    if after != before + 1:
+        failures.append("cancelling still saved: %d -> %d" % (before, after))
+    return failures

@@ -1,6 +1,6 @@
 # Implementation Contracts Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-12-19 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-20 · Verified by: `cargo test --workspace --all-features --locked`
 
 These are the boundaries a change must preserve. `AGENTS.md` links here; it does
 not restate them.
@@ -180,6 +180,12 @@ operation: its fixed refusal performs no health mutation and logs no arguments
   the `run(..., "observe")` path instead of the config-save queue
   (`ui/src/pages/Models.tsx`, `ui/src/api/commands.ts::tripHealth`,
   `src-tauri/src/commands/routing.rs::trip_model_health`).
+- Batch edits on the models page are ordinary configuration writes through the
+  one save queue: each action commits once over the checked entries, matched by
+  provider and upstream name rather than row position, and a delete detaches the
+  Auto Mode and vision references in the same commit
+  (`ui/src/pages/Models.tsx::Models`,
+  `ui/src/pages/models/references.ts::detachModelReferences`).
 - UI changes follow the design system
   (`docs/development/reference/ui-design-system.md`); keep English, Simplified
   Chinese and Traditional Chinese keys — and the placeholder variables each key

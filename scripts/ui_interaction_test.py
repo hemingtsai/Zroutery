@@ -61,6 +61,9 @@ from ui_interaction.config_models import (
     case_ui23_rename_moves_the_references_it_changed,
     case_ui24_catalogue_import_adds_several_models,
     case_ui31_the_add_form_lands_in_view_and_takes_focus,
+    case_ui39_the_batch_bar_disables_several_models,
+    case_ui40_the_batch_bar_sets_one_tier_and_skips_decision_models,
+    case_ui41_batch_delete_lists_and_clears_references,
 )
 from ui_interaction.driver import (
     DRIVER_ERRORS,
@@ -365,6 +368,18 @@ CASES = (
         "label": "UI-31 the add form lands in view and takes focus",
         "run": case_ui31_the_add_form_lands_in_view_and_takes_focus,
         "query": {"stress": 600},
+    },
+    {
+        "label": "UI-39 the batch bar disables several models in one save",
+        "run": case_ui39_the_batch_bar_disables_several_models,
+    },
+    {
+        "label": "UI-40 the batch bar sets one tier and skips decision models",
+        "run": case_ui40_the_batch_bar_sets_one_tier_and_skips_decision_models,
+    },
+    {
+        "label": "UI-41 batch delete lists and clears Auto Mode and vision references",
+        "run": case_ui41_batch_delete_lists_and_clears_references,
     },
     {"label": "UI-33 failed page operations keep honest feedback", "run": case_ui33_page_feedback},
     {"label": "UI-34 chart keyboard reads current daily reports", "run": case_ui34_chart_keyboard, "query": {"usageDays": CHART_DAYS}},
