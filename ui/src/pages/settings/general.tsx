@@ -111,7 +111,7 @@ export function GeneralPane({
             <span className="setting-title">{t("settings.theme")}</span>
           </div>
           <div className="setting-right">
-            <Select<"system" | "light" | "dark">
+            <Segment<"system" | "light" | "dark">
               ariaLabel={t("settings.theme")}
               value={themePref}
               onChange={onThemePref}
@@ -168,20 +168,22 @@ export function GeneralPane({
             />
           </div>
         </div>
-        <div className="setting-row">
-          <div className="setting-left">
-            <span className="setting-title">{t("win.silent_start")}</span>
-            <span className="setting-desc">{t("win.silent_start_hint")}</span>
+        {config.window.launch_on_login && (
+          <div className="setting-row">
+            <div className="setting-left">
+              <span className="setting-title">{t("win.silent_start")}</span>
+              <span className="setting-desc">{t("win.silent_start_hint")}</span>
+            </div>
+            <div className="setting-right">
+              <input
+                type="checkbox"
+                aria-label={t("win.silent_start")}
+                checked={config.window.silent_start}
+                onChange={(e) => patchWindow({ silent_start: e.currentTarget.checked })}
+              />
+            </div>
           </div>
-          <div className="setting-right">
-            <input
-              type="checkbox"
-              aria-label={t("win.silent_start")}
-              checked={config.window.silent_start}
-              onChange={(e) => patchWindow({ silent_start: e.currentTarget.checked })}
-            />
-          </div>
-        </div>
+        )}
         <div className="setting-row">
           <div className="setting-left">
             <span className="setting-title">{t("win.keep_in_tray")}</span>

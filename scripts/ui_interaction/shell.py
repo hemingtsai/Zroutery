@@ -650,19 +650,20 @@ def case_ui29_appearance_persists_through_reload(devtools: DevTools) -> list[str
     seed(devtools)
     open_page(devtools, "settings")
     devtools.wait_for(
-        "document.querySelectorAll('.setting-row button[role=combobox]').length >= 2",
-        "appearance selects",
+        "document.querySelectorAll('.setting-row [role=radiogroup]').length >= 3"
+        " && document.querySelectorAll('.setting-row button[role=combobox]').length >= 1",
+        "appearance controls",
     )
 
-    devtools.click_selector(".setting-row button[role=combobox]", 0)
-    devtools.wait_for("document.querySelectorAll('.select-item').length === 3", "theme options")
-    devtools.click_selector(".select-item", 2)
+    devtools.click_selector(
+        '.setting-row [role=radiogroup][aria-label="Theme"] [role=radio]', 2
+    )
     devtools.wait_for(
         "document.documentElement.dataset.theme === 'dark'",
         "the dark theme to apply",
     )
 
-    devtools.click_selector(".setting-row button[role=combobox]", 1)
+    devtools.click_selector(".setting-row button[role=combobox]", 0)
     devtools.wait_for("document.querySelectorAll('.select-item').length === 3", "skin options")
     devtools.click_selector(".select-item", 1)
     devtools.wait_for(

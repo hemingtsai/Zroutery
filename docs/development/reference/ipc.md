@@ -113,6 +113,8 @@ In UI-16 the provider picker receives an empty `list_plugins` array
 `ui/src/plugins/provider.tsx::PluginProviderPicker`, `ui/src/api/commands.ts#L39`).
 The development mock clones its plugin list. The desktop reads installations from the plugin manager
 (`ui/mock/handlers/plugins.ts::createPluginHandlers`, `src-tauri/src/plugins/commands.rs::list_plugins`).
+UI-29 drives the Settings Appearance theme Segment and Skin combobox, then
+reloads and checks theme, skin and accent persistence (`scripts/ui_interaction/shell.py::case_ui29_appearance_persists_through_reload`).
 
 The bridge entry composes the registered command map from ML, plugin, imported-
 usage, takeover, migration, token-capture and local-history fixture groups. The imported-usage group models source

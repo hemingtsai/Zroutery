@@ -919,7 +919,7 @@ SURFACES = (
     Surface(
         "settings",
         "Settings page",
-        {"combobox": 2, "segment": 3, "native": 5, "action": 3},
+        {"combobox": 1, "segment": 8, "native": 5, "action": 3},
         nav="settings",
         anchor=".setting-row",
         tab=("general", "gateway"),

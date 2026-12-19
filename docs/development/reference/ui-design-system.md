@@ -69,8 +69,9 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
 - At 720px and below, tabs and settings choices fill each wrapped line.
   The strip drops its baseline and flat segments cap the corner radius at 18px
   (`ui/src/industrial.css#L3657-L3689`, `ui/src/themes/compiler.ts::declarations`).
-  General settings space consecutive sections, including Balances, with a gap
-  (`ui/src/pages/settings/general.tsx::GeneralPane`, `ui/src/industrial.css#L1120`).
+  General settings space consecutive sections, including Balances, with a gap;
+  Appearance mode, language and theme share Segment, and silent start shows only
+  when launch on login is enabled (`ui/src/pages/settings/general.tsx::GeneralPane`, `ui/src/industrial.css#L1120`).
 - The `Drawer` editing overlay traps focus while open, returns it to the opener on close, and yields Escape to IME, dirty commit inputs and pure search inputs (`ui/src/components/drawer.tsx::Drawer`, `ui/src/components/drawer.tsx::drawerSearchInputOwnsEscape`).
 - Save feedback is carried by the save queue, not by a page-local spinner (`ui/src/saveQueue.ts::createSaveQueue`).
 - The native provider form and drawer share the default URL and protocol fields in Simple and Geek modes (`ui/src/pages/providers/AddProviderForm.tsx::AddProviderForm`, `ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`,

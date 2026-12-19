@@ -166,7 +166,7 @@
       "scripts/ui_interaction/takeover.py": "sha256:31360d3abe46a9580cb156c7a6a72ba0c0f5260e00c8c6387d8c6cf7d0586865",
       "scripts/ui_interaction_harness_test.py": "sha256:e4b9e5fd153dbd2fc66207b13d3b11a9fee4f9c5e6c81eeb266d1b6d886f357e",
       "scripts/ui_interaction_test.py": "sha256:efa1efce18c5149d8d1e55f523afaab036645ad519ca7ba06928ce3b640f39c0",
-      "scripts/ui_layout_test.py": "sha256:b94eb5137140973b27103b76ee15456e341e6871807b5ff3911afed251dccbf4",
+      "scripts/ui_layout_test.py": "sha256:1b6522f5806b0e282d69f1d34e9dc801a8b1a3129fe0b246308843038478b2b3",
       "scripts/ui_overflow_test.py": "sha256:5dd7cc5123058587943529ba358ab9d659abfbb130424fb8d5835dfe680da423",
       "src-tauri/Cargo.toml": "sha256:6af0c8d6f4c995b90cf465d908d364676d7d2ad40c2c0da2dba6a5a3770d81f7"
     },
@@ -186,14 +186,14 @@
     ],
     "note": "Commands ran on the local toolchain (rustc 1.98.0). The CI-resolved toolchain was not available offline; this is recorded rather than claimed as a CI-toolchain verification.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
-    "reviewed_by": "independent-review-a7-provider-search",
+    "reviewed_by": "independent-review-a10-settings-appearance",
     "reviewed_at": "2026-12-19",
     "sample": [
       "the last author cannot review (`scripts/docs_review.py::record`, `scripts/docs_review.py::_review_bytes`, `scripts/docs_review.py::sample`, `scripts/docs_review.py::check`).",
       "Commit messages are checked by the CI range; no local `commit-msg` hook is",
       "(`scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`, `scripts/ui_interaction/activity.py::OVERVIEW_RECENT`)."
     ],
-    "reviewed_sha": "sha256:1309fa6ad7cbe425179672b92fa137f81a81bd1ddb41f6e44108dbd65e7f953e",
+    "reviewed_sha": "sha256:16924c5c42bcafbd1ed0c29e4ba01799bc877d50750bb76416b777ab9ff50a4c",
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG"
   },
   "docs/development/WORKFLOW.md": {
@@ -433,7 +433,7 @@
       "ui/src/pages/providers/UpstreamUrlFields.tsx": "sha256:19700e72e428f9b13e119c1cb4563df8045e7242f16d20a97e35387691f4ce07",
       "ui/src/pages/providers/providerSearch.ts": "sha256:bde4550281d8e984dc40368aabe6d55a91f48c5848ddff36d6fb1a475f4cd533",
       "ui/src/pages/providers/upstreamUrls.ts": "sha256:90a370d23fd69a4220b199da96f041ad6416df634c0504116eb3ad9ca9f62dd0",
-      "ui/src/pages/settings/general.tsx": "sha256:9f9b587456e7445138775e5cf0966fe5fbe0b4f63a75dc41fa4310ef568c79fe",
+      "ui/src/pages/settings/general.tsx": "sha256:e9f204a9c5c238f3dd57be2548b37c6b0f873ca53bccf5de018a71b362713e59",
       "ui/src/plugins/manager.tsx": "sha256:f5207b63af9377d9b5f7f0cc298727cb20f880411ad12ddf46d2aca14f685366",
       "ui/src/skin.ts": "sha256:9b0dfcb2b6c0b8f356a8e13ff86137657225402766e8153b32b5077025593e4c"
     },
@@ -442,14 +442,14 @@
     ],
     "note": "Operational facts are anchored to the commands, config paths, bundle and rollback state; the start/stop steps are exercised manually.",
     "reviewed_commit": "c4f30c4991a10df6f3da918783611d0e17b38448",
-    "reviewed_by": "independent-review-a9-overview-sections",
+    "reviewed_by": "independent-review-a10-settings-appearance",
     "reviewed_at": "2026-12-19",
     "sample": [
       "`plugins/opencode-xingchi-guard/guard.mjs::setup`).",
       "`plugins/opencode-xingchi-guard/guard.mjs::setup`).",
       "`plugins/opencode-xingchi-guard/guard.mjs::setup`)."
     ],
-    "reviewed_sha": "sha256:7e27769de417c972a4ae8a4c3f123429ac31441ab77fc30021d9d3702b05d2fd",
+    "reviewed_sha": "sha256:7c078dd3f6e26fe0ca244089f607bbbbaa17ee332acb3339956d3f5119f82ce8",
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG"
   },
   "docs/development/reference/migration.md": {
@@ -870,7 +870,7 @@
       "crates/zroutery-core/src/history_import/mod.rs": "sha256:eae5b0985a0e7f0db139129cc26ee0f65709bb3a92377c1f0c81a450a10152cf",
       "scripts/command_surface_test.py": "sha256:80d446141a0f49152a73c87281fda9cc4c433443efaa24e90bdbf0f62b7331ce",
       "scripts/ui_interaction/bridge.py": "sha256:e368ae476989a30337e853c91e88f9520467b74faf266381f370b6d66e404487",
-      "scripts/ui_interaction/shell.py": "sha256:492d671d5ece24ea38b14b0c6679db26c0cd933f460933103d9da92c056e13d9",
+      "scripts/ui_interaction/shell.py": "sha256:3d0842686ba0271010b5946b45dbc5c22356931ea14b875f9abda4955367dc92",
       "src-tauri/build.rs": "sha256:035dde4c771cecf8531d0fb997574786b381fac1042f3f1c6319544add77d20b",
       "src-tauri/capabilities/default.json": "sha256:f098c66904f116c96ba29ec7e604d41653bdaf3d2ff76c3d0f72e2b6c762d6d7",
       "src-tauri/capabilities/tray-panel.json": "sha256:628aa6fd3246446c9cb242758a29850d8b814b66f86e67967dfc6e0b4d9330df",
@@ -926,10 +926,10 @@
       "ui/src/plugins/provider.tsx": "sha256:75415877af02940c6a88c66ce94db9c0c16297c08e33cda8df228bb3153db1b8"
     },
     "verified_at": "2026-12-13",
-    "reviewed_by": "independent-review-vocab-cleanup",
-    "reviewed_at": "2026-12-18",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d7768e6bcffehATGBxsdqTFmkd",
-    "reviewed_sha": "sha256:ceb0a39d723f1698acba0a9dfebb2c8dee4e0e1410bccc0a8d7c923a4afbc034",
+    "reviewed_by": "independent-review-a10-settings-appearance",
+    "reviewed_at": "2026-12-19",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG",
+    "reviewed_sha": "sha256:5ef31a22e7b96b1eda2ed39e2046352e08d4a3f49eaec35f19a7a0c892c354c8",
     "sample": [
       "`unsupported_host_service` in that build, and per-installation availability",
       "(`ui/src/api/types/config.ts::Provider`, `ui/src/api/types/config.ts::ProviderUpstreamUrls`, `ui/src/api/commands.ts::saveConfig`, `src-tauri/src/commands/desktop.rs::save_config`).",
@@ -1020,7 +1020,7 @@
       "scripts/ui_interaction/page_feedback.py": "sha256:37c0a728d084895e8312d6fed133a146af81f8c5033ebf7d03097b37b43518c8",
       "scripts/ui_interaction/takeover.py": "sha256:31360d3abe46a9580cb156c7a6a72ba0c0f5260e00c8c6387d8c6cf7d0586865",
       "scripts/ui_interaction_test.py": "sha256:efa1efce18c5149d8d1e55f523afaab036645ad519ca7ba06928ce3b640f39c0",
-      "scripts/ui_layout_test.py": "sha256:b94eb5137140973b27103b76ee15456e341e6871807b5ff3911afed251dccbf4",
+      "scripts/ui_layout_test.py": "sha256:1b6522f5806b0e282d69f1d34e9dc801a8b1a3129fe0b246308843038478b2b3",
       "scripts/ui_overflow_test.py": "sha256:5dd7cc5123058587943529ba358ab9d659abfbb130424fb8d5835dfe680da423",
       "src-tauri/src/plugins/commands.rs": "sha256:8c98e2f1341c7f69ec7a53380bf6e496e4d6def1bcbccea8afaac9735aecc22f",
       "ui/src/App.tsx": "sha256:3784d07c3f1550d3705a346953dafd4c5fbd153ee2781f3e5e8365ed6f240a24",
@@ -1060,7 +1060,7 @@
       "ui/src/pages/providers/providerSearch.ts": "sha256:bde4550281d8e984dc40368aabe6d55a91f48c5848ddff36d6fb1a475f4cd533",
       "ui/src/pages/providers/upstreamUrls.ts": "sha256:90a370d23fd69a4220b199da96f041ad6416df634c0504116eb3ad9ca9f62dd0",
       "ui/src/pages/routing/AutoModeDrawer.tsx": "sha256:69acb89fe3dd5aba9a2459095407875f1964c049996d7339a06ecdcf8567339e",
-      "ui/src/pages/settings/general.tsx": "sha256:9f9b587456e7445138775e5cf0966fe5fbe0b4f63a75dc41fa4310ef568c79fe",
+      "ui/src/pages/settings/general.tsx": "sha256:e9f204a9c5c238f3dd57be2548b37c6b0f873ca53bccf5de018a71b362713e59",
       "ui/src/saveQueue.ts": "sha256:e811077a9ebb5dae4c57ad1b52f4948112c5bb334558bf380ef45f3ad43f6ce8",
       "ui/src/shell/ShellFrame.tsx": "sha256:4ab01c7e3ec4fe653b579cc08bca1456cebf97dc3fa34b0ba83f8a1480e3077b",
       "ui/src/shell/Sidebar.tsx": "sha256:501b2f6ddc47ba3f600c0bad541d1b98f69d9100dbd6fc340bcaa0ddf1a897da",
@@ -1074,10 +1074,10 @@
       "ui/src/themes/registry.ts": "sha256:1e32a653b0cad0be3ef3508420f3c5ab56fd01fdc8bbe063be4541c573135222"
     },
     "verified_at": "2026-12-19",
-    "reviewed_by": "independent-review-a9-overview-sections",
+    "reviewed_by": "independent-review-a10-settings-appearance",
     "reviewed_at": "2026-12-19",
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG",
-    "reviewed_sha": "sha256:2e0375677400f62955788040ea2bb1eb06f04476cedb7f18f6bcad92e6ab6756",
+    "reviewed_sha": "sha256:7eb8301580ddac5f0af452f80b70e5b93f9173bdcb74eef40d61f46f804d9850",
     "sample": [
       "Application: `ui/src/themes/registry.ts::applyThemeRef`, `ui/src/theme.ts::applyTheme`, `ui/src/accent.ts::applySystemAccent`",
       "sidebar element through the `shell.sidebar` part, whose selector is",
