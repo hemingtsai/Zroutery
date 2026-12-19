@@ -184,15 +184,15 @@
     ],
     "note": "Commands ran on the local toolchain (rustc 1.98.0). The CI-resolved toolchain was not available offline; this is recorded rather than claimed as a CI-toolchain verification.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
-    "reviewed_by": "independent-review-vocab-cleanup",
-    "reviewed_at": "2026-12-18",
+    "reviewed_by": "independent-review-state-date",
+    "reviewed_at": "2026-12-19",
     "sample": [
       "the last author cannot review (`scripts/docs_review.py::record`, `scripts/docs_review.py::_review_bytes`, `scripts/docs_review.py::sample`, `scripts/docs_review.py::check`).",
       "Commit messages are checked by the CI range; no local `commit-msg` hook is",
       "(`scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`, `scripts/ui_interaction/activity.py::OVERVIEW_RECENT`)."
     ],
-    "reviewed_sha": "sha256:1f44aff067ae718b4bba300aa4efb1b69c425025cbaa0a479c1a64cf9dfb8297",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d7768e7e4ffe09aiUpT82pdSlc"
+    "reviewed_sha": "sha256:92f13f71b963ac8e0ab8bc752dee562284bcb5ece89176a7061626688f20441c",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG"
   },
   "docs/development/WORKFLOW.md": {
     "verified_at": "2026-12-15",

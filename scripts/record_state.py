@@ -50,7 +50,11 @@ def main(argv: list[str] | None = None) -> int:
     ).stdout.strip()
     branch = subprocess.run(["git", "branch", "--show-current"], cwd=ROOT, text=True, capture_output=True).stdout.strip()
     state["head"] = head or subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True, capture_output=True).stdout.strip()
-    state["as_of"] = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    committed = subprocess.run(
+        ["git", "show", "-s", "--format=%cs", state["head"]], cwd=ROOT, text=True, capture_output=True
+    ).stdout.strip()
+    utc_today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    state["as_of"] = max(utc_today, committed) if committed else utc_today
     if branch:
         state["branch"] = branch
     gates = {gate["name"]: gate for gate in state["gates"]}

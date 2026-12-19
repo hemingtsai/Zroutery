@@ -51,7 +51,15 @@ def schema_consistency(schema: dict) -> list[str]:
     return errors
 
 
-def validate(state: dict, schema: dict, root: Path = ROOT, git_check: bool = True, schema_check: bool = True) -> list[str]:
+def validate(
+    state: dict,
+    schema: dict,
+    root: Path = ROOT,
+    git_check: bool = True,
+    schema_check: bool = True,
+    today: dt.date | None = None,
+    head_date: str | None = None,
+) -> list[str]:
     errors: list[str] = []
     if schema_check:
         errors.extend(schema_consistency(schema))
@@ -64,14 +72,12 @@ def validate(state: dict, schema: dict, root: Path = ROOT, git_check: bool = Tru
         errors.append(f"missing keys: {sorted(missing)}")
     if state.get("schema_version") != 1:
         errors.append("schema_version must be 1")
+    today = today if today is not None else dt.date.today()
     as_of = state.get("as_of")
     if not isinstance(as_of, str) or not DATE_RE.match(as_of):
         errors.append("as_of must be YYYY-MM-DD")
-    else:
-        today = dt.date.today()
-        if dt.date.fromisoformat(as_of) > today:
-            errors.append(f"as_of {as_of} is in the future (today {today})")
     head = state.get("head")
+    committed = head_date
     if not isinstance(head, str) or not HEAD_RE.match(head):
         errors.append("head must be a 7-40 character lowercase hex commit")
     elif git_check:
@@ -81,11 +87,16 @@ def validate(state: dict, schema: dict, root: Path = ROOT, git_check: bool = Tru
             errors.append(f"head {head} is not an ancestor of HEAD")
         else:
             committed = git(root, "show", "-s", "--format=%cs", head).stdout.strip()
-            if DATE_RE.match(as_of or "") and committed and as_of < committed:
-                errors.append(f"as_of {as_of} predates head commit date {committed}")
             later = git(root, "rev-list", f"{head}..HEAD", "--", *CODE_PATHS).stdout.strip().splitlines()
             if later:
                 errors.append(f"head {head} is not the latest code commit; {len(later)} later code commit(s)")
+    if isinstance(as_of, str) and DATE_RE.match(as_of):
+        as_of_date = dt.date.fromisoformat(as_of)
+        committed_date = dt.date.fromisoformat(committed) if isinstance(committed, str) and DATE_RE.match(committed) else None
+        if committed_date is not None and as_of_date < committed_date:
+            errors.append(f"as_of {as_of} predates head commit date {committed_date.isoformat()}")
+        if as_of_date > today and (committed_date is None or as_of_date > committed_date):
+            errors.append(f"as_of {as_of} is in the future (today {today})")
     if not isinstance(state.get("branch"), str) or not state["branch"]:
         errors.append("branch must be a non-empty string")
 
@@ -222,9 +233,10 @@ def validate(state: dict, schema: dict, root: Path = ROOT, git_check: bool = Tru
 
 
 def self_test() -> int:
+    today = dt.date.today()
     good = {
         "schema_version": 1,
-        "as_of": dt.date.today().isoformat(),
+        "as_of": today.isoformat(),
         "head": "26d887f",
         "branch": "dev",
         "gates": [
@@ -261,13 +273,36 @@ def self_test() -> int:
     if not any("ran_at" in error for error in validate(no_ran_at, schema, git_check=False, schema_check=False)):
         print("state-check self-test: a recorded gate without ran_at was NOT caught", file=sys.stderr)
         return 1
+    tomorrow = (today + dt.timedelta(days=1)).isoformat()
+    cross_midnight = json.loads(json.dumps(good))
+    cross_midnight["as_of"] = tomorrow
+    errors = validate(cross_midnight, schema, git_check=False, schema_check=False, today=today, head_date=tomorrow)
+    if errors:
+        print(f"state-check self-test: as_of equal to the head commit date was rejected ({errors})", file=sys.stderr)
+        return 1
+    future = json.loads(json.dumps(good))
+    future["as_of"] = (today + dt.timedelta(days=2)).isoformat()
+    errors = validate(future, schema, git_check=False, schema_check=False, today=today, head_date=tomorrow)
+    if not any("future" in error for error in errors):
+        print("state-check self-test: as_of later than both today and the head commit date was NOT caught", file=sys.stderr)
+        return 1
+    predates = json.loads(json.dumps(good))
+    predates["as_of"] = (today - dt.timedelta(days=1)).isoformat()
+    errors = validate(predates, schema, git_check=False, schema_check=False, today=today, head_date=today.isoformat())
+    if not any("predates" in error for error in errors):
+        print("state-check self-test: as_of predating the head commit date was NOT caught", file=sys.stderr)
+        return 1
     real = json.loads((ROOT / SCHEMA).read_text(encoding="utf-8"))
     drift = json.loads(json.dumps(real))
     drift["properties"]["gates"]["items"]["properties"]["status"]["enum"].append("green")
     if not schema_consistency(drift):
         print("state-check self-test: schema drift was NOT caught", file=sys.stderr)
         return 1
-    print("state-check: self-test passed (rejects an invalid enum, a missing dependency, a missing source and a recorded gate without ran_at, and schema drift)")
+    print(
+        "state-check: self-test passed (rejects an invalid enum, a missing dependency, a missing source, "
+        "a recorded gate without ran_at, a future as_of and an as_of predating the head commit date, "
+        "accepts as_of equal to the head commit date, and catches schema drift)"
+    )
     return 0
 
 

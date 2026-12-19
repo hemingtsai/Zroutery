@@ -235,12 +235,11 @@ Consequences, stated rather than discovered:
   own shell regardless of a mode bit
   (`scripts/docs_rules.py::hook_is_executable`).
 - `record_state.py` runs `docs_contracts.py --json` and writes the documentation
-  gate status, `ran_at` and commit into `state.json`; it also derives `head`
-  from the latest code commit and `as_of` from today. `state_check.py` rejects
-  a `head` with later code commits. Hand-filled doc statuses are not the source. `documentation contracts (local)` is the state truth;
-  `documentation impact (range)` is not recorded in `state.json`; it runs both in
-CI and from the installed pre-commit hook, which stages the change into the
-range.
+  gate status, `ran_at` and commit into `state.json`; it derives `head` from the
+  latest code commit and `as_of` from the later of the UTC date and that commit
+  date. `state_check.py` rejects a `head` with later code commits, an `as_of` before
+  the `head` commit date, or one later than both today and the `head` commit date. Hand-filled doc statuses are not the source. `documentation contracts (local)` is the state truth;
+  `documentation impact (range)` is not recorded in `state.json`; it runs both in CI and from the installed pre-commit hook, which stages the change into the range.
 - Commit messages are checked by the CI range; no local `commit-msg` hook is
   installed. `state_check.py` also validates that every gate `commit` exists and
   is an ancestor of HEAD, and that `ran_at` is an ISO timestamp.
