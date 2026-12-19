@@ -1117,7 +1117,7 @@
       "sidebar element through the `shell.sidebar` part, whose selector is",
       "the pack surface: `--sidebar-w` is the `.shell` grid's 200px first column and"
     ],
-    "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671"
+    "reviewed_commit": "b230574403589ca2c968747dc22c7e3f80563af3"
   },
   "docs/development/reference/accounts.md": {
     "sources": {
