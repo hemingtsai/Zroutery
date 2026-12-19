@@ -23,9 +23,9 @@
  * moments a user must decide something, which is the failure mode this
  * subsystem exists to prevent.
  */
-import { Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useI18n, describeBackendError, type TKey } from "../i18n";
-import { Badge, Button, ConfirmDialog, Disclosure, Drawer, EmptyState, Failure, Field, Loading, ModelPicker, ModelSummary, Section, Segment, Toggle, useToast } from "../components";
+import { Badge, Button, ConfirmDialog, Disclosure, Drawer, EmptyState, Failure, Field, Loading, ModelPicker, ModelSummary, Section, Segment, Toggle, pathText, useToast } from "../components";
 import { setupClassChoice } from "../modelChoices";
 import type { ConfirmRequest } from "../components";
 import {
@@ -45,11 +45,44 @@ import { sameContent } from "../contentEqual";
 const AGENTS: TakeoverAgent[] = ["claude", "codex", "opencode", "gemini"];
 const MENU_AGENTS: TakeoverAgent[] = ["claude", "codex", "opencode"];
 
-/** Prefer breaks after separators without adding characters to copied paths. */
-function pathText(path: string) {
-  return path.split(/([.\\/_-]+)/).map((part, i) => (
-    <Fragment key={i}>{part}{i % 2 === 1 && <wbr />}</Fragment>
-  ));
+type Translate = (key: TKey, params?: Record<string, string | number>) => string;
+
+/**
+ * The backend's capability-source sentence, in the reader's language.
+ *
+ * A class is either a usage pool or one exact model, and the backend says
+ * which in a long English sentence. The two shapes are matched by their
+ * opening words; anything else (a new source this build does not know) is
+ * shown as sent rather than guessed at.
+ */
+function capabilitySourceText(t: Translate, source: string): string {
+  if (source.startsWith("configured enabled members") || source === "configured shared pool") {
+    return t("client_setup.source.pool");
+  }
+  if (source.startsWith("configured exact provider/model")) return t("client_setup.source.exact");
+  return source;
+}
+
+/**
+ * A setup note, in the reader's language.
+ *
+ * Notes are backend sentences, some with a path or a variable name inside.
+ * The known shapes are matched and re-stated with their captured value;
+ * an unknown note stays exactly as the backend sent it, English included,
+ * because dropping it would hide a warning.
+ */
+function noteText(t: Translate, note: string): string {
+  if (note.startsWith("Gemini CLI must be reopened") || note.startsWith("Codex applies model_catalog_json")) {
+    return t("client_setup.note.reopen");
+  }
+  const launchEnv = note.match(/^the Zroutery launch environment contains (\S+);/);
+  if (launchEnv) return t("client_setup.note.launch_env", { name: launchEnv[1] });
+  const nearer = note.match(/^(?:Gemini system settings at|the launch directory selects|trusted workspace settings at) (.+?)(?: may|;| can)/);
+  if (nearer) return t("client_setup.note.nearer", { path: nearer[1] });
+  if (note.startsWith("ANTHROPIC_MODEL in the client settings")) return t("client_setup.note.anthropic_model");
+  if (note.startsWith("Exact model ids containing dots")) return t("client_setup.note.opencode_dots");
+  if (note.startsWith("some shared context/output limits are unknown")) return t("client_setup.note.unknown_limits");
+  return note;
 }
 
 /** The location fields need their full suffix. Keep opaque values bounded. */
@@ -363,20 +396,23 @@ export default function Takeover() {
             <p className="field-hint setup-paths">{pathText(preview.gateway_url)}<br />{pathText(preview.config_path)}</p>
             <div className="table-scroll">
               <table className="table">
+                <caption className="table-caption">{t("client_setup.classes_caption")}</caption>
                 <thead><tr>
                   <th scope="col">{t("client_setup.pool")}</th>
+                  <th scope="col">{t("client_setup.id")}</th>
                   <th scope="col">{t("client_setup.evidence")}</th>
                 </tr></thead>
                 <tbody>{preview.classes.map((entry) => <tr key={entry.model}>
                   <td><ModelSummary choice={setupClassChoice(entry)} /></td>
-                  <td>{entry.capability_source}</td>
+                  <td className="mono">{entry.model}</td>
+                  <td>{capabilitySourceText(t, entry.capability_source)}</td>
                 </tr>)}</tbody>
               </table>
             </div>
             {preview.unavailable_classes.length > 0 && (
               <p className="field-hint">{t("client_setup.unavailable", { ids: preview.unavailable_classes.join(", ") })}</p>
             )}
-            {preview.notes.map((note) => <p className="field-hint" key={note}>{note}</p>)}
+            {preview.notes.map((note) => <p className="field-hint" key={note}>{noteText(t, note)}</p>)}
             <Disclosure title={plural(preview.proposal.changes.length, "takeover.hint.ready")} defaultOpen>
               <ChangesTable rows={preview.proposal.changes} />
             </Disclosure>

@@ -1,6 +1,13 @@
 /** The leaf presentational pieces: a button, a badge, a status dot, and the
  * page/section furniture that only ever wrap what a page hands them. */
-import { useId, type ReactNode, type Ref } from "react";
+import { Fragment, useId, type ReactNode, type Ref } from "react";
+
+/** Prefer breaks after separators without adding characters to copied paths. */
+export function pathText(path: string) {
+  return path.split(/([.\\/_-]+)/).map((part, i) => (
+    <Fragment key={i}>{part}{i % 2 === 1 && <wbr />}</Fragment>
+  ));
+}
 
 export function Button({
   children,

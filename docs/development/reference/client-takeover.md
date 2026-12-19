@@ -174,16 +174,21 @@ shows the external value and the last value Zroutery wrote. Path separators
 provide line breaks without adding characters to copied paths
 (`ui/src/pages/Takeover.tsx::AgentRow`, `ui/src/pages/Takeover.tsx::Takeover`,
 `ui/src/pages/Takeover.tsx::StatusDetail`, `ui/src/pages/Takeover.tsx::ChangesTable`,
-`ui/src/pages/Takeover.tsx::pathText`, `ui/src/pages/Takeover.tsx::valueText`).
+`ui/src/components/atoms.tsx::pathText`, `ui/src/pages/Takeover.tsx::valueText`).
 
 The model-menu preview presents each offered class through the shared model
-summary - display name, context window, capabilities and effort levels - with
-the class's own capability source beside it. The class list remains the
-backend's aggregate: tier pools keep the members' common effort intersection,
-shared capabilities and conservative minimum limits, exact configured models
-are appended, and the drawer adds or drops no candidate
-(`ui/src/pages/Takeover.tsx::Takeover`, `ui/src/modelChoices.ts::setupClassChoice`,
-`ui/src/components/modelPicker.tsx::ModelSummary`).
+summary - display name, context window, capabilities and effort levels - in a
+captioned table with scoped column headers that also names the id written to the
+client. The class's own capability source sits beside it. Both the capability
+source and the preview's notes are restated in the reader's language; a
+backend sentence this build does not recognize stays as sent rather than being
+dropped. The class list remains the backend's aggregate: tier pools keep the
+members' common effort intersection, shared capabilities and conservative
+minimum limits, exact configured models are appended, and the drawer adds or
+drops no candidate (`ui/src/pages/Takeover.tsx::Takeover`,
+`ui/src/pages/Takeover.tsx::capabilitySourceText`,
+`ui/src/pages/Takeover.tsx::noteText`, `ui/src/modelChoices.ts::setupClassChoice`,
+`ui/src/components/modelPicker.tsx::ModelSummary`, `ui/src/i18n/en.ts::en`).
 
 The takeover page keeps the release confirmation tied to the selected agent,
 while rebuilding its strategy control and confirmation callback from current
@@ -236,3 +241,7 @@ EmptyState primitives (`ui/src/pages/Takeover.tsx::Takeover`).
 - `src-tauri/src/takeover_commands.rs::takeover_adopt`
 - `src-tauri/src/takeover_commands.rs::takeover_release`
 - `ui/src/pages/Takeover.tsx::Takeover`
+- `ui/src/pages/Takeover.tsx::capabilitySourceText`
+- `ui/src/pages/Takeover.tsx::noteText`
+- `ui/src/components/atoms.tsx::pathText`
+- `ui/src/i18n/en.ts::en`

@@ -40,5 +40,6 @@ export {
   Section,
   StatusDot,
   num,
+  pathText,
 } from "./atoms";
 export { EmptyState, Failure, Loading } from "./states";

@@ -152,9 +152,9 @@ command keys, unknown-command rejection and fresh references against the capture
 Cutover localizes recognized `blocked_reason` strings and displays unknown
 messages verbatim. Plan availability still depends on the original reason and
 steps. The record offers rollback beside the snapshot only when `state` is
-`failed` and `has_snapshot` is true (`ui/src/api/types/operations.ts::MigrationPreview`,
+`failed` and `has_snapshot` is true; a failed read is one page alert with a re-read action, the step table scrolls inside its box, and the record and last run show the interrupted flag, owned processes and failed restores (`ui/src/api/types/operations.ts::MigrationPreview`,
 `ui/src/api/types/operations.ts::MigrationStatus`, `ui/src/pages/Cutover.tsx::blockedReason`,
-`ui/src/pages/Cutover.tsx::PlanRow`, `ui/src/pages/Cutover.tsx::RecordRow`).
+`ui/src/pages/Cutover.tsx::PlanRow`, `ui/src/pages/Cutover.tsx::RecordRow`, `ui/src/pages/Cutover.tsx::StepsTable`, `ui/src/pages/Cutover.tsx::ResultPanel`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
 
 The token-capture group keeps four commands and a provider/account session map
 together; Accounts keeps `BrowserTokenButton` on the account row while secondary
