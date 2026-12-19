@@ -1,6 +1,6 @@
 import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { emptyProvider } from "../../api";
+import { api, emptyProvider } from "../../api";
 import { CatalogueImport } from "./CatalogueImport";
 
 const hooks = vi.hoisted(() => ({
@@ -95,7 +95,7 @@ function elements(node: ReactNode): ReactElement<Record<string, unknown>>[] {
   });
 }
 
-async function mount() {
+async function mount(save = vi.fn(async (_mutate: unknown) => true)) {
   hooks.states = [];
   hooks.refs = [];
   hooks.cursor = 0;
@@ -105,7 +105,7 @@ async function mount() {
     tree = CatalogueImport({
       provider: emptyProvider("p", "Provider", "openai_compatible", "https://example.test/v1"),
       configured: new Map(),
-      save: vi.fn(async () => true),
+      save,
       busy: false,
     }) as ReactElement;
   };
@@ -124,6 +124,8 @@ async function mount() {
   await Promise.resolve();
   return {
     all,
+    button,
+    save,
     search: () => all().find((element) => element.type === "input" && element.props.type === "search"),
     checkbox: (id: string) =>
       all().find(
@@ -133,6 +135,12 @@ async function mount() {
           element.props["aria-label"] === id,
       ),
   };
+}
+
+/** Two microtask turns: enough for the mocked catalogue promise to settle. */
+async function flush() {
+  await Promise.resolve();
+  await Promise.resolve();
 }
 
 beforeEach(() => {
@@ -168,5 +176,45 @@ describe("CatalogueImport search Escape", () => {
     expect(page.search()).toBeDefined();
     expect(page.search()!.props.value).toBe("");
     for (const id of selected) expect(page.checkbox(id)!.props.checked).toBe(true);
+  });
+});
+
+describe("CatalogueImport panel", () => {
+  it("counts and imports a selected row the filter hides", async () => {
+    const page = await mount();
+    (page.checkbox("alpha")!.props.onChange as () => void)();
+    (page.search()!.props.onChange as (event: { currentTarget: { value: string } }) => void)({
+      currentTarget: { value: "bravo" },
+    });
+    // The filter hides the row; the selection is not silently dropped.
+    expect(page.checkbox("alpha")).toBeUndefined();
+    expect(page.all().some((element) => element.props.children === "1 selected")).toBe(true);
+    expect(page.all().some((element) => element.props.children === "1 hidden by the filter")).toBe(true);
+
+    const add = page.button("Add selected (1)");
+    expect(add).toBeDefined();
+    (add!.props.onClick as () => void)();
+    await flush();
+
+    const mutate = page.save.mock.calls[0][0] as (config: {
+      models: unknown[];
+    }) => { models: { upstream_model: string }[] };
+    const next = mutate({ models: [] });
+    expect(next.models.map((model) => model.upstream_model)).toEqual(["alpha"]);
+  });
+
+  it("shows a failed catalogue load in the panel and retries it", async () => {
+    vi.mocked(api.fetchModels).mockRejectedValueOnce(new Error("catalogue unreachable"));
+    const page = await mount();
+    const alert = page.all().find((element) => element.props.role === "alert");
+    expect(alert).toBeDefined();
+    expect(String(alert!.props.children)).toContain("catalogue unreachable");
+
+    const retry = page.button("Retry");
+    expect(retry).toBeDefined();
+    (retry!.props.onClick as () => void)();
+    await flush();
+
+    expect(page.checkbox("alpha")).toBeDefined();
   });
 });

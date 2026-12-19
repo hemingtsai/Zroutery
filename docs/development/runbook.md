@@ -1,6 +1,6 @@
 # Runbook
 
-> Authority: guide · Owner: docs · Last verified: 2026-12-18 · Verified by: `scripts/docs_check.py`
+> Authority: guide · Owner: docs · Last verified: 2026-12-19 · Verified by: `scripts/docs_check.py`
 
 How to run, release and recover Zroutery. Rules live in
 [verification.md](verification.md); this page is the operator's short path.
@@ -95,6 +95,9 @@ to Industrial without changing the stored preference, and Settings shows the
 fallback notice (`ui/src/skin.ts::resolveSkin`, `ui/src/App.tsx::Shell`,
 `ui/src/pages/settings/general.tsx::GeneralPane`). Appearance uses Segments for
 mode, language and theme; Start silently shows only with Launch at login.
+Every interface string, including the Models page's facets and the catalogue
+panel's retry, selection and price wording, lives in the three dictionaries;
+English is the key source (`ui/src/i18n/en.ts::en`).
 
 ## Xingchi native history policy
 

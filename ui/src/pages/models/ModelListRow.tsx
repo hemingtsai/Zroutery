@@ -46,7 +46,15 @@ export const ModelListRow = memo(function ModelListRow({
   onRemove?: (id: string) => void;
 }) {
   const { t } = useI18n();
-  const statusWord = status === "off" ? t("status.disabled") : t("status.enabled");
+  // One word per tone: "warn" is a cooling model, not an enabled one.
+  const statusWord =
+    status === "off"
+      ? t("status.disabled")
+      : status === "warn"
+        ? t("status.cooling")
+        : status === "danger"
+          ? t("status.failed")
+          : t("status.enabled");
   return (
     <div className={`list-row ${selected ? "selected" : ""}`} onClick={() => onOpen(id)}>
       <button
