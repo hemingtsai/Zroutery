@@ -31,6 +31,7 @@ import type { TaskKind } from "../saveQueue";
 import {
   Button,
   ConfirmDialog,
+  Field,
   PageHead,
   StatusDot,
   Tabs,
@@ -78,6 +79,9 @@ const UNRESOLVED_MODEL_KEY = "unresolved";
  * the reader can always walk back to it.
  */
 const FACET_ALL = "__all__";
+
+/* The browse filters' "any" choice, for the same Radix reason as the facets. */
+const IMPORT_FILTER_ALL = "__all__";
 
 /*
  * The stream's records carry the client fingerprint on the record — stats.rs
@@ -1469,7 +1473,7 @@ export default function Activity({
         >
           {history === "imported" ? (
             <>
-              <div className="import-tabs" style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+              <div className="row gap" style={{ marginBottom: 8 }}>
                 <Button
                   kind={importTab === "wizard" ? "primary" : "ghost"}
                   onClick={() => setImportTab("wizard")}
@@ -1493,60 +1497,90 @@ export default function Activity({
                   )}
                   <p className="field-hint">{t("activity.import_browse_hint")}</p>
                   <div className="import-range" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))" }}>
-                    <label className="field"><span>{t("activity.import_filter_source")}</span>
-                      <input className="text-input" value={browseFilters.source ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, source: e.target.value || undefined, page: 1 }))} />
-                    </label>
-                    <label className="field"><span>{t("activity.import_filter_instance")}</span>
-                      <input className="text-input" value={browseFilters.instance ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, instance: e.target.value || undefined, page: 1 }))} />
-                    </label>
-                    <label className="field"><span>{t("activity.import_filter_client")}</span>
-                      <input className="text-input" value={browseFilters.client ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, client: e.target.value || undefined, page: 1 }))} />
-                    </label>
-                    <label className="field"><span>{t("activity.import_filter_provider")}</span>
-                      <input className="text-input" value={browseFilters.provider_id ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, provider_id: e.target.value || undefined, page: 1 }))} />
-                    </label>
-                    <label className="field"><span>{t("activity.import_filter_model")}</span>
-                      <input className="text-input" value={browseFilters.model ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, model: e.target.value || undefined, page: 1 }))} />
-                    </label>
-                    <label className="field"><span>{t("activity.import_filter_currency")}</span>
-                      <input className="text-input" value={browseFilters.currency ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, currency: e.target.value || undefined, page: 1 }))} />
-                    </label>
-                    <label className="field"><span>{t("activity.import_filter_data_source")}</span>
-                      <input className="text-input" list="import-data-source-hints" placeholder="proxy / session_log / codex_session / opencode_session" value={browseFilters.data_source ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, data_source: e.target.value || undefined, page: 1 }))} />
+                    <Field label={t("activity.import_filter_source")}>
+                      <input value={browseFilters.source ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, source: e.target.value || undefined, page: 1 }))} />
+                    </Field>
+                    <Field label={t("activity.import_filter_instance")}>
+                      <input value={browseFilters.instance ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, instance: e.target.value || undefined, page: 1 }))} />
+                    </Field>
+                    <Field label={t("activity.import_filter_client")}>
+                      <input value={browseFilters.client ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, client: e.target.value || undefined, page: 1 }))} />
+                    </Field>
+                    <Field label={t("activity.import_filter_provider")}>
+                      <input value={browseFilters.provider_id ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, provider_id: e.target.value || undefined, page: 1 }))} />
+                    </Field>
+                    <Field label={t("activity.import_filter_model")}>
+                      <input value={browseFilters.model ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, model: e.target.value || undefined, page: 1 }))} />
+                    </Field>
+                    <Field label={t("activity.import_filter_currency")}>
+                      <input value={browseFilters.currency ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, currency: e.target.value || undefined, page: 1 }))} />
+                    </Field>
+                    <Field label={t("activity.import_filter_data_source")}>
+                      <input list="import-data-source-hints" placeholder="proxy / session_log / codex_session / opencode_session" value={browseFilters.data_source ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, data_source: e.target.value || undefined, page: 1 }))} />
                       <datalist id="import-data-source-hints">
                         <option value="proxy" />
                         <option value="session_log" />
                         <option value="codex_session" />
                         <option value="opencode_session" />
                       </datalist>
-                    </label>
-                    <label className="field"><span>{t("activity.import_filter_from")}</span>
-                      <input className="text-input" type="date" value={typeof browseFilters.from === "string" && !browseFilters.from.includes("T") ? browseFilters.from : ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, from: e.target.value || undefined, page: 1 }))} />
-                    </label>
-                    <label className="field"><span>{t("activity.import_filter_until")}</span>
-                      <input className="text-input" type="date" value={typeof browseFilters.until === "string" && !browseFilters.until.includes("T") ? browseFilters.until : ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, until: e.target.value || undefined, page: 1 }))} />
-                    </label>
-                    <label className="field"><span>{t("activity.import_filter_granularity")}</span>
-                      <select className="text-input" value={browseFilters.granularity ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, granularity: (e.target.value || undefined) as ImportedHistoryQuery["granularity"], page: 1 }))}>
-                        <option value="">{t("activity.import_filter_all")}</option>
-                        <option value="request">{t("activity.import_filter_request")}</option>
-                        <option value="day">{t("activity.import_filter_aggregate")}</option>
-                      </select>
-                    </label>
-                    <label className="field"><span>{t("activity.import_filter_duplicate")}</span>
-                      <select className="text-input" value={browseFilters.duplicate ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, duplicate: (e.target.value || undefined) as ImportedHistoryQuery["duplicate"], page: 1 }))}>
-                        <option value="">{t("activity.import_filter_all")}</option>
-                        <option value="suspected">{t("activity.import_filter_duplicate_yes")}</option>
-                        <option value="none">{t("activity.import_filter_duplicate_no")}</option>
-                      </select>
-                    </label>
-                    <label className="field"><span>{t("activity.import_filter_priced")}</span>
-                      <select className="text-input" value={browseFilters.priced === true ? "yes" : browseFilters.priced === false ? "no" : ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, priced: e.target.value === "yes" ? true : e.target.value === "no" ? false : undefined, page: 1 }))}>
-                        <option value="">{t("activity.import_filter_all")}</option>
-                        <option value="yes">{t("activity.import_filter_priced_yes")}</option>
-                        <option value="no">{t("activity.import_filter_priced_no")}</option>
-                      </select>
-                    </label>
+                    </Field>
+                    <Field label={t("activity.import_filter_from")}>
+                      <input type="date" value={typeof browseFilters.from === "string" && !browseFilters.from.includes("T") ? browseFilters.from : ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, from: e.target.value || undefined, page: 1 }))} />
+                    </Field>
+                    <Field label={t("activity.import_filter_until")}>
+                      <input type="date" value={typeof browseFilters.until === "string" && !browseFilters.until.includes("T") ? browseFilters.until : ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, until: e.target.value || undefined, page: 1 }))} />
+                    </Field>
+                    <Field label={t("activity.import_filter_granularity")}>
+                      <Select
+                        wide
+                        ariaLabel={t("activity.import_filter_granularity")}
+                        value={browseFilters.granularity ?? IMPORT_FILTER_ALL}
+                        onChange={(value) => setBrowseFilters((q) => ({
+                          ...q,
+                          granularity: value === IMPORT_FILTER_ALL ? undefined : (value as ImportedHistoryQuery["granularity"]),
+                          page: 1,
+                        }))}
+                        options={[
+                          { value: IMPORT_FILTER_ALL, label: t("activity.import_filter_all") },
+                          { value: "request", label: t("activity.import_filter_request") },
+                          { value: "day", label: t("activity.import_filter_aggregate") },
+                        ]}
+                      />
+                    </Field>
+                    <Field label={t("activity.import_filter_duplicate")}>
+                      <Select
+                        wide
+                        ariaLabel={t("activity.import_filter_duplicate")}
+                        value={browseFilters.duplicate ?? IMPORT_FILTER_ALL}
+                        onChange={(value) => setBrowseFilters((q) => ({
+                          ...q,
+                          duplicate: value === IMPORT_FILTER_ALL ? undefined : (value as ImportedHistoryQuery["duplicate"]),
+                          page: 1,
+                        }))}
+                        options={[
+                          { value: IMPORT_FILTER_ALL, label: t("activity.import_filter_all") },
+                          { value: "suspected", label: t("activity.import_filter_duplicate_yes") },
+                          { value: "none", label: t("activity.import_filter_duplicate_no") },
+                        ]}
+                      />
+                    </Field>
+                    <Field label={t("activity.import_filter_priced")}>
+                      <Select
+                        wide
+                        ariaLabel={t("activity.import_filter_priced")}
+                        value={browseFilters.priced === true ? "yes" : browseFilters.priced === false ? "no" : IMPORT_FILTER_ALL}
+                        onChange={(value) => setBrowseFilters((q) => ({
+                          ...q,
+                          priced: value === "yes" ? true : value === "no" ? false : undefined,
+                          page: 1,
+                        }))}
+                        options={[
+                          { value: IMPORT_FILTER_ALL, label: t("activity.import_filter_all") },
+                          { value: "yes", label: t("activity.import_filter_priced_yes") },
+                          { value: "no", label: t("activity.import_filter_priced_no") },
+                        ]}
+                      />
+                    </Field>
                   </div>
                   <div className="controls" style={{ marginTop: 8, flexWrap: "wrap" }}>
                     <Button kind="primary" onClick={() => void loadImportedBrowse({ page: 1 })} disabled={browseLoading}>
@@ -1587,7 +1621,7 @@ export default function Activity({
                         <p className="field-hint">{t("activity.import_browse_empty")}</p>
                       ) : (
                         <div style={{ overflowX: "auto" }}>
-                          <table className="log-table" style={{ width: "100%", fontSize: "12px" }}>
+                          <table className="table" style={{ fontSize: "12px" }}>
                             <thead>
                               <tr>
                                 <th>{t("activity.import_filter_from")}</th>
@@ -1743,15 +1777,15 @@ export default function Activity({
                   )}
                   {!importSource && !importBusy && (
                     <div className="import-range">
-                      <label className="field"><span>{t("activity.import_instance")}</span>
-                        <input className="text-input" aria-label={t("activity.import_instance")} value={importInstance} onChange={(event) => setImportInstance(event.target.value)} placeholder={t("activity.import_instance_default")} />
-                      </label>
-                      <label className="field"><span>{t("activity.import_from")}</span>
-                        <input className="text-input" aria-label={t("activity.import_from")} type="date" value={importFrom} onChange={(event) => setImportFrom(event.target.value)} />
-                      </label>
-                      <label className="field"><span>{t("activity.import_until")}</span>
-                        <input className="text-input" aria-label={t("activity.import_until")} type="date" value={importUntil} onChange={(event) => setImportUntil(event.target.value)} />
-                      </label>
+                      <Field label={t("activity.import_instance")}>
+                        <input aria-label={t("activity.import_instance")} value={importInstance} onChange={(event) => setImportInstance(event.target.value)} placeholder={t("activity.import_instance_default")} />
+                      </Field>
+                      <Field label={t("activity.import_from")}>
+                        <input aria-label={t("activity.import_from")} type="date" value={importFrom} onChange={(event) => setImportFrom(event.target.value)} />
+                      </Field>
+                      <Field label={t("activity.import_until")}>
+                        <input aria-label={t("activity.import_until")} type="date" value={importUntil} onChange={(event) => setImportUntil(event.target.value)} />
+                      </Field>
                     </div>
                   )}
                   {!importSource && !importBusy && importOffers.length > 0 && (
@@ -1803,7 +1837,6 @@ export default function Activity({
               </p>
               <textarea
                 aria-label={history === "export" ? t("activity.export_history") : t("activity.import_history")}
-                className="text-input"
                 style={{ width: "100%", minHeight: 280, fontFamily: "var(--font-mono)" }}
                 value={archive}
                 readOnly={history === "export"}

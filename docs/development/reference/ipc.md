@@ -194,8 +194,8 @@ the installed command set and complete query/error/archive trace by SHA-256,
 including typed API calls, unchanged compatibility responses and zero config
 writes, not current-entry coverage (`ui/src/mockLocalHistory.integration.test.ts#L31-L113`,
 `ui/src/mockLocalHistory.baseline.json::sha256`). Activity uses the four archive
-and clear calls; the paginated local query remains exposed by the typed API
-(`ui/src/pages/Activity.tsx::Activity`, `ui/src/api/commands.ts::api`).
+and clear calls; its import drawer browse filters use shared Field/Select and the
+paginated local query remains exposed (`ui/src/pages/Activity.tsx::Activity`, `ui/src/api/commands.ts::api`).
 
 ## Failure modes
 

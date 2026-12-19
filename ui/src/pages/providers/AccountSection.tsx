@@ -469,7 +469,6 @@ export function AccountSection({
                           <div className="key-head">
                             <span className="key-id mono">{key.id}</span>
                             <input
-                              className="text-input key-note"
                               style={{ maxWidth: 220 }}
                               defaultValue={key.note}
                               placeholder={t("accounts.inference_note_placeholder")}

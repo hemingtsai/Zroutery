@@ -941,7 +941,9 @@ SURFACES = (
     Surface(
         "history-import",
         "History import source and range",
-        {"native": 3, "action": 3},
+        # The Import/Browse tab row counts two actions, plus the drawer's
+        # source pickers and close button; the range holds three native inputs.
+        {"native": 3, "action": 5},
         nav="activity",
         anchor='[data-history-import]',
         scope=".drawer",

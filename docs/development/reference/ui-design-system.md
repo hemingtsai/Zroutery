@@ -99,7 +99,7 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   note without changing the chart metric (`ui/src/pages/UsageCharts.tsx::ChartChoice`,
   `ui/src/industrial.css#L2877-L2892`, `ui/src/pages/Activity.tsx#L1349-L1358`,
   `ui/src/pages/activity/Kpi.tsx::Kpi`).
-- Imported-history clearing previews the source, instance, client and estimated count, and identifies filters that cannot narrow deletion (`ui/src/pages/Activity.tsx::Activity`, `ui/src/pages/activity/importClear.ts::importedClearConfirmation`).
+- Imported-history clearing previews the source, instance, client and estimated count, and identifies filters that cannot narrow deletion; its browse filters use shared Field/Select controls, results use the shared table class, and its tab row is counted in the layout surface (`ui/src/pages/Activity.tsx::Activity`, `ui/src/pages/activity/importClear.ts::importedClearConfirmation`).
 - Startup, takeover and migration distinguish loading from a failed read. Models reports
   synchronization only after the save succeeds (`ui/src/App.tsx::Shell`, `ui/src/pages/Takeover.tsx::Takeover`,
   `ui/src/pages/Cutover.tsx::Cutover`, `ui/src/pages/Models.tsx::Models`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
@@ -119,7 +119,8 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
 
 The account editor's Sub2API choice, check-in toggle and dashboard-token hint
 use the same three locale dictionaries and existing Select/Toggle/TextField
-controls (`ui/src/pages/providers/AccountSection.tsx::AccountSection`).
+controls; its inference-key note uses the shared native input style without a dead class
+(`ui/src/pages/providers/AccountSection.tsx::AccountSection`).
 
 The Auto review drawer uses the shared Toggle/NumberField controls for embedded
 review and its total timeout, with localized labels, explicit data-sharing/cost

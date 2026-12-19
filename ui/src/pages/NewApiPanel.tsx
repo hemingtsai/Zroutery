@@ -84,7 +84,7 @@ export default function NewApiPanel({ provider, models, busy, run }: {
             onChange={setAccountId} />
         </Field>
       )}
-      <p className="field-hint mono panel-address">{panelUrl}</p>
+      <p className="field-hint mono">{panelUrl}</p>
       {announcements === null && prices === null && !announcementError && !pricingError && (
         <p className="field-hint">{t("providers.panel_read_hint")}</p>
       )}
@@ -93,10 +93,10 @@ export default function NewApiPanel({ provider, models, busy, run }: {
         announcements.length === 0 ? <p className="field-hint">{t("providers.panel_no_announcements")}</p> :
         <div className="list">
           {announcements.map((announcement, index) => (
-            <div className="list-row panel-announcement" key={`${announcement.id ?? index}-${index}`}>
+            <div className="list-row" key={`${announcement.id ?? index}-${index}`}>
               <div className="row-main">
                 <span className="row-title">{announcement.title || t("providers.panel_announcement")}</span>
-                {announcement.content && <span className="row-sub panel-announcement-content">{announcement.content}</span>}
+                {announcement.content && <span className="row-sub">{announcement.content}</span>}
               </div>
             </div>
           ))}
@@ -116,7 +116,7 @@ export default function NewApiPanel({ provider, models, busy, run }: {
           </Field>}
           <p className="field-hint">{t("providers.price_fallback_hint")}</p>
           <p className="field-hint">{t("providers.panel_prices", { matched: matched.length, total: groupPrices.length, group })}</p>
-          {matched.length > 0 && <div className="table-scroll panel-price-table">
+          {matched.length > 0 && <div className="table-scroll">
             <table className="table">
               <caption className="visually-hidden">{t("providers.panel_price_caption")}</caption>
               <thead><tr>

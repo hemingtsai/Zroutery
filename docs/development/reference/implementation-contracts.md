@@ -159,7 +159,8 @@ operation: its fixed refusal performs no health mutation and logs no arguments
 ## Platform and UI
 
 - Sub2API panel selection uses the account's existing `probe_kind` field;
-  its localized choice and token hint stay in the provider account editor
+  its localized choice and token hint stay in the provider account editor,
+  whose inference-key note uses the shared native input styling
   (`ui/src/pages/providers/AccountSection.tsx::AccountSection`).
 - Use platform-specific dependencies for native features; preserve Windows,
   macOS and Linux target boundaries (`src-tauri/Cargo.toml`).
