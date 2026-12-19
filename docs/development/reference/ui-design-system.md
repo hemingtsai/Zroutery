@@ -36,7 +36,7 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   `ui/src/pages/Cutover.tsx::RecordRow`, `ui/src/pages/Cutover.tsx::ResultPanel`,
   `ui/src/themes/compiler.ts::selector`, `plugins/theme-fluent/theme.json#L2125-L2134`).
 - Compiled selection and switch transitions reuse the host motion variables (`ui/src/themes/compiler.ts::declarations`, `ui/src/industrial.css::--choice-motion`,
-  `ui/src/industrial.css::--switch-motion`).
+  `ui/src/industrial.css::--switch-motion`). The settings list and the routing picture are named parts too: `linky`, `setting.row`, `setting.left`, `setting.right`, `kv.row`, `kv.key`, `kv.val`, `empty` and the `flow.*` family map to their host classes, and the packs' recipes for them are produced by the extractor rather than typed into `theme.json`; the dead `chart` part was removed because neither the stylesheet nor a pack declared it (`ui/src/themes/parts.ts::THEME_PARTS`, `scripts/plugin_theme_extract.py::EXTRA_PARTS`, `plugins/theme-md3/theme.json`, `plugins/theme-fluent/theme.json`).
 - For MD3 dynamic color, a pack's `tonal` expression re-tones the system accent hue per role. The webview resolves the emitted relative `oklch(from …)` color at paint time. A pack can also wrap
   the sidebar's active indicator around the icon slot (`ui/src/themes/compiler.ts::compileTheme`).
 - Theme and skin apply independently. `applyTheme` sets `data-theme` (`ui/src/theme.ts::applyTheme`).

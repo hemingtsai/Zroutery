@@ -45,7 +45,31 @@ export const THEME_PARTS = {
   "shell.title": ".mainbar .page-title",
   "scrollbar": "::-webkit-scrollbar",
   "scrollbar.thumb": "::-webkit-scrollbar-thumb",
-  "chart": ".chart",
+  // The text action, the settings list and its two slots.
+  "linky": ".linky",
+  "setting.row": ".setting-row",
+  "setting.left": ".setting-row .setting-left",
+  "setting.right": ".setting-row .setting-right",
+  // The key/value ledger.
+  "kv.row": ".kv-row",
+  "kv.key": ".kv-key",
+  "kv.val": ".kv-val",
+  // The quiet empty line.
+  "empty": ".empty",
+  // The routing picture: a row per purpose, a line per route.
+  "flow": ".flow",
+  "flow.row": ".flow-row",
+  "flow.kind": ".flow-kind",
+  "flow.kind.name": ".flow-kind .flow-kind-name",
+  "flow.kind.hint": ".flow-kind .flow-kind-hint",
+  "flow.routes": ".flow-routes",
+  "flow.route": ".flow-route",
+  "flow.src": ".flow-route .flow-src",
+  "flow.arrow": ".flow-arrow",
+  "flow.target": ".flow-target",
+  "flow.provider": ".flow-target .flow-provider",
+  "flow.meta": ".flow-target .flow-meta",
+  "flow.empty": ".flow-empty",
 } as const;
 export type ThemePart = keyof typeof THEME_PARTS;
 export const COLOR_ROLES = [

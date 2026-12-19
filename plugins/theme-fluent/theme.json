@@ -1328,6 +1328,57 @@
               }
             }
           ]
+        },
+        {
+          "part": "linky",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "primary"
+          }
+        },
+        {
+          "part": "setting.row",
+          "when": {
+            "interaction": "rest"
+          },
+          "stroke": {
+            "width": 1,
+            "color": {
+              "role": "divider"
+            }
+          },
+          "stroke_edge": "bottom",
+          "metrics": {
+            "padding_inline": 16
+          }
+        },
+        {
+          "part": "flow",
+          "when": {
+            "interaction": "rest"
+          },
+          "fill": {
+            "role": "card-fill"
+          },
+          "radius": 8,
+          "stroke": {
+            "width": 1,
+            "color": {
+              "role": "card-stroke"
+            }
+          }
+        },
+        {
+          "part": "flow.row",
+          "when": {
+            "interaction": "rest"
+          },
+          "metrics": {
+            "padding_block": 12,
+            "padding_inline": 16
+          }
         }
       ]
     },
@@ -2653,6 +2704,57 @@
               }
             }
           ]
+        },
+        {
+          "part": "linky",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "primary"
+          }
+        },
+        {
+          "part": "setting.row",
+          "when": {
+            "interaction": "rest"
+          },
+          "stroke": {
+            "width": 1,
+            "color": {
+              "role": "divider"
+            }
+          },
+          "stroke_edge": "bottom",
+          "metrics": {
+            "padding_inline": 16
+          }
+        },
+        {
+          "part": "flow",
+          "when": {
+            "interaction": "rest"
+          },
+          "fill": {
+            "role": "card-fill"
+          },
+          "radius": 8,
+          "stroke": {
+            "width": 1,
+            "color": {
+              "role": "card-stroke"
+            }
+          }
+        },
+        {
+          "part": "flow.row",
+          "when": {
+            "interaction": "rest"
+          },
+          "metrics": {
+            "padding_block": 12,
+            "padding_inline": 16
+          }
         }
       ]
     }

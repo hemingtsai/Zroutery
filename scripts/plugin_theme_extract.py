@@ -5,6 +5,7 @@ The source CSS is evidence, not a production CSS escape hatch. Every selector
 and property must have an explicit typed mapping; unsupported input fails.
 """
 from __future__ import annotations
+import copy
 import json
 import re
 import subprocess
@@ -191,6 +192,37 @@ def recipe(selector, props, tokens):
     if metrics: out["metrics"] = metrics
     return out
 
+# Parts the frozen v3.2 baseline never styled: host surfaces that predate the
+# ThemeV1 migration (text actions, settings rows, the key/value ledger and the
+# routing picture). Values are the packs' own color roles and each skin's
+# official geometry, so this block introduces no new color and no new token;
+# geometry is checked against the pinned MD3/Fluent snapshots by
+# scripts/plugin_theme_source_check.py.
+EXTRA_PARTS = {
+    "md3": [
+        {"part": "linky", "when": {"interaction": "rest"}, "foreground": {"role": "primary"}},
+        {"part": "setting.row", "when": {"interaction": "rest"},
+         "stroke": {"width": 1, "color": {"role": "line-muted"}}, "stroke_edge": "bottom",
+         "metrics": {"padding_inline": 16}},
+        {"part": "flow", "when": {"interaction": "rest"},
+         "fill": {"role": "surface"}, "radius": 12},
+        {"part": "flow.row", "when": {"interaction": "rest"},
+         "metrics": {"padding_block": 12, "padding_inline": 16}},
+    ],
+    "fluent": [
+        {"part": "linky", "when": {"interaction": "rest"}, "foreground": {"role": "primary"}},
+        {"part": "setting.row", "when": {"interaction": "rest"},
+         "stroke": {"width": 1, "color": {"role": "divider"}}, "stroke_edge": "bottom",
+         "metrics": {"padding_inline": 16}},
+        {"part": "flow", "when": {"interaction": "rest"},
+         "fill": {"role": "card-fill"}, "radius": 8,
+         "stroke": {"width": 1, "color": {"role": "card-stroke"}}},
+        {"part": "flow.row", "when": {"interaction": "rest"},
+         "metrics": {"padding_block": 12, "padding_inline": 16}},
+    ],
+}
+
+
 def extract():
     baseline = subprocess.check_output(["git", "show", BASELINE_REVISION + ":ui/src/styles.css"], cwd=ROOT).decode("utf-8")
     css = re.sub(r"/\*.*?\*/", "", baseline, flags=re.S)
@@ -243,6 +275,7 @@ def extract():
                     {"part":"switch.track", "when":{"interaction":"rest", "checked":True}, "fill":{"role":"primary"}, "stroke":{"width":2,"color":{"role":"primary"}}},
                     {"part":"switch.thumb", "when":{"interaction":"rest", "checked":True}, "fill":{"role":"on-primary"}},
                 ])
+            rows.extend(copy.deepcopy(EXTRA_PARTS[skin]))
             for row in rows:
                 if row["part"] == "menu.radio": row["decoration"] = "circle"
                 if row["part"] == "switch.track" and row["when"].get("checked") and skin == "fluent": row["stroke"]["width"] = 1

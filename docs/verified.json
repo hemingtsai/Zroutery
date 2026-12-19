@@ -1031,9 +1031,10 @@
   "docs/development/reference/ui-design-system.md": {
     "sources": {
       "crates/zroutery-core/src/server/pipeline/credentials.rs": "sha256:bb76bca445282a847feaf0254cc4389106134e4979ce04139ee37b724a848ee9",
-      "plugins/theme-fluent/theme.json": "sha256:a06e23d62fbf52bd8a593d5d1632810ca86322e065a0f864e8d3c612851dbf81",
+      "plugins/theme-fluent/theme.json": "sha256:352e2b9e0b7c7bbae94c732f9feab5d67620a1be95614eccc10d66436819834c",
       "scripts/cdp_client.py": "sha256:df4e5ee9da16c88565ab05dbfd5276a65543e7330072b075e0a5777374f4a779",
       "scripts/checkin_status_test.py": "sha256:e967aa1120c949fc9a712b8a7ea9f2692c09621478fd7309ce236ce72ec56ba3",
+      "scripts/plugin_theme_extract.py": "sha256:e61f86452056b24ebb9001c9151169d612e8da06f9163235c2470779bd39e77a",
       "scripts/plugin_theme_test.py": "sha256:100cdc30de74a9e7229f87f610a3cbb9801589e10025471c7fcdbdc13b5d3d93",
       "scripts/ui_budget_test.py": "sha256:2a7a0afbe30932ad9a2bc535502ef0259d4b1a27fe7fc660331697f5c6fbf666",
       "scripts/ui_interaction/activity.py": "sha256:152ae259edc649060866e0c4b4c43c91518406462ae5e7ecf876313f489b85ab",
@@ -1102,14 +1103,14 @@
       "ui/src/styles.css": "sha256:e147c03f43362ae5c563b792f447c6bb47daad21f4483ce76396455d232a2c43",
       "ui/src/theme.ts": "sha256:9d03fe6fc79f670af66cabfa4d89d38ab7862f333687110efb2d7fe4906b843f",
       "ui/src/themes/compiler.ts": "sha256:a6f1149191832853ec22e84aa0e58420e7bcad30f2468fc7096da14c25b2ff15",
-      "ui/src/themes/parts.ts": "sha256:db7211b7d1cf27ecc3d93c0a107df75a94dcda28bbdbc24ec36fe0d72c615155",
+      "ui/src/themes/parts.ts": "sha256:0001f5327a0ca8389d9a723d7dee45df2704609477f06a9d30f8ec36dca7d49b",
       "ui/src/themes/registry.ts": "sha256:1e32a653b0cad0be3ef3508420f3c5ab56fd01fdc8bbe063be4541c573135222"
     },
     "verified_at": "2026-12-19",
-    "reviewed_by": "independent-review-b4-model-picker-recheck",
+    "reviewed_by": "independent-review-b5-theme-parts",
     "reviewed_at": "2026-12-19",
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG",
-    "reviewed_sha": "sha256:ec8e707afa82363f6ae7c48bb0d70a984829adf80e943d43f9364b590d1527e9",
+    "reviewed_sha": "sha256:a94180b72b497968f84448b13788cda0b4057bddaa806bb98daf23187698f6a8",
     "sample": [
       "Application: `ui/src/themes/registry.ts::applyThemeRef`, `ui/src/theme.ts::applyTheme`, `ui/src/accent.ts::applySystemAccent`",
       "sidebar element through the `shell.sidebar` part, whose selector is",

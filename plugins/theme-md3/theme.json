@@ -1686,6 +1686,51 @@
           "fill": {
             "role": "on-primary"
           }
+        },
+        {
+          "part": "linky",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "primary"
+          }
+        },
+        {
+          "part": "setting.row",
+          "when": {
+            "interaction": "rest"
+          },
+          "stroke": {
+            "width": 1,
+            "color": {
+              "role": "line-muted"
+            }
+          },
+          "stroke_edge": "bottom",
+          "metrics": {
+            "padding_inline": 16
+          }
+        },
+        {
+          "part": "flow",
+          "when": {
+            "interaction": "rest"
+          },
+          "fill": {
+            "role": "surface"
+          },
+          "radius": 12
+        },
+        {
+          "part": "flow.row",
+          "when": {
+            "interaction": "rest"
+          },
+          "metrics": {
+            "padding_block": 12,
+            "padding_inline": 16
+          }
         }
       ]
     },
@@ -3174,6 +3219,51 @@
           },
           "fill": {
             "role": "on-primary"
+          }
+        },
+        {
+          "part": "linky",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "primary"
+          }
+        },
+        {
+          "part": "setting.row",
+          "when": {
+            "interaction": "rest"
+          },
+          "stroke": {
+            "width": 1,
+            "color": {
+              "role": "line-muted"
+            }
+          },
+          "stroke_edge": "bottom",
+          "metrics": {
+            "padding_inline": 16
+          }
+        },
+        {
+          "part": "flow",
+          "when": {
+            "interaction": "rest"
+          },
+          "fill": {
+            "role": "surface"
+          },
+          "radius": 12
+        },
+        {
+          "part": "flow.row",
+          "when": {
+            "interaction": "rest"
+          },
+          "metrics": {
+            "padding_block": 12,
+            "padding_inline": 16
           }
         }
       ]
