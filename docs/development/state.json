@@ -1,6 +1,6 @@
 {
   "as_of": "2026-12-19",
-  "head": "b230574",
+  "head": "5d8f5da",
   "branch": "dev",
   "gates": [
     {
@@ -9,8 +9,8 @@
       "source": "recorded",
       "command": "python3 -B scripts/docs_contracts.py",
       "detail": "all non-range documentation gates",
-      "ran_at": "2026-12-19T14:08:05+00:00",
-      "commit": "b230574"
+      "ran_at": "2026-12-19T15:17:34+00:00",
+      "commit": "5d8f5da"
     },
     {
       "name": "fmt",
@@ -66,72 +66,72 @@
       "name": "documentation sources",
       "status": "pass",
       "command": "python3 -B scripts/docs_sources.py --check",
-      "detail": "docs-sources: 2070 anchor(s) resolved in 36 active document(s) (b230574)",
-      "ran_at": "2026-12-19T14:08:05+00:00",
-      "commit": "b230574",
+      "detail": "docs-sources: 2082 anchor(s) resolved in 36 active document(s) (5d8f5da)",
+      "ran_at": "2026-12-19T15:17:34+00:00",
+      "commit": "5d8f5da",
       "source": "recorded"
     },
     {
       "name": "markdown structure",
       "status": "pass",
       "command": "python3 -B scripts/markdown_check.py",
-      "detail": "markdown-check: fenced blocks and tables are well formed (b230574)",
-      "ran_at": "2026-12-19T14:08:05+00:00",
-      "commit": "b230574",
+      "detail": "markdown-check: fenced blocks and tables are well formed (5d8f5da)",
+      "ran_at": "2026-12-19T15:17:34+00:00",
+      "commit": "5d8f5da",
       "source": "recorded"
     },
     {
       "name": "documentation check",
       "status": "pass",
       "command": "python3 -B scripts/docs_check.py",
-      "detail": "docs-check: 50 active document(s), 0 pending, 0 warning(s), all checks passed (b230574)",
-      "ran_at": "2026-12-19T14:08:05+00:00",
-      "commit": "b230574",
+      "detail": "docs-check: 50 active document(s), 0 pending, 0 warning(s), all checks passed (5d8f5da)",
+      "ran_at": "2026-12-19T15:17:34+00:00",
+      "commit": "5d8f5da",
       "source": "recorded"
     },
     {
       "name": "documentation parity",
       "status": "pass",
       "command": "python3 -B scripts/docs_parity.py --check",
-      "detail": "docs-parity: the three READMEs have matching headings, fences, images and source anchors (b230574)",
-      "ran_at": "2026-12-19T14:08:05+00:00",
-      "commit": "b230574",
+      "detail": "docs-parity: the three READMEs have matching headings, fences, images and source anchors (5d8f5da)",
+      "ran_at": "2026-12-19T15:17:34+00:00",
+      "commit": "5d8f5da",
       "source": "recorded"
     },
     {
       "name": "module coverage",
       "status": "pass",
       "command": "python3 -B scripts/coverage_check.py",
-      "detail": "coverage-check: 38 top-level modules (36 owned, 1 covered elsewhere, 1 unowned) (b230574)",
-      "ran_at": "2026-12-19T14:08:05+00:00",
-      "commit": "b230574",
+      "detail": "coverage-check: 38 top-level modules (36 owned, 1 covered elsewhere, 1 unowned) (5d8f5da)",
+      "ran_at": "2026-12-19T15:17:34+00:00",
+      "commit": "5d8f5da",
       "source": "recorded"
     },
     {
       "name": "rendered state",
       "status": "pass",
       "command": "python3 -B scripts/current_state.py --check",
-      "detail": "current-state: clean (b230574)",
-      "ran_at": "2026-12-19T14:08:05+00:00",
-      "commit": "b230574",
+      "detail": "current-state: clean (5d8f5da)",
+      "ran_at": "2026-12-19T15:17:34+00:00",
+      "commit": "5d8f5da",
       "source": "recorded"
     },
     {
       "name": "invariant evidence",
       "status": "pass",
       "command": "python3 -B scripts/invariant_check.py",
-      "detail": "invariant-check: 15 invariants, 14 with test anchors, 1 explicitly untested (b230574)",
-      "ran_at": "2026-12-19T14:08:05+00:00",
-      "commit": "b230574",
+      "detail": "invariant-check: 15 invariants, 14 with test anchors, 1 explicitly untested (5d8f5da)",
+      "ran_at": "2026-12-19T15:17:34+00:00",
+      "commit": "5d8f5da",
       "source": "recorded"
     },
     {
       "name": "state schema",
       "status": "pass",
       "command": "python3 -B scripts/state_check.py",
-      "detail": "state-check: 27 gates (13 recorded, 14 asserted), 4 blockers; schema and blockers valid (b230574)",
-      "ran_at": "2026-12-19T14:08:05+00:00",
-      "commit": "b230574",
+      "detail": "state-check: 27 gates (13 recorded, 14 asserted), 4 blockers; schema and blockers valid (5d8f5da)",
+      "ran_at": "2026-12-19T15:17:34+00:00",
+      "commit": "5d8f5da",
       "source": "recorded"
     },
     {
@@ -199,36 +199,36 @@
       "name": "freshness",
       "command": "python3 -B scripts/freshness_report.py --check",
       "status": "pass",
-      "detail": "freshness: 33 documents; every post-review source change is covered by a same-change document edit (b230574)",
-      "ran_at": "2026-12-19T14:08:05+00:00",
-      "commit": "b230574",
+      "detail": "freshness: 33 documents; every post-review source change is covered by a same-change document edit (5d8f5da)",
+      "ran_at": "2026-12-19T15:17:34+00:00",
+      "commit": "5d8f5da",
       "source": "recorded"
     },
     {
       "name": "rules registry",
       "command": "python3 -B scripts/docs_rules.py",
       "status": "pass",
-      "detail": "docs-rules: 17 rules; 16 machine, 13 executed gates covered (b230574)",
-      "ran_at": "2026-12-19T14:08:05+00:00",
-      "commit": "b230574",
+      "detail": "docs-rules: 17 rules; 16 machine, 13 executed gates covered (5d8f5da)",
+      "ran_at": "2026-12-19T15:17:34+00:00",
+      "commit": "5d8f5da",
       "source": "recorded"
     },
     {
       "name": "verified ledger",
       "command": "python3 -B scripts/docs_verified.py --check",
       "status": "pass",
-      "detail": "docs-verified: ledger covers 33 document(s) (b230574)",
-      "ran_at": "2026-12-19T14:08:05+00:00",
-      "commit": "b230574",
+      "detail": "docs-verified: ledger covers 33 document(s) (5d8f5da)",
+      "ran_at": "2026-12-19T15:17:34+00:00",
+      "commit": "5d8f5da",
       "source": "recorded"
     },
     {
       "name": "review evidence",
       "command": "python3 -B scripts/docs_review.py --check",
       "status": "pass",
-      "detail": "docs-review: 33 document(s) have recorded review evidence (b230574)",
-      "ran_at": "2026-12-19T14:08:05+00:00",
-      "commit": "b230574",
+      "detail": "docs-review: 33 document(s) have recorded review evidence (5d8f5da)",
+      "ran_at": "2026-12-19T15:17:34+00:00",
+      "commit": "5d8f5da",
       "source": "recorded"
     }
   ],

@@ -326,7 +326,7 @@
       "cargo test --workspace --all-features --locked"
     ],
     "note": "The ownership state machine and manifest are the source; the production takeover status is deliberately not claimed.",
-    "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671",
+    "reviewed_commit": "5d8f5da",
     "reviewed_by": "independent-review-d4-takeover",
     "reviewed_at": "2026-12-19",
     "sample": [
