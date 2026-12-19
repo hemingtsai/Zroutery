@@ -1,6 +1,6 @@
 # UI Design System Reference
 
-> Authority: reference · Owner: frontend · Last verified: 2026-12-19 · Verified by: `pnpm --dir ui build && pnpm --dir ui test`
+> Authority: reference · Owner: frontend · Last verified: 2026-12-20 · Verified by: `pnpm --dir ui build && pnpm --dir ui test`
 
 This page covers the tokens, skins, primitives and gates of the dashboard. It is
 a reference, not a pixel specification; the shipped values are in the stylesheet.
@@ -130,16 +130,16 @@ interaction coverage saves both settings without changing the model pool
 `scripts/ui_layout_test.py::SURFACES`,
 `scripts/ui_interaction/config_models.py::case_ui2_candidate_priority`).
 
-- English, Simplified Chinese and Traditional Chinese have separate dictionaries
-  (`ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`). A unit gate checks
-  each key's placeholder variables across all three modules (`ui/src/i18n.placeholder.test.ts::variables`).
-  If a translation omits a placeholder, its value is missing from the output. A placeholder in the
-  template keeps its braces only when no matching argument is supplied (`ui/src/i18n.tsx::interpolate`).
+- English, Simplified Chinese and Traditional Chinese share one key set; a string identical to the
+  language it builds on is inherited (`ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`,
+  `ui/src/i18n.zhTW.ts::zhTW`). A unit gate checks each key's placeholder variables
+  (`ui/src/i18n.placeholder.test.ts::variables`). An omitted placeholder is missing from the output;
+  a template keeps braces only without a matching argument (`ui/src/i18n.tsx::interpolate`).
 - Contiguous locale sections expand through a typed namespace helper, retaining
   full lookup keys, entry order, values and placeholders; the helper's unit tests
   check ordinary property descriptors and literal key/value types
   (`ui/src/i18n/namespace.ts::namespace`, `ui/src/i18n/namespace.test.ts`).
-- Add every key to all three dictionaries. A missing key silently falls back to English for Chinese readers (`ui/src/i18n.tsx::I18nProvider`).
+- Add every key to English. A translation may inherit it; a key no translation carries falls back to English (`ui/src/i18n.tsx::I18nProvider`).
 - The Models warning and sidebar count tooltip use the number of non-decision models without a tier
   to select the English singular or plural (`ui/src/pages/Models.tsx::Models`, `ui/src/App.tsx::Shell`,
   `ui/src/shell/Sidebar.tsx::Sidebar`, `ui/src/i18n.tsx::I18nProvider`, `ui/src/i18n/en.ts::en`).

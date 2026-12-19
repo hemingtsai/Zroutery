@@ -1,11 +1,15 @@
 /**
  * The Simplified Chinese dictionary, typed against the English key set.
- * Missing keys are a compile error (Record<TKey, string>); runtime lookup
- * still falls back to English through the machinery in i18n.tsx.
+ * Entries that read exactly like English are inherited from `en`; a key the
+ * overrides miss still resolves through the merge, so the exported object is a
+ * complete Dict. Runtime lookup keeps its English fallback in i18n.tsx.
  */
 import { namespace } from "./namespace";
+import { en } from "./en";
 import type { Dict } from "./en";
-export const zh: Dict = {
+
+/* Entries that differ from English; identical strings are inherited. */
+const overrides: Partial<Dict> = {
   ...namespace("plugins", {
     "title": "插件",
     "hint": "安装、授权与可路由状态分别表示；密钥和流量仍由 Rust 处理。",
@@ -50,7 +54,6 @@ export const zh: Dict = {
     "enabled": "启用",
     "yes": "是",
     "no": "否",
-    "dash": "—",
     "unknown": "未知",
   }),
   "count.models": "{n} 个模型",
@@ -77,9 +80,7 @@ export const zh: Dict = {
     "connect": "接管",
   }),
   ...namespace("client_setup", {
-    "title": "原生四档模型菜单",
     "hint": "选择用途档位或特定模型，预览字段，同步后核对客户端请求",
-    "client": "客户端",
     "default": "默认模型 / 用途档位",
     "keep": "保留当前会话 / 默认选择",
     "standby": "开发备用端（8788）",
@@ -100,10 +101,7 @@ export const zh: Dict = {
     "apply": "同步原生菜单",
     "previewing": "正在生成预览…",
     "toast_applied": "已写入 {agent} 配置。",
-    "confirm":
-      "应用所示受管字段与默认档；已有会话可能仍沿用原选择，需重新打开 Codex 生效。",
   }),
-  "task.migrate": "迁移与恢复",
   "accounting.title": "账本",
   ...namespace("binding", {
     "review": "核对账户绑定",
@@ -149,9 +147,7 @@ export const zh: Dict = {
   }),
   ...namespace("nav", {
     "models": "模型",
-    "providers": "服务商",
     "routing": "路由",
-    "activity": "活动",
     "settings": "设置",
     "unclassified_title": "{n} 个模型未分层",
   }),
@@ -175,7 +171,6 @@ export const zh: Dict = {
     "simple": "简易",
     "geek": "极客",
     "toggle_aria": "界面模式",
-    "geek_only_page": "该页面在极客模式中可用。",
     "advanced_active_toast":
       "高级配置正在生效：{n} 项。简易模式不显示它们，但它们仍在运行。 | 高级配置正在生效：{n} 项。简易模式不显示它们，但它们仍在运行。",
     "settings_hint": "高级配置仍会运行，只是不再显示",
@@ -190,12 +185,7 @@ export const zh: Dict = {
   "settings.theme": "主题",
   "settings.skin": "皮肤",
   "skin.industrial": "默认",
-  "skin.md3": "Material 3",
-  "skin.fluent": "Fluent",
   "skin.fallback": "所选皮肤不可用，已回退到默认皮肤。",
-  "lang.zh": "简体中文",
-  "lang.zh_tw": "繁體中文",
-  "lang.en": "English",
   "action.hide": "隐藏",
   ...namespace("toast", {
     "copied": "已复制",
@@ -294,8 +284,6 @@ export const zh: Dict = {
     "inference_note_placeholder": "例如：主账户",
     "inference_replace": "替换密钥",
     "inference_key_label": "新密钥",
-    "inference_key_hint": "",
-    "inference_new_id": "Key ID",
     "inference_new_id_hint": "例如 wallet-1，可用字母、数字、- 与 _",
     "inference_new_secret": "推理密钥",
     "inference_add": "添加推理 Key",
@@ -329,7 +317,6 @@ export const zh: Dict = {
     "captured": "令牌已保存",
     "failed": "获取令牌失败",
     "cancelled": "已取消获取令牌。",
-    "done": "面板令牌已存为该账户的凭据。",
     "phase.opening": "正在打开浏览器…",
     "phase.waiting": "请在浏览器窗口中登录…",
     "phase.needs_verification": "请在浏览器中完成验证…",
@@ -431,7 +418,6 @@ export const zh: Dict = {
     "configuration": "配置",
     "f_model_name_hint": "发送到上游，重命名会改变暴露 id",
     "f_display": "显示名",
-    "f_display_hint": "",
     "f_priority": "优先级",
     "f_priority_hint": "层内数值小者优先",
     "f_weight": "权重",
@@ -533,7 +519,6 @@ export const zh: Dict = {
     "empty": "暂无服务商。",
     "empty_hint": "在下方添加，或从 CC Switch 导入",
     "openai_dialect": "OpenAI 兼容",
-    "anthropic_dialect": "Anthropic",
     "provider_off": "已停用",
     "add_section": "添加服务商",
     "add_hint": "填写端点、凭证与协议",
@@ -598,14 +583,10 @@ export const zh: Dict = {
     "proxy_inherit": "继承网关设置",
     "proxy_direct": "直连 · 绕过代理",
     "proxy_system": "跟随系统代理",
-    "f_version": "anthropic-version",
     "f_version_hint": "默认 2023-06-01，2026-10-21 不支持 temperature/top_p/top_k",
-    "f_beta": "anthropic-beta",
     "f_beta_hint": "以逗号分隔的 beta 功能名，留空则不发送",
     "api_surface": "API 端面",
     "api_surface_hint": "该端点使用的 OpenAI 接口类型",
-    "surface_chat": "Chat Completions",
-    "surface_responses": "Responses",
     "advanced_settings": "高级设置",
     "client_profile": "客户端身份",
     "client_profile_hint":
@@ -617,7 +598,6 @@ export const zh: Dict = {
     "profile_opencode_cli": "OpenCode CLI · OpenCode 服务商固定使用",
     "client_profile_locked_hint": "已锁定，OpenCode 会校验该身份",
     "opencode_zen_dialect": "OpenCode Zen(免费)",
-    "opencode_console_dialect": "OpenCode Console",
     "decision_dialect": "决策模型",
     "decision": "决策",
     "decision_hint": "仅输出判断概率，只服务自动审查",
@@ -646,10 +626,6 @@ export const zh: Dict = {
   }),
   ...namespace("balance_preset", {
     "none": "不支持",
-    "deep_seek": "DeepSeek",
-    "moonshot": "Moonshot",
-    "silicon_flow": "SiliconFlow",
-    "open_router": "OpenRouter",
     "sub2api": "Sub2API 中转",
     "custom": "自定义接口",
   }),
@@ -775,8 +751,6 @@ export const zh: Dict = {
     "panel_apply_prices": "用作账户 / Key 兜底价",
     "panel_prices_imported": "已保存账户 / Key 的估算兜底价。",
   }),
-  "nav.accounts": "账户",
-  "nav.takeover": "接管",
   ...namespace("accounts", {
     "empty_build": "当前构建不支持账户探测与签到。",
     "none": "尚未声明账户，请在服务商页添加。",
@@ -831,10 +805,6 @@ export const zh: Dict = {
       "把网关地址与令牌写入客户端配置，释放时恢复原值",
     "none": "此构建没有已知的外部客户端。",
     "load_failed": "接管记录读取失败：{err}；本页没有改动过任何客户端的配置。",
-    "agent.claude": "Claude Code",
-    "agent.codex": "Codex CLI",
-    "agent.opencode": "OpenCode",
-    "agent.gemini": "Gemini CLI",
     "state.unsupported": "不支持",
     "state.not_detected": "未检测到",
     "state.available": "可接管",
@@ -889,11 +859,6 @@ export const zh: Dict = {
     "strategy.keep_external": "保留我的修改",
     "strategy.overwrite": "恢复 Zroutery 的值",
     "strategy.skip": "跳过已改动的字段",
-    "confirm_adopt_title": "接管 {agent}?",
-    "confirm_adopt_body":
-      "{agent} 配置中的 {n} 个字段将被改写并托管。当前值已记录，供释放时恢复。",
-    "confirm_adopt_again_body":
-      "{agent} 的配置将被改写并进入托管，当前值会作为新的恢复点记录下来。",
     "confirm_release_title": "释放 {agent}?",
     "confirm_release_body":
       "{agent} 配置中的托管字段将恢复为记录值，Zroutery 不再管理它们。",
@@ -912,11 +877,8 @@ export const zh: Dict = {
    * 页再加一组按钮的原因:它回答的是一次失败或被中断的切换,以及用户的
    * 文件有没有回来。
    */
-  "nav.cutover": "切换",
   ...namespace("cutover", {
     "section": "配置切换",
-    "section_hint":
-      "把客户端配置切换到本网关，先完整备份原文件，失败时可精确还原，启停客户端请用接管页",
     "state.section": "迁移记录",
     "state.detected": "尚未运行",
     "state.prepared": "在准备阶段中断",
@@ -954,7 +916,6 @@ export const zh: Dict = {
     "load_failed": "迁移记录读取失败：{err}；本页没有改动过任何客户端的配置。",
     "reload": "重新读取",
     "interrupted": "切换未完成。",
-    "owned_processes": "仍持有的进程：",
     "step.not_reversible": "无法撤销",
     "step.reversible": "回滚时还原",
     "step.stop_external": "检查 {name} 是否仍在运行",
@@ -987,10 +948,6 @@ export const zh: Dict = {
     "toast_failed": "切换失败，共 {n} 个错误。请在迁移记录中查看能否回滚。",
     "toast_rolled_back": "已还原 {n} 个文件。",
     "toast_nothing_restored": "未还原任何内容。",
-    "agent.claude": "Claude Code",
-    "agent.codex": "Codex CLI",
-    "agent.opencode": "OpenCode",
-    "agent.gemini": "Gemini CLI",
   }),
   // ------------------------------------------------------------- routing
   "routing.lede": "按用途展示请求的路由方式。",
@@ -1107,7 +1064,6 @@ export const zh: Dict = {
     "choose_standby_db": "选择备用端数据库",
     "standby_not_found": "未找到备用端用量数据库，请选择其 runtime.sqlite3 文件。",
     "standby_selected": "备用端数据库：{path}",
-    "source_tag": "{source}",
     "external_read_only": "此处的备用端记录为只读。本机的清除、导入和导出操作仅适用于本机。",
     "standby_load_failed": "无法读取备用端用量：{error}",
     // ------------------------------------------------- imported history (other tools)
@@ -1369,7 +1325,6 @@ export const zh: Dict = {
     "on": "启用",
   }),
   "scope.global": "全部",
-  "scope.provider": "服务商 {id}",
   "period.day": "按天",
   "period.month": "按月",
   ...namespace("budget", {
@@ -1380,7 +1335,6 @@ export const zh: Dict = {
     "add": "添加预算",
     "preconditions_hint": "启用后，覆盖的请求必须有有效价格或显式兜底价，且每个覆盖范围都须有与实际执行计费币种匹配的已启用限额；任一条件不满足，即使未到限额也会拒绝请求。",
     "create_hint": "新预算保存后默认立即启用，达到限额时默认拒绝请求。添加前请确认上述价格和币种条件。",
-    "currency_hint": "以模型计费的币种",
   }),
   ...namespace("settings", {
     "election_weights": "如何权衡",
@@ -1407,8 +1361,6 @@ export const zh: Dict = {
     "ref_output": "参考输出 token",
     "naming_style": "层级命名",
     "naming_internal": "内部",
-    "naming_anthropic": "Anthropic",
-    "naming_openai": "OpenAI",
     "window": "窗口行为",
   }),
   ...namespace("win", {
@@ -1542,7 +1494,6 @@ export const zh: Dict = {
     "round_hint": "用已记录历史训练候选并由门禁评审",
     "round_judge": "判断候选模型",
     "round_judging": "判断中…",
-    "round_judged": "候选模型已评判，未安装。",
     "round_install": "安装已获授权的候选模型",
     "round_installing": "安装中…",
     "round_install_hint": "门禁通过后可用，将改变后续模型",
@@ -1551,8 +1502,6 @@ export const zh: Dict = {
     "round_candidate": "候选模型",
     "round_choices": "候选模型本会如何选择",
     "round_single_choice": "候选在所有请求上选择同一项。",
-    "round_installed": "已安装并正在服务",
-    "round_not_installed": "已评判，未安装",
     "round_serving_now": "当前正在服务",
     "round_deterministic": "路由保持确定性",
     "verdict": "结论",
@@ -1581,3 +1530,5 @@ export const zh: Dict = {
     "将永久删除 {n} 条请求记录。之后的训练只使用此后写入的记录。",
   "bytes.value": "{n} 字节",
 };
+
+export const zh: Dict = { ...en, ...overrides };

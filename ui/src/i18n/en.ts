@@ -81,9 +81,7 @@ export const en = {
     "connect": "Takeover",
   }),
   ...namespace("client_setup", {
-    "title": "Native four-class model menu",
     "hint": "Choose a usage tier or a specific model, preview the fields, then verify the client's request",
-    "client": "Client",
     "default": "Default model / usage tier",
     "keep": "Keep existing session/default",
     "standby": "Development standby (8788)",
@@ -104,10 +102,7 @@ export const en = {
     "apply": "Synchronize native menu",
     "previewing": "Preparing the preview…",
     "toast_applied": "Wrote {agent}'s configuration.",
-    "confirm":
-      "Applies the managed fields and the selected default; an existing session may keep its choice until Codex reopens.",
   }),
-  "task.migrate": "Migrate and restore",
   "accounting.title": "Ledger",
   ...namespace("binding", {
     "review": "Review account binding",
@@ -155,9 +150,7 @@ export const en = {
   }),
   ...namespace("nav", {
     "models": "Models",
-    "providers": "Providers",
     "routing": "Routing",
-    "activity": "Activity",
     "settings": "Settings",
     "unclassified_title": "{n} model without a tier | {n} models without a tier",
   }),
@@ -181,7 +174,6 @@ export const en = {
     "simple": "Simple",
     "geek": "Advanced",
     "toggle_aria": "Interface mode",
-    "geek_only_page": "That page is available in Advanced mode.",
     "advanced_active_toast":
       "Advanced configuration is in effect: {n} item. Simple mode hides it, but it keeps running. | Advanced configuration is in effect: {n} items. Simple mode hides them, but they keep running.",
     "settings_hint": "Advanced configuration keeps running, it is only hidden",
@@ -196,8 +188,6 @@ export const en = {
   "settings.theme": "Theme",
   "settings.skin": "Skin",
   "skin.industrial": "Default",
-  "skin.md3": "Material 3",
-  "skin.fluent": "Fluent",
   "skin.fallback": "The selected skin is unavailable; using the default skin.",
   "lang.zh": "简体中文",
   "lang.zh_tw": "繁體中文",
@@ -361,7 +351,6 @@ export const en = {
     "captured": "Token stored",
     "failed": "Token capture failed",
     "cancelled": "The token capture was cancelled.",
-    "done": "The panel token is stored as this account's credential.",
     "phase.opening": "Opening the browser…",
     "phase.waiting": "Sign in in the browser window…",
     "phase.needs_verification": "Finish the verification in the browser…",
@@ -874,8 +863,6 @@ export const en = {
    * because an operator who assumed it would otherwise learn it from a
    * misrouted request.
    */
-  "nav.accounts": "Accounts",
-  "nav.takeover": "Takeover",
   ...namespace("accounts", {
     "empty_build": "This build cannot probe or check in accounts.",
     "none":
@@ -1012,11 +999,6 @@ export const en = {
     "strategy.keep_external": "Keep my edits",
     "strategy.overwrite": "Restore Zroutery's values",
     "strategy.skip": "Skip changed fields",
-    "confirm_adopt_title": "Take over {agent}?",
-    "confirm_adopt_body":
-      "{n} field(s) in {agent}'s config will be rewritten and managed. Their current values are recorded for release.",
-    "confirm_adopt_again_body":
-      "{agent}'s configuration will be rewritten and managed from then on, with the current values recorded for release.",
     "confirm_release_title": "Release {agent}?",
     "confirm_release_body":
       "The managed fields in {agent}'s config will be restored to the recorded values; Zroutery stops managing them.",
@@ -1039,11 +1021,8 @@ export const en = {
    * answers is a cutover that failed or was interrupted, and whether the
    * user's file came back.
    */
-  "nav.cutover": "Cutover",
   ...namespace("cutover", {
     "section": "Configuration cutover",
-    "section_hint":
-      "Moves a client's configuration onto this gateway, capturing the original file first so a failed run can be undone, to switch a client on or off, use Takeover",
     "state.section": "Migration record",
     "state.detected": "nothing run yet",
     "state.prepared": "interrupted while preparing",
@@ -1090,7 +1069,6 @@ export const en = {
       "The migration record could not be read: {err}; nothing on this page has changed a client's configuration.",
     "reload": "Read again",
     "interrupted": "The cutover did not finish.",
-    "owned_processes": "Owned processes:",
     "step.not_reversible": "cannot be undone",
     "step.reversible": "restored by a rollback",
     // The plan's own sentences, in the reader's language. The backend sends the
@@ -1554,7 +1532,6 @@ export const en = {
     "on": "On",
   }),
   "scope.global": "everything",
-  "scope.provider": "provider {id}",
   "period.day": "per day",
   "period.month": "per month",
   ...namespace("budget", {
@@ -1565,7 +1542,6 @@ export const en = {
     "add": "Add budget",
     "preconditions_hint": "When enabled, covered requests need an effective or explicit fallback rate. Each covered scope must have an enabled limit matching the executed billing currency. If either condition is unmet, requests are rejected even below the limit.",
     "create_hint": "New budgets are enabled immediately when saved and default to rejecting requests when the limit is reached. Check the pricing and currency requirements above before adding one.",
-    "currency_hint": "In the currency your models bill in",
   }),
   /*
    * The weights, under a heading of their own inside the balanced-election
@@ -1791,7 +1767,6 @@ export const en = {
       "Train a candidate from the recorded history and let the gate judge it against the baseline, nothing is installed or scheduled automatically",
     "round_judge": "Judge a candidate",
     "round_judging": "Judging…",
-    "round_judged": "Candidate judged, not installed.",
     "round_install": "Install the authorised candidate",
     "round_installing": "Installing…",
     "round_install_hint":
@@ -1802,8 +1777,6 @@ export const en = {
     "round_choices": "What the candidate would have chosen",
     "round_single_choice":
       "The candidate chose the same option on every request, so it is not a learned ranking.",
-    "round_installed": "Installed and serving",
-    "round_not_installed": "Judged, not installed",
     "round_serving_now": "Serving now",
     "round_deterministic": "Routing is deterministic",
     "verdict": "Verdict",

@@ -299,7 +299,7 @@
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d7768e7d9ffeBbLDxrKKzZ8Q52"
   },
   "docs/development/reference/client-takeover.md": {
-    "verified_at": "2026-12-19",
+    "verified_at": "2026-12-20",
     "sources": {
       "crates/zroutery-core/src/agent_takeover/clients.rs": "sha256:4dd54c3ea07e315dd555dca583448c9fb22878a0cb64e1eb36e87fbf0a876f9d",
       "crates/zroutery-core/src/agent_takeover/declarations.rs": "sha256:f6a5c6b07118aeb5048086db3bb80c7af477001bbdd1c3a4ab1d87a2c898e52f",
@@ -320,7 +320,9 @@
       "ui/src/components/atoms.tsx": "sha256:bdb3a1697942dcddb1890e7a4214f83ebe356ea821eb3ed2977ec1ddc849d301",
       "ui/src/components/modelPicker.tsx": "sha256:89f55e476d252772d0ab5acb929a9c6c1ded4cb767eb2dad0404c906590c1f82",
       "ui/src/contentEqual.ts": "sha256:1e2c55cc2f5d99f81b3fb2a9fd9e2707a59765b47bc5a1ad42b67c65a1ff34ba",
-      "ui/src/i18n/en.ts": "sha256:c0d9e7fe1c324d64b4609ccf9061c095c28eb8f6ca4bac7717f866beb0fa3c30",
+      "ui/src/i18n.zhTW.ts": "sha256:a3f30473a9c3b7554550a13e62ad01be66d7b657b716f15866f00918c4bb6dd5",
+      "ui/src/i18n/en.ts": "sha256:f1282069fbc18d419c8813df61160e3e7a09490d414f0544ba1d1321c98b6cb7",
+      "ui/src/i18n/zh.ts": "sha256:91eda1a632fa69ef55888eac7921bb55ea014d5bef8ed3a1377ee4ebaabe4a86",
       "ui/src/modelChoices.ts": "sha256:7570191fc3e6870386f62e0481b8f97143f527daf03573cb02ea08177746adbe",
       "ui/src/pages/Takeover.tsx": "sha256:4a6775559dde101ab91709548749d9a0e8551e83cd54c14282e12815b3f95bb7",
       "ui/src/pages/takeover/bands.ts": "sha256:0cd195dea250e85a0c0ec46ba9834afb914954d2958e2efe258c7d1d21aaf574"
@@ -330,15 +332,15 @@
     ],
     "note": "The ownership state machine and manifest are the source; the production takeover status is deliberately not claimed.",
     "reviewed_commit": "60c9805",
-    "reviewed_by": "independent-review-c1-merge-trim-final",
+    "reviewed_by": "independent-review-ui-slim",
     "reviewed_at": "2026-12-20",
     "sample": [
       "`crates/zroutery-core/src/agent_takeover/plugin_client.rs::remove_slot`,",
       "(`crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipState`).",
       "`src-tauri/src/plugins/clients.rs::plugin_client_preview`)."
     ],
-    "reviewed_sha": "sha256:330582dd9005e00b62e8c865d264f2264abd80f59bd7f5f7a8edd78b994930b8",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d724981abffez1RhE6RlzBaKT0"
+    "reviewed_sha": "sha256:42d59350c284e8cc7ff6aad307d9b3710977a4e527bc9cf1ea51fc1d50c830b7",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG"
   },
   "docs/development/reference/routing-data.md": {
     "verified_at": "2026-11-28",
@@ -417,7 +419,7 @@
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d724981abffez1RhE6RlzBaKT0"
   },
   "docs/development/runbook.md": {
-    "verified_at": "2026-12-19",
+    "verified_at": "2026-12-20",
     "sources": {
       "crates/zroutery-core/src/agent_takeover/ownership.rs": "sha256:29be578e89eaa58afa7f343f8aeffb5980bbfc6d882499ddf4bc57996e9cd594",
       "crates/zroutery-core/src/config/plugin.rs": "sha256:a8dd503076c1eb444d93955dea3ce817e29c933f51245de521498bbd9593c92c",
@@ -444,7 +446,9 @@
       "ui/src/components/menu.tsx": "sha256:615bb82956b23ce029dcd81d74dc1a8602fe889f25ae75ae9b339959ad89b23b",
       "ui/src/components/states.tsx": "sha256:09146fc07c0587f0f775cd6ccdc3dd770ba6f6a331401ff52a1023d6cebe97b0",
       "ui/src/contentEqual.ts": "sha256:1e2c55cc2f5d99f81b3fb2a9fd9e2707a59765b47bc5a1ad42b67c65a1ff34ba",
-      "ui/src/i18n/en.ts": "sha256:c0d9e7fe1c324d64b4609ccf9061c095c28eb8f6ca4bac7717f866beb0fa3c30",
+      "ui/src/i18n.zhTW.ts": "sha256:a3f30473a9c3b7554550a13e62ad01be66d7b657b716f15866f00918c4bb6dd5",
+      "ui/src/i18n/en.ts": "sha256:f1282069fbc18d419c8813df61160e3e7a09490d414f0544ba1d1321c98b6cb7",
+      "ui/src/i18n/zh.ts": "sha256:91eda1a632fa69ef55888eac7921bb55ea014d5bef8ed3a1377ee4ebaabe4a86",
       "ui/src/modelChoices.ts": "sha256:7570191fc3e6870386f62e0481b8f97143f527daf03573cb02ea08177746adbe",
       "ui/src/pages/Cutover.tsx": "sha256:d27f638593fdcdf477d78115e3b98d354726da3793a3fcb20c859b0b121197d3",
       "ui/src/pages/Overview.tsx": "sha256:4c40bf6502b5be8aa6718209faf8ad79b6c70b26d8eb95ada65b39dc4226f6c8",
@@ -465,15 +469,15 @@
     ],
     "note": "Operational facts are anchored to the commands, config paths, bundle and rollback state; the start/stop steps are exercised manually.",
     "reviewed_commit": "c4f30c4991a10df6f3da918783611d0e17b38448",
-    "reviewed_by": "independent-review-d-models-merge",
+    "reviewed_by": "independent-review-ui-slim",
     "reviewed_at": "2026-12-20",
     "sample": [
       "`plugins/opencode-xingchi-guard/guard.mjs::setup`).",
       "`plugins/opencode-xingchi-guard/guard.mjs::setup`).",
       "`plugins/opencode-xingchi-guard/guard.mjs::setup`)."
     ],
-    "reviewed_sha": "sha256:70eaa69e4fc863e664e33f1fed9b674f881e3b7d17ba54d022d4c6134c15b339",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d724981abffez1RhE6RlzBaKT0"
+    "reviewed_sha": "sha256:240ff7eeaf8d0bb8fcb0584681cc8b04301902a91adcbf4f96e32e0c2300d037",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG"
   },
   "docs/development/reference/migration.md": {
     "verified_at": "2026-11-28",
@@ -1072,10 +1076,10 @@
       "ui/src/contentEqual.ts": "sha256:1e2c55cc2f5d99f81b3fb2a9fd9e2707a59765b47bc5a1ad42b67c65a1ff34ba",
       "ui/src/i18n.placeholder.test.ts": "sha256:e74b43dd5bfa8eb7f85178f6fe06b5f043747c49adcd9b7cd5e15df9dbaf180c",
       "ui/src/i18n.tsx": "sha256:3020ad8c7e3c1fe921c0ded9308534527a6a02abadc8957e668359793586a424",
-      "ui/src/i18n.zhTW.ts": "sha256:84a461e69c35b7039a38a777161a39ae29942d0b76e8ffb5cd648ee76bed1c66",
-      "ui/src/i18n/en.ts": "sha256:c0d9e7fe1c324d64b4609ccf9061c095c28eb8f6ca4bac7717f866beb0fa3c30",
+      "ui/src/i18n.zhTW.ts": "sha256:a3f30473a9c3b7554550a13e62ad01be66d7b657b716f15866f00918c4bb6dd5",
+      "ui/src/i18n/en.ts": "sha256:f1282069fbc18d419c8813df61160e3e7a09490d414f0544ba1d1321c98b6cb7",
       "ui/src/i18n/namespace.ts": "sha256:8adf847ac0383e35e3b8bbf18cccaa8c4f99cdce2d3259ac8e145244d047774e",
-      "ui/src/i18n/zh.ts": "sha256:9cddd105f62f64e5203266e00fad36d4aced60bb7117647f0fcdb98e8297ba11",
+      "ui/src/i18n/zh.ts": "sha256:91eda1a632fa69ef55888eac7921bb55ea014d5bef8ed3a1377ee4ebaabe4a86",
       "ui/src/industrial.css": "sha256:09215138e8a549491b7d1a2654687dd99ae51b251a0ded249ab38f50d75d3605",
       "ui/src/pages/Accounts.tsx": "sha256:b37ab0b6dcb1b6cd95961c21a1e67b887763f94ca944020d6f7559160d810b05",
       "ui/src/pages/Activity.tsx": "sha256:a150f8c5305a693a459bf4c2561ef03ba319df15e6fd3af87f9bf39d0192a8b8",
@@ -1117,11 +1121,11 @@
       "ui/src/themes/parts.ts": "sha256:0001f5327a0ca8389d9a723d7dee45df2704609477f06a9d30f8ec36dca7d49b",
       "ui/src/themes/registry.ts": "sha256:1e32a653b0cad0be3ef3508420f3c5ab56fd01fdc8bbe063be4541c573135222"
     },
-    "verified_at": "2026-12-19",
-    "reviewed_by": "independent-review-d-models-merge",
+    "verified_at": "2026-12-20",
+    "reviewed_by": "independent-review-ui-slim",
     "reviewed_at": "2026-12-20",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d724981abffez1RhE6RlzBaKT0",
-    "reviewed_sha": "sha256:850ad2a9807cd7c479f483496a25bb013da2c9e3e64863a7cd8db5a494c725f3",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG",
+    "reviewed_sha": "sha256:1b83b064ca11b6ee3c1c5ce5fc7081a283a996f4f49a7653b477b7dd475e0973",
     "sample": [
       "Application: `ui/src/themes/registry.ts::applyThemeRef`, `ui/src/theme.ts::applyTheme`, `ui/src/accent.ts::applySystemAccent`",
       "sidebar element through the `shell.sidebar` part, whose selector is",

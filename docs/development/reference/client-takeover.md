@@ -1,6 +1,6 @@
 # Client Takeover Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-12-19 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-20 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page describes how Zroutery takes over an external client's configuration,
 previews the change, and gives it back. It does not claim a production takeover;
@@ -187,14 +187,14 @@ second tab (`ui/src/pages/Takeover.tsx::AgentRow`,
 The model-menu preview presents each offered class through the shared model
 summary - display name, context window, capabilities and effort levels - in a
 captioned table with scoped headers naming the id written to the client, with
-the class's own capability source beside it. Source and notes are localized; an
+the class's own capability source beside it. Source and notes are localized from the shared key set; an
 unrecognized backend sentence stays as sent. The class list stays the backend's
 aggregate: tier pools keep the members' common effort intersection, shared
 capabilities and conservative limits, exact models are appended, and the drawer
 adds or drops no candidate (`ui/src/pages/Takeover.tsx::Takeover`,
 `ui/src/pages/Takeover.tsx::capabilitySourceText`,
 `ui/src/pages/Takeover.tsx::noteText`, `ui/src/modelChoices.ts::setupClassChoice`,
-`ui/src/components/modelPicker.tsx::ModelSummary`, `ui/src/i18n/en.ts::en`).
+`ui/src/components/modelPicker.tsx::ModelSummary`, `ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`).
 The release confirmation is tied to the selected agent and rebuilds its strategy
 control and callback from current state, so changing the strategy before
 confirming changes what is sent (`ui/src/pages/Takeover.tsx::Takeover`). Its

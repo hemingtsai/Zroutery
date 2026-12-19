@@ -1,6 +1,6 @@
 # Runbook
 
-> Authority: guide · Owner: docs · Last verified: 2026-12-19 · Verified by: `scripts/docs_check.py`
+> Authority: guide · Owner: docs · Last verified: 2026-12-20 · Verified by: `scripts/docs_check.py`
 
 How to run, release and recover Zroutery. Rules live in
 [verification.md](verification.md); this page is the operator's short path.
@@ -97,7 +97,9 @@ fallback notice (`ui/src/skin.ts::resolveSkin`, `ui/src/App.tsx::Shell`,
 mode, language and theme; Start silently shows only with Launch at login.
 Every interface string, including the Models page's facets and the catalogue
 panel's retry, selection and price wording, lives in the three dictionaries;
-English is the key source (`ui/src/i18n/en.ts::en`).
+English is the key source, and each Chinese dictionary stores only the entries
+that differ from the language it builds on
+(`ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`).
 
 ## Xingchi native history policy
 
