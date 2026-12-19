@@ -83,7 +83,10 @@ balances), `--experiment` (run the ML routing experiment) and
 | the document is corrupt | a timestamped `config.json.broken-*` backup is left beside it |
 
 The Activity drawer and the logs page are metadata only; prompts and responses
-are not persisted.
+are not persisted. Its long blocks - each ledger cut, the imported-history rows
+and the budget table - fold independently, start expanded, and remember the
+choice per block in local storage (`ui/src/pages/activity/Fold.tsx::Fold`,
+`ui/src/pages/activity/folds.ts::foldOpen`).
 
 Idle activity and takeover polls compare their replies structurally and skip
 unchanged state updates, so the Overview page is not re-rendered while it sits

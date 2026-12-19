@@ -45,8 +45,11 @@ def case_ui28_standby_usage_is_read_only(devtools: DevTools) -> list[str]:
         failures.append("standby row did not carry an upstream and source label")
     if not devtools.evaluate("[...document.querySelectorAll('.ledger-name')].some(el => el.textContent.includes('Standby fixture'))"):
         failures.append("standby ledger omitted the client's visible keyboard filter")
-    devtools.click_selector('[data-panel=usage] .disclosure-head')
-    devtools.wait_for("document.querySelector('[data-panel=usage] .disclosure-head')?.getAttribute('aria-expanded') === 'true'", "standby stray clients to expand")
+    # The ledger's own cuts are disclosures now; this case is about the stray
+    # client list, so the selector names that block instead of taking the
+    # first disclosure head in the pane.
+    devtools.click_selector('[data-panel=usage] .stray-clients .disclosure-head')
+    devtools.wait_for("document.querySelector('[data-panel=usage] .stray-clients .disclosure-head')?.getAttribute('aria-expanded') === 'true'", "standby stray clients to expand")
     if not devtools.evaluate("[...document.querySelectorAll('.ledger-name')].some(el => el.textContent.includes('Standby failed client'))"):
         failures.append("standby stray client has no visible identity or keyboard filter")
     standby_actions = devtools.evaluate(

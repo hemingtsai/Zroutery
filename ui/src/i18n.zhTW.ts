@@ -1169,6 +1169,7 @@ export const zhTW: Dict = {
     "import_browse_hint": "篩選、分頁瀏覽、匯出或清除匯入事實。這些記錄與本機自身用量分開儲存。",
     "import_filter_source": "來源",
     "import_filter_data_source": "資料來源",
+    "import_filter_data_source_hint": "任意資料來源",
     "import_filter_instance": "實例",
     "import_filter_client": "用戶端",
     "import_filter_provider": "供應商",

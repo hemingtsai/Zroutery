@@ -64,6 +64,20 @@ import {
 } from "./activity/select";
 import { usageReports, USAGE_REFRESH_MS } from "./activity/usageReports";
 import { importedClearConfirmation } from "./activity/importClear";
+import { Fold } from "./activity/Fold";
+import {
+  DATA_SOURCE_PLACEHOLDER,
+  DUPLICATE_OPTIONS,
+  GRANULARITY_OPTIONS,
+  PRICED_OPTIONS,
+  filterOptions,
+  duplicateValue,
+  granularityValue,
+  pricedValue,
+  withDuplicate,
+  withGranularity,
+  withPriced,
+} from "./activity/importFilters";
 
 /**
  * stats.rs (`UNRESOLVED_MODEL_KEY`) files every request that never resolved
@@ -82,9 +96,6 @@ const UNRESOLVED_MODEL_KEY = "unresolved";
  * the reader can always walk back to it.
  */
 const FACET_ALL = "__all__";
-
-/* The browse filters' "any" choice, for the same Radix reason as the facets. */
-const IMPORT_FILTER_ALL = "__all__";
 
 /*
  * The stream's records carry the client fingerprint on the record — stats.rs
@@ -1534,7 +1545,7 @@ export default function Activity({
                       <input value={browseFilters.currency ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, currency: e.target.value || undefined, page: 1 }))} />
                     </Field>
                     <Field label={t("activity.import_filter_data_source")}>
-                      <input list="import-data-source-hints" placeholder="proxy / session_log / codex_session / opencode_session" value={browseFilters.data_source ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, data_source: e.target.value || undefined, page: 1 }))} />
+                      <input list="import-data-source-hints" placeholder={t(DATA_SOURCE_PLACEHOLDER)} value={browseFilters.data_source ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, data_source: e.target.value || undefined, page: 1 }))} />
                       <datalist id="import-data-source-hints">
                         <option value="proxy" />
                         <option value="session_log" />
@@ -1552,51 +1563,27 @@ export default function Activity({
                       <Select
                         wide
                         ariaLabel={t("activity.import_filter_granularity")}
-                        value={browseFilters.granularity ?? IMPORT_FILTER_ALL}
-                        onChange={(value) => setBrowseFilters((q) => ({
-                          ...q,
-                          granularity: value === IMPORT_FILTER_ALL ? undefined : (value as ImportedHistoryQuery["granularity"]),
-                          page: 1,
-                        }))}
-                        options={[
-                          { value: IMPORT_FILTER_ALL, label: t("activity.import_filter_all") },
-                          { value: "request", label: t("activity.import_filter_request") },
-                          { value: "day", label: t("activity.import_filter_aggregate") },
-                        ]}
+                        value={granularityValue(browseFilters)}
+                        onChange={(value) => setBrowseFilters((q) => withGranularity(q, value))}
+                        options={filterOptions(GRANULARITY_OPTIONS, t)}
                       />
                     </Field>
                     <Field label={t("activity.import_filter_duplicate")}>
                       <Select
                         wide
                         ariaLabel={t("activity.import_filter_duplicate")}
-                        value={browseFilters.duplicate ?? IMPORT_FILTER_ALL}
-                        onChange={(value) => setBrowseFilters((q) => ({
-                          ...q,
-                          duplicate: value === IMPORT_FILTER_ALL ? undefined : (value as ImportedHistoryQuery["duplicate"]),
-                          page: 1,
-                        }))}
-                        options={[
-                          { value: IMPORT_FILTER_ALL, label: t("activity.import_filter_all") },
-                          { value: "suspected", label: t("activity.import_filter_duplicate_yes") },
-                          { value: "none", label: t("activity.import_filter_duplicate_no") },
-                        ]}
+                        value={duplicateValue(browseFilters)}
+                        onChange={(value) => setBrowseFilters((q) => withDuplicate(q, value))}
+                        options={filterOptions(DUPLICATE_OPTIONS, t)}
                       />
                     </Field>
                     <Field label={t("activity.import_filter_priced")}>
                       <Select
                         wide
                         ariaLabel={t("activity.import_filter_priced")}
-                        value={browseFilters.priced === true ? "yes" : browseFilters.priced === false ? "no" : IMPORT_FILTER_ALL}
-                        onChange={(value) => setBrowseFilters((q) => ({
-                          ...q,
-                          priced: value === "yes" ? true : value === "no" ? false : undefined,
-                          page: 1,
-                        }))}
-                        options={[
-                          { value: IMPORT_FILTER_ALL, label: t("activity.import_filter_all") },
-                          { value: "yes", label: t("activity.import_filter_priced_yes") },
-                          { value: "no", label: t("activity.import_filter_priced_no") },
-                        ]}
+                        value={pricedValue(browseFilters)}
+                        onChange={(value) => setBrowseFilters((q) => withPriced(q, value))}
+                        options={filterOptions(PRICED_OPTIONS, t)}
                       />
                     </Field>
                   </div>
@@ -1638,38 +1625,44 @@ export default function Activity({
                       {browsePage.records.length === 0 ? (
                         <p className="field-hint">{t("activity.import_browse_empty")}</p>
                       ) : (
-                        <div style={{ overflowX: "auto" }}>
-                          <table className="table" style={{ fontSize: "12px" }}>
-                            <thead>
-                              <tr>
-                                <th>{t("activity.import_filter_from")}</th>
-                                <th>{t("activity.import_filter_source")}</th>
-                                <th>{t("activity.import_filter_instance")}</th>
-                                <th>{t("activity.import_filter_client")}</th>
-                                <th>{t("activity.import_filter_model")}</th>
-                                <th>{t("activity.import_filter_duplicate")}</th>
-                                <th>{t("activity.import_filter_priced")}</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {browsePage.records.map((r) => {
-                                const when = r.at ? new Date(r.at).toLocaleString([], { dateStyle: "short", timeStyle: "short", hour12: false }) : r.day;
-                                const dupTitle = r.duplicate === "suspected" && r.duplicate_of ? `${t("activity.import_filter_duplicate_yes")}\n${r.duplicate_of}` : undefined;
-                                return (
-                                  <tr key={`${r.source}|${r.instance}|${r.entity_id}`}>
-                                    <td title={r.at || r.day}>{when}</td>
-                                    <td title={r.data_source || r.source}>{r.source}</td>
-                                    <td title={r.entity_id}>{r.instance}</td>
-                                    <td>{r.client ?? "—"}</td>
-                                    <td title={[r.provider_id, r.pricing_model, r.request_model].filter(Boolean).join(" · ") || undefined}>{r.model ?? "—"}</td>
-                                    <td title={dupTitle}>{r.duplicate === "suspected" ? (r.duplicate_of ? `⚠ ${r.duplicate_of}` : t("activity.import_filter_duplicate_yes")) : "—"}</td>
-                                    <td title={r.error ?? undefined}>{r.priced ? (r.cost ? `${r.cost.amount} ${r.cost.currency}` : "✓") : t("activity.import_filter_priced_no")}</td>
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
+                        <Fold
+                          id="import-history"
+                          title={t("activity.imported_history")}
+                          count={num(browsePage.records.length)}
+                        >
+                          <div style={{ overflowX: "auto" }}>
+                            <table className="table" style={{ fontSize: "12px" }}>
+                              <thead>
+                                <tr>
+                                  <th>{t("activity.import_filter_from")}</th>
+                                  <th>{t("activity.import_filter_source")}</th>
+                                  <th>{t("activity.import_filter_instance")}</th>
+                                  <th>{t("activity.import_filter_client")}</th>
+                                  <th>{t("activity.import_filter_model")}</th>
+                                  <th>{t("activity.import_filter_duplicate")}</th>
+                                  <th>{t("activity.import_filter_priced")}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {browsePage.records.map((r) => {
+                                  const when = r.at ? new Date(r.at).toLocaleString([], { dateStyle: "short", timeStyle: "short", hour12: false }) : r.day;
+                                  const dupTitle = r.duplicate === "suspected" && r.duplicate_of ? `${t("activity.import_filter_duplicate_yes")}\n${r.duplicate_of}` : undefined;
+                                  return (
+                                    <tr key={`${r.source}|${r.instance}|${r.entity_id}`}>
+                                      <td title={r.at || r.day}>{when}</td>
+                                      <td title={r.data_source || r.source}>{r.source}</td>
+                                      <td title={r.entity_id}>{r.instance}</td>
+                                      <td>{r.client ?? "—"}</td>
+                                      <td title={[r.provider_id, r.pricing_model, r.request_model].filter(Boolean).join(" · ") || undefined}>{r.model ?? "—"}</td>
+                                      <td title={dupTitle}>{r.duplicate === "suspected" ? (r.duplicate_of ? `⚠ ${r.duplicate_of}` : t("activity.import_filter_duplicate_yes")) : "—"}</td>
+                                      <td title={r.error ?? undefined}>{r.priced ? (r.cost ? `${r.cost.amount} ${r.cost.currency}` : "✓") : t("activity.import_filter_priced_no")}</td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+                        </Fold>
                       )}
                       <div className="controls" style={{ marginTop: 8 }}>
                         <Button kind="ghost" disabled={browseLoading || (browsePage.page <= 1)} onClick={() => void loadImportedBrowse({ page: (browsePage?.page ?? 1) - 1 })}>

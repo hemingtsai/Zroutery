@@ -1323,6 +1323,7 @@ export const en = {
     "import_browse_hint": "Filter, page through, export, or clear imported facts. These records are separate from this device's own usage.",
     "import_filter_source": "Source",
     "import_filter_data_source": "Data source",
+    "import_filter_data_source_hint": "Any data source",
     "import_filter_instance": "Instance",
     "import_filter_client": "Client",
     "import_filter_provider": "Provider",
