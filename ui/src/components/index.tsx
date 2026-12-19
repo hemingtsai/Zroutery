@@ -32,10 +32,10 @@ export {
   Badge,
   Banner,
   Button,
-  Empty,
   KeyValue,
   PageHead,
   Section,
   StatusDot,
   num,
 } from "./atoms";
+export { EmptyState, Failure, Loading } from "./states";

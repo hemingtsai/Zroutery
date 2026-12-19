@@ -90,7 +90,8 @@ credential location: it references configured models by exposed id or alias
 and reuses each one's provider, key reference and pricing
 (`crates/zroutery-core/src/config/routing.rs::ClassifierConfig::default`,
 `crates/zroutery-core/src/config/validate.rs::AppConfig::validate`). The settings
-and their data-sharing boundary are editable in the Auto review drawer
+and their data-sharing boundary are editable in the Auto review drawer,
+whose empty candidate list uses the shared EmptyState
 (`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`).
 
 The document's `validate` method returns `ConfigIssue`s with a severity

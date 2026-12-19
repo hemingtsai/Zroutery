@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type PluginInspection, type PluginInstallation, type PluginReload } from "../api";
-import { Button, ConfirmDialog, Section, type ConfirmRequest } from "../components";
+import { Button, ConfirmDialog, Failure, Section, type ConfirmRequest } from "../components";
 import { useI18n } from "../i18n";
 import { applyThemeRef, registerTheme, setThemeEnabled } from "../themes/registry";
 import { loadThemeRef } from "../themes/preferences";
@@ -55,7 +55,7 @@ export default function PluginManager() {
         <Button kind="ghost" disabled={busy} onClick={() => void run(api.safeAppearance)}>{t("plugins.safe_appearance")}</Button>
       </div>
       {reloadState && <p className="field-hint">{t("plugins.reload_done", { sandbox: reloadState.sandbox, cleaned: reloadState.cleaned_profiles })}{!reloadState.worker_found ? ` — ${t("plugins.reload_no_worker")}` : ""}</p>}
-      {error && <p role="alert" className="warn-text">{error}</p>}
+      {error && <Failure>{error}</Failure>}
       {inspection && <div data-host-security="true" className="plugin-stack">
         <strong>{inspection.manifest.name[locale]} · {inspection.manifest.version}</strong>
         <code>{inspection.package_digest}</code>

@@ -24,7 +24,7 @@
 import { useEffect, useState } from "react";
 import { useI18n, describeBackendError, type TKey } from "../i18n";
 import { BrowserTokenButton } from "../BrowserTokenButton";
-import { Badge, Button, Empty, PageHead, Section, useToast } from "../components";
+import { Badge, Button, EmptyState, PageHead, Section, useToast } from "../components";
 import {
   api,
   errorText,
@@ -103,7 +103,7 @@ export default function Accounts({
   // command that was never registered looks exactly like one that failed, so the
   // absence is declared in the snapshot rather than discovered by pressing.
   if (!snapshot.account_available) {
-    return <Empty>{t("accounts.empty_build")}</Empty>;
+    return <EmptyState title={t("accounts.empty_build")} />;
   }
 
   const withAccounts = (snapshot.config.providers ?? []).filter(
@@ -119,7 +119,7 @@ export default function Accounts({
     return (
       <>
         <PageHead lede={t("accounts.lede")} />
-        <Empty>{t("accounts.none")}</Empty>
+        <EmptyState title={t("accounts.none")} />
       </>
     );
   }
@@ -247,7 +247,7 @@ export default function Accounts({
         }
       >
         {report === null ? (
-          <Empty>{t("accounts.probe_idle")}</Empty>
+          <EmptyState title={t("accounts.probe_idle")} />
         ) : (
           <ReconcileTable report={report} />
         )}
@@ -529,7 +529,7 @@ function EventsSection({ events }: { events: AccountEvent[] }) {
   if (events.length === 0) {
     return (
       <Section title={t("accounts.events_section")} hint={t("accounts.events_hint")}>
-        <Empty>{t("accounts.events_none")}</Empty>
+        <EmptyState title={t("accounts.events_none")} />
       </Section>
     );
   }
@@ -574,7 +574,7 @@ function EventsSection({ events }: { events: AccountEvent[] }) {
 function ReconcileTable({ report }: { report: ReconcileReport }) {
   const { t } = useI18n();
   if (report.outcomes.length === 0) {
-    return <Empty>{t("accounts.probe_none")}</Empty>;
+    return <EmptyState title={t("accounts.probe_none")} />;
   }
   return (
     /*

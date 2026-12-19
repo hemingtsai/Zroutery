@@ -141,12 +141,13 @@ The Activity ledger keeps client identity and its keyboard filter visible for
 both local and standby sources; clear actions exist only for the local source,
 including the collapsed minor-client rows
 (`ui/src/pages/activity/Ledger.tsx::ActivityLedger`,
-`scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`). Request
+`scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`). History
+read errors and empty lists use the shared Failure and EmptyState primitives. Request
 rows show a local date and time and localized success/failure words derived from
 `ok`, so an HTTP 200 stream failure remains visibly failed
 (`ui/src/pages/activity/TimelineRow.tsx::TimelineRow`,
 `scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`). A failed following
-read keeps the last lines, retry and Stop actions. Each read increments a generation,
+read keeps the last lines, retry and Stop actions through the shared Failure primitive. Each read increments a generation,
 so only the latest-started read can publish lines or an error; Stop and unmount
 invalidate pending reads. While following, a 1500 ms interval skips an automatic
 read when the current generation is pending; explicit Show or retry can supersede

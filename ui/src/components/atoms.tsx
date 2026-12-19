@@ -76,10 +76,6 @@ export function Banner({
   );
 }
 
-export function Empty({ children }: { children: ReactNode }) {
-  return <p className="empty">{children}</p>;
-}
-
 export function num(value: number): string {
   return value.toLocaleString();
 }

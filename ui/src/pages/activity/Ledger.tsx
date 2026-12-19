@@ -3,6 +3,8 @@ import {
   Badge,
   Button,
   Disclosure,
+  EmptyState,
+  Failure,
   Section,
   Segment,
   StatusDot,
@@ -160,7 +162,7 @@ export function ActivityLedger({
         </div>
       }
     >
-      {historyError && <p className="field-error">{historyError}</p>}
+      {historyError && <Failure>{historyError}</Failure>}
       {usageSource === "local" && importedRows > 0 && (
         <p className="field-hint">{t("activity.ledger_local_only")}</p>
       )}
@@ -172,7 +174,7 @@ export function ActivityLedger({
       {dimension === "client" ? (
         <>
           {summary.per_client.length === 0 ? (
-            <p className="empty">{t("activity.nothing")}</p>
+            <EmptyState title={t("activity.nothing")} />
           ) : (
             <>
               {majorClients.length > 0 && (
@@ -363,7 +365,7 @@ export function ActivityLedger({
           </table>
         </div>
       ) : (
-        <p className="empty">{t("activity.nothing")}</p>
+        <EmptyState title={t("activity.nothing")} />
       )}
     </Section>
   );

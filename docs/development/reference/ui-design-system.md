@@ -100,9 +100,7 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   `ui/src/industrial.css#L2877-L2892`, `ui/src/pages/Activity.tsx#L1349-L1358`,
   `ui/src/pages/activity/Kpi.tsx::Kpi`).
 - Imported-history clearing previews the source, instance, client and estimated count, and identifies filters that cannot narrow deletion; its browse filters use shared Field/Select controls, results use the shared table class, and its tab row is counted in the layout surface (`ui/src/pages/Activity.tsx::Activity`, `ui/src/pages/activity/importClear.ts::importedClearConfirmation`).
-- Startup, takeover and migration distinguish loading from a failed read. Models reports
-  synchronization only after the save succeeds (`ui/src/App.tsx::Shell`, `ui/src/pages/Takeover.tsx::Takeover`,
-  `ui/src/pages/Cutover.tsx::Cutover`, `ui/src/pages/Models.tsx::Models`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
+- Shared Loading, Failure and EmptyState primitives own page feedback: Loading is a status line, Failure is an alert by default with optional retry, and EmptyState carries title, description and optional action; Cutover keeps one page alert (`ui/src/components/states.tsx::Loading`, `ui/src/components/states.tsx::Failure`, `ui/src/components/states.tsx::EmptyState`, `ui/src/pages/Cutover.tsx::Cutover`). Startup, takeover and migration distinguish loading from a failed read, and Models reports synchronization only after the save succeeds (`ui/src/App.tsx::Shell`, `ui/src/pages/Takeover.tsx::Takeover`, `ui/src/pages/Cutover.tsx::Cutover`, `ui/src/pages/Models.tsx::Models`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
 - The accounts page refreshes snapshots while check-ins are running or waiting
   for the operator, then stops polling after they settle; its token-capture
   button renders only for `authentication_expired` balances or unverified bindings

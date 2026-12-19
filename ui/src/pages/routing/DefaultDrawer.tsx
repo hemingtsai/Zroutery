@@ -8,7 +8,7 @@ import { TIERS, type AppConfig, type Election, type ModelTier, type NamingStyle,
 import { ms, virtualId } from "../../api";
 import { useI18n, type TKey } from "../../i18n";
 import { SaveFeedbackReset } from "../../saveQueue";
-import { Badge, Button, CommitNumber, Drawer, Field, NumberField, Section, Segment, Select, Toggle } from "../../components";
+import { Badge, Button, CommitNumber, Drawer, EmptyState, Field, NumberField, Section, Segment, Select, Toggle } from "../../components";
 
 export const DEFAULT_RECTIFIER: RectifierConfig = {
   enabled: true,
@@ -372,12 +372,12 @@ export function DefaultDrawer({
 export function ElectionResult({ election, namingStyle }: { election: Election | null; namingStyle: NamingStyle }) {
   const { t } = useI18n();
   if (!election) {
-    return <p className="empty">{t("routing.no_election")}</p>;
+    return <EmptyState title={t("routing.no_election")} />;
   }
   const tierOutcomes = TIERS.map((tier) => election.tiers[tier]).filter(
     (c): c is NonNullable<typeof c> => c !== undefined,
   );
-  if (tierOutcomes.length === 0) return <p className="empty">{t("routing.no_election_tiers")}</p>;
+  if (tierOutcomes.length === 0) return <EmptyState title={t("routing.no_election_tiers")} />;
   return (
     <>
       {tierOutcomes.map((outcome) => (

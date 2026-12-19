@@ -28,6 +28,7 @@ import {
   Banner,
   Button,
   ConfirmDialog,
+  EmptyState,
   num,
   PageHead,
   Section,
@@ -636,12 +637,9 @@ export default function Models({
       )}
 
       {rows.length === 0 ? (
-        <div className="empty-state">
-          <p>{t("models.empty")}</p>
-          <p className="muted">{t("models.empty_hint")}</p>
-        </div>
+        <EmptyState title={t("models.empty")} description={t("models.empty_hint")} />
       ) : view.length === 0 ? (
-        <p className="empty">{t("models.no_match", { query: query.trim() })}</p>
+        <EmptyState title={t("models.no_match", { query: query.trim() })} />
       ) : (
         <div className="list">
           {pageRows.map((row) => (

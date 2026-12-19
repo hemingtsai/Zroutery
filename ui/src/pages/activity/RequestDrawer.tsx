@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { api, costText, isSideKind, ms, totalsText, type DeclaredIdentity, type RequestRecord, type UsageAttempt } from "../../api";
 import { useI18n } from "../../i18n";
-import { Badge, Drawer, KeyValue, num, Section, StatusDot } from "../../components";
+import { Badge, Drawer, Failure, KeyValue, num, Section, StatusDot } from "../../components";
 import { cacheHitRate } from "./select";
 
 /** One request's whole story: the three model names, the outcome, the usage. */
@@ -82,7 +82,7 @@ export function RequestDrawer({ record, onClose }: { record: RequestRecord; onCl
       {record.error && <p className="field-hint">{record.error}</p>}
 
       <Section title={t("activity.attempt_route")}>
-        {attemptError ? <p className="field-error" role="status">{attemptError}</p> :
+        {attemptError ? <Failure role="status">{attemptError}</Failure> :
           attempts === null ? <p className="field-hint">{t("common.working")}</p> :
           attempts.length === 0 ? <p className="field-hint">{t("activity.attempt_unavailable")}</p> :
           attempts.map((attempt, index) => (

@@ -110,7 +110,7 @@ The browser mock installs Tauri invoke and callback globals through a separate r
 
 In UI-16 the provider picker receives an empty `list_plugins` array
 (`scripts/ui_interaction/bridge.py#L310-L312`, `scripts/ui_interaction/shell.py::case_ui16_a_build_without_the_opencode_stack_offers_its_kinds`,
-`ui/src/plugins/provider.tsx::PluginProviderPicker`, `ui/src/api/commands.ts#L39`).
+`ui/src/plugins/provider.tsx::PluginProviderPicker` (errors through shared Failure), `ui/src/api/commands.ts#L39`).
 The development mock clones its plugin list. The desktop reads installations from the plugin manager
 (`ui/mock/handlers/plugins.ts::createPluginHandlers`, `src-tauri/src/plugins/commands.rs::list_plugins`).
 UI-29 drives the Settings Appearance theme Segment and Skin combobox, then
@@ -194,7 +194,7 @@ the installed command set and complete query/error/archive trace by SHA-256,
 including typed API calls, unchanged compatibility responses and zero config
 writes, not current-entry coverage (`ui/src/mockLocalHistory.integration.test.ts#L31-L113`,
 `ui/src/mockLocalHistory.baseline.json::sha256`). Activity uses the four archive
-and clear calls; its import drawer browse filters use shared Field/Select and the
+and clear calls; its import drawer browse filters use shared Field/Select, its loading, failure and empty states use shared primitives, and the
 paginated local query remains exposed (`ui/src/pages/Activity.tsx::Activity`, `ui/src/api/commands.ts::api`).
 
 ## Failure modes

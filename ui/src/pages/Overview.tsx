@@ -17,7 +17,7 @@ import {
   type RoutingStrategy,
   type Snapshot,
 } from "../api";
-import { Section, StatusDot, useToast } from "../components";
+import { EmptyState, Section, StatusDot, useToast } from "../components";
 import { useI18n, type TKey } from "../i18n";
 import { useMode } from "../mode";
 import { RoutePool } from "./Routing";
@@ -366,12 +366,14 @@ export default function Overview({
       )}
 
       {providers.length === 0 ? (
-        <div className="empty-state">
-          <p>{t("overview.no_providers")}</p>
-          <button type="button" className="linky" onClick={() => onNavigate("providers")}>
-            {t("overview.add_provider")}
-          </button>
-        </div>
+        <EmptyState
+          title={t("overview.no_providers")}
+          action={
+            <button type="button" className="linky" onClick={() => onNavigate("providers")}>
+              {t("overview.add_provider")}
+            </button>
+          }
+        />
       ) : (
         <Section
           title={t("overview.recent")}
@@ -382,7 +384,7 @@ export default function Overview({
           }
         >
           {recent.length === 0 ? (
-            <p className="empty">{t("overview.no_requests")}</p>
+            <EmptyState title={t("overview.no_requests")} />
           ) : (
             <div className="timeline">
               {recent.slice(0, 5).map((r) => (

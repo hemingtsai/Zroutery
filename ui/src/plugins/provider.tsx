@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, errorText, type Snapshot, type PluginInstallation } from "../api";
-import { Button, Drawer, Section, Select, ConfirmDialog, type ConfirmRequest } from "../components";
+import { Button, Drawer, Failure, Section, Select, ConfirmDialog, type ConfirmRequest } from "../components";
 import { useI18n } from "../i18n";
 
 export function PluginProviderPicker({ run }: { run: (task: () => Promise<Snapshot>) => Promise<boolean> }) {
@@ -24,7 +24,7 @@ export function PluginProviderPicker({ run }: { run: (task: () => Promise<Snapsh
         try { await run(() => api.instantiatePluginProvider(installation, contribution, label)); }
         finally { setBusy(false); }
       }}>{t("plugins.provider_create")}</Button></div>
-    {error && <p role="alert">{error}</p>}
+    {error && <Failure>{error}</Failure>}
   </Section>;
 }
 
@@ -43,7 +43,7 @@ export function PluginProviderDrawer({ id, installationId, contributionId, name,
   return <Drawer title={name} onClose={onClose}>
     <ConfirmDialog request={confirm} onClose={() => setConfirm(null)} />
     <p>{t("plugins.provider_static")}</p>
-    {error && <p role="alert">{error}</p>}
+    {error && <Failure>{error}</Failure>}
     {descriptor?.operations.map((operation) => <div className="kv-row" key={operation.id}><code>{operation.service.id}</code><span className="kv-val mono">{operation.base_url}</span></div>)}
     <div data-host-security="true" className="plugin-stack">
       {descriptor?.credentials.filter((slot) => slot.scope === "provider_instance").map((slot) => <div key={slot.id} className="plugin-stack">

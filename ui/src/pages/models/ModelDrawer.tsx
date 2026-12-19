@@ -25,6 +25,7 @@ import {
   Badge,
   Button,
   Drawer,
+  EmptyState,
   KeyValue,
   NumberField,
   Section,
@@ -210,7 +211,7 @@ export function ModelDrawer({
             ]}
           />
         ) : (
-          <p className="empty">{t("models.no_traffic")}</p>
+          <EmptyState title={t("models.no_traffic")} />
         )}
         {/*
          * The trip control sits beside the health it governs, not in the

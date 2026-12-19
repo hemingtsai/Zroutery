@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { compactCount, type UsageDay } from "../api";
-import { Segment, num } from "../components";
+import { EmptyState, Loading, Segment, num } from "../components";
 import { useI18n } from "../i18n";
 
 /**
@@ -308,9 +308,9 @@ export default function UsageCharts({
       )}
 
       {window === null ? (
-        <p className="empty">{t("common.loading")}</p>
+        <Loading>{t("common.loading")}</Loading>
       ) : quiet ? (
-        <p className="empty">{t("activity.chart_none")}</p>
+        <EmptyState title={t("activity.chart_none")} />
       ) : (
         <figure className="chart-figure" tabIndex={0} role="group" aria-label={t("activity.chart_keyboard")}
             onMouseLeave={() => setPointer(null)}

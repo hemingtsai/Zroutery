@@ -9,7 +9,7 @@ import { api, errorText, type AppConfig, type CcSwitchPreview, type Provider, ty
 import { describeBackendError, useI18n } from "../i18n";
 import { groupProviders } from "../providerGroups";
 import { hasChatCredential } from "../providerCredential";
-import { Button, ConfirmDialog, Empty, PageHead, Section, useToast, type ConfirmRequest } from "../components";
+import { Button, ConfirmDialog, EmptyState, PageHead, Section, useToast, type ConfirmRequest } from "../components";
 import type { TaskKind } from "../saveQueue";
 import { revealAddFormLanding } from "./Models";
 import { AddProviderForm } from "./providers/AddProviderForm";
@@ -347,17 +347,17 @@ export default function Providers({
       )}
 
       {config.providers.length === 0 ? (
-        <div className="empty-state">
-          <p>{t("providers.empty")}</p>
-          <p className="muted">{t("providers.empty_hint")}</p>
-        </div>
+        <EmptyState title={t("providers.empty")} description={t("providers.empty_hint")} />
       ) : searchActive && visibleProviders.length === 0 ? (
-        <div className="empty-state" role="status">
-          <p>{t("providers.search_none", { query: query.trim() })}</p>
-          <Button kind="ghost" onClick={clearSearch}>
-            {t("providers.search_clear")}
-          </Button>
-        </div>
+        <EmptyState
+          role="status"
+          title={t("providers.search_none", { query: query.trim() })}
+          action={
+            <Button kind="ghost" onClick={clearSearch}>
+              {t("providers.search_clear")}
+            </Button>
+          }
+        />
       ) : (
         <div className="list">
           {grouped.top.map((p) => (
@@ -433,7 +433,7 @@ export default function Providers({
           }
         >
           {ccPreview.providers.length === 0 ? (
-            <Empty>{t("cc.empty")}</Empty>
+            <EmptyState title={t("cc.empty")} />
           ) : (
             <table className="table">
               <thead>

@@ -10,7 +10,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { api, errorText, type AppConfig, type Snapshot } from "./api";
-import { Tabs, ToastProvider, useToast } from "./components";
+import { Failure, Loading, Tabs, ToastProvider, useToast } from "./components";
 import { describeBackendError, I18nProvider, useI18n } from "./i18n";
 import { ModeContext, loadMode, storeMode, type UiMode } from "./mode";
 import {
@@ -357,7 +357,11 @@ function Shell() {
   if (!snapshot) {
     return (
       <main className="loading" aria-busy={!error}>
-        <p role={error ? "alert" : "status"}>{error ? describeBackendError(t, error) : t("common.loading")}</p>
+        {error ? (
+          <Failure>{describeBackendError(t, error)}</Failure>
+        ) : (
+          <Loading>{t("common.loading")}</Loading>
+        )}
       </main>
     );
   }
@@ -387,7 +391,7 @@ function Shell() {
         onNavigate={setPage}
       />
 
-      <Suspense fallback={<p className="empty" role="status">{t("common.loading")}</p>}>
+      <Suspense fallback={<Loading>{t("common.loading")}</Loading>}>
       {page === "overview" && (
         <Overview
           snapshot={snapshot}

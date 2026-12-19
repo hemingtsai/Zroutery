@@ -16,7 +16,7 @@ import {
   type Provider,
 } from "../../api";
 import { describeBackendError, useI18n } from "../../i18n";
-import { Badge, Button, Select, Toggle, useToast } from "../../components";
+import { Badge, Button, EmptyState, Loading, Select, Toggle, useToast } from "../../components";
 
 /**
  * Add several models from the selected provider's own catalogue.
@@ -151,7 +151,7 @@ export function CatalogueImport({
         >
           {open ? t("models.import_hide") : t("models.import_browse")}
         </Button>
-        {loading && <span className="muted">{t("common.loading")}</span>}
+        {loading && <Loading>{t("common.loading")}</Loading>}
       </div>
       {open && models !== null && (
         <>
@@ -203,11 +203,13 @@ export function CatalogueImport({
               : t("providers.catalogue_total", { total: models.length })}
           </p>
           {visible.length === 0 ? (
-            <p className="empty">
-              {freeOnly
-                ? t("providers.catalogue_no_free", { total: models.length })
-                : t("models.import_empty")}
-            </p>
+            <EmptyState
+              title={
+                freeOnly
+                  ? t("providers.catalogue_no_free", { total: models.length })
+                  : t("models.import_empty")
+              }
+            />
           ) : (
             <div className="list">
               {visible.map((entry) => (

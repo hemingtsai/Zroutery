@@ -56,7 +56,7 @@ In headless mode, keys are read from environment variables, e.g. `ZROUTERY_KEY_P
 
    ![Providers](docs/images/providers.png)
 
-2. On the **Models** page, fetch a provider catalog and add the models you want to use. OpenCode Console reads its catalog from the signed-in Console configuration. A Decision provider has no catalog; add its models by id. Filtering the catalogue clears on Escape without closing the import panel or its selected models (`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`).
+2. On the **Models** page, fetch a provider catalog and add the models you want to use. OpenCode Console reads its catalog from the signed-in Console configuration. A Decision provider has no catalog; add its models by id. Filtering the catalogue clears on Escape without closing the import panel or its selected models; loading and empty catalogue results use the shared state primitives (`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`).
 
 3. Assign a tier to each model on the **Models** page. Models without a tier can still be called by their full id; they just don't participate in `*-class` routing, and the page keeps reminding you. Tier ids are customizable (`fast-class`, or Anthropic-style `haiku-class`, OpenAI-style `luna-class`) in Settings.
 
@@ -159,6 +159,6 @@ MIT (see the `license` field in `Cargo.toml`).
 - Bundle targets: `src-tauri/tauri.conf.json::bundle`.
 - Config file and gateway token: `src-tauri/src/store.rs::FILE_NAME`, `src-tauri/src/store.rs::generate_token`.
 - Linux credential dependency: `src-tauri/Cargo.toml::keyring`.
-- Server auto review: `crates/zroutery-core/src/server/pipeline/safeguards/mod.rs::ReviewContext`, `ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`.
+- Server auto review (its empty candidate list uses shared EmptyState): `crates/zroutery-core/src/server/pipeline/safeguards/mod.rs::ReviewContext`, `ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`.
 - Data locations: `src-tauri/src/platform.rs::default_config_dir`, `crates/zroutery-core/src/runtime_store.rs::RuntimeStore`, `crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`.
 - Optional history plugin: `crates/zroutery-core/src/plugin/responses_history.rs::pack`, `crates/zroutery-core/src/plugin/responses_history.rs::archive`, `src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`.

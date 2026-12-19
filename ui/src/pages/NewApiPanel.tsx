@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, errorText, money, type ModelEntry, type NewApiAnnouncement, type NewApiPrice, type Provider, type Snapshot } from "../api";
-import { Button, Field, Section, Select, useToast } from "../components";
+import { Button, Failure, Field, Section, Select, useToast } from "../components";
 import { useI18n } from "../i18n";
 
 /** Public panel metadata. Choosing a panel or group never changes routing prices. */
@@ -88,7 +88,7 @@ export default function NewApiPanel({ provider, models, busy, run }: {
       {announcements === null && prices === null && !announcementError && !pricingError && (
         <p className="field-hint">{t("providers.panel_read_hint")}</p>
       )}
-      {announcementError && <p className="field-error" role="status">{t("providers.panel_announcements_failed", { error: announcementError })}</p>}
+      {announcementError && <Failure role="status">{t("providers.panel_announcements_failed", { error: announcementError })}</Failure>}
       {announcements !== null && (
         announcements.length === 0 ? <p className="field-hint">{t("providers.panel_no_announcements")}</p> :
         <div className="list">
@@ -102,7 +102,7 @@ export default function NewApiPanel({ provider, models, busy, run }: {
           ))}
         </div>
       )}
-      {pricingError && <p className="field-error" role="status">{t("providers.panel_prices_failed", { error: pricingError })}</p>}
+      {pricingError && <Failure role="status">{t("providers.panel_prices_failed", { error: pricingError })}</Failure>}
       {prices !== null && (
         <>
           {groups.length > 0 && <Field label={t("providers.panel_group")} hint={t("providers.panel_group_hint")}>

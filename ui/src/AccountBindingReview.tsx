@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { BindingPreview } from "./api";
-import { Badge, Button, Drawer, KeyValue, Toggle } from "./components";
+import { Badge, Button, Drawer, Failure, KeyValue, Toggle } from "./components";
 import { useI18n } from "./i18n";
 import { SaveFeedbackReset } from "./saveQueue";
 
@@ -28,7 +28,7 @@ export function AccountBindingReview({ preview, busy, publish, discard }: {
     ]} />}
     {preview.reason && <p className="field-hint">{preview.reason}</p>}
     {preview.identity_changed && <>
-      <p className="field-error">{t("binding.changed")}</p>
+      <Failure>{t("binding.changed")}</Failure>
       <Toggle label={t("binding.confirm_change")} checked={confirmed} onChange={setConfirmed} />
     </>}
     <p className="field-hint">{t("binding.history_kept")}</p>

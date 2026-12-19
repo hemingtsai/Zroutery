@@ -56,7 +56,7 @@ cargo run -p zroutery-headless
 
    ![供應商](docs/images/providers.png)
 
-2. 在**模型**頁拉取供應商目錄並新增要用的模型。OpenCode Console 使用已登入 Console 設定中的目錄。決策模型沒有模型目錄，需按 id 手動新增。目錄篩選框按 Esc 只清空篩選，不關閉匯入面板，也不清除已勾選的模型（`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`）。
+2. 在**模型**頁拉取供應商目錄並新增要用的模型。OpenCode Console 使用已登入 Console 設定中的目錄。決策模型沒有模型目錄，需按 id 手動新增。目錄篩選框按 Esc 只清空篩選，不關閉匯入面板，也不清除已勾選的模型；載入中與空目錄結果使用共享狀態原語（`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`）。
 
 3. **模型**頁為每個模型分級。沒有分級的模型仍可以用完整 id 呼叫，只是不參與 `*-class` 路由，頁面會持續提示。層級名稱可以自訂（`fast-class`、`haiku-class`、`luna-class` 都可以），在設定裡修改。
 
@@ -153,6 +153,6 @@ MIT（見 `Cargo.toml` 的 `license`）。
 - 打包目標：`src-tauri/tauri.conf.json::bundle`。
 - 設定檔與閘道 token：`src-tauri/src/store.rs::FILE_NAME`、`src-tauri/src/store.rs::generate_token`。
 - Linux 憑證相依：`src-tauri/Cargo.toml::keyring`。
-- 伺服器端 auto 審核：`crates/zroutery-core/src/server/pipeline/safeguards/mod.rs::ReviewContext`、`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`。
+- 伺服器端 auto 審核（空候選池使用共享 EmptyState）：`crates/zroutery-core/src/server/pipeline/safeguards/mod.rs::ReviewContext`、`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`。
 - 資料位置：`src-tauri/src/platform.rs::default_config_dir`、`crates/zroutery-core/src/runtime_store.rs::RuntimeStore`、`crates/zroutery-core/src/runtime_store.rs::RuntimeStore::usage_snapshot`。
 - 選用歷史外掛：`crates/zroutery-core/src/plugin/responses_history.rs::pack`、`crates/zroutery-core/src/plugin/responses_history.rs::archive`、`src-tauri/src/plugins/bindings.rs::HostBindings::synthesize`。

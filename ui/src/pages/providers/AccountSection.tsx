@@ -21,7 +21,7 @@ import {
   CompactNumber,
   ConfirmDialog,
   Disclosure,
-  Empty,
+  EmptyState,
   Field,
   NumberField,
   Section,
@@ -322,7 +322,7 @@ export function AccountSection({
         })}
         discard={() => void api.discardAccountKey(bindingPreview.publication_id).then(() => setBindingPreview(null)).catch((error) => notify("error", errorText(error)))} />}
       {accounts.length === 0 ? (
-        <Empty>{t("accounts.empty")}</Empty>
+        <EmptyState title={t("accounts.empty")} />
       ) : (
         <div className="list">
           {accounts.map((a) => (
@@ -428,7 +428,7 @@ export function AccountSection({
                   <span className="field-hint">{t("accounts.inference_hint")}</span>
                 </div>
                 {a.inference_keys.length === 0 ? (
-                  <Empty>{t("accounts.inference_empty")}</Empty>
+                  <EmptyState title={t("accounts.inference_empty")} />
                 ) : (
                   <div className="key-list">
                     {[...a.inference_keys]

@@ -21,8 +21,10 @@ import {
   CommitInput,
   CommitNumber,
   Disclosure,
-  Empty,
+  EmptyState,
+  Failure,
   KeyValue,
+  Loading,
   Section,
   StatusDot,
   Toggle,
@@ -85,7 +87,7 @@ export function RoundResult({ round }: { round: MlPromotionRoundStatus }) {
   const { t } = useI18n();
 
   if (round.reason && !round.decision) {
-    return <Empty>{`${t("ml.round_none")} ${round.reason}`}</Empty>;
+    return <EmptyState title={`${t("ml.round_none")} ${round.reason}`} />;
   }
 
   return (
@@ -117,9 +119,9 @@ export function RoundResult({ round }: { round: MlPromotionRoundStatus }) {
       />
       {round.decision && <GateCriteria decision={round.decision} />}
       {round.error && (
-        <p className="ml-fault" role="alert">
+        <Failure>
           {t("ml.round_error")}: {round.error}
-        </p>
+        </Failure>
       )}
     </div>
   );
@@ -225,12 +227,12 @@ export function Log({
         </Button>
       }
     >
-      {!log && <p className="muted">{t("common.loading")}</p>}
+      {!log && <Loading>{t("common.loading")}</Loading>}
 
       {log?.error && (
-        <p className="ml-fault" role="alert">
+        <Failure>
           {log.records === null ? t("ml.log_unreadable") : log.error}
-        </p>
+        </Failure>
       )}
 
       {/* An uncounted log has no rows to show: the count is the fact, and there
@@ -238,7 +240,7 @@ export function Log({
       {log && log.records !== null && !log.error && (
         <>
           {log.records === 0 ? (
-            <Empty>{t("ml.log_empty")}</Empty>
+            <EmptyState title={t("ml.log_empty")} />
           ) : (
             <KeyValue
               rows={[

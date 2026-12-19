@@ -84,7 +84,8 @@ into a `ModelEntry` when the user imports a model; after that the saved
 configuration is the authority. Re-fetching cannot overwrite an edited field,
 because the import UI does not add a model the configuration already has;
 the backend never merges into configured entries. Import filtering is local:
-Escape clears the search without closing the import panel or its selected rows
+Escape clears the search without closing the import panel or its selected rows;
+loading and empty results use shared Loading and EmptyState primitives
 (`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`,
 `crates/zroutery-core/src/models_dev.rs::enrich_from`).
 

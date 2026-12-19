@@ -1,13 +1,13 @@
 import { Component, useEffect, useState, type ReactNode } from "react";
 import { api, errorText, type PluginUiView } from "../api";
-import { Button, Select, Section } from "../components";
+import { Button, Failure, Loading, Select, Section } from "../components";
 import { useI18n } from "../i18n";
 import type { UiNode } from "../../../docs/development/plugin-api-v1";
 
 class PluginBoundary extends Component<{ children: ReactNode; fallback: string }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? <p role="alert">{this.props.fallback}</p> : this.props.children; }
+  render() { return this.state.failed ? <Failure>{this.props.fallback}</Failure> : this.props.children; }
 }
 function Node({ node, fields, change, click }: {
   node: UiNode; fields: Record<string, string>; change: (id: string, value: string) => void; click: (id: string) => void;
@@ -43,7 +43,7 @@ export function PluginPanel({ installationId, contributionId, title }: { install
   };
   return <Section title={title} hint={t("plugins.belongs_to", { id: installationId })}>
     <PluginBoundary fallback={t("plugins.ui_unavailable")}>
-      {error ? <p role="alert">{t("plugins.ui_unavailable")} ({error})</p> : view ? <div className="plugin-panel"><Node node={view.node} fields={fields} change={(id, value) => setFields((current) => ({ ...current, [id]: value }))} click={(id) => void click(id)} /></div> : <p>{t("common.loading")}</p>}
+      {error ? <Failure>{t("plugins.ui_unavailable")} ({error})</Failure> : view ? <div className="plugin-panel"><Node node={view.node} fields={fields} change={(id, value) => setFields((current) => ({ ...current, [id]: value }))} click={(id) => void click(id)} /></div> : <Loading>{t("common.loading")}</Loading>}
     </PluginBoundary>
   </Section>;
 }

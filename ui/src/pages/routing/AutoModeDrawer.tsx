@@ -19,7 +19,7 @@ import {
 } from "../../api";
 import { useI18n } from "../../i18n";
 import { SaveFeedbackReset } from "../../saveQueue";
-import { Badge, Button, CompactNumber, Drawer, Field, KeyValue, NumberField, Section, Select, Toggle, useToast } from "../../components";
+import { Badge, Button, CompactNumber, Drawer, EmptyState, Field, KeyValue, NumberField, Section, Select, Toggle, useToast } from "../../components";
 
 export function AutoModeDrawer({
   snapshot,
@@ -247,7 +247,7 @@ export function AutoModeDrawer({
 
       <Section title={t("routing.pool")} hint={t("routing.pool_hint")}>
         {classifier.candidates.length === 0 ? (
-          <p className="empty">{t("routing.no_candidates")}</p>
+          <EmptyState title={t("routing.no_candidates")} />
         ) : (
           <table className="table">
             <tbody>

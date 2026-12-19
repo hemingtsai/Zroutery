@@ -25,7 +25,7 @@
  */
 import { Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useI18n, describeBackendError, type TKey } from "../i18n";
-import { Badge, Button, ConfirmDialog, Disclosure, Drawer, Empty, Field, Section, Segment, Select, Toggle, useToast } from "../components";
+import { Badge, Button, ConfirmDialog, Disclosure, Drawer, EmptyState, Failure, Field, Loading, Section, Segment, Select, Toggle, useToast } from "../components";
 import type { ConfirmRequest } from "../components";
 import {
   api,
@@ -304,11 +304,11 @@ export default function Takeover() {
     <>
       <Section title={t("takeover.section")} hint={t("takeover.section_hint")}>
         {loadError ? (
-          <p className="empty" role="alert">{t("takeover.load_failed", { err: loadError })}</p>
+          <Failure>{t("takeover.load_failed", { err: loadError })}</Failure>
         ) : views === null ? (
-          <p className="empty" role="status">{t("common.loading")}</p>
+          <Loading>{t("common.loading")}</Loading>
         ) : views.length === 0 ? (
-          <Empty>{t("takeover.none")}</Empty>
+          <EmptyState title={t("takeover.none")} />
         ) : (
           <div className="list">
             {views.map((view) => (
@@ -358,7 +358,7 @@ export default function Takeover() {
             disabled={acting === setupAgent}
             onChange={(standby) => setSetup({ ...setup, standby })}
           />
-          {setupError && <p className="field-error" role="alert">{setupError}</p>}
+          {setupError && <Failure>{setupError}</Failure>}
           {previewing && <p className="field-hint" role="status">{t("client_setup.previewing")}</p>}
           {preview && <>
             <p className="field-hint setup-paths">{pathText(preview.gateway_url)}<br />{pathText(preview.config_path)}</p>

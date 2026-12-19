@@ -184,6 +184,8 @@ strategy sent to release (`ui/src/pages/Takeover.tsx::Takeover`).
 The takeover page's three-second status poll compares the sorted client views
 structurally and keeps the previous state when nothing changed
 (`ui/src/pages/Takeover.tsx::Takeover`, `ui/src/contentEqual.ts::sameContent`).
+Its loading, failed-read and empty views use the shared Loading, Failure and
+EmptyState primitives (`ui/src/pages/Takeover.tsx::Takeover`).
 
 ## Failure modes
 

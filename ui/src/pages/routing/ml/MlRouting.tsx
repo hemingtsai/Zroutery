@@ -21,7 +21,9 @@ import {
   Button,
   ConfirmDialog,
   Disclosure,
+  Failure,
   KeyValue,
+  Loading,
   Section,
   StatusDot,
   useToast,
@@ -255,7 +257,7 @@ export default function MlRouting({
   if (!status) {
     return (
       <Section title={t("ml.title")} hint={t("ml.hint")}>
-        <p className="muted">{fault ?? t("common.loading")}</p>
+        {fault ? <Failure>{fault}</Failure> : <Loading>{t("common.loading")}</Loading>}
       </Section>
     );
   }
@@ -311,11 +313,7 @@ export default function MlRouting({
         )}
       </div>
 
-      {fault && (
-        <p className="ml-fault" role="alert">
-          {fault}
-        </p>
-      )}
+      {fault && <Failure>{fault}</Failure>}
 
       {/* Detailed collection config — the 3 knobs that were invisible and caused 0 samples */}
       {snapshot && save && (

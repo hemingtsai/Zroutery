@@ -191,8 +191,8 @@ Two paths exist, and they are not the same claim:
   waiting or cancelling, the 1500 ms timer skips hidden documents and overlapping reads;
   cleanup removes the timer and listener (`ui/src/pages/Accounts.tsx::Accounts`, `ui/src/accountCheckin.ts::hasLiveCheckin`).
 
-A browser check-in reports its phase and a readable failure; it never logs the
-panel credential.
+A browser check-in reports its phase and a readable failure; empty sections use
+the shared EmptyState and it never logs the panel credential (`ui/src/pages/Accounts.tsx::Accounts`).
 
 ## Token capture
 

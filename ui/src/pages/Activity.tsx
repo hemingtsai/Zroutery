@@ -42,6 +42,9 @@ import { describeBackendError, useI18n } from "../i18n";
 import {
   Badge,
   Drawer,
+  EmptyState,
+  Failure,
+  Loading,
   Segment,
   Select,
   num,
@@ -967,22 +970,35 @@ export default function Activity({
   const pageOf = (rows: typeof recent) =>
     rows.slice(safePage * LOG_PAGE_SIZE, (safePage + 1) * LOG_PAGE_SIZE);
 
+  const accountingSummary = snapshot.accounting && (
+    <>
+      {t(snapshot.accounting.durable ? "accounting.durable" : "accounting.unavailable")}
+      {snapshot.accounting.pending_settlements > 0 && ` · ${t("accounting.pending", { n: snapshot.accounting.pending_settlements })}`}
+      {snapshot.accounting.unreconciled_attempts > 0 && ` · ${t("accounting.unreconciled", { n: snapshot.accounting.unreconciled_attempts })}`}
+    </>
+  );
+
   const logPane = (
     <Section title={t("activity.log_section")} hint={t("activity.log_hint")}>
-      {logError && <p className="field-error" role="alert">{describeBackendError(t, logError)}</p>}
+      {logError && (
+        <Failure retry={{ label: t("activity.show_log"), onClick: loadLogs }}>
+          {describeBackendError(t, logError)}
+        </Failure>
+      )}
       {logs === null ? (
-        <Button kind="ghost" onClick={loadLogs}>
-          {t("activity.show_log")}
-        </Button>
+        !logError && (
+          <Button kind="ghost" onClick={loadLogs}>
+            {t("activity.show_log")}
+          </Button>
+        )
       ) : (
         <>
           {logs.length === 0
-            ? <p className="empty" role="status">{t("activity.nothing")}</p>
+            ? <EmptyState title={t("activity.nothing")} role="status" />
             : <pre className="log-view">{logs.join("\n")}</pre>}
           <Button kind="ghost" onClick={() => { logGeneration.current++; setLogs(null); setLogError(null); }}>
             {t("activity.stop_follow")}
           </Button>
-          {logError && <Button kind="ghost" onClick={loadLogs}>{t("activity.show_log")}</Button>}
         </>
       )}
     </Section>
@@ -1132,23 +1148,25 @@ export default function Activity({
         <div className="timeline">
           {filtered.length === 0 ? (
             <div style={{ padding: "14px 16px" }}>
-              <p className="empty">
-                {streamSubject !== null || facetProvider !== null
-                  ? /*
-                     * The subject's own message, ahead of the generic ones:
-                     * the ledger reaches further back than the kept window,
-                     * so a client with recorded history can still have
-                     * nothing here, and a facet chosen from the window can
-                     * still come up empty once 仅失败 narrows it further —
-                     * the provider's rows are all successes. "Nothing yet"
-                     * would be a lie with a ledger and a count on the same
-                     * screen saying otherwise.
-                     */
-                    t("activity.no_match_window")
-                  : failedOnly && recent.length > 0
-                    ? t("activity.no_failures")
-                    : t("activity.nothing")}
-              </p>
+              <EmptyState
+                title={
+                  streamSubject !== null || facetProvider !== null
+                    ? /*
+                       * The subject's own message, ahead of the generic ones:
+                       * the ledger reaches further back than the kept window,
+                       * so a client with recorded history can still have
+                       * nothing here, and a facet chosen from the window can
+                       * still come up empty once 仅失败 narrows it further —
+                       * the provider's rows are all successes. "Nothing yet"
+                       * would be a lie with a ledger and a count on the same
+                       * screen saying otherwise.
+                       */
+                      t("activity.no_match_window")
+                    : failedOnly && recent.length > 0
+                      ? t("activity.no_failures")
+                      : t("activity.nothing")
+                }
+              />
             </div>
           ) : (
             pageOf(filtered).map((r) => (
@@ -1270,9 +1288,9 @@ export default function Activity({
       </div>
       {standbyPath && <p className="field-hint">{t("activity.standby_selected", { path: standbyPath })}</p>}
       {usageSourceError && (
-        <p className="field-error" role="status">
+        <Failure role="status">
           {t("activity.standby_load_failed", { error: usageSourceError })}
-        </p>
+        </Failure>
       )}
       {usageSource !== "local" && standbyAvailable && (
         <p className="field-hint">{t("activity.external_read_only")}</p>
@@ -1399,12 +1417,12 @@ export default function Activity({
        */}
       {usageSource === "local" && snapshot.accounting && (
         <>
-          <p className={snapshot.accounting.available ? "field-hint" : "field-error"} role="status">
-            {t(snapshot.accounting.durable ? "accounting.durable" : "accounting.unavailable")}
-            {snapshot.accounting.pending_settlements > 0 && ` · ${t("accounting.pending", { n: snapshot.accounting.pending_settlements })}`}
-            {snapshot.accounting.unreconciled_attempts > 0 && ` · ${t("accounting.unreconciled", { n: snapshot.accounting.unreconciled_attempts })}`}
-          </p>
-          {snapshot.accounting.error && <p className="field-error">{snapshot.accounting.error}</p>}
+          {snapshot.accounting.available ? (
+            <p className="field-hint" role="status">{accountingSummary}</p>
+          ) : (
+            <Failure role="status">{accountingSummary}</Failure>
+          )}
+          {snapshot.accounting.error && <Failure role="status">{snapshot.accounting.error}</Failure>}
         </>
       )}
 
@@ -1493,7 +1511,7 @@ export default function Activity({
               {importTab === "manage" ? (
                 <>
                   {browseError && (
-                    <p className="field-error" role="status">{browseError}</p>
+                    <Failure role="status">{browseError}</Failure>
                   )}
                   <p className="field-hint">{t("activity.import_browse_hint")}</p>
                   <div className="import-range" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))" }}>
@@ -1607,7 +1625,7 @@ export default function Activity({
                   </div>
                   <p className="field-hint" style={{ marginTop: 4 }}>{t("activity.import_browse_scope_hint")}</p>
                   {browseLoading ? (
-                    <p className="field-hint" role="status">{t("activity.import_browse_loading")}</p>
+                    <Loading>{t("activity.import_browse_loading")}</Loading>
                   ) : browsePage ? (
                     <>
                       <p className="field-hint">
@@ -1668,9 +1686,9 @@ export default function Activity({
               ) : (
                 <>
                   {importError && (
-                    <p className="field-error" role="status">
+                    <Failure role="status">
                       {t("activity.import_error", { error: importError })}
-                    </p>
+                    </Failure>
                   )}
                   <p className="field-hint">{t("activity.import_source_hint")}</p>
                   <ol className="import-steps" aria-label={t("activity.import_source_title")}>

@@ -1,6 +1,7 @@
 import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { emptyModel, emptyProvider, type Snapshot } from "../api";
+import { EmptyState } from "../components";
 import Providers from "./Providers";
 import { ProviderRow } from "./providers/ProviderRow";
 
@@ -173,9 +174,12 @@ function mount() {
   const noMatchMessage = () =>
     all().find(
       (element) =>
-        element.type === "p" &&
-        typeof element.props.children === "string" &&
-        element.props.children.includes("No providers match"),
+        (element.type === "p" &&
+          typeof element.props.children === "string" &&
+          element.props.children.includes("No providers match")) ||
+        (element.type === EmptyState &&
+          typeof element.props.title === "string" &&
+          element.props.title.includes("No providers match")),
     );
   return { all, toggle, input, rowNames, type, pressEscape, clickToggle, clearButtons, clickClear, noMatchMessage };
 }

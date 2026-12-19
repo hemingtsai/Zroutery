@@ -29,7 +29,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { useI18n, describeBackendError, type TKey } from "../i18n";
-import { Badge, Button, ConfirmDialog, Empty, Section, useToast } from "../components";
+import { Badge, Button, ConfirmDialog, EmptyState, Failure, Loading, Section, useToast } from "../components";
 import type { ConfirmRequest } from "../components";
 import {
   api,
@@ -169,9 +169,9 @@ export default function Cutover() {
     <>
       <Section title={t("cutover.state.section")}>
         {loadError ? (
-          <p className="empty">{t("cutover.load_failed", { err: loadError })}</p>
+          <Failure role="status">{t("cutover.load_failed", { err: loadError })}</Failure>
         ) : status === null ? (
-          <p className="empty" role="status">{t("common.loading")}</p>
+          <Loading>{t("common.loading")}</Loading>
         ) : (
           <RecordRow
             status={status}
@@ -195,11 +195,11 @@ export default function Cutover() {
 
       <Section title={t("cutover.plans.section")} hint={t("cutover.plans.hint")}>
         {loadError ? (
-          <p className="empty" role="alert">{t("cutover.load_failed", { err: loadError })}</p>
+          <Failure>{t("cutover.load_failed", { err: loadError })}</Failure>
         ) : previews === null ? (
-          <Empty>{t("common.loading")}</Empty>
+          <Loading>{t("common.loading")}</Loading>
         ) : previews.length === 0 ? (
-          <Empty>{t("cutover.none")}</Empty>
+          <EmptyState title={t("cutover.none")} />
         ) : (
           <div className="list">
             {previews.map((preview) => (
