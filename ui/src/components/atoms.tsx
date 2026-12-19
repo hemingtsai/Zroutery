@@ -1,6 +1,6 @@
 /** The leaf presentational pieces: a button, a badge, a status dot, and the
  * page/section furniture that only ever wrap what a page hands them. */
-import { useId, type ReactNode } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 
 export function Button({
   children,
@@ -60,13 +60,16 @@ export function Banner({
   tone,
   children,
   actions,
+  bannerRef,
 }: {
   tone: "info" | "warn" | "danger";
   children: ReactNode;
   actions?: ReactNode;
+  bannerRef?: Ref<HTMLDivElement>;
 }) {
   return (
     <div
+      ref={bannerRef}
       className={`banner banner-${tone}`}
       role={tone === "info" ? "status" : "alert"}
     >

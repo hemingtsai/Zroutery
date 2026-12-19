@@ -73,7 +73,8 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   Appearance mode, language and theme share Segment, and silent start shows only
   when launch on login is enabled (`ui/src/pages/settings/general.tsx::GeneralPane`, `ui/src/industrial.css#L1120`).
 - The `Drawer` editing overlay traps focus while open, returns it to the opener on close, and yields Escape to IME, dirty commit inputs and pure search inputs (`ui/src/components/drawer.tsx::Drawer`, `ui/src/components/drawer.tsx::drawerSearchInputOwnsEscape`).
-- Save feedback is carried by the save queue, not by a page-local spinner (`ui/src/saveQueue.ts::createSaveQueue`).
+- Save feedback is carried by the save queue, not by a page-local spinner; the main bar repeats
+  the drawer's saving/saved/failed line and a failed save scrolls its banner into view without a toast (`ui/src/saveQueue.ts::createSaveQueue`, `ui/src/shell/ShellFrame.tsx::ShellFrame`, `ui/src/shell/SaveStatusLine.tsx::SaveStatusLine`, `ui/src/saveFeedback.ts::saveStatusLabel`, `ui/src/shell/BannerStack.tsx::BannerStack`).
 - The native provider form and drawer share the default URL and protocol fields in Simple and Geek modes (`ui/src/pages/providers/AddProviderForm.tsx::AddProviderForm`, `ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`,
   `ui/src/pages/providers/UpstreamUrlFields.tsx::UpstreamUrlFields`, `ui/src/pages/providers/upstreamUrls.ts::requestUrl`); each override previews its URL and explains invalid input inline.
 - Providers search starts closed, matches provider name, id, base URL and its own model names;

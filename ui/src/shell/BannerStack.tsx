@@ -12,12 +12,13 @@
  * warning and an exposed listener is a danger, and at a two-banner ceiling
  * the order decides which one an operator actually reads.
  */
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { describeBackendError } from "../i18n";
 import { useI18n } from "../i18n";
 import { Banner } from "../components";
 import type { Snapshot } from "../api";
 import type { Page } from "../navigation";
+import { revealFailureBanner } from "../saveFeedback";
 
 /** How many notification banners fit above the first useful section. */
 const MAX_BANNERS = 2;
@@ -41,7 +42,17 @@ export function BannerStack({
 }: BannerInput) {
   const { t } = useI18n();
   const [showAll, setShowAll] = useState(false);
+  const errorBannerRef = useRef<HTMLDivElement>(null);
   const server = snapshot.server;
+
+  useEffect(() => {
+    if (!error) return;
+    const reduce =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    revealFailureBanner(errorBannerRef.current, reduce);
+  }, [error]);
 
   const banners: {
     key: string;
@@ -121,6 +132,7 @@ export function BannerStack({
         <Banner
           key={banner.key}
           tone={banner.tone}
+          bannerRef={banner.key === "error" ? errorBannerRef : undefined}
           actions={
             banner.dismiss ? (
               <button type="button" className="linky" onClick={banner.dismiss}>

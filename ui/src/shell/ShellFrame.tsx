@@ -21,6 +21,7 @@ import type { Page, TaskPage } from "../navigation";
 import type { ThemePref } from "../theme";
 import { AppearanceMenu, GatewayMenu } from "./menus";
 import { NAV } from "./nav";
+import { SaveStatusLine } from "./SaveStatusLine";
 import { Sidebar } from "./Sidebar";
 
 export function ShellFrame({
@@ -77,6 +78,7 @@ export function ShellFrame({
             * difference is a margin the user agent would add.
             */}
           <h1 ref={headingRef} tabIndex={-1} className="page-title">{t(NAV.find((n) => n.id === taskPage)!.labelKey)}</h1>
+          <SaveStatusLine />
           <div className="mainbar-right">
             {/* The gateway lives here, not in a bottom strip: top of the
                 window is where a desktop app keeps global state. */}

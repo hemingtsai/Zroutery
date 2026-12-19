@@ -15,6 +15,7 @@
 import { useRef, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useI18n } from "../i18n";
+import { saveStatusLabel } from "../saveFeedback";
 import { useSaveStatus } from "../saveQueue";
 
 /**
@@ -84,6 +85,7 @@ export function Drawer({
    * says nothing at all until a first save gives it something to say.
    */
   const saveStatus = useSaveStatus();
+  const saveLabel = saveStatusLabel(saveStatus, t);
 
   return (
     <DialogPrimitive.Root
@@ -138,20 +140,14 @@ export function Drawer({
             </DialogPrimitive.Close>
           </header>
           <div className="drawer-body">{children}</div>
-          {showSaveStatus && saveStatus.phase !== "idle" && (
+          {showSaveStatus && saveLabel !== null && (
             <footer
               className={`drawer-foot${
                 saveStatus.phase === "error" ? " drawer-foot-error" : ""
               }`}
               role="status"
             >
-              {saveStatus.phase === "saving" && t("drawer.saving")}
-              {saveStatus.phase === "saved" &&
-                t("drawer.saved", {
-                  time: new Date(saveStatus.at).toLocaleTimeString([], { hour12: false }),
-                })}
-              {saveStatus.phase === "error" &&
-                t("drawer.save_failed", { err: saveStatus.message })}
+              {saveLabel}
             </footer>
           )}
         </DialogPrimitive.Content>

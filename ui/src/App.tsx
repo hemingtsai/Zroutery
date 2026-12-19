@@ -31,6 +31,7 @@ import { Accounts, Activity, Cutover, Models, Overview, Providers, Routing, Sett
 import { NAV } from "./shell/nav";
 import { toggleGateway } from "./shell/menus";
 import { BannerStack } from "./shell/BannerStack";
+import { saveFailureBannerText } from "./saveFeedback";
 import { ShellFrame } from "./shell/ShellFrame";
 import {
   useActivityPolling,
@@ -203,10 +204,10 @@ function Shell() {
   // applied on top of it instead of overwriting it with a stale snapshot.
   const configRef = useRef<AppConfig | null>(null);
 
-  // The queue outlives renders, but the toast it fires on failure has to speak
-  // the language the window is in now rather than the one it started in. `t`
-  // changes identity with the language; the setState functions do not, so only
-  // the translation goes through a ref.
+  // The queue outlives renders, but the banner text it publishes on failure has
+  // to speak the language the window is in now rather than the one it started
+  // in. `t` changes identity with the language; the setState functions do not,
+  // so only the translation goes through a ref.
   const translate = useRef(t);
   useEffect(() => {
     translate.current = t;
@@ -236,13 +237,15 @@ function Shell() {
         setSnapshot(next);
       },
       fail: (cause, dropped, kind) => {
-        setError(errorText(cause));
-        verdict.fail(errorText(cause), kind);
-        // Only a write holds edits behind it; its failure is theirs too. An
-        // observation failed alone, and the surface that asked for it says so.
-        if (kind === "write" && dropped > 0) {
-          notify("error", translate.current("toast.queued_discarded"));
-        }
+        const message = errorText(cause);
+        // The banner is the one failure surface; do not repeat it as a toast.
+        // A failed write's dropped queue is folded into that same banner.
+        setError(
+          kind === "write" && dropped > 0
+            ? saveFailureBannerText(message, dropped, translate.current("toast.queued_discarded"))
+            : message,
+        );
+        verdict.fail(message, kind);
       },
       finish: (kind) => {
         saving.current = false;
