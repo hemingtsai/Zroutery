@@ -17,10 +17,12 @@ import {
   modelName,
   ms,
   previewId,
+  TIERS,
   tierName,
   type DiscoveredModel,
   type ModelEntry,
   type ModelRow,
+  type ModelTier,
   type Snapshot,
 } from "../api";
 import { useI18n } from "../i18n";
@@ -34,6 +36,7 @@ import {
   PageHead,
   Section,
   Select,
+  Toggle,
   useToast,
   type ConfirmRequest,
 } from "../components";
@@ -118,6 +121,11 @@ export default function Models({
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  // The facets narrow the same set the search does, and the sort reorders it.
+  const [tierFilter, setTierFilter] = useState<ModelTier | "all">("all");
+  const [providerFilter, setProviderFilter] = useState("all");
+  const [unclassifiedOnly, setUnclassifiedOnly] = useState(false);
+  const [sortByName, setSortByName] = useState(false);
   /*
    * The list is a page at a time, cut on the client — cc-switch's table shape
    * (its TablePagination: the data arrives whole, the pages are sliced in the
@@ -269,6 +277,10 @@ export default function Models({
       ),
     [rows, providerById],
   );
+  const unclassifiedIds = useMemo(
+    () => new Set(unclassified.map((r) => r.id)),
+    [unclassified],
+  );
   const cooling = useMemo(
     () => new Set(health.filter((h) => h.cooldown_remaining_secs > 0).map((h) => h.model_id)),
     [health],
@@ -302,6 +314,9 @@ export default function Models({
         return {
           id: r.id,
           name: modelName(r.model),
+          tier: r.model.tier,
+          providerId: r.model.provider_id,
+          unclassified: unclassifiedIds.has(r.id),
           status,
           selected: openId === r.id,
           providerLine:
@@ -325,16 +340,27 @@ export default function Models({
             .toLowerCase(),
         };
       }),
-    [rows, providerById, healthById, cooling, openId, t],
+    [rows, providerById, healthById, cooling, openId, unclassifiedIds, t],
   );
 
-  /** The rows the search box lets through; empty query means every row. */
+  /** The rows the search box and the facets let through, in the chosen order. */
   const view = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return needle
-      ? listView.filter((row) => row.search.includes(needle))
-      : listView;
-  }, [listView, query]);
+    const filtered = listView.filter(
+      (row) =>
+        (!needle || row.search.includes(needle)) &&
+        (tierFilter === "all" || row.tier === tierFilter) &&
+        (providerFilter === "all" || row.providerId === providerFilter) &&
+        (!unclassifiedOnly || row.unclassified),
+    );
+    if (!sortByName) return filtered;
+    return [...filtered].sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { numeric: true }),
+    );
+  }, [listView, query, tierFilter, providerFilter, unclassifiedOnly, sortByName]);
+
+  const filtering =
+    Boolean(query.trim()) || tierFilter !== "all" || providerFilter !== "all" || unclassifiedOnly;
 
   /*
    * The window: search filters the full set, and the page cuts the filtered
@@ -652,7 +678,7 @@ export default function Models({
            * results to render unpaginated, putting the 600-row cost this page
            * just shed behind the first keystroke of a broad query.)
            */}
-          {query.trim() && pageCount === 1 && (
+          {filtering && pageCount === 1 && (
             <span className="muted">
               {t("models.showing", { shown: view.length, total: rows.length })}
             </span>
@@ -667,10 +693,61 @@ export default function Models({
         </div>
       )}
 
+      {rows.length > 0 && (
+        <div className="controls">
+          <Select<ModelTier | "all">
+            ariaLabel={t("models.tier")}
+            value={tierFilter}
+            onChange={(value) => {
+              setTierFilter(value);
+              setPage(0);
+            }}
+            options={[
+              { value: "all", label: t("models.f_all") },
+              ...TIERS.map((tier) => ({ value: tier, label: tierName(tier, t) })),
+            ]}
+          />
+          <Select<string>
+            ariaLabel={t("models.provider")}
+            value={providerFilter}
+            onChange={(value) => {
+              setProviderFilter(value);
+              setPage(0);
+            }}
+            options={[
+              { value: "all", label: t("models.f_all") },
+              ...config.providers.map((p) => ({ value: p.id, label: p.name })),
+            ]}
+          />
+          <Toggle
+            label={t("models.f_unclassified")}
+            checked={unclassifiedOnly}
+            onChange={(value) => {
+              setUnclassifiedOnly(value);
+              setPage(0);
+            }}
+          />
+          <Toggle
+            label={t("models.sort_name")}
+            checked={sortByName}
+            onChange={(value) => {
+              setSortByName(value);
+              setPage(0);
+            }}
+          />
+        </div>
+      )}
+
       {rows.length === 0 ? (
         <EmptyState title={t("models.empty")} description={t("models.empty_hint")} />
       ) : view.length === 0 ? (
-        <EmptyState title={t("models.no_match", { query: query.trim() })} />
+        <EmptyState
+          title={
+            query.trim()
+              ? t("models.no_match", { query: query.trim() })
+              : t("models.import_empty")
+          }
+        />
       ) : (
         <div className="list">
           {pageRows.map((row) => (

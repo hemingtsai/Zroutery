@@ -19,7 +19,9 @@ import {
   type Provider,
   type Snapshot,
 } from "../../api";
-import { useI18n } from "../../i18n";
+import { useI18n, type TKey } from "../../i18n";
+import { protocolLabel } from "../../modelChoices";
+import { providerEndpoint } from "../providers/upstreamUrls";
 import { SaveFeedbackReset } from "../../saveQueue";
 import {
   Badge,
@@ -44,6 +46,20 @@ import { PriceFields } from "./PriceFields";
  * dialect.
  */
 export const EFFORT_LEVELS = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"] as const;
+
+/**
+ * Every capability flag, as the drawer's switch grid reads it. The order is
+ * the list's, so the drawer and the model summary name the same flags.
+ */
+const CAPABILITY_TOGGLES: readonly { key: keyof ModelEntry["capabilities"]; label: TKey }[] = [
+  { key: "tools", label: "models.tool_use" },
+  { key: "vision", label: "models.vision" },
+  { key: "thinking", label: "models.thinking" },
+  { key: "structured_output", label: "models.structured" },
+  { key: "audio", label: "models.audio" },
+  { key: "video", label: "models.video" },
+  { key: "files", label: "models.files" },
+];
 
 /**
  * One model's whole story. "Used for" answers where it sits in routing;
@@ -137,6 +153,14 @@ export function ModelDrawer({
   const rows: [ReactNode, ReactNode][] = [
     [t("models.provider"), provider?.name ?? t("models.missing_provider")],
     [t("models.upstream"), <span className="mono">{m.upstream_model}</span>],
+    // The endpoint is what the request actually leaves for, overrides
+    // included, and the protocol is the dialect spoken there: the two facts
+    // a misrouted model is diagnosed by.
+    [
+      t("models.endpoint"),
+      <span className="mono">{provider ? providerEndpoint(provider) : t("common.dash")}</span>,
+    ],
+    [t("models.protocol"), protocolLabel(provider) ?? t("common.dash")],
   ];
   if (tierLocked) {
     rows.push([
@@ -378,36 +402,19 @@ export function ModelDrawer({
           />
         </div>
         <div className="grid-two">
-          <Toggle
-            label={t("models.tool_use")}
-            ariaLabel={t("models.tool_use")}
-            checked={m.capabilities.tools}
-            onChange={(v) =>
-              onUpdate((model) => {
-                model.capabilities.tools = v;
-              })
-            }
-          />
-          <Toggle
-            label={t("models.vision")}
-            ariaLabel={t("models.vision")}
-            checked={m.capabilities.vision}
-            onChange={(v) =>
-              onUpdate((model) => {
-                model.capabilities.vision = v;
-              })
-            }
-          />
-          <Toggle
-            label={t("models.thinking")}
-            ariaLabel={t("models.thinking")}
-            checked={m.capabilities.thinking}
-            onChange={(v) =>
-              onUpdate((model) => {
-                model.capabilities.thinking = v;
-              })
-            }
-          />
+          {CAPABILITY_TOGGLES.map(({ key, label }) => (
+            <Toggle
+              key={key}
+              label={t(label)}
+              ariaLabel={t(label)}
+              checked={m.capabilities[key]}
+              onChange={(v) =>
+                onUpdate((model) => {
+                  model.capabilities[key] = v;
+                })
+              }
+            />
+          ))}
         </div>
         <div className="field-label">{t("models.effort_levels")}</div>
         <div className="field-actions">
