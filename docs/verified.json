@@ -440,7 +440,7 @@
       "python3 -B scripts/docs_check.py"
     ],
     "note": "Operational facts are anchored to the commands, config paths, bundle and rollback state; the start/stop steps are exercised manually.",
-    "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671",
+    "reviewed_commit": "c4f30c4991a10df6f3da918783611d0e17b38448",
     "reviewed_by": "independent-review-a7-provider-search",
     "reviewed_at": "2026-12-19",
     "sample": [
