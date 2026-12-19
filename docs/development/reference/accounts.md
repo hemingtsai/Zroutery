@@ -192,7 +192,7 @@ Two paths exist, and they are not the same claim:
   cleanup removes the timer and listener (`ui/src/pages/Accounts.tsx::Accounts`, `ui/src/accountCheckin.ts::hasLiveCheckin`).
 
 A browser check-in reports its phase and a readable failure; empty sections use
-the shared EmptyState and it never logs the panel credential (`ui/src/pages/Accounts.tsx::Accounts`).
+the shared EmptyState and it never logs the panel credential (`ui/src/pages/Accounts.tsx::Accounts`). Each row keeps its primary check-in action on the row; secondary browser check-in, close-window and cancel actions live in its More menu, where unavailable items stay listed with reason (`ui/src/pages/Accounts.tsx::AccountRow`, `ui/src/components/menu.tsx::MenuItem`).
 
 ## Token capture
 

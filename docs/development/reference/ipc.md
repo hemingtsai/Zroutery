@@ -157,10 +157,10 @@ steps. The record offers rollback beside the snapshot only when `state` is
 `ui/src/pages/Cutover.tsx::PlanRow`, `ui/src/pages/Cutover.tsx::RecordRow`).
 
 The token-capture group keeps four commands and a provider/account session map
-together; Accounts offers `BrowserTokenButton` and the typed API only when the
+together; Accounts keeps `BrowserTokenButton` on the account row while secondary
+check-in actions live in its More menu, and offers the typed API only when the
 balance status is `authentication_expired` or the binding is not `verified`
-(`ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`, `ui/src/pages/Accounts.tsx::AccountRow`,
-`ui/src/BrowserTokenButton.tsx::BrowserTokenButton`, `ui/src/api/commands.ts::api`, `ui/src/api/types/accounts.ts::TokenCaptureView`).
+(`ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`, `ui/src/pages/Accounts.tsx::AccountRow`, `ui/src/components/menu.tsx::MenuItem`, `ui/src/BrowserTokenButton.tsx::BrowserTokenButton`, `ui/src/api/commands.ts::api`, `ui/src/api/types/accounts.ts::TokenCaptureView`).
 The fixed polls advance opening, waiting, captured and stored; a duplicate live
 start returns the current view, cancelling stored leaves it stored, and successful
 completion updates the latest configuration's account key reference and clears

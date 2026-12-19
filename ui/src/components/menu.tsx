@@ -18,11 +18,14 @@ export function Popover({
   trigger,
   title,
   ariaLabel,
+  triggerClassName = "bar-action",
   children,
 }: {
   trigger: ReactNode;
   title?: ReactNode;
   ariaLabel?: string;
+  /** Trigger style; defaults to the quiet main-bar action. */
+  triggerClassName?: string;
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
   const [open, setOpen] = useState(false);
@@ -30,7 +33,7 @@ export function Popover({
 
   return (
     <MenuPrimitive.Root open={open} onOpenChange={setOpen}>
-      <MenuPrimitive.Trigger type="button" className="bar-action" aria-label={ariaLabel}>
+      <MenuPrimitive.Trigger type="button" className={triggerClassName} aria-label={ariaLabel}>
         {trigger}
       </MenuPrimitive.Trigger>
       <MenuPrimitive.Portal>
@@ -67,20 +70,42 @@ export function MenuItem({
   active,
   onClick,
   children,
+  disabledReason,
 }: {
   active?: boolean;
   onClick: () => void;
   children: ReactNode;
+  /** When present the item stays listed, disabled, with the reason visible. */
+  disabledReason?: ReactNode;
 }) {
+  const disabled = disabledReason !== undefined && disabledReason !== null && disabledReason !== "";
   return (
     <MenuPrimitive.Item
       className={`menu-item ${active ? "active" : ""}`}
       role={active === undefined ? "menuitem" : "menuitemradio"}
       aria-checked={active === undefined ? undefined : active}
-      onSelect={onClick}
+      disabled={disabled}
+      onSelect={() => {
+        if (!disabled) onClick();
+      }}
     >
       <span className="menu-radio" aria-hidden />
-      {children}
+      {disabled ? (
+        <span
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-start",
+            gap: 2,
+            minWidth: 0,
+          }}
+        >
+          <span>{children}</span>
+          <span className="field-hint">{disabledReason}</span>
+        </span>
+      ) : (
+        children
+      )}
     </MenuPrimitive.Item>
   );
 }

@@ -45,6 +45,7 @@ export const zh: Dict = {
     "delete": "删除",
     "clear": "清除",
     "actions": "操作",
+    "more": "更多",
     "copy": "复制",
     "enabled": "启用",
     "yes": "是",

@@ -26,7 +26,7 @@ def case_ui1_nested_rebase(devtools: DevTools) -> list[str]:
     devtools.evaluate(
         """
         (() => {
-          const row = [...document.querySelectorAll('.list-row')]
+          const row = [...document.querySelectorAll('.list-row [aria-label]')]
             .find((r) => r.getAttribute('aria-label')?.startsWith('Open deepseek-chat —'));
           if (row) row.click();
         })()
@@ -672,7 +672,7 @@ def case_ui23_rename_moves_the_references_it_changed(devtools) -> list[str]:
     devtools.evaluate(
         """
         (() => {
-          const row = [...document.querySelectorAll('.list-row')]
+          const row = [...document.querySelectorAll('.list-row [aria-label]')]
             .find((r) => r.getAttribute('aria-label')?.startsWith('Open deepseek-chat —'));
           if (row) row.click();
         })()

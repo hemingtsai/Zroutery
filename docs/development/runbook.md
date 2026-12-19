@@ -44,6 +44,9 @@ balances), `--experiment` (run the ML routing experiment) and
   list, and a zero-match result offers the same clear action
   (`ui/src/pages/Providers.tsx::Providers`,
   `ui/src/pages/providers/providerSearch.ts::filterProviders`).
+- Provider, model and account rows keep their primary action on the row; secondary
+  actions live in the localized **More** menu, where unavailable items stay listed
+  with the reason (`ui/src/components/menu.tsx::MenuItem`, `ui/src/i18n/en.ts::en`).
 - On **Overview**, the setup path checks off an enabled provider, an enabled
   model and observed client traffic from the snapshot, and disappears once all
   three are complete (`ui/src/pages/Overview.tsx::Overview`).

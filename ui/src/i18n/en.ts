@@ -48,6 +48,7 @@ export const en = {
     "delete": "Delete",
     "clear": "Clear",
     "actions": "Actions",
+    "more": "More",
     "copy": "Copy",
     "enabled": "Enabled",
     "yes": "yes",

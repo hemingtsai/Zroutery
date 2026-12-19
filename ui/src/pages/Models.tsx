@@ -370,7 +370,7 @@ export default function Models({
     });
   };
 
-  const remove = (id: string) => {
+  const remove = useCallback((id: string) => {
     void save((cfg) => {
       const next = structuredClone(cfg);
       const index = next.models.findIndex(
@@ -395,7 +395,18 @@ export default function Models({
       return next;
     });
     setOpenId(null);
-  };
+  }, [save]);
+
+  /** Ask before removing a model, from either its row or its drawer. */
+  const confirmRemoveModel = useCallback((id: string) => {
+    setConfirm({
+      title: t("confirm.remove_model"),
+      body: t("confirm.remove_model_body"),
+      confirmLabel: t("models.remove"),
+      danger: true,
+      onConfirm: () => remove(id),
+    });
+  }, [remove, t]);
 
   /**
    * Rename a model, and move everything that named it by its exposed id.
@@ -643,7 +654,13 @@ export default function Models({
       ) : (
         <div className="list">
           {pageRows.map((row) => (
-            <ModelListRow key={row.id} {...row} onOpen={openRow} />
+            <ModelListRow
+              key={row.id}
+              {...row}
+              busy={busy}
+              onOpen={openRow}
+              onRemove={confirmRemoveModel}
+            />
           ))}
         </div>
       )}
@@ -706,15 +723,7 @@ export default function Models({
           onReset={() =>
             void run(() => api.resetHealth(open.id), "observe")
           }
-          onRemove={() =>
-            setConfirm({
-              title: t("confirm.remove_model"),
-              body: t("confirm.remove_model_body"),
-              confirmLabel: t("models.remove"),
-              danger: true,
-              onConfirm: () => remove(open.id),
-            })
-          }
+          onRemove={() => confirmRemoveModel(open.id)}
         />
       )}
     </>

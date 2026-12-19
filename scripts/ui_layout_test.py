@@ -877,10 +877,10 @@ SURFACES = (
     Surface(
         "accounts",
         "Accounts page",
-        # Two buttons per declared account row — the direct check-in and the
-        # browser one — inside each row's `.controls`. The probe button lives in
-        # a section head, which no container row holds, so the page's promise is
-        # per-row: two actions times two declared accounts.
+        # Each declared account row keeps its primary check-in action and its
+        # More-menu trigger in `.controls`; browser check-in actions moved into
+        # that menu, and token capture is conditional. The minimum is therefore
+        # two inline actions per row: two actions times two declared accounts.
         {"action": 4},
         nav="accounts",
         anchor=".account-maint",

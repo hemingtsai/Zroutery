@@ -24,7 +24,7 @@
 import { useEffect, useState } from "react";
 import { useI18n, describeBackendError, type TKey } from "../i18n";
 import { BrowserTokenButton } from "../BrowserTokenButton";
-import { Badge, Button, EmptyState, PageHead, Section, useToast } from "../components";
+import { Badge, Button, EmptyState, MenuItem, PageHead, Popover, Section, useToast } from "../components";
 import {
   api,
   errorText,
@@ -374,6 +374,25 @@ function AccountRow({
           ? "danger"
           : "neutral";
 
+  const apiCheckinVisible = snapshot.api_checkin_available && !loginSettled;
+  const browserAvailable = snapshot.account_maintenance_available;
+  const browserInline = !paused && browserAvailable && !apiCheckinVisible;
+  const browserMissing = browserCheckinMissing(provider, maintenance);
+  const browserDisabledReason = !maintenance.checkin_enabled
+    ? t("account.not_enabled")
+    : browserMissing === "path"
+      ? t("account.need_path")
+      : browserMissing === "selector"
+        ? t("account.need_selector")
+        : view.phase === "running"
+          ? t("account.phase.running")
+          : busy
+            ? t("common.working")
+            : undefined;
+  const browserMenu = !paused && browserAvailable && !browserInline;
+  const closeBrowserMenu = browserAvailable && view.browser_held;
+  const accountMenu = paused || browserMenu || closeBrowserMenu;
+
   return (
     <div className="account-maint">
       <div className="row-main">
@@ -469,17 +488,12 @@ function AccountRow({
 
       <div className="controls">
         {paused ? (
-          <>
-            <Button kind="primary" disabled={busy} onClick={onBrowserResume}>
-              {t("account.resume")}
-            </Button>
-            <Button kind="ghost" disabled={busy} onClick={onBrowserCancel}>
-              {t("account.cancel")}
-            </Button>
-          </>
+          <Button kind="primary" disabled={busy} onClick={onBrowserResume}>
+            {t("account.resume")}
+          </Button>
         ) : (
           <>
-            {snapshot.api_checkin_available && !loginSettled && (
+            {apiCheckinVisible && (
               <Button
                 kind="primary"
                 disabled={busy || checking || !maintenance.checkin_enabled}
@@ -489,19 +503,64 @@ function AccountRow({
                 {checking ? t("accounts.checking") : t("accounts.checkin_api")}
               </Button>
             )}
-            {snapshot.account_maintenance_available && (
+            {browserInline && (
+              <Button
+                kind={loginSettled ? "primary" : "ghost"}
+                disabled={busy || view.phase === "running" || !maintenance.checkin_enabled}
+                onClick={onBrowserStart}
+              >
+                {t("account.checkin")}
+              </Button>
+            )}
+          </>
+        )}
+        {accountMenu && (
+          <Popover
+            trigger={t("common.more")}
+            ariaLabel={`${t("common.more")} · ${accountId}`}
+            triggerClassName="linky"
+          >
+            {(close) => (
               <>
-                <Button kind={loginSettled ? "primary" : "ghost"} disabled={busy || view.phase === "running" || !maintenance.checkin_enabled} onClick={onBrowserStart}>
-                  {t("account.checkin")}
-                </Button>
-                {view.browser_held && (
-                  <Button kind="ghost" disabled={busy} onClick={onBrowserCancel}>
-                    {t("account.close_browser")}
-                  </Button>
+                {paused ? (
+                  <MenuItem
+                    disabledReason={busy ? t("common.working") : undefined}
+                    onClick={() => {
+                      close();
+                      onBrowserCancel();
+                    }}
+                  >
+                    {t("account.cancel")}
+                  </MenuItem>
+                ) : (
+                  <>
+                    {browserMenu && (
+                      <MenuItem
+                        disabledReason={browserDisabledReason}
+                        onClick={() => {
+                          close();
+                          onBrowserStart();
+                        }}
+                      >
+                        {t("account.checkin")}
+                      </MenuItem>
+                    )}
+                    {closeBrowserMenu && (
+                      <MenuItem
+                        disabledReason={busy ? t("common.working") : undefined}
+                        onClick={() => {
+                          close();
+                          onBrowserCancel();
+                        }}
+                      >
+                        {t("account.close_browser")}
+                      </MenuItem>
+                    )}
+                  </>
                 )}
               </>
             )}
-          </>
+          </Popover>
         )}
         {showTokenCapture && (
           <BrowserTokenButton

@@ -1,7 +1,7 @@
 /** One row of the model list, and the status vocabulary it can draw. */
 import { memo } from "react";
 import { useI18n } from "../../i18n";
-import { StatusDot } from "../../components";
+import { MenuItem, Popover, StatusDot } from "../../components";
 
 /** The status vocabulary a list row can draw. Mirrors `StatusDot`'s prop. */
 export type ListTone = "ok" | "warn" | "danger" | "off";
@@ -29,7 +29,9 @@ export const ModelListRow = memo(function ModelListRow({
   priceTitle,
   latency,
   selected,
+  busy,
   onOpen,
+  onRemove,
 }: {
   id: string;
   name: string;
@@ -39,55 +41,81 @@ export const ModelListRow = memo(function ModelListRow({
   priceTitle: string | null;
   latency: string;
   selected: boolean;
+  busy?: boolean;
   onOpen: (id: string) => void;
+  onRemove?: (id: string) => void;
 }) {
   const { t } = useI18n();
+  const statusWord = status === "off" ? t("status.disabled") : t("status.enabled");
   return (
-    <button type="button"
-      className={`list-row ${selected ? "selected" : ""}`}
-      onClick={() => onOpen(id)}
-      /*
-       * The name carries the state as well, because the row's own content is
-       * replaced by it in the accessibility tree: the dot beside the model is
-       * a colour, and a colour is invisible to a screen reader. Without this
-       * the row announced only "Open <id>", and whether the model was enabled
-       * was nowhere in the sentence. The price line rides along for the same
-       * reason — it is one of the row's lines now, so it is part of the
-       * sentence, including the word that says no price was configured.
-       */
-      aria-label={`${t("models.open_row", { id: name })} — ${providerLine} — ${price} — ${
-        status === "off" ? t("status.disabled") : t("status.enabled")
-      }`}
-    >
-      <StatusDot
-        tone={status}
-        state={status === "off" ? t("status.disabled") : t("status.enabled")}
-      />
-      <div className="row-main">
-        {/*
-         * A model id can be long, and an id that is longer than the row makes
-         * the row wider than the page. The text is clipped rather than
-         * truncated away: it is still in the document, and the row's own
-         * accessible name carries it in full, so nothing is lost but the
-         * pixels.
-         */}
-        <span className="row-title truncate" title={name}>
-          {name}
-        </span>
-        <span className="row-sub">{providerLine}</span>
-        {/*
-         * The price as the name block's second sub-line (A5), where the
-         * 820px window cannot press it into a 60px column that wrapped it
-         * over three or four lines. It always says something — a model with
-         * no pricing announces that rather than a blank — the numbers carry
-         * no binary tail, and the stored value behind a trimmed number is
-         * one hover away in the title.
-         */}
-        <span className="row-sub" title={priceTitle ?? undefined}>
-          {price}
-        </span>
-      </div>
-      <span className="col-num">{latency}</span>
-    </button>
+    <div className={`list-row ${selected ? "selected" : ""}`} onClick={() => onOpen(id)}>
+      <button
+        type="button"
+        className="ledger-name row gap"
+        style={{ flex: 1, minWidth: 0, textDecoration: "none" }}
+        onClick={(event) => {
+          event.stopPropagation();
+          onOpen(id);
+        }}
+        /*
+         * The name carries the state as well, because the row's own content is
+         * replaced by it in the accessibility tree: the dot beside the model is
+         * a colour, and a colour is invisible to a screen reader. Without this
+         * the row announced only "Open <id>", and whether the model was enabled
+         * was nowhere in the sentence. The price line rides along for the same
+         * reason — it is one of the row's lines now, so it is part of the
+         * sentence, including the word that says no price was configured.
+         */
+        aria-label={`${t("models.open_row", { id: name })} — ${providerLine} — ${price} — ${statusWord}`}
+      >
+        <StatusDot tone={status} state={statusWord} />
+        <div className="row-main">
+          {/*
+           * A model id can be long, and an id that is longer than the row makes
+           * the row wider than the page. The text is clipped rather than
+           * truncated away: it is still in the document, and the row's own
+           * accessible name carries it in full, so nothing is lost but the
+           * pixels.
+           */}
+          <span className="row-title truncate" title={name}>
+            {name}
+          </span>
+          <span className="row-sub">{providerLine}</span>
+          {/*
+           * The price as the name block's second sub-line (A5), where the
+           * 820px window cannot press it into a 60px column that wrapped it
+           * over three or four lines. It always says something — a model with
+           * no pricing announces that rather than a blank — the numbers carry
+           * no binary tail, and the stored value behind a trimmed number is
+           * one hover away in the title.
+           */}
+          <span className="row-sub" title={priceTitle ?? undefined}>
+            {price}
+          </span>
+        </div>
+        <span className="col-num">{latency}</span>
+      </button>
+      {onRemove && (
+        <div className="controls" onClick={(event) => event.stopPropagation()}>
+          <Popover
+            trigger={t("common.more")}
+            ariaLabel={`${t("common.more")} · ${name}`}
+            triggerClassName="linky"
+          >
+            {(close) => (
+              <MenuItem
+                disabledReason={busy ? t("common.working") : undefined}
+                onClick={() => {
+                  close();
+                  onRemove(id);
+                }}
+              >
+                {t("models.remove")}
+              </MenuItem>
+            )}
+          </Popover>
+        </div>
+      )}
+    </div>
   );
 });

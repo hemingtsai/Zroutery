@@ -45,6 +45,9 @@ export default function Providers({
 
   const [ccPreview, setCcPreview] = useState<CcSwitchPreview | null>(null);
   const [ccLoading, setCcLoading] = useState(false);
+  // Which provider's row is checking its balance, so that row can say so
+  // without freezing the rest of the list.
+  const [checkingBalanceId, setCheckingBalanceId] = useState<string | null>(null);
   // The add form's folded state. Opened from the page head; closes itself
   // when a provider is added, because the drawer that opens over it is the
   // continuation of that task.
@@ -149,7 +152,7 @@ export default function Providers({
    * reference before changing the configuration and refuses to delete one
    * another provider still uses.
    */
-  const removeProvider = async (id: string) => {
+  const removeProvider = useCallback(async (id: string) => {
     const models = config.models.filter((m) => m.provider_id === id);
     const ok = await run(() => api.removeProvider(id));
     if (!ok || !isMounted.current) return;
@@ -157,7 +160,33 @@ export default function Providers({
     if (models.length) {
       notify("ok", t("providers.removed_models_notice", { n: models.length }));
     }
-  };
+  }, [config.models, run, notify, t]);
+
+  /**
+   * Ask before removing a provider, from either the row's more menu or its
+   * drawer. The question counts the provider's models so the consequence is
+   * stated before anything is deleted.
+   */
+  const confirmRemoveProvider = useCallback((id: string) => {
+    setConfirm({
+      title: t("confirm.remove_provider"),
+      body: plural(modelCounts.get(id) ?? 0, "confirm.remove_provider_body"),
+      confirmLabel: t("providers.remove"),
+      danger: true,
+      onConfirm: () => void removeProvider(id),
+    });
+  }, [modelCounts, plural, t, removeProvider]);
+
+  /** Ask one provider for its balance, from the row's more menu. */
+  const checkProviderBalance = useCallback(async (id: string) => {
+    setCheckingBalanceId(id);
+    try {
+      const ok = await run(() => api.refreshBalance(id), "observe");
+      if (!ok) notify("error", t("toast.balances_refresh_failed"));
+    } finally {
+      setCheckingBalanceId(null);
+    }
+  }, [run, notify, t]);
 
   // ------------------------------------------------------- CC Switch import
 
@@ -207,7 +236,6 @@ export default function Providers({
   };
 
   const open = config.providers.find((p) => p.id === openId) ?? null;
-  const openModelCount = open ? (modelCounts.get(open.id) ?? 0) : 0;
 
   /*
    * Whether any provider has a balance to ask for at all.
@@ -379,7 +407,11 @@ export default function Providers({
                 showBalance={hasBalanceSource(p, snapshot)}
                 balance={balances[p.id]}
                 held={heldProviders.has(p.id)}
+                busy={busy}
+                checking={checkingBalanceId === p.id}
                 onOpen={openProvider}
+                onCheckBalance={checkProviderBalance}
+                onRemove={confirmRemoveProvider}
               />
               {(grouped.nested.get(p.id) ?? []).map((d) => (
                 <ProviderRow
@@ -400,8 +432,12 @@ export default function Providers({
                   showBalance={hasBalanceSource(d, snapshot)}
                   balance={balances[d.id]}
                   held={heldProviders.has(d.id)}
+                  busy={busy}
+                  checking={checkingBalanceId === d.id}
                   nested
                   onOpen={openProvider}
+                  onCheckBalance={checkProviderBalance}
+                  onRemove={confirmRemoveProvider}
                 />
               ))}
             </Fragment>
@@ -471,15 +507,7 @@ export default function Providers({
           run={run}
           onClose={() => setOpenId(null)}
           onUpdate={(mutate) => update(open.id, mutate)}
-          onRemove={() =>
-            setConfirm({
-              title: t("confirm.remove_provider"),
-              body: plural(openModelCount, "confirm.remove_provider_body"),
-              confirmLabel: t("providers.remove"),
-              danger: true,
-              onConfirm: () => void removeProvider(open.id),
-            })
-          }
+          onRemove={() => confirmRemoveProvider(open.id)}
         />
       )}
     </>

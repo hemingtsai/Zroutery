@@ -148,6 +148,7 @@ Consequences, stated rather than discovered:
 - Keep helper-page navigation entries and tabs in sync with the local
   interaction driver when changing navigation (`scripts/ui_interaction/driver.py::open_page`).
 - Diagnostic retries preserve caught and superseded errors (`scripts/ui_interaction_test.py::drive_attempt`, `scripts/ui_interaction/driver.py::audit_operation`).
+- Provider and model rows put the row's aria-label on their inner open button, so the nested-rebase and rename cases find `.list-row [aria-label]` (`scripts/ui_interaction/config_models.py::case_ui1_nested_rebase`, `scripts/ui_interaction/config_models.py::case_ui23_rename_moves_the_references_it_changed`).
 - UI-19 requires `Trip duration` to be the only enabled combobox in the
   decision model drawer and checks that the missing tier is explained
   (`scripts/ui_interaction/config_models.py::case_ui19_a_decision_provider_offers_its_own_settings`).

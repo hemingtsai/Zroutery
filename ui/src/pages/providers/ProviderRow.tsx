@@ -2,7 +2,7 @@
 import { memo } from "react";
 import { money, type BalanceStatus, type ProviderKind } from "../../api";
 import { useI18n } from "../../i18n";
-import { Badge, StatusDot } from "../../components";
+import { Badge, MenuItem, Popover, StatusDot } from "../../components";
 import { kindLabelKey } from "./kindMeta";
 
 /**
@@ -30,7 +30,11 @@ export const ProviderRow = memo(function ProviderRow({
   balance,
   held,
   nested,
+  busy,
+  checking,
   onOpen,
+  onCheckBalance,
+  onRemove,
 }: {
   id: string;
   name: string;
@@ -45,55 +49,99 @@ export const ProviderRow = memo(function ProviderRow({
   held?: boolean;
   /** Rendered under the ordinary provider it shares a host with. */
   nested?: boolean;
+  busy?: boolean;
+  /** A balance check is already running for this provider. */
+  checking?: boolean;
   onOpen: (id: string) => void;
+  onCheckBalance?: (id: string) => void;
+  onRemove?: (id: string) => void;
 }) {
   const { t } = useI18n();
+  const statusWord = held
+    ? t("status.wallet_held")
+    : status === "off"
+      ? t("status.disabled")
+      : status === "warn"
+        ? t("status.no_key")
+        : t("status.enabled");
+  const checkReason = !showBalance
+    ? t("providers.balance_no_source")
+    : checking || busy
+      ? t("common.working")
+      : undefined;
   return (
-    <button type="button"
+    <div
       className={`list-row ${nested ? "row-nested" : ""} ${selected ? "selected" : ""}`}
       onClick={() => onOpen(id)}
-      /*
-       * The name carries the state as well, because the row's own content is
-       * replaced by it in the accessibility tree: the dot beside the provider
-       * is a colour, and a colour is invisible to a screen reader. Without
-       * this the row announced only "Open <name>", and whether the provider
-       * was switched on — or was on with no credential stored — was nowhere
-       * in the sentence.
-       */
-      aria-label={`${t("providers.open_row", { name })} — ${
-        held
-          ? t("status.wallet_held")
-          : status === "off"
-            ? t("status.disabled")
-            : status === "warn"
-              ? t("status.no_key")
-              : t("status.enabled")
-      }`}
     >
-      <StatusDot
-        tone={held ? "danger" : status}
-        state={
-          held
-            ? t("status.wallet_held")
-            : status === "off"
-              ? t("status.disabled")
-              : status === "warn"
-                ? t("status.no_key")
-                : t("status.enabled")
-        }
-      />
-      <div className="row-main">
-        <span className="row-title truncate" title={name}>
-          {name}
-        </span>
-        <span className="row-sub">
-          <span className="mono">{baseUrl}</span>
-          {modelCount > 0 && ` · ${t("count.models", { n: modelCount })}`}
-          {` · ${t(kindLabelKey(kind))}`}
-        </span>
-      </div>
-      {showBalance && <BalanceChip status={balance} />}
-    </button>
+      <button
+        type="button"
+        className="ledger-name row gap"
+        style={{ flex: 1, minWidth: 0, textDecoration: "none" }}
+        onClick={(event) => {
+          event.stopPropagation();
+          onOpen(id);
+        }}
+        /*
+         * The name carries the state as well, because the row's own content is
+         * replaced by it in the accessibility tree: the dot beside the provider
+         * is a colour, and a colour is invisible to a screen reader. Without
+         * this the row announced only "Open <name>", and whether the provider
+         * was switched on — or was on with no credential stored — was nowhere
+         * in the sentence.
+         */
+        aria-label={`${t("providers.open_row", { name })} — ${statusWord}`}
+      >
+        <StatusDot tone={held ? "danger" : status} state={statusWord} />
+        <div className="row-main">
+          <span className="row-title truncate" title={name}>
+            {name}
+          </span>
+          <span className="row-sub">
+            <span className="mono">{baseUrl}</span>
+            {modelCount > 0 && ` · ${t("count.models", { n: modelCount })}`}
+            {` · ${t(kindLabelKey(kind))}`}
+          </span>
+        </div>
+        {showBalance && <BalanceChip status={balance} />}
+      </button>
+      {(onCheckBalance || onRemove) && (
+        <div className="controls" onClick={(event) => event.stopPropagation()}>
+          <Popover
+            trigger={t("common.more")}
+            ariaLabel={`${t("common.more")} · ${name}`}
+            triggerClassName="linky"
+          >
+            {(close) => (
+              <>
+                {onCheckBalance && (
+                  <MenuItem
+                    disabledReason={checkReason}
+                    onClick={() => {
+                      close();
+                      onCheckBalance(id);
+                    }}
+                  >
+                    {checking ? t("providers.checking") : t("providers.check_now")}
+                  </MenuItem>
+                )}
+                {onRemove && (
+                  <MenuItem
+                    disabledReason={busy ? t("common.working") : undefined}
+                    onClick={() => {
+                      close();
+                      onRemove(id);
+                    }}
+                  >
+                    {t("providers.remove")}
+                  </MenuItem>
+                )}
+              </>
+            )}
+          </Popover>
+        </div>
+      )}
+    </div>
   );
 });
 

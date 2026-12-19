@@ -52,6 +52,7 @@ export const zhTW: Dict = {
     "delete": "刪除",
     "clear": "清除",
     "actions": "操作",
+    "more": "更多",
     "copy": "複製",
     "enabled": "啟用",
     "yes": "是",
