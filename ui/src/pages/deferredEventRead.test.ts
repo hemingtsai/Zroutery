@@ -1,6 +1,7 @@
-import { Children, isValidElement, type ChangeEvent, type InputHTMLAttributes, type ReactNode } from "react";
+import { Children, isValidElement, type ChangeEvent, type InputHTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { emptyProvider, type AppConfig, type Provider, type Snapshot } from "../api";
+import { commitInputKeys, numberDraftCommit, NumberField, TextField } from "../components";
 import { createSaveQueue } from "../saveQueue";
 import { ProviderDrawer } from "./providers/ProviderDrawer";
 import Routing from "./routing/RoutingPage";
@@ -37,6 +38,88 @@ function inputs(node: ReactNode): Input[] {
       ...(child.props.tabs ?? []).flatMap((tab) => inputs(tab.content)),
     ];
   });
+}
+
+function elements(node: ReactNode): ReactElement<Record<string, unknown>>[] {
+  return Children.toArray(node).flatMap((child) => {
+    if (!isValidElement<{ children?: ReactNode; tabs?: { content: ReactNode }[] }>(child)) return [];
+    return [
+      child as ReactElement<Record<string, unknown>>,
+      ...elements(child.props.children),
+      ...(child.props.tabs ?? []).flatMap((tab) => elements(tab.content)),
+    ];
+  });
+}
+
+function textDraft(initial: string, onCommit: (value: string) => void) {
+  let value = initial;
+  let draft = initial;
+  const skipNextBlur = { current: false };
+  let keys!: ReturnType<typeof commitInputKeys>;
+  const rerender = () => {
+    keys = commitInputKeys({
+      dirty: draft !== value,
+      commit: () => {
+        if (draft !== value) {
+          onCommit(draft);
+          value = draft;
+        }
+      },
+      restore: () => {
+        draft = value;
+        rerender();
+      },
+      blur: () => {},
+      skipNextBlur,
+    });
+  };
+  rerender();
+  return {
+    type: (next: string) => {
+      draft = next;
+      rerender();
+    },
+    enter: () => keys.onKeyDown({ key: "Enter", preventDefault() {} }),
+  };
+}
+
+function numberDraft(
+  initial: number,
+  limits: { min: number; max: number },
+  onCommit: (value: number | null) => void,
+) {
+  let value: number | null = initial;
+  let draft = String(initial);
+  const skipNextBlur = { current: false };
+  let keys!: ReturnType<typeof commitInputKeys>;
+  const rerender = () => {
+    keys = commitInputKeys({
+      dirty: draft !== (value === null ? "" : String(value)),
+      commit: () => {
+        const result = numberDraftCommit(draft, value, limits);
+        if (result.kind === "commit") {
+          onCommit(result.value);
+          value = result.value;
+        }
+        draft = result.canonical;
+        rerender();
+      },
+      restore: () => {
+        draft = value === null ? "" : String(value);
+        rerender();
+      },
+      blur: () => {},
+      skipNextBlur,
+    });
+  };
+  rerender();
+  return {
+    type: (next: string) => {
+      draft = next;
+      rerender();
+    },
+    enter: () => keys.onKeyDown({ key: "Enter", preventDefault() {} }),
+  };
 }
 
 function change(input: Input, value: string | boolean) {
@@ -105,45 +188,20 @@ function saveHarness(blocked: boolean) {
     save,
     onUpdate,
     written,
-    async finish() {
+    async finish(expectedWrites = 3) {
       // A later unrelated edit must survive every input save before it.
       onUpdate((next) => { next.name = "Later edit"; });
       expect(written).toEqual([]);
       release();
       expect(await Promise.all(pending)).toEqual(pending.map(() => true));
       expect(fail).not.toHaveBeenCalled();
-      expect(written).toHaveLength(3);
+      expect(written).toHaveLength(expectedWrites);
       expect(committed.config.providers[0].name).toBe("Later edit");
     },
   };
 }
 
 describe.each([false, true])("event values saved after dispatch (in-flight save: %s)", (blocked) => {
-  it.each([
-    { field: "path" as const, values: ["/v1/first", "/v1/second"], expected: ["/v1/first", "/v1/second"] },
-    { field: "threshold" as const, values: ["0.6", "0.95"], expected: [0.6, 0.95] },
-    { field: "threshold" as const, values: ["Infinity", "0.75"], expected: [0.85, 0.75] },
-  ])("captures decision $field values $values", async ({ field, values, expected }) => {
-    const h = saveHarness(blocked);
-    const tree = ProviderDrawer({
-      provider: h.provider,
-      snapshot: h.snapshot,
-      busy: false,
-      save: h.save,
-      run: vi.fn(),
-      onClose: vi.fn(),
-      onUpdate: h.onUpdate,
-      onRemove: vi.fn(),
-    });
-    const input = inputs(tree).find((candidate) => candidate.value === h.provider.decision[field]);
-    expect(input).toBeDefined();
-    for (const value of values) change(input!, value);
-
-    await h.finish();
-    expect(h.written.slice(0, 2).map((config) => config.providers[0].decision[field])).toEqual(expected);
-    expect(h.written[2].providers[0].decision[field]).toEqual(expected[1]);
-  });
-
   it.each([
     { field: "enabled" as const, label: "rectifier.enable" },
     ...RECTIFIERS,
@@ -158,5 +216,80 @@ describe.each([false, true])("event values saved after dispatch (in-flight save:
     await h.finish();
     expect(h.written.slice(0, 2).map((config) => config.routing.rectifier?.[field])).toEqual([false, true]);
     expect(h.written[2].routing.rectifier?.[field]).toBe(true);
+  });
+});
+
+describe.each([false, true])("decision fields use shared commit inputs (in-flight save: %s)", (blocked) => {
+  function decisionFields() {
+    const h = saveHarness(blocked);
+    const tree = ProviderDrawer({
+      provider: h.provider,
+      snapshot: h.snapshot,
+      busy: false,
+      save: h.save,
+      run: vi.fn(),
+      onClose: vi.fn(),
+      onUpdate: h.onUpdate,
+      onRemove: vi.fn(),
+    });
+    const all = elements(tree);
+    const pathField = all.find((element) => element.props.label === "providers.decision_path");
+    const thresholdField = all.find((element) => element.props.label === "providers.decision_threshold");
+    expect(pathField?.type).toBe(TextField);
+    expect(thresholdField?.type).toBe(NumberField);
+    expect(thresholdField?.props).toMatchObject({ min: 0.5, max: 1 });
+    const pathCommit = vi.fn(pathField!.props.onCommit as (value: string) => void);
+    const thresholdCommit = vi.fn(thresholdField!.props.onCommit as (value: number | null) => void);
+    return {
+      h,
+      pathCommit,
+      thresholdCommit,
+      path: textDraft(h.provider.decision.path, pathCommit),
+      threshold: numberDraft(
+        h.provider.decision.threshold,
+        { min: thresholdField!.props.min as number, max: thresholdField!.props.max as number },
+        thresholdCommit,
+      ),
+    };
+  }
+
+  it("defers path edits until commit and saves only the committed value", async () => {
+    const { h, path, pathCommit } = decisionFields();
+    path.type("/v1/first");
+    path.type("/v1/second");
+    expect(pathCommit).not.toHaveBeenCalled();
+    expect(h.written).toEqual([]);
+
+    path.enter();
+    expect(pathCommit).toHaveBeenCalledExactlyOnceWith("/v1/second");
+    await h.finish(2);
+    expect(h.written[0].providers[0].decision.path).toBe("/v1/second");
+    expect(h.written[1].providers[0].name).toBe("Later edit");
+  });
+
+  it("defers threshold edits and clamps both ends to 0.5..1", async () => {
+    const { h, threshold, thresholdCommit } = decisionFields();
+    threshold.type("0.1");
+    expect(thresholdCommit).not.toHaveBeenCalled();
+    expect(h.written).toEqual([]);
+
+    threshold.enter();
+    expect(thresholdCommit).toHaveBeenLastCalledWith(0.5);
+    threshold.type("2");
+    threshold.enter();
+    expect(thresholdCommit).toHaveBeenLastCalledWith(1);
+    await h.finish(3);
+    expect(h.written.slice(0, 2).map((config) => config.providers[0].decision.threshold)).toEqual([0.5, 1]);
+    expect(h.written[2].providers[0].name).toBe("Later edit");
+  });
+
+  it("leaves a non-finite threshold draft uncommitted", async () => {
+    const { h, threshold, thresholdCommit } = decisionFields();
+    threshold.type("Infinity");
+    threshold.enter();
+    expect(thresholdCommit).not.toHaveBeenCalled();
+    expect(h.written).toEqual([]);
+    await h.finish(1);
+    expect(h.written[0].providers[0].name).toBe("Later edit");
   });
 });

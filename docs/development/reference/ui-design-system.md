@@ -1,6 +1,6 @@
 # UI Design System Reference
 
-> Authority: reference · Owner: frontend · Last verified: 2026-12-18 · Verified by: `pnpm --dir ui build && pnpm --dir ui test`
+> Authority: reference · Owner: frontend · Last verified: 2026-12-19 · Verified by: `pnpm --dir ui build && pnpm --dir ui test`
 
 This page covers the tokens, skins, primitives and gates of the dashboard. It is
 a reference, not a pixel specification; the shipped values are in the stylesheet.
@@ -79,10 +79,10 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   `ui/src/pages/providers/UpstreamUrlFields.tsx::UpstreamUrlFields`).
   Each override shows its inherited or custom address and a preview, with an inline error for invalid input (`ui/src/pages/providers/UpstreamUrlFields.tsx::UpstreamUrlFields`,
   `ui/src/pages/providers/upstreamUrls.ts::requestUrl`).
-- Provider and routing inputs capture values before enqueueing writes; the regression clears
-  the event target before running queued edits (`ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`,
-  `ui/src/pages/routing/RoutingPage.tsx::Routing`, `ui/src/pages/deferredEventRead.test.ts::change`,
-  `ui/src/pages/deferredEventRead.test.ts#L121-L162`).
+- Routing inputs capture event values before enqueueing; provider decision path and
+  threshold use shared commit inputs that save on commit and clamp threshold to
+  0.5–1 (`ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`,
+  `ui/src/components/commit-inputs.tsx::numberDraftCommit`, `ui/src/pages/deferredEventRead.test.ts::change`).
 - Overview's recent requests show the outcome as localized words below the
   request kind, using the shared `StatusDot` label; both modes derive success
   or failure from `ok`, including a failed stream with HTTP 200

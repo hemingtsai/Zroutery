@@ -547,35 +547,29 @@ export function ProviderDrawer({
           hint={t("providers.decision_hint")}
         >
           <div className="grid-two">
-            <Field label={t("providers.decision_path")} hint={t("providers.decision_path_hint")}>
-              <input
-                value={provider.decision.path}
-                onChange={(e) => {
-                  const path = e.currentTarget.value;
-                  onUpdate((p) => {
-                    p.decision.path = path;
-                  });
-                }}
-              />
-            </Field>
-            <Field
+            <TextField
+              label={t("providers.decision_path")}
+              hint={t("providers.decision_path_hint")}
+              value={provider.decision.path}
+              onCommit={(path) =>
+                onUpdate((p) => {
+                  p.decision.path = path;
+                })
+              }
+            />
+            {/* The bounds mirror the backend validation: 0.5..=1.0. */}
+            <NumberField
               label={t("providers.decision_threshold")}
               hint={t("providers.decision_threshold_hint")}
-            >
-              <input
-                type="number"
-                min={0.5}
-                max={1}
-                step={0.05}
-                value={provider.decision.threshold}
-                onChange={(e) => {
-                  const parsed = Number(e.currentTarget.value);
-                  onUpdate((p) => {
-                    p.decision.threshold = Number.isFinite(parsed) ? parsed : 0.85;
-                  });
-                }}
-              />
-            </Field>
+              min={0.5}
+              max={1}
+              value={provider.decision.threshold}
+              onCommit={(threshold) =>
+                onUpdate((p) => {
+                  p.decision.threshold = threshold ?? 0.85;
+                })
+              }
+            />
           </div>
         </Section>
       )}

@@ -52,7 +52,7 @@ cargo run -p zroutery-headless
 
 ## 配置
 
-1. 在**供应商**页填写名称、协议（Anthropic、OpenAI 兼容、OpenCode Zen/Console 或决策模型）和**默认上游 URL**。如果中转服务为 Chat Completions、Responses 或 Messages 分配了不同地址，展开**按协议设置**逐项填写，留空则继承默认地址。在详情里添加 API key，密钥直接存入系统凭据库；Zen 免费层没有密钥输入框，Console 使用登录后已存储的 OAuth 凭据。支持从 CC Switch 批量导入。
+1. 在**供应商**页填写名称、协议（Anthropic、OpenAI 兼容、OpenCode Zen/Console 或决策模型）和**默认上游 URL**。如果中转服务为 Chat Completions、Responses 或 Messages 分配了不同地址，展开**按协议设置**逐项填写，留空则继承默认地址。在详情里添加 API key，密钥直接存入系统凭据库；Zen 免费层没有密钥输入框，Console 使用登录后已存储的 OAuth 凭据。支持从 CC Switch 批量导入。决策模型的决策路径与置信阈值在失焦或回车提交时保存，不逐键保存；阈值范围为 0.5–1（`ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`、`crates/zroutery-core/src/config/validate.rs#L371-L382`）。
 
    ![供应商](docs/images/providers.png)
 
