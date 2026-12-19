@@ -87,7 +87,13 @@ the backend never merges into configured entries. Import filtering is local:
 Escape clears the search without closing the import panel or its selected rows;
 loading and empty results use shared Loading and EmptyState primitives
 (`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`,
-`crates/zroutery-core/src/models_dev.rs::enrich_from`).
+`crates/zroutery-core/src/models_dev.rs::enrich_from`). A catalogue row presents a
+model through the same summary as the other pickers, and a model the
+configuration already has contributes its configured entry, so the row cannot
+read differently from the page that routes it
+(`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`,
+`ui/src/components/modelPicker.tsx::ModelSummary`,
+`ui/src/modelChoices.ts::catalogueChoice`).
 
 ## Boundaries
 

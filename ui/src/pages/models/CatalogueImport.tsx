@@ -7,16 +7,17 @@ import {
   TIERS,
   type AppConfig,
   api,
-  contextText,
   emptyModel,
   errorText,
   virtualId,
   type DiscoveredModel,
+  type ModelEntry,
   type ModelTier,
   type Provider,
 } from "../../api";
 import { describeBackendError, useI18n } from "../../i18n";
-import { Badge, Button, EmptyState, Loading, Select, Toggle, useToast } from "../../components";
+import { Badge, Button, EmptyState, Loading, ModelSummary, Select, Toggle, useToast } from "../../components";
+import { catalogueChoice } from "../../modelChoices";
 
 /**
  * Add several models from the selected provider's own catalogue.
@@ -38,8 +39,8 @@ export function CatalogueImport({
   busy,
 }: {
   provider: Provider | undefined;
-  /** Upstream names this provider already has. */
-  configured: Set<string>;
+  /** Upstream name to configured entry, for the models this provider already has. */
+  configured: Map<string, ModelEntry>;
   save: (mutate: (config: AppConfig) => AppConfig | null) => Promise<boolean>;
   busy: boolean;
 }) {
@@ -221,13 +222,14 @@ export function CatalogueImport({
                     disabled={configured.has(entry.id)}
                     onChange={() => toggle(entry.id)}
                   />
-                  <span className="row-title mono truncate" title={entry.id}>
-                    {entry.id}
-                  </span>
-                  {entry.context_window != null && (
-                    <span className="muted mono">{contextText(entry.context_window)}</span>
-                  )}
-                  {entry.free && <Badge>{t("providers.free_badge")}</Badge>}
+                  <ModelSummary
+                    choice={{
+                      ...catalogueChoice(entry, provider, configured.get(entry.id)),
+                      badges: entry.free ? (
+                        <Badge>{t("providers.free_badge")}</Badge>
+                      ) : undefined,
+                    }}
+                  />
                   {configured.has(entry.id) && (
                     <Badge tone="ok">{t("models.import_added")}</Badge>
                   )}

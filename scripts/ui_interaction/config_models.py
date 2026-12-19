@@ -118,7 +118,7 @@ def case_ui2_candidate_priority(devtools: DevTools) -> list[str]:
     devtools.wait_for("document.querySelector('.drawer table.table') !== null", "auto drawer")
 
     before = devtools.evaluate(
-        "Array.from(document.querySelectorAll('.drawer table.table tbody tr td.mono'))"
+        "Array.from(document.querySelectorAll('.drawer table.table tbody tr .model-choice-id'))"
         ".map((td) => td.textContent.trim())"
     )
     if before[:2] != ["deepseek-deepseek-chat", "anthropic-mystery"]:
@@ -156,7 +156,7 @@ def case_ui2_candidate_priority(devtools: DevTools) -> list[str]:
     # The page must draw the same order it just saved, and label it with the
     # priority rule rather than the array position.
     after = devtools.evaluate(
-        "Array.from(document.querySelectorAll('.drawer table.table tbody tr td.mono'))"
+        "Array.from(document.querySelectorAll('.drawer table.table tbody tr .model-choice-id'))"
         ".map((td) => td.textContent.trim())"
     )
     if after[:2] != ["anthropic-mystery", "deepseek-deepseek-chat"]:

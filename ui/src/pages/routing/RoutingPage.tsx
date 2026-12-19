@@ -19,7 +19,8 @@ import {
 } from "../../api";
 import { useI18n } from "../../i18n";
 import type { TaskKind } from "../../saveQueue";
-import { CommitInput, PageHead, Section, Select, Tabs } from "../../components";
+import { CommitInput, ModelPicker, PageHead, Section, Tabs } from "../../components";
+import { rowChoice } from "../../modelChoices";
 import { AutoModeDrawer } from "./AutoModeDrawer";
 import { DEFAULT_RECTIFIER, RECTIFIERS, STRATEGY_LABEL, TIER_HINT_KEY, DefaultDrawer } from "./DefaultDrawer";
 import { RoutePool } from "./RoutePool";
@@ -148,6 +149,14 @@ export default function Routing({
     [rows, providerById],
   );
 
+  // The same entries the select offers, each carrying the fields the row
+  // already knows: the name is the display name, and provider, window,
+  // capabilities, effort and protocol come from the configuration beside it.
+  const visionChoices = useMemo(
+    () => visionCapable.map((r) => rowChoice(r, providerById.get(r.model.provider_id))),
+    [visionCapable, providerById],
+  );
+
   // The pool in the order the router would try it. Every strategy pool is
   // ranked by priority, so the page follows the numbers rather than the array.
   const classifierCandidates = useMemo(() => {
@@ -256,12 +265,12 @@ export default function Routing({
               <span className="setting-desc">{t("vision.model_hint")}</span>
             </div>
             <div className="setting-right">
-              <Select
+              <ModelPicker
                 ariaLabel={t("vision.model")}
                 value={config.vision.model}
                 onChange={(model) => patchVision({ model: model || null })}
                 placeholder="—"
-                options={visionCapable.map((r) => ({ value: r.id, label: r.id }))}
+                choices={visionChoices}
               />
             </div>
           </div>

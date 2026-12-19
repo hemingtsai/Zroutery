@@ -20,6 +20,7 @@ export function Select<T extends string>({
   placeholder,
   disabled,
   wide,
+  triggerLabel,
 }: {
   value: T | null;
   onChange: (value: T) => void;
@@ -29,6 +30,11 @@ export function Select<T extends string>({
   disabled?: boolean;
   /** Stretch to the enclosing field instead of the widest option. */
   wide?: boolean;
+  /**
+   * What the closed trigger says, when the option's own label is too rich for
+   * it: the menu keeps the full label, the trigger keeps one line.
+   */
+  triggerLabel?: ReactNode;
 }) {
   /*
    * The trigger is named by its field and describes its value.
@@ -77,7 +83,9 @@ export function Select<T extends string>({
         aria-label={ariaLabel}
         aria-describedby={valueId}
       >
-        <RadixSelect.Value id={valueId} placeholder={placeholder ?? "—"} />
+        <RadixSelect.Value id={valueId} placeholder={placeholder ?? "—"}>
+          {triggerLabel}
+        </RadixSelect.Value>
         <RadixSelect.Icon className="select-icon" aria-hidden>
           <svg width="10" height="6" viewBox="0 0 10 6">
             <path

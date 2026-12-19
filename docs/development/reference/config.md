@@ -92,7 +92,11 @@ and reuses each one's provider, key reference and pricing
 `crates/zroutery-core/src/config/validate.rs::AppConfig::validate`). The settings
 and their data-sharing boundary are editable in the Auto review drawer,
 whose empty candidate list uses the shared EmptyState
-(`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`).
+(`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`). The pool and its add
+menu present each candidate through the same model summary as the other
+pickers, keeping the stored id or alias beside the readable name
+(`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`,
+`ui/src/components/modelPicker.tsx::ModelSummary`).
 
 The document's `validate` method returns `ConfigIssue`s with a severity
 (`crates/zroutery-core/src/config/validate.rs::AppConfig::validate`,

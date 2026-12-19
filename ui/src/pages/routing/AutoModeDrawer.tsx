@@ -19,7 +19,8 @@ import {
 } from "../../api";
 import { useI18n } from "../../i18n";
 import { SaveFeedbackReset } from "../../saveQueue";
-import { Badge, Button, CompactNumber, Drawer, EmptyState, Field, KeyValue, NumberField, Section, Select, Toggle, useToast } from "../../components";
+import { Badge, Button, CompactNumber, Drawer, EmptyState, Field, KeyValue, ModelPicker, ModelSummary, NumberField, Section, Select, Toggle, useToast } from "../../components";
+import { rowChoice } from "../../modelChoices";
 
 export function AutoModeDrawer({
   snapshot,
@@ -38,6 +39,10 @@ export function AutoModeDrawer({
   const rows = useMemo(
     () => modelRows(snapshot),
     [snapshot.config.models, snapshot.exposed_ids],
+  );
+  const providerById = useMemo(
+    () => new Map(snapshot.config.providers.map((p) => [p.id, p])),
+    [snapshot.config.providers],
   );
 
   const patch = (mutate: Partial<AppConfig["classifier"]>) => {
@@ -254,24 +259,36 @@ export function AutoModeDrawer({
               {ordered.map((c) => {
                 const known = knownIds.has(c.model);
                 const place = candidatePlaces.get(c.model) ?? -1;
+                // The pool names a model by exposed id or alias; the row is
+                // only for the fields, the candidate's own name stays the value.
+                const row = rows.find(
+                  (r) => r.id === c.model || r.model.aliases.includes(c.model),
+                );
+                const badges = (
+                  <>
+                    {/* The pool stores this name; the summary's name is the
+                        readable one, so the stored identity stays beside it. */}
+                    {row && <span className="mono muted model-choice-id">{c.model}</span>}
+                    {decisionIds.has(c.model) && (
+                      <Badge tone="neutral">{t("routing.decision_candidate")}</Badge>
+                    )}
+                    {!known && <Badge tone="warn">{t("routing.not_configured")}</Badge>}
+                  </>
+                );
                 return (
                   <tr key={c.model} className={known ? "" : "row-warn"}>
-                    <td className="mono">
-                      {c.model}
-                      {decisionIds.has(c.model) && (
-                        <>
-                          {" "}
-                          <Badge tone="neutral">
-                            {t("routing.decision_candidate")}
-                          </Badge>
-                        </>
-                      )}
-                      {!known && (
-                        <>
-                          {" "}
-                          <Badge tone="warn">{t("routing.not_configured")}</Badge>
-                        </>
-                      )}
+                    <td>
+                      <ModelSummary
+                        choice={
+                          row
+                            ? {
+                                ...rowChoice(row, providerById.get(row.model.provider_id)),
+                                value: c.model,
+                                badges,
+                              }
+                            : { value: c.model, name: c.model, badges }
+                        }
+                      />
                     </td>
                     <td>
                       <CompactNumber
@@ -325,16 +342,21 @@ export function AutoModeDrawer({
         )}
         {available.length > 0 && (
           <div className="controls">
-            <Select
+            <ModelPicker
               ariaLabel={t("routing.add_model")}
               value={null}
               placeholder={t("routing.add_model")}
               onChange={(model) => addCandidate(model)}
-              options={available.map((r) => ({
-                value: r.id,
-                label: decisionIds.has(r.id)
-                  ? `${r.id} · ${t("routing.decision_candidate")}`
-                  : r.id,
+              choices={available.map((r) => ({
+                ...rowChoice(r, providerById.get(r.model.provider_id)),
+                badges: (
+                  <>
+                    <span className="mono muted model-choice-id">{r.id}</span>
+                    {decisionIds.has(r.id) && (
+                      <Badge tone="neutral">{t("routing.decision_candidate")}</Badge>
+                    )}
+                  </>
+                ),
               }))}
             />
           </div>

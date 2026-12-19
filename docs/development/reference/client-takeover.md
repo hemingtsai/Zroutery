@@ -176,6 +176,15 @@ provide line breaks without adding characters to copied paths
 `ui/src/pages/Takeover.tsx::StatusDetail`, `ui/src/pages/Takeover.tsx::ChangesTable`,
 `ui/src/pages/Takeover.tsx::pathText`, `ui/src/pages/Takeover.tsx::valueText`).
 
+The model-menu preview presents each offered class through the shared model
+summary - display name, context window, capabilities and effort levels - with
+the class's own capability source beside it. The class list remains the
+backend's aggregate: tier pools keep the members' common effort intersection,
+shared capabilities and conservative minimum limits, exact configured models
+are appended, and the drawer adds or drops no candidate
+(`ui/src/pages/Takeover.tsx::Takeover`, `ui/src/modelChoices.ts::setupClassChoice`,
+`ui/src/components/modelPicker.tsx::ModelSummary`).
+
 The takeover page keeps the release confirmation tied to the selected agent,
 while rebuilding its strategy control and confirmation callback from current
 state; changing the strategy before confirmation therefore changes the

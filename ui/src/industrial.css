@@ -906,6 +906,34 @@ code,
   color: var(--muted);
 }
 
+/* One model, read the same way in a row, a table cell or a menu: the name
+   first, then the facts every place shares. The capability line stays in the
+   interface's technical vocabulary because that is what the flags are called
+   in the configuration and the drawer. */
+.model-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+
+.model-choice-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.model-choice-facts {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
 /* ------------------------------------------------------------- status dots */
 
 .dot {

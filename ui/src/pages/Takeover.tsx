@@ -25,7 +25,8 @@
  */
 import { Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useI18n, describeBackendError, type TKey } from "../i18n";
-import { Badge, Button, ConfirmDialog, Disclosure, Drawer, EmptyState, Failure, Field, Loading, Section, Segment, Select, Toggle, useToast } from "../components";
+import { Badge, Button, ConfirmDialog, Disclosure, Drawer, EmptyState, Failure, Field, Loading, ModelPicker, ModelSummary, Section, Segment, Toggle, useToast } from "../components";
+import { setupClassChoice } from "../modelChoices";
 import type { ConfirmRequest } from "../components";
 import {
   api,
@@ -336,15 +337,13 @@ export default function Takeover() {
           <p className="section-hint">{t("client_setup.hint")}</p>
           <div className="controls">
             <Field label={t("client_setup.default")}>
-              <Select
+              <ModelPicker
                 value={setup.default_class ?? "keep"}
                 ariaLabel={t("client_setup.default")}
                 disabled={acting === setupAgent}
-                options={[
-                  { value: "keep", label: t("client_setup.keep") },
-                  ...offeredModels.map((entry) => ({
-                    value: entry.model, label: entry.display_name,
-                  })),
+                choices={[
+                  { value: "keep", name: t("client_setup.keep") },
+                  ...offeredModels.map(setupClassChoice),
                 ]}
                 onChange={(value) =>
                   setSetup({ ...setup, default_class: value === "keep" ? null : value })
@@ -366,12 +365,10 @@ export default function Takeover() {
               <table className="table">
                 <thead><tr>
                   <th scope="col">{t("client_setup.pool")}</th>
-                  <th scope="col">{t("models.effort_levels")}</th>
                   <th scope="col">{t("client_setup.evidence")}</th>
                 </tr></thead>
                 <tbody>{preview.classes.map((entry) => <tr key={entry.model}>
-                  <td>{entry.display_name}</td>
-                  <td>{entry.effort_levels.join(" / ") || t("common.unknown")}</td>
+                  <td><ModelSummary choice={setupClassChoice(entry)} /></td>
                   <td>{entry.capability_source}</td>
                 </tr>)}</tbody>
               </table>

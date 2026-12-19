@@ -30,12 +30,14 @@ import {
   ConfirmDialog,
   EmptyState,
   num,
+  ModelSummary,
   PageHead,
   Section,
   Select,
   useToast,
   type ConfirmRequest,
 } from "../components";
+import { draftChoice } from "../modelChoices";
 import { CatalogueImport } from "./models/CatalogueImport";
 import { ModelDrawer } from "./models/ModelDrawer";
 import { ModelListRow, type ListTone } from "./models/ModelListRow";
@@ -499,6 +501,23 @@ export default function Models({
   };
 
   const open = rows.find((r) => r.id === openId) ?? null;
+  /*
+   * The draft, in the same six-field shape every other place reads a model in.
+   * A configured model with this provider and upstream name supplies the
+   * window, capabilities and effort levels; before one exists only the name,
+   * provider and protocol are known, and the summary says only those.
+   */
+  const draftProvider = providerById.get(draft.provider_id);
+  const draftUpstream = draft.upstream_model.trim();
+  const draftKnown = draftUpstream
+    ? config.models.find(
+        (m) => m.provider_id === draftProvider?.id && m.upstream_model === draftUpstream,
+      )
+    : undefined;
+  const draftModelChoice =
+    draftProvider && draftUpstream
+      ? draftChoice(draftProvider, draftUpstream, draftKnown)
+      : null;
 
   return (
     <>
@@ -576,6 +595,7 @@ export default function Models({
                 {t("models.add")}
               </Button>
             </div>
+            {draftModelChoice && <ModelSummary choice={draftModelChoice} />}
             {draft.upstream_model.trim() && draft.provider_id && (
               <p className="field-hint">
                 {t("models.exposed_as", {
@@ -593,10 +613,10 @@ export default function Models({
                 key={draft.provider_id}
                 provider={providerById.get(draft.provider_id)}
                 configured={
-                  new Set(
+                  new Map(
                     config.models
                       .filter((m) => m.provider_id === draft.provider_id)
-                      .map((m) => m.upstream_model),
+                      .map((m) => [m.upstream_model, m]),
                   )
                 }
                 save={save}

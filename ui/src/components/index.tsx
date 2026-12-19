@@ -17,6 +17,8 @@ export { Tabs } from "./tabs";
 export { Disclosure } from "./disclosure";
 export { Segment } from "./segment";
 export { Popover, MenuItem } from "./menu";
+export { ModelSummary, ModelPicker, capabilityNames, modelChoiceFields } from "./modelPicker";
+export type { ModelChoice } from "./modelPicker";
 export { Field, Toggle } from "./field";
 export {
   commitInputKeys,

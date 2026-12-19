@@ -104,7 +104,7 @@ async function mount() {
     hooks.cursor = 0;
     tree = CatalogueImport({
       provider: emptyProvider("p", "Provider", "openai_compatible", "https://example.test/v1"),
-      configured: new Set<string>(),
+      configured: new Map(),
       save: vi.fn(async () => true),
       busy: false,
     }) as ReactElement;
