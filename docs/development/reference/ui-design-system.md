@@ -82,11 +82,11 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   threshold use shared commit inputs saving on commit and clamping threshold to 0.5–1;
   loopback providers show green rows and omit the key field (`ui/src/pages/providers/kindMeta.ts::isLocalHost`,
   `ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`, `ui/src/components/commit-inputs.tsx::numberDraftCommit`, `ui/src/pages/deferredEventRead.test.ts::change`).
-- Overview's recent requests show the outcome as localized words below the
-  request kind, using the shared `StatusDot` label; both modes derive success
-  or failure from `ok`, including a failed stream with HTTP 200
-  (`ui/src/pages/Overview.tsx::Overview`,
-  `ui/src/components/atoms.tsx::StatusDot`,
+- Overview's routing, providers and recent blocks use the shared `Section`
+  (h2 heading + `aria-labelledby` region); recent outcomes stay localized words
+  below the request kind; the setup path checks enabled provider/model and
+  observed traffic and disappears when all three are done (`ui/src/pages/Overview.tsx::Overview`,
+  `ui/src/components/atoms.tsx::Section`, `ui/src/components/atoms.tsx::StatusDot`,
   `scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`).
 - Activity adds a local timestamp and outcome words. Its chart has one keyboard stop;
   arrows move by day and Home/End select endpoints. The live caption follows the current

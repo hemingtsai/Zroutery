@@ -966,6 +966,7 @@ export const zh: Dict = {
   }),
   "overview.setup_path": "接好你的工作流",
   "overview.setup_hint": "管理服务商，分配模型，再接入客户端",
+  "overview.setup_done": "已完成",
   ...namespace("tier", {
     "name.fast": "快速",
     "name.standard": "标准",

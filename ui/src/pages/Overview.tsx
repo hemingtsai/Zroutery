@@ -17,7 +17,7 @@ import {
   type RoutingStrategy,
   type Snapshot,
 } from "../api";
-import { StatusDot, useToast } from "../components";
+import { Section, StatusDot, useToast } from "../components";
 import { useI18n, type TKey } from "../i18n";
 import { useMode } from "../mode";
 import { RoutePool } from "./Routing";
@@ -80,6 +80,17 @@ export default function Overview({
   const models = rows.filter(
     (r) => r.model.enabled && providers.some((p) => p.id === r.model.provider_id && p.enabled),
   );
+
+  // The setup path reads the same snapshot facts the page already trusts:
+  // an enabled provider, an enabled model on one of them, and traffic that
+  // proves a client reached the gateway. Once all three are true the path has
+  // done its job and disappears.
+  const setupSteps = [
+    { page: "providers", label: "task.providers", done: providers.length > 0 },
+    { page: "models", label: "task.models", done: models.length > 0 },
+    { page: "takeover", label: "task.clients", done: recent.length > 0 },
+  ] as const;
+  const setupComplete = setupSteps.every((step) => step.done);
 
   const tierRoutes = TIERS
     .map((tier) => ({ tier, members: tierMembers(rows, config.providers, tier) }))
@@ -157,40 +168,39 @@ export default function Overview({
         </div>
       </div>
 
-      <section className="setup-path" aria-label={t("overview.setup_path")}>
-        <div>
-          <strong>{t("overview.setup_path")}</strong>
-          <span className="field-hint">{t("overview.setup_hint")}</span>
-        </div>
-        <div className="setup-path-actions">
-          {([
-            ["providers", "task.providers"],
-            ["models", "task.models"],
-            ["takeover", "task.clients"],
-          ] as const).map(([page, label], index) => (
-            <button type="button" className="btn btn-default" key={page} onClick={() => onNavigate(page)}>
-              <span className="muted">{index + 1}</span> {t(label)}
-            </button>
-          ))}
-        </div>
-      </section>
+      {!setupComplete && (
+        <section className="setup-path" aria-label={t("overview.setup_path")}>
+          <div>
+            <strong>{t("overview.setup_path")}</strong>
+            <span className="field-hint">{t("overview.setup_hint")}</span>
+          </div>
+          <div className="setup-path-actions">
+            {setupSteps.map(({ page, label, done }, index) => (
+              <button type="button" className="btn btn-default" key={page} onClick={() => onNavigate(page)}>
+                <span className="muted" aria-hidden="true">{done ? "✓" : index + 1}</span> {t(label)}
+                {done && <span className="visually-hidden"> · {t("overview.setup_done")}</span>}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
-      <section className="section">
-        <div className="section-head">
-          <span className="section-title">{t("nav.routing")}</span>
-          {/*
+      <Section
+        title={t("nav.routing")}
+        actions={
+          /*
            * The route purposes' detail lives on the routing page, which simple
            * mode does not advertise — the pools below are the whole of what a
            * first user can act on, so the door that leaves the short nav is
            * not drawn either.
-           */}
-          {mode === "geek" && (
+           */
+          mode === "geek" ? (
             <button type="button" className="linky" onClick={() => onNavigate("routing")}>
               {t("overview.configure")}
             </button>
-          )}
-        </div>
-
+          ) : undefined
+        }
+      >
         {simple ? (
           <>
             <div className="flow">
@@ -294,7 +304,7 @@ export default function Overview({
             </div>
           </div>
         )}
-      </section>
+      </Section>
 
       {/*
        * The providers, home-sized: who is connected, what they have left, how
@@ -304,10 +314,7 @@ export default function Overview({
        * the red word it is; the holds' release lever stays where it was.
        */}
       {simple && providers.length > 0 && (
-        <section className="section">
-          <div className="section-head">
-            <span className="section-title">{t("task.providers")}</span>
-          </div>
+        <Section title={t("task.providers")}>
           <div className="list">
             {providers.map((provider) => {
               const modelCount = config.models.filter((m) => m.provider_id === provider.id).length;
@@ -355,7 +362,7 @@ export default function Overview({
               );
             })}
           </div>
-        </section>
+        </Section>
       )}
 
       {providers.length === 0 ? (
@@ -366,13 +373,14 @@ export default function Overview({
           </button>
         </div>
       ) : (
-        <section className="section">
-          <div className="section-head">
-            <span className="section-title">{t("overview.recent")}</span>
+        <Section
+          title={t("overview.recent")}
+          actions={
             <button type="button" className="linky" onClick={() => onNavigate("activity")}>
               {t("overview.all_activity")}
             </button>
-          </div>
+          }
+        >
           {recent.length === 0 ? (
             <p className="empty">{t("overview.no_requests")}</p>
           ) : (
@@ -404,7 +412,7 @@ export default function Overview({
               ))}
             </div>
           )}
-        </section>
+        </Section>
       )}
     </>
   );

@@ -1118,6 +1118,7 @@ export const en = {
   }),
   "overview.setup_path": "Connect your workflow",
   "overview.setup_hint": "Manage a provider, assign models, then connect your client",
+  "overview.setup_done": "Completed",
   ...namespace("tier", {
     "name.fast": "Fast",
     "name.standard": "Standard",

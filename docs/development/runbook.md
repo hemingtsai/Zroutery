@@ -44,6 +44,9 @@ balances), `--experiment` (run the ML routing experiment) and
   list, and a zero-match result offers the same clear action
   (`ui/src/pages/Providers.tsx::Providers`,
   `ui/src/pages/providers/providerSearch.ts::filterProviders`).
+- On **Overview**, the setup path checks off an enabled provider, an enabled
+  model and observed client traffic from the snapshot, and disappears once all
+  three are complete (`ui/src/pages/Overview.tsx::Overview`).
 - Config directory: macOS
   `~/Library/Application Support/app.zroutery.desktop/`, Windows
   `%APPDATA%\app.zroutery.desktop\`; override with `ZROUTERY_CONFIG_DIR`.

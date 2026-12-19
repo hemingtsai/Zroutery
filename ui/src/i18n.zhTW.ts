@@ -972,6 +972,7 @@ export const zhTW: Dict = {
   }),
   "overview.setup_path": "接好你的工作流程",
   "overview.setup_hint": "管理服務商，分配模型，再接入用戶端",
+  "overview.setup_done": "已完成",
   ...namespace("tier", {
     "name.fast": "快速",
     "name.standard": "標準",
