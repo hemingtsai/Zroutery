@@ -1,6 +1,6 @@
 # IPC Reference
 
-> Authority: reference · Owner: frontend · Last verified: 2026-12-13 · Verified by: `scripts/command_surface_test.py`
+> Authority: reference · Owner: frontend · Last verified: 2026-12-19 · Verified by: `scripts/command_surface_test.py`
 
 The webview calls Rust through Tauri commands (`ui/src/api/commands.ts::api`, `src-tauri/src/lib.rs::generate_handler`).
 
@@ -39,12 +39,12 @@ The webview calls Rust through Tauri commands (`ui/src/api/commands.ts::api`, `s
    build flag.** Plugin commands are registered and granted unconditionally; the
    plugin API and host are unconditional dependencies (`src-tauri/Cargo.toml`),
    so a build without the `plugin` feature still lists and activates installed
-   packages. The plugin instance and credential commands answer
+   packages, except the plugin client takeover handlers, which are gated in
+   `generate_handler!` and granted anyway (`src-tauri/src/plugins/client_commands.rs::plugin_client_list`).
+   The instance and credential commands answer
    `unsupported_host_service` in that build, and per-installation availability
    (`sandbox_available`, `diagnostic`) comes from `list_plugins`
-   (`src-tauri/src/plugins/credentials.rs`,
-   `src-tauri/src/plugins/views.rs::PluginInstallation`,
-   `src-tauri/src/plugins/commands.rs`).
+   (`src-tauri/src/plugins/credentials.rs`, `src-tauri/src/plugins/views.rs::PluginInstallation`, `src-tauri/src/plugins/commands.rs`).
 5. **JavaScript argument keys use camelCase; Rust command parameters use
    snake_case.** Tauri maps between these naming conventions. Do not
    rename one side without the other
@@ -75,7 +75,7 @@ The webview calls Rust through Tauri commands (`ui/src/api/commands.ts::api`, `s
 | CC Switch configuration | `ccswitch_preview`, `ccswitch_import` | preview and import use the same planning rule; import skips providers already configured (`src-tauri/src/commands/ccswitch.rs::draft_preview`, `src-tauri/src/commands/ccswitch.rs::ccswitch_import`) |
 | Check-in and token capture | `start_checkin`, `start_token_capture`, `complete_token_capture` | check-in needs `account-maint`; `api_checkin` also needs `newapi`; token capture needs `account-maint` + `account`; browser-driven |
 | Migration and takeover | `migration_previews`, `migration_apply`, `takeover_adopt` | file-writing; preview and fingerprint required |
-| Plugins | `list_plugins`, `reload_plugins`, `inspect_plugin_package`, `install_plugin_package`, `activate_plugin`, `disable_plugin`, `remove_plugin`, `update_plugin`, `rollback_plugin`, `get_plugin_themes`, `render_plugin_ui`, `invoke_plugin_ui_action`, `enter_safe_appearance`, `instantiate_plugin_provider`, `store_plugin_credential`, `clear_plugin_credential`, `get_plugin_credential_status` | registered and granted unconditionally; lifecycle commands work without the `plugin` feature; the instance and credential commands in `credentials.rs` answer `unsupported_host_service` in that build; `reload_plugins` re-runs worker discovery, the sandbox check and one AppContainer profile cleanup in-process (`src-tauri/src/plugins/views.rs::reload_state`) |
+| Plugins | `list_plugins`, `reload_plugins`, `inspect_plugin_package`, `install_plugin_package`, `activate_plugin`, `disable_plugin`, `remove_plugin`, `update_plugin`, `rollback_plugin`, `get_plugin_themes`, `render_plugin_ui`, `invoke_plugin_ui_action`, `enter_safe_appearance`, `instantiate_plugin_provider`, `store_plugin_credential`, `clear_plugin_credential`, `get_plugin_credential_status`, `plugin_client_list`, `plugin_client_preview`, `plugin_client_apply`, `plugin_client_release` | registered and granted unconditionally, except the plugin client takeover group, which is registered only under the `plugin` feature (`src-tauri/src/plugins/client_commands.rs::plugin_client_list`); lifecycle commands work without the `plugin` feature; the instance and credential commands in `credentials.rs` answer `unsupported_host_service` in that build; `reload_plugins` re-runs worker discovery, the sandbox check and one AppContainer profile cleanup in-process (`src-tauri/src/plugins/views.rs::reload_state`) |
 | Tray panel | `get_tray_snapshot`, `tray_set_gateway_running` | second capability file, minimal surface |
 
 The command-surface gate scans the `api.ts` facade and recursively scans its

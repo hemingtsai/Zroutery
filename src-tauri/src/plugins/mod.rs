@@ -3,6 +3,8 @@
 #[cfg(feature = "plugin")]
 pub(crate) mod bindings;
 #[cfg(feature = "plugin")]
+pub mod client_commands;
+#[cfg(feature = "plugin")]
 pub mod clients;
 pub mod commands;
 pub mod credentials;

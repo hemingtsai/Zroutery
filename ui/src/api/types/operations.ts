@@ -1,4 +1,4 @@
-import type { ModelCapabilities, ModelTier, Pricing } from "./index";
+import type { ClientSetupPreview, ModelCapabilities, ModelTier, Pricing } from "./index";
 
 // ------------------------------------------------------------------ takeover
 
@@ -71,6 +71,67 @@ export interface TakeoverReleaseView {
   report: ResolutionReport;
   conflicts: FieldConflict[];
   status: TakeoverStatus;
+}
+
+/**
+ * A name a plugin declares for one of its contributions, per locale.
+ *
+ * Mirrors `zroutery_plugin_api::manifest::Localized`: the JSON keys are the
+ * locale tags themselves, so the wire keeps `zh-CN`/`zh-TW` rather than a
+ * snake_case field.
+ */
+export interface LocalizedName {
+  en: string;
+  "zh-CN": string;
+  "zh-TW": string;
+}
+
+/**
+ * One plugin-declared client's takeover reading.
+ *
+ * Mirrors `src-tauri/src/plugins/clients.rs::PluginClientView`. `state` is a
+ * short word (`verified`, `adopted`, `releasing`, `released`) or
+ * `error: <reason>`. `plugin_present` is false once the package stops
+ * declaring the client: the store and descriptor survive that, so a release
+ * stays available.
+ */
+export interface PluginClientView {
+  installation_id: string;
+  plugin_id: string;
+  contribution_id: string;
+  name: LocalizedName;
+  config_path: string;
+  detected: boolean;
+  state: string;
+  conflicts: number;
+  managed_fields: string[];
+  plugin_present: boolean;
+}
+
+/**
+ * What one plugin-declared client's takeover would change, bound to the
+ * config it was computed against.
+ *
+ * `proposal.fingerprint` must travel back with the apply call: the backend
+ * refuses a takeover whose config moved since this preview was taken, so the
+ * thing the user approved is provably the thing that gets written. `classes`
+ * is the same offered-class shape the native client-menu preview returns.
+ */
+export interface PluginClientPreview {
+  installation_id: string;
+  plugin_id: string;
+  contribution_id: string;
+  proposal: TakeoverProposal;
+  config_path: string;
+  gateway_url: string;
+  classes: ClientSetupPreview["classes"];
+}
+
+/** What a plugin client release decided, per field, plus the fresh state. */
+export interface PluginClientReleaseView {
+  report: ResolutionReport;
+  conflicts: FieldConflict[];
+  state: string;
 }
 
 // ------------------------------------------------------------------ cutover

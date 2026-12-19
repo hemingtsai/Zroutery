@@ -281,16 +281,16 @@ describe("six system gaps through installMockRuntime, bridge and original API", 
     proofs.reload_plugins = { default: { worker_found: false, sandbox: "unavailable", cleaned_profiles: 0 }, simulated_verified: first, simulated_missing_worker: missing, simulated_crash_rejected_without_state_change: true, sweep_repeat: [1, 0, 1, 0], registry_mutations_observed: true, actual_native_worker_sandbox_ledger: "UNRUN" };
   });
 
-  it("keeps all fourteen other gaps explicit rather than manufacturing successes", async () => {
+  it("keeps all eighteen other gaps explicit rather than manufacturing successes", async () => {
     const app = await boot();
     const names = ["src/api/commands.ts", "src/api/events.ts"].flatMap((file) =>
       [...readFileSync(resolve(root, file), "utf8").matchAll(/invokeCommand(?:<[^;]*?>)?\(\s*"([a-z_]+)"/g)].map((match) => match[1]),
     );
-    expect(new Set(names).size).toBe(109);
+    expect(new Set(names).size).toBe(113);
     const installed = Object.keys(registered.handlers);
     expect(installed.filter((command) => !command.startsWith("plugin:")).length).toBe(95);
     expect(installed.filter((command) => command.startsWith("plugin:")).length).toBe(2);
-    const remaining = ["api_checkin", "clear_account_key", "clear_imported_usage_scoped", "discard_account_key", "export_imported_history", "export_imported_history_file", "publish_account_key", "query_imported_history", "remove_account", "remove_account_inference_key", "set_account_inference_key", "set_account_key", "stage_account_key", "trip_model_health"];
+    const remaining = ["api_checkin", "clear_account_key", "clear_imported_usage_scoped", "discard_account_key", "export_imported_history", "export_imported_history_file", "plugin_client_apply", "plugin_client_list", "plugin_client_preview", "plugin_client_release", "publish_account_key", "query_imported_history", "remove_account", "remove_account_inference_key", "set_account_inference_key", "set_account_key", "stage_account_key", "trip_model_health"];
     for (const command of remaining) {
       await expect(app.runtime.invoke(command)).rejects.toThrow(`mock-bridge: no fixture for ${command}`);
     }

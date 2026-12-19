@@ -109,7 +109,7 @@ describe("local history through the real mock bridge", () => {
     if (proofMode) console.log(`MOCK_LOCAL_HISTORY_TRACE=${JSON.stringify(proof)}`);
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(proof)));
     const sha256 = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-    expect({ sha256, calls: trace.length }).toEqual({"sha256": "6c06b0b8310c8d537543e66ce9b79aecc2c46cabf49dd1bf34874a59c0841424", "calls": 27});
+    expect({ sha256, calls: trace.length }).toEqual({"sha256": "819d29c14f7997a922cf48078c94ed96d304ceee36aedc536af181f3cda56ae1", "calls": 27});
     expect(proof).toEqual(expectedProof);
     expect(proof.installedCommands.filter((name) => !legacyCommands.includes(name))).toEqual(addedCommands);
     expect(legacyCommands.filter((name) => !proof.installedCommands.includes(name))).toEqual([]);

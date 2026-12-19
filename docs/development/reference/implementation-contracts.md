@@ -1,6 +1,6 @@
 # Implementation Contracts Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-12-13 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-19 · Verified by: `cargo test --workspace --all-features --locked`
 
 These are the boundaries a change must preserve. `AGENTS.md` links here; it does
 not restate them.
@@ -158,6 +158,13 @@ operation: its fixed refusal performs no health mutation and logs no arguments
   `crates/zroutery-core/src/agent_takeover/gateway.rs`).
 - File-writing tests run against isolated temporary roots; multi-file writes use
   the recoverable transaction (`crates/zroutery-core/src/file_transaction.rs::commit`).
+- The plugin-declared client commands are a thin IPC boundary over the free
+  functions in `src-tauri/src/plugins/clients.rs`: arguments are mapped, the file
+  work runs on the blocking pool, and a successful apply or release announces
+  the configuration change
+  (`src-tauri/src/plugins/client_commands.rs::plugin_client_apply`,
+  `src-tauri/src/plugins/client_commands.rs::plugin_client_release`,
+  `src-tauri/src/plugins/clients.rs::plugin_client_apply`).
 
 ## Platform and UI
 

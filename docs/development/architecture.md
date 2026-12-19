@@ -1,6 +1,6 @@
 # Architecture
 
-> Authority: normative · Owner: backend · Last verified: 2026-11-28 · Verified by: `scripts/docs_check.py`
+> Authority: normative · Owner: backend · Last verified: 2026-12-19 · Verified by: `scripts/docs_check.py`
 
 This document describes the current boundaries and the invariants a change must
 preserve. It does not track pass/fail status (`current-state.md`), command
@@ -253,7 +253,10 @@ The desktop shell does not reimplement Core. It owns five responsibilities:
   `src-tauri/capabilities/default.json::permissions`).
 - **Plugin broker.** The shell installs, activates, disables and rolls back
   plugin packages, keeps their credentials scoped, and exposes safe appearance
-  as a recovery path (`src-tauri/src/plugins/mod.rs`).
+  as a recovery path (`src-tauri/src/plugins/mod.rs`). Plugin-declared client
+  takeover runs through the same ownership store and transaction journal as the
+  built-in clients, with its own IPC boundary
+  (`src-tauri/src/plugins/client_commands.rs::plugin_client_list`).
 
 The webview is treated as a local administrator, not as a public client: the
 content security policy is restrictive

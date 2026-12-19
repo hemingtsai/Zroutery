@@ -1,6 +1,6 @@
 # Security Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-12-15 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-19 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page describes the local trust boundary: who may call the gateway, where
 secrets live, what the desktop exposes to the webview, and what is deliberately
@@ -110,6 +110,12 @@ That is the model; hiding the token from the same user is not a goal.
   (`src-tauri/tauri.conf.json::security`).
 - `scripts/command_surface_test.py` fails when a registered command has no grant
   or a grant names no command.
+- A plugin-declared client release is a host-owned recovery action: it needs no
+  live plugin grant because it restores values the host itself wrote, while
+  preview and apply authorize against the plugin's declared permissions
+  (`src-tauri/src/plugins/client_commands.rs::plugin_client_release`,
+  `src-tauri/src/plugins/clients.rs::plugin_client_release`,
+  `src-tauri/src/plugins/clients.rs::plugin_client_preview`).
 - A model-health action is bounded at the command boundary: `trip_model_health`
   rejects a cooldown outside 60–604800 seconds before touching router state, so
   a webview call cannot lock a model permanently or express a meaningless

@@ -3,6 +3,9 @@ import type {
   ClientSetupPreview,
   ModelEntry,
   ModelTier,
+  PluginClientPreview,
+  PluginClientReleaseView,
+  PluginClientView,
   Provider,
   TakeoverAgent,
   TakeoverView,
@@ -119,6 +122,44 @@ const takeoverViewFor = (agent: TakeoverAgent): TakeoverView => {
 const setupFingerprint = (agent: TakeoverAgent, options: ClientSetupOptions): string =>
   `mock-setup-${agent}-${options.default_class ?? "keep"}-${options.standby ? "8788" : "8787"}`;
 
+/*
+ * The plugin-declared client fixtures mirror the four IPC commands. One
+ * installed client is listed; its preview carries a fingerprint derived from
+ * the installation, contribution and options, so the apply's stale-preview
+ * guard is real in the mock too. Adopt and release flip one shared flag, since
+ * the mock has no per-client ownership store.
+ */
+const PLUGIN_CLIENTS = [
+  {
+    installation_id: "installation-relay",
+    plugin_id: "com.example.relay",
+    contribution_id: "client",
+    name: { en: "Relay client", "zh-CN": "中转客户端", "zh-TW": "中轉客戶端" },
+    config_path: "C:\\Users\\operator\\.relay\\config.json",
+    managed_fields: ["base_url", "api_key"],
+  },
+];
+
+let pluginClientAdopted = false;
+
+const pluginClientView = (client: (typeof PLUGIN_CLIENTS)[number]): PluginClientView => ({
+  ...client,
+  detected: true,
+  state: pluginClientAdopted ? "adopted" : "verified",
+  conflicts: 0,
+  plugin_present: true,
+});
+
+const pluginClientFingerprint = (
+  installationId: string,
+  contributionId: string,
+  options: ClientSetupOptions,
+): string =>
+  `mock-plugin-client-${installationId}-${contributionId}-${options.default_class ?? "keep"}-${options.standby ? "8788" : "8787"}`;
+
+const findPluginClient = (key: "installation_id" | "plugin_id", value: string) =>
+  PLUGIN_CLIENTS.find((client) => client[key] === value);
+
 /** The menu offers conservative usage pools and exact enabled model ids. */
 const setupPreviewFor = (
   agent: TakeoverAgent,
@@ -192,7 +233,7 @@ const setupPreviewFor = (
 export function createTakeoverHandlers(
   models: ModelEntry[],
   providers: Provider[],
-): Pick<MockHandlers, "takeover_status" | "takeover_adopt" | "takeover_release" | "client_setup_preview" | "client_setup_apply"> {
+): Pick<MockHandlers, "takeover_status" | "takeover_adopt" | "takeover_release" | "client_setup_preview" | "client_setup_apply" | "plugin_client_list" | "plugin_client_preview" | "plugin_client_apply" | "plugin_client_release"> {
   return {
     takeover_status: () =>
       (["claude", "codex", "opencode", "gemini"] as TakeoverAgent[]).map((agent) =>
@@ -246,6 +287,72 @@ export function createTakeoverHandlers(
       }
       adoptMockAgent(agent);
       return takeoverViewFor(agent);
+    },
+
+    plugin_client_list: () => PLUGIN_CLIENTS.map(pluginClientView),
+
+    plugin_client_preview: ({ installationId, contributionId, options }: {
+      installationId: string;
+      contributionId: string;
+      options: ClientSetupOptions;
+    }) => {
+      const client = findPluginClient("installation_id", installationId);
+      if (!client || client.contribution_id !== contributionId) throw new Error("unknown plugin client");
+      const port = options.standby ? 8788 : 8787;
+      const preview: PluginClientPreview = {
+        installation_id: client.installation_id,
+        plugin_id: client.plugin_id,
+        contribution_id: client.contribution_id,
+        proposal: {
+          managed_fields: client.managed_fields,
+          changes: client.managed_fields.map((field, index) => ({
+            field_path: field,
+            current: index === 0 ? "https://relay.example.com" : "sk-relay-token",
+            managed: index === 0 ? `http://127.0.0.1:${port}` : "zr-mock-gateway-token",
+          })),
+          fingerprint: pluginClientFingerprint(installationId, contributionId, options),
+        },
+        config_path: client.config_path,
+        gateway_url: `http://127.0.0.1:${port}`,
+        classes: setupPreviewFor("claude", options, models, providers).classes,
+      };
+      return preview;
+    },
+
+    plugin_client_apply: ({ installationId, contributionId, options, expectedFingerprint }: {
+      installationId: string;
+      contributionId: string;
+      options: ClientSetupOptions;
+      expectedFingerprint: string;
+    }) => {
+      const client = findPluginClient("installation_id", installationId);
+      if (!client || client.contribution_id !== contributionId) throw new Error("unknown plugin client");
+      if (expectedFingerprint !== pluginClientFingerprint(installationId, contributionId, options)) {
+        throw new Error("the client's configuration changed since the preview; preview again");
+      }
+      pluginClientAdopted = true;
+      return pluginClientView(client);
+    },
+
+    plugin_client_release: ({ pluginId, contributionId, strategy }: {
+      pluginId: string;
+      contributionId: string;
+      strategy: "keep_external" | "overwrite_with_managed" | "skip";
+    }) => {
+      const client = findPluginClient("plugin_id", pluginId);
+      if (!client || client.contribution_id !== contributionId) throw new Error("unknown plugin client");
+      if (!pluginClientAdopted) throw new Error("client is not currently adopted");
+      pluginClientAdopted = false;
+      const fields = client.managed_fields;
+      const kept = strategy === "overwrite_with_managed" ? [] : fields.slice(0, 1);
+      const overwritten = strategy === "skip" ? [] : strategy === "keep_external" ? fields.slice(1) : fields;
+      const skipped = strategy === "skip" ? fields : [];
+      const release: PluginClientReleaseView = {
+        report: { strategy, kept_external: kept, overwritten, skipped },
+        conflicts: [],
+        state: "released",
+      };
+      return release;
     },
   };
 }

@@ -41,7 +41,7 @@ describe("browser mock bridge handler wiring", () => {
     expect(runtime.transformCallback(() => {})).toBe(2);
     await expect(runtime.invoke("plugin:event|listen")).resolves.toBe(3);
     await expect(runtime.invoke("plugin:event|unlisten")).resolves.toBeNull();
-    expect(log).toHaveBeenCalledWith("[mock-bridge] installed; commands:", 111);
+    expect(log).toHaveBeenCalledWith("[mock-bridge] installed; commands:", 115);
 
     const status = await runtime.invoke("get_ml_status");
     expect(status.active.model_id).toBe("ranker-2026-10-15");
