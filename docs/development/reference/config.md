@@ -1,6 +1,6 @@
 # Configuration Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-11-28 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-19 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page describes the configuration document: defaults, validation,
 normalisation, persistence and the secret boundary. It is not a settings guide;
@@ -166,7 +166,11 @@ provider key. `SecretStore` is the credential boundary
   `account` and `newapi`, are conditionally registered at compile time and absent
   from `generate_handler!` when their feature is disabled
   (`src-tauri/src/lib.rs::generate_handler`,
-  `src-tauri/src/plugins/credentials.rs`).
+  `src-tauri/src/plugins/credentials.rs`). The plugin-declared client takeover
+  commands are also conditionally registered: their grants and app-manifest
+  declarations stay unconditional, but the handlers exist only with the `plugin`
+  feature (`src-tauri/src/plugins/client_commands.rs::plugin_client_list`,
+  `src-tauri/build.rs::APP_COMMANDS`).
 
 ## Failure modes
 

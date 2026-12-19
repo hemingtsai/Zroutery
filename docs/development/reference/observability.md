@@ -1,6 +1,6 @@
 # Observability Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-12-13 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-19 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page describes the request log, the health view, the activity projection and
 the sessions kept in memory. It does not describe accounting; spend is durable
@@ -132,10 +132,11 @@ The fixture uses import lookup tables without a prototype, rejects missing or st
 logs local aliases for preview bindings and omits arguments for cancelled attempts
 (`scripts/ui_interaction/bridge.py::resetImportRuns`, `scripts/ui_interaction/bridge.py#L507-L537`,
 `scripts/ui_interaction/bridge.py#L543-L567`, `scripts/ui_interaction_harness_test.py::test_import_log_distinguishes_previews_and_omits_raw_paths_and_bindings`).
-The mock's `copy_text` checks the string argument
-and returns a simulated unit reply without clipboard access or text retention
-(`scripts/ui_interaction/bridge.py#L830-L837`, `ui/src/api/commands.ts#L514`,
-`src-tauri/src/commands/desktop.rs::copy_text`).
+The mock's `copy_text` checks the string argument and returns a simulated unit
+reply without clipboard access or text retention
+(`scripts/ui_interaction/bridge.py#L830-L837`, `ui/src/api/commands.ts#L536`, `src-tauri/src/commands/desktop.rs::copy_text`).
+
+A plugin client apply or release announces the config change (`src-tauri/src/plugins/client_commands.rs::plugin_client_apply`, `src-tauri/src/plugins/client_commands.rs::plugin_client_release`, `src-tauri/src/commands/mod.rs::announce_config`).
 
 The Activity ledger keeps client identity and its keyboard filter visible for
 both local and standby sources; clear actions exist only for the local source,

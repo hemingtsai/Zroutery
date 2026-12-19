@@ -283,15 +283,15 @@ describe("six system gaps through installMockRuntime, bridge and original API", 
     proofs.reload_plugins = { default: { worker_found: false, sandbox: "unavailable", cleaned_profiles: 0 }, simulated_verified: first, simulated_missing_worker: missing, simulated_crash_rejected_without_state_change: true, sweep_repeat: [1, 0, 1, 0], registry_mutations_observed: true, actual_native_worker_sandbox_ledger: "UNRUN" };
   });
 
-  it("binds the complete composed entry to exactly 109 application plus two event fixtures", async () => {
+  it("binds the complete composed entry to exactly 113 application plus two event fixtures", async () => {
     const app = await boot();
     const names = ["src/api/commands.ts", "src/api/events.ts"].flatMap((file) =>
       [...readFileSync(resolve(root, file), "utf8").matchAll(/invokeCommand(?:<[^;]*?>)?\(\s*"([a-z_]+)"/g)].map((match) => match[1]),
     );
-    expect(new Set(names).size).toBe(109);
+    expect(new Set(names).size).toBe(113);
     const installed = Object.keys(registered.handlers).sort();
     expect(installed).toEqual([...legacyToken.installedCommands, ...addedCommands].sort());
-    expect(installed.filter((command) => !command.startsWith("plugin:")).length).toBe(109);
+    expect(installed.filter((command) => !command.startsWith("plugin:")).length).toBe(113);
     expect(installed.filter((command) => command.startsWith("plugin:"))).toEqual(["plugin:event|listen", "plugin:event|unlisten"]);
     expect(installed.filter((command) => !legacyToken.installedCommands.includes(command))).toEqual(addedCommands);
     expect(legacyToken.installedCommands.filter((command) => !installed.includes(command))).toEqual([]);

@@ -1,6 +1,6 @@
 import { invoke as tauriInvoke } from "@tauri-apps/api/core";
 import type { PermissionRequest } from "../../../docs/development/plugin-api-v1";
-import type { Activity, AppConfig, BindingPreview, CcSwitchPreview, CheckinView, ClientSetupOptions, ClientSetupPreview, DiscoveredModel, ImportClearScope, ImportedHistoryPage, ImportedHistoryQuery, ImportedUsageView, MigrationPreview, MigrationResult, MigrationStatus, MlPromotionRound, MlRollback, MlStatus, MlTraceClear, MlTraceInfo, NewApiAnnouncement, NewApiPrice, PluginCredentialState, PluginInspection, PluginInstallation, PluginReload, PluginTheme, PluginUiView, Provider, ReconcileReport, ResolutionReport, ShadowAnalysisStatus, Snapshot, SystemAccent, TakeoverAgent, TakeoverReleaseView, TakeoverView, TokenCaptureView, TraySnapshot, UsageAttempt, UsageDay, UsageHistoryPage, UsageHistoryQuery, UsageHistorySourceOffer, UsageImportOutcome, UsageImportPreview, UsageImportRange, UsageSourcesView } from "./types";
+import type { Activity, AppConfig, BindingPreview, CcSwitchPreview, CheckinView, ClientSetupOptions, ClientSetupPreview, DiscoveredModel, ImportClearScope, ImportedHistoryPage, ImportedHistoryQuery, ImportedUsageView, MigrationPreview, MigrationResult, MigrationStatus, MlPromotionRound, MlRollback, MlStatus, MlTraceClear, MlTraceInfo, NewApiAnnouncement, NewApiPrice, PluginClientPreview, PluginClientReleaseView, PluginClientView, PluginCredentialState, PluginInspection, PluginInstallation, PluginReload, PluginTheme, PluginUiView, Provider, ReconcileReport, ResolutionReport, ShadowAnalysisStatus, Snapshot, SystemAccent, TakeoverAgent, TakeoverReleaseView, TakeoverView, TokenCaptureView, TraySnapshot, UsageAttempt, UsageDay, UsageHistoryPage, UsageHistoryQuery, UsageHistorySourceOffer, UsageImportOutcome, UsageImportPreview, UsageImportRange, UsageSourcesView } from "./types";
 
 /** Attach each snapshot revision to the exact config document it describes. */
 export function invokeCommand<T>(
@@ -380,6 +380,28 @@ export const api = {
    */
   takeoverRelease: (agent: TakeoverAgent, strategy: ResolutionReport["strategy"]) =>
     invokeCommand<TakeoverReleaseView>("takeover_release", { agent, strategy }),
+  /**
+   * Every plugin-declared client's takeover reading.
+   *
+   * Like `takeoverStatus`, this reads each declared client's config file from
+   * disk, so it is not part of the snapshot poll. Call on page mount and after
+   * apply/release.
+   */
+  pluginClients: () => invokeCommand<PluginClientView[]>("plugin_client_list"),
+  /** Preview one declared client's takeover; the proposal carries the fingerprint apply requires. */
+  pluginClientPreview: (installation_id: string, contribution_id: string, options: ClientSetupOptions) =>
+    invokeCommand<PluginClientPreview>("plugin_client_preview", { installationId: installation_id, contributionId: contribution_id, options }),
+  /** Take one declared client over; refuses when its config moved since the preview. */
+  pluginClientApply: (installation_id: string, contribution_id: string, options: ClientSetupOptions, expected_fingerprint: string) =>
+    invokeCommand<PluginClientView>("plugin_client_apply", { installationId: installation_id, contributionId: contribution_id, options, expectedFingerprint: expected_fingerprint }),
+  /**
+   * Give one declared client's fields back, deciding conflicts with `strategy`.
+   *
+   * Host-owned recovery: the values restored are the ones the host wrote, so
+   * it works after the package is gone and needs no live plugin grant.
+   */
+  pluginClientRelease: (plugin_id: string, contribution_id: string, strategy: ResolutionReport["strategy"]) =>
+    invokeCommand<PluginClientReleaseView>("plugin_client_release", { pluginId: plugin_id, contributionId: contribution_id, strategy }),
 
   /**
    * Where the cutover record stands, and whether the way back is open.

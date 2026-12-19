@@ -1,6 +1,6 @@
 # Repository guidance
 
-> Authority: normative · Owner: docs · Last verified: 2026-12-15 · Verified by: `scripts/docs_check.py`
+> Authority: normative · Owner: docs · Last verified: 2026-12-19 · Verified by: `scripts/docs_check.py`
 
 Read [state.json](docs/development/state.json) first: it is the recorded truth,
 validated by `state.schema.json`; each gate says whether it is `recorded` by a
@@ -86,7 +86,7 @@ reported as unverified. Never weaken a gate or use `--no-verify`.
 owns the IPC, lifecycle, takeover, platform and UI boundaries. This entry does
 not restate them; plugin capability grants
 (`src-tauri/capabilities/default.json`) must stay equal to the
-`generate_handler!` list (`scripts/command_surface_test.py`).
+`generate_handler!` list (`scripts/command_surface_test.py`); a feature-gated entry stays granted (`src-tauri/src/lib.rs::generate_handler`).
 
 ## Documentation is part of the change
 

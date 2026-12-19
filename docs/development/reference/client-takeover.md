@@ -1,6 +1,6 @@
 # Client Takeover Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-12-18 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-19 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page describes how Zroutery takes over an external client's configuration,
 previews the change, and gives it back. It does not claim a production takeover;
@@ -116,6 +116,13 @@ The preview and conflict views mask client values and the gateway credential
 (`src-tauri/src/plugins/clients.rs::redact_preview`, `src-tauri/src/plugins/clients.rs::redact_conflicts`,
 `src-tauri/src/plugins/clients.rs::preview_and_release_views_never_carry_the_gateway_credential`).
 
+The webview reaches the same sequence through `src-tauri/src/plugins/client_commands.rs`:
+`plugin_client_list`, `plugin_client_preview`, `plugin_client_apply` and
+`plugin_client_release` map the IPC arguments, move the file work to the blocking
+pool and announce the configuration change after a successful apply or release
+(`src-tauri/src/plugins/client_commands.rs::plugin_client_apply`,
+`src-tauri/src/lib.rs::generate_handler`).
+
 ## Invariants
 
 1. **Preview is read-only and fingerprinted.** A proposal carries the managed
@@ -164,6 +171,10 @@ The preview and conflict views mask client values and the gateway credential
 | apply setup | `src-tauri/src/takeover_commands.rs::client_setup_apply` | requires the expected fingerprint |
 | adopt | `src-tauri/src/takeover_commands.rs::takeover_adopt` | refuses a moved config |
 | release | `src-tauri/src/takeover_commands.rs::takeover_release` | requires a conflict strategy; returns a field-level report |
+| plugin client list | `src-tauri/src/plugins/client_commands.rs::plugin_client_list` | read-only; includes orphaned stores |
+| plugin client preview | `src-tauri/src/plugins/client_commands.rs::plugin_client_preview` | read-only, returns a fingerprint |
+| plugin client apply | `src-tauri/src/plugins/client_commands.rs::plugin_client_apply` | requires the expected fingerprint |
+| plugin client release | `src-tauri/src/plugins/client_commands.rs::plugin_client_release` | requires a conflict strategy; host-owned recovery, no live grant |
 
 Adoption and release are explicit operator actions. There is no background
 takeover and no automatic retry after a failed write.

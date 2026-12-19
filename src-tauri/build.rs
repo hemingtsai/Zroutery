@@ -53,6 +53,11 @@ const APP_COMMANDS: &[&str] = &[
     "invoke_plugin_ui_action",
     "reload_plugins",
     "enter_safe_appearance",
+    // Plugin-declared client takeover; `#[cfg(feature = "plugin")]`.
+    "plugin_client_list",
+    "plugin_client_preview",
+    "plugin_client_apply",
+    "plugin_client_release",
     "instantiate_plugin_provider",
     "store_plugin_credential",
     "clear_plugin_credential",

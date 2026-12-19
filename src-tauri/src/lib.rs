@@ -113,6 +113,14 @@ pub fn run() {
             plugins::commands::render_plugin_ui,
             plugins::commands::invoke_plugin_ui_action,
             plugins::commands::enter_safe_appearance,
+            #[cfg(feature = "plugin")]
+            plugins::client_commands::plugin_client_list,
+            #[cfg(feature = "plugin")]
+            plugins::client_commands::plugin_client_preview,
+            #[cfg(feature = "plugin")]
+            plugins::client_commands::plugin_client_apply,
+            #[cfg(feature = "plugin")]
+            plugins::client_commands::plugin_client_release,
             plugins::credentials::instantiate_plugin_provider,
             plugins::credentials::store_plugin_credential,
             plugins::credentials::clear_plugin_credential,
