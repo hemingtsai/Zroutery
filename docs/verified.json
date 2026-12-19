@@ -1052,7 +1052,8 @@
       "ui/src/accountCheckin.ts": "sha256:7691e7ea33a765f78b27c38af18917864bfe19b6af1ddfb481d3ac0678203fd0",
       "ui/src/components/atoms.tsx": "sha256:407170c09fb30091133dc2384a2f6411fcfb5cf6ad3e30c8f9234f802823d344",
       "ui/src/components/commit-inputs.tsx": "sha256:07334ee485ef328e2ff40773f4c8f399bb621641caa57bb3401a42131d6d5386",
-      "ui/src/components/drawer.tsx": "sha256:2f5758e0fa20ca2580cde383908ece25ef81b22519bb70a8167451f85117d496",
+      "ui/src/components/confirm.tsx": "sha256:c2628e103bb9dd5246bb6520cb7049c1e3f9b207204f80aa07ef3090cbc680d9",
+      "ui/src/components/drawer.tsx": "sha256:409b602daf75cd32f4b6b75df6119d8f1c683edbc3f91ab0660e635ce2226e69",
       "ui/src/components/menu.tsx": "sha256:615bb82956b23ce029dcd81d74dc1a8602fe889f25ae75ae9b339959ad89b23b",
       "ui/src/components/modelPicker.tsx": "sha256:89f55e476d252772d0ab5acb929a9c6c1ded4cb767eb2dad0404c906590c1f82",
       "ui/src/components/select.tsx": "sha256:a52f11309c5da43169ccdfc918f60d6b96dcb900357f53a7e925d17ec09e0133",
@@ -1107,10 +1108,10 @@
       "ui/src/themes/registry.ts": "sha256:1e32a653b0cad0be3ef3508420f3c5ab56fd01fdc8bbe063be4541c573135222"
     },
     "verified_at": "2026-12-19",
-    "reviewed_by": "independent-review-b5-theme-parts",
+    "reviewed_by": "independent-review-b6-escape-focus",
     "reviewed_at": "2026-12-19",
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG",
-    "reviewed_sha": "sha256:a94180b72b497968f84448b13788cda0b4057bddaa806bb98daf23187698f6a8",
+    "reviewed_sha": "sha256:b6158a179408a828c3e4680cba2d09bdc1209a907706c0172346930ef168f972",
     "sample": [
       "Application: `ui/src/themes/registry.ts::applyThemeRef`, `ui/src/theme.ts::applyTheme`, `ui/src/accent.ts::applySystemAccent`",
       "sidebar element through the `shell.sidebar` part, whose selector is",

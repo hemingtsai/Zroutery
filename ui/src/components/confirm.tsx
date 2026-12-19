@@ -26,6 +26,21 @@ export type ConfirmRequest = {
   onConfirm: () => void;
 };
 
+/**
+ * Which action a confirmation focuses when it opens.
+ *
+ * A danger question focuses Cancel: the destructive button must not be one
+ * stray Enter away. Every other question focuses its confirm button. The rule
+ * is stated here once; the buttons only read the answer.
+ */
+export function confirmAutoFocus(request: ConfirmRequest | null): {
+  cancel: boolean;
+  confirm: boolean;
+} {
+  const danger = request?.danger === true;
+  return { cancel: danger, confirm: !danger };
+}
+
 export function ConfirmDialog({
   request,
   onClose,
@@ -35,6 +50,7 @@ export function ConfirmDialog({
 }) {
   const { t } = useI18n();
   const danger = request?.danger === true;
+  const focus = confirmAutoFocus(request);
   /*
    * Focus comes back out when the dialog closes — to whatever held it when
    * the request first appeared. Captured during the open transition's render,
@@ -86,11 +102,11 @@ export function ConfirmDialog({
           </DialogPrimitive.Title>
           {request?.body && <div className="confirm-body">{request.body}</div>}
           <div className="confirm-actions">
-            <Button kind="ghost" autoFocus={danger} onClick={onClose}>
+            <Button kind="ghost" autoFocus={focus.cancel} onClick={onClose}>
               {t("common.cancel")}
             </Button>
             <Button
-              autoFocus={!danger}
+              autoFocus={focus.confirm}
               kind={danger ? "danger" : "primary"}
               onClick={() => {
                 request?.onConfirm();

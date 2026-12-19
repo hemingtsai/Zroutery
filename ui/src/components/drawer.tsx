@@ -18,38 +18,52 @@ import { useI18n } from "../i18n";
 import { saveStatusLabel } from "../saveFeedback";
 import { useSaveStatus } from "../saveQueue";
 
+/** The focused element, as far as the Escape rules read it. */
+export type EscapeOwner = {
+  matches?: (selector: string) => boolean;
+  hasAttribute?: (name: string) => boolean;
+};
+
 /**
  * Whether this drawer answers an Escape itself, or yields.
  *
- * An IME composition owns its keys — the Escape that cancels a candidate must
- * not close the layer the composer is typing into.
+ * Three owners yield, and the order is the contract:
+ * - an IME composition owns its keys (`isComposing`, or the 229 keyCode some
+ *   browsers send instead) — the Escape that cancels a candidate must not
+ *   close the layer the composer is typing into;
+ * - a pure search input owns Escape to clear or leave its search;
+ * - a dirty commit input owns the first Escape: it restores its draft and
+ *   marks itself with `data-commit-dirty`, so the next Escape, finding the
+ *   draft clean, closes from here.
  *
- * And a dirty commit input inside the drawer consumes the Escape first: it
- * restores its own draft and marks the event with `preventDefault`, and the
- * close yields to that mark. The next Escape finds the draft clean and closes
- * from here. Exported because the contract is worth asserting directly; the
- * drawer's `onEscapeKeyDown` is a thin wrapper over it.
+ * A nested layer that is not on top never closes from here either, and an
+ * event another handler already marked is left marked.
+ *
+ * Exported because the contract is worth asserting directly; the drawer's
+ * `onEscapeKeyDown` is a thin wrapper over this one call.
  */
 export function drawerEscapeCloses(
   e: { key: string; defaultPrevented: boolean; isComposing?: boolean; keyCode?: number | undefined },
   isTop: boolean,
+  active: EscapeOwner | null = null,
 ): boolean {
   if (e.key !== "Escape") return false;
   if (!isTop || e.isComposing || e.keyCode === 229) return false;
-  return !e.defaultPrevented;
+  if (e.defaultPrevented) return false;
+  if (drawerSearchInputOwnsEscape(active)) return false;
+  if (active?.hasAttribute?.("data-commit-dirty")) return false;
+  return true;
 }
 
 /**
  * Whether the focused control is a pure search input.
  *
- * A search box owns Escape to clear or leave its search; the drawer capture
- * handler yields to it instead of closing the layer. `type="search"` and the
- * explicit `role="searchbox"`/`data-search-input` forms are accepted so a
- * styled search field does not have to depend on native browser decoration.
+ * A search box owns Escape to clear or leave its search; the drawer yields to
+ * it instead of closing the layer. `type="search"` and the explicit
+ * `role="searchbox"`/`data-search-input` forms are accepted so a styled search
+ * field does not have to depend on native browser decoration.
  */
-export function drawerSearchInputOwnsEscape(
-  active: { matches?: (selector: string) => boolean } | null,
-): boolean {
+export function drawerSearchInputOwnsEscape(active: EscapeOwner | null): boolean {
   return Boolean(
     active?.matches?.('input[type="search"], [role="searchbox"], [data-search-input]'),
   );
@@ -107,24 +121,11 @@ export function Drawer({
           }}
           onEscapeKeyDown={(event) => {
             // Radix answers Escape in the capture phase on the document, so
-            // this runs before a field's own keydown. The yields below keep
-            // the drawer's contract: IME owns its keys, and a dirty commit
-            // input restores its draft first — the input marks itself with
-            // `data-commit-dirty`, and its restore still runs in its own
-            // handler afterwards. The first Escape restores the field, the
-            // next one, finding the draft clean, closes the drawer. A pure
-            // search input owns Escape too: its own handler clears or exits
-            // the search while the drawer and its selections stay put.
-            if (!drawerEscapeCloses(event, true)) {
-              event.preventDefault();
-              return;
-            }
-            const active = document.activeElement;
-            if (
-              active instanceof HTMLElement &&
-              (active.hasAttribute("data-commit-dirty") ||
-                drawerSearchInputOwnsEscape(active))
-            ) {
+            // this runs before a field's own keydown. One call decides every
+            // yield: IME composition, pure search input, and a dirty commit
+            // input that restores its draft first. When it yields, the layer
+            // stays open and the focused control's own handler runs next.
+            if (!drawerEscapeCloses(event, true, document.activeElement)) {
               event.preventDefault();
             }
           }}

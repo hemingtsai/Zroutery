@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   commitInputKeys,
+  confirmAutoFocus,
   drawerEscapeCloses,
   drawerSearchInputOwnsEscape,
   numberDraftCommit,
@@ -381,16 +382,13 @@ describe("a pure search input owns Escape inside a drawer", () => {
         },
       };
       // Mirrors Drawer.onEscapeKeyDown: Radix captures Escape on the document
-      // before the focused input receives its own keydown.
-      if (!drawerEscapeCloses(event, true)) {
-        event.preventDefault();
-        return;
-      }
-      if (drawerSearchInputOwnsEscape(active)) event.preventDefault();
-      if (!event.defaultPrevented) {
+      // before the focused input receives its own keydown, and the one call
+      // decides whether the layer closes or the focused control keeps it.
+      if (drawerEscapeCloses(event, true, active)) {
         open = false;
         return;
       }
+      event.preventDefault();
       // The search input's own handler runs afterwards: clear search only.
       query = "";
     };
@@ -440,6 +438,48 @@ describe("a pure search input owns Escape inside a drawer", () => {
     expect(drawerSearchInputOwnsEscape(target("[data-search-input]"))).toBe(true);
     expect(drawerSearchInputOwnsEscape(target('input[type="text"]'))).toBe(false);
     expect(drawerSearchInputOwnsEscape(null)).toBe(false);
+  });
+});
+
+describe("the drawer's Escape yields to its three owners", () => {
+  const escape = { key: "Escape", defaultPrevented: false };
+
+  it("yields to an IME composition, in either browser spelling", () => {
+    expect(drawerEscapeCloses({ ...escape, isComposing: true }, true)).toBe(false);
+    expect(drawerEscapeCloses({ ...escape, keyCode: 229 }, true)).toBe(false);
+  });
+
+  it("yields to a pure search input", () => {
+    const search = {
+      matches: (selector: string) => selector.includes('input[type="search"]'),
+    };
+    expect(drawerEscapeCloses(escape, true, search)).toBe(false);
+  });
+
+  it("yields to a dirty commit input until its draft is clean", () => {
+    const dirty = { hasAttribute: (name: string) => name === "data-commit-dirty" };
+    const clean = { hasAttribute: () => false };
+    expect(drawerEscapeCloses(escape, true, dirty)).toBe(false);
+    expect(drawerEscapeCloses(escape, true, clean)).toBe(true);
+  });
+
+  it("closes when nothing else owns the key", () => {
+    expect(
+      drawerEscapeCloses(escape, true, { matches: () => false, hasAttribute: () => false }),
+    ).toBe(true);
+    expect(drawerEscapeCloses(escape, false)).toBe(false);
+  });
+});
+
+describe("a confirmation's default focus", () => {
+  it("puts Cancel first for a danger question and the confirm button otherwise", () => {
+    expect(
+      confirmAutoFocus({ title: "Remove", danger: true, onConfirm: () => {} }),
+    ).toEqual({ cancel: true, confirm: false });
+    expect(confirmAutoFocus({ title: "Rename", onConfirm: () => {} })).toEqual({
+      cancel: false,
+      confirm: true,
+    });
   });
 });
 

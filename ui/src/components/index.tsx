@@ -10,8 +10,9 @@
  */
 export { ToastProvider, useToast } from "./toast";
 export type { ConfirmRequest } from "./confirm";
-export { ConfirmDialog } from "./confirm";
+export { ConfirmDialog, confirmAutoFocus } from "./confirm";
 export { Drawer, drawerEscapeCloses, drawerSearchInputOwnsEscape } from "./drawer";
+export type { EscapeOwner } from "./drawer";
 export { Select } from "./select";
 export { Tabs } from "./tabs";
 export { Disclosure } from "./disclosure";
