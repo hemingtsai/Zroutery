@@ -27,7 +27,7 @@ import { applyTheme, loadThemePref, storeThemePref, type ThemePref } from "./the
 import { subscribeThemes } from "./themes/registry";
 import { taskFor, type Page } from "./navigation";
 import { applyActivityPoll } from "./contentEqual";
-import { Accounts, Activity, Cutover, Models, Overview, Providers, Routing, Settings, Takeover } from "./shell/pages";
+import { Accounts, Activity, Models, Overview, Providers, Routing, Settings, Takeover } from "./shell/pages";
 import { NAV } from "./shell/nav";
 import { toggleGateway } from "./shell/menus";
 import { BannerStack } from "./shell/BannerStack";
@@ -420,11 +420,22 @@ function Shell() {
           { value: "providers", label: t("task.connections"), content: <Providers snapshot={snapshot} save={save} run={run} busy={busy} /> },
           { value: "accounts", label: t("task.accounts"), content: <Accounts snapshot={snapshot} run={run} refresh={refresh} busy={busy} /> },
         ]} />}
-      {taskPage === "takeover" && <Tabs value={page} onChange={(next) => setPage(next as Page)} ariaLabel={t("task.clients")}
-        tabs={[
-          { value: "takeover", label: t("task.connect"), content: <Takeover /> },
-          { value: "cutover", label: t("task.migrate"), content: <Cutover /> },
-        ]} />}
+      {/*
+        One takeover page, with the cutover record as its advanced fold rather
+        than a second tab beside it. The panel keeps its stable name because
+        the harnesses address it; the fold reports itself so a cutover link
+        still lands expanded and collapsing it leaves the takeover page.
+      */}
+      {taskPage === "takeover" && (
+        <div className="tab-panel" data-panel="takeover">
+          <Takeover
+            advanced={page === "cutover"}
+            onAdvancedChange={(open) => {
+              if (!open && page === "cutover") setPage("takeover");
+            }}
+          />
+        </div>
+      )}
       {page === "activity" && <Activity snapshot={snapshot} run={run} save={save} busy={busy} />}
       {page === "settings" && (
         <Settings

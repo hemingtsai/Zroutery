@@ -938,6 +938,9 @@ export const en = {
     "state.degraded": "degraded",
     "state.released": "released",
     "state.error": "error",
+    "band.disconnected": "Not connected",
+    "band.decide": "Needs your decision",
+    "band.connected": "Connected",
     "hint.unsupported":
       "Gemini CLI's endpoint is only settable through an environment variable, which no config file records. Not offered",
     "hint.not_detected":
@@ -973,6 +976,7 @@ export const en = {
     "sync_menu": "Sync model menu",
     "setup_drawer": "Model menu & default tier",
     "refresh": "Refresh",
+    "recheck": "Recheck",
     "restart.claude": "Restart Claude Code to pick it up.",
     "restart.codex": "Restart Codex CLI to pick it up.",
     "restart.opencode": "Restart OpenCode to pick it up.",
@@ -1034,8 +1038,14 @@ export const en = {
     "state.hint.verified":
       "Staged and verified, the client file not changed, the snapshot is the only copy of the original",
     "state.hint.switched":
-      "Switched and the client file was replaced, restoring the snapshot is the only way back",
+      "Switched and the client file was replaced; the snapshot holds the original bytes",
     "state.hint.failed": "The configuration change failed.",
+    "band.detected": "Not run yet",
+    "band.interrupted": "Interrupted",
+    "band.done": "Ended",
+    "fact.interrupted": "Restart Zroutery to recover it.",
+    "fact.no_snapshot": "No snapshot was captured.",
+    "owned": "Started by this run: {list}",
     "snapshot.none": "No rollback snapshot has been captured.",
     "snapshot.files": "{n} file(s) captured in the snapshot.",
     "not_durable":
@@ -1077,8 +1087,6 @@ export const en = {
     "rolling_back": "Rolling back…",
     "already_run":
       "This record allows one cutover and has already run; to start over, delete it from the config directory.",
-    "rollback_unavailable":
-      "Rollback requires a failed run and a saved snapshot.",
     "confirm_run_title": "Replace {agent}'s configuration?",
     "confirm_run_body":
       "{n} step(s); the file is backed up before writing so a failed run can be undone, and a running external process is reported, not stopped.",

@@ -145,8 +145,8 @@ This table lists what CI covers and what it does not.
 
 Consequences, stated rather than discovered:
 
-- Keep helper-page navigation entries and tabs in sync with the local
-  interaction driver when changing navigation (`scripts/ui_interaction/driver.py::open_page`).
+- Keep helper-page navigation entries, tabs and the cutover advanced fold in sync
+  with the local interaction driver when changing navigation (`scripts/ui_interaction/driver.py::open_page`).
 - Diagnostic retries preserve caught and superseded errors (`scripts/ui_interaction_test.py::drive_attempt`, `scripts/ui_interaction/driver.py::audit_operation`).
 - Provider and model rows put the row's aria-label on their inner open button, so the nested-rebase and rename cases find `.list-row [aria-label]` (`scripts/ui_interaction/config_models.py::case_ui1_nested_rebase`, `scripts/ui_interaction/config_models.py::case_ui23_rename_moves_the_references_it_changed`). The Auto Mode pool keeps the stored candidate id or alias in `.model-choice-id` beside the readable model summary, so the priority case reads the pool order it asserts (`scripts/ui_interaction/config_models.py::case_ui2_candidate_priority`).
 - UI-19 requires `Trip duration` to be the only enabled combobox in the

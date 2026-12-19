@@ -125,6 +125,8 @@ The host assigns startup evidence to the first selected case, collects before co
 navigation and keeps outgoing evidence with its case across browser replacement
 (`scripts/ui_interaction_test.py::main`, `scripts/ui_interaction_test.py::collect_outgoing_audit`,
 `scripts/ui_interaction/driver.py::DevTools`, `scripts/ui_interaction/driver.py::CommandAudit`).
+Navigation through `open_page` is audited like any other controlled navigation,
+including the cutover record's advanced fold (`scripts/ui_interaction/driver.py::open_page`).
 Delayed calls from a prior case cannot add unsupported names to the new case
 (`scripts/ui_interaction_harness_test.py::test_delayed_promises_follow_startup_but_cannot_cross_case_boundary`).
 

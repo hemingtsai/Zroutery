@@ -29,8 +29,9 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { useI18n, describeBackendError, type TKey } from "../i18n";
-import { Badge, Button, ConfirmDialog, EmptyState, Failure, Loading, Section, useToast } from "../components";
+import { Badge, Button, ConfirmDialog, Disclosure, EmptyState, Failure, Loading, Section, useToast } from "../components";
 import type { ConfirmRequest } from "../components";
+import { cutoverBand } from "./cutover/bands";
 import {
   api,
   errorText,
@@ -241,27 +242,56 @@ function RecordRow({
   onRollback: () => void;
 }) {
   const { t } = useI18n();
+  const band = cutoverBand(status.state, status.interrupted);
+  // The one state the machine lets an undo out of: a failed run with a
+  // snapshot on disk. It stays on the visible layer for that reason.
+  const canRollback = status.state === "failed" && status.has_snapshot;
   return (
-    <div className="list-row">
+    <div className="list-row" data-state={status.state}>
       <div className="row-main">
-        <Badge primary={status.state === "completed"} tone={stateTone(status.state)}>{t(`cutover.state.${status.state}` as TKey)}</Badge>
-        <p className="row-sub">{t(`cutover.state.hint.${status.state}` as TKey)}</p>
-        <div className="row-sub controls">
-          {status.has_snapshot
-            ? t("cutover.snapshot.files", { n: status.snapshot_files.length })
-            : t("cutover.snapshot.none")}
-          {status.state === "failed" && status.has_snapshot ? (
+        <div className="row-title">
+          <Badge primary={status.state === "completed"} tone={stateTone(status.state)}>
+            {t(`cutover.band.${band}` as TKey)}
+          </Badge>
+          {/* The state's own hint is the one sentence: the band above is the
+              shape, this says what happened, and the fold below keeps the
+              detail without saying it twice. */}
+          <span className="row-sub">{t(`cutover.state.hint.${status.state}` as TKey)}</span>
+        </div>
+        {canRollback ? (
+          <div className="row-sub controls">
             <Button kind="danger" disabled={rollingBack} onClick={onRollback}>
               {rollingBack ? t("cutover.rolling_back") : t("cutover.rollback")}
             </Button>
-          ) : <span>{t("cutover.rollback_unavailable")}</span>}
-        </div>
-        {!status.durable && <p className="row-sub warn-text">{t("cutover.not_durable")}</p>}
-        {status.persist_error && (
-          <p className="row-sub warn-text">
-            {t("cutover.persist_error", { err: status.persist_error })}
+          </div>
+        ) : band === "interrupted" ? (
+          <p className="row-sub muted">{t("cutover.fact.interrupted")}</p>
+        ) : status.state === "failed" ? (
+          <p className="row-sub muted">{t("cutover.fact.no_snapshot")}</p>
+        ) : null}
+        {/* The exact state and everything the band had to leave out stays one
+            fold away, opened by default exactly when a run needs reading. */}
+        <Disclosure
+          title={t(`cutover.state.${status.state}` as TKey)}
+          defaultOpen={band === "interrupted"}
+        >
+          <p className="row-sub">
+            {status.has_snapshot
+              ? t("cutover.snapshot.files", { n: status.snapshot_files.length })
+              : t("cutover.snapshot.none")}
           </p>
-        )}
+          {!status.durable && <p className="row-sub warn-text">{t("cutover.not_durable")}</p>}
+          {status.persist_error && (
+            <p className="row-sub warn-text">
+              {t("cutover.persist_error", { err: status.persist_error })}
+            </p>
+          )}
+          {status.owned_processes.length > 0 && (
+            <p className="row-sub mono">
+              {t("cutover.owned", { list: status.owned_processes.join(", ") })}
+            </p>
+          )}
+        </Disclosure>
       </div>
     </div>
   );

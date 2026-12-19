@@ -24,23 +24,23 @@ def case_ui7_cutover_confirmation_and_honest_rollback(devtools) -> list[str]:
     failures: list[str] = []
     seed(devtools, **CUTOVER_QUERY)
     open_page(devtools, "cutover")
-    devtools.wait_for("Boolean(document.querySelector('.page .list-row'))", "the cutover rows")
+    devtools.wait_for("Boolean(document.querySelector('[data-panel=\"cutover\"] .list-row'))", "the cutover rows")
 
     # (1) Every agent is a row; the unmigratable one explains itself and offers
     # nothing to click.
-    if devtools.evaluate("document.querySelectorAll('.page .list-row').length") != 5:
+    if devtools.evaluate("document.querySelectorAll('[data-panel=\"cutover\"] .list-row').length") != 5:
         failures.append(
             "expected 4 plan rows plus the record row, saw %d"
-            % devtools.evaluate("document.querySelectorAll('.page .list-row').length")
+            % devtools.evaluate("document.querySelectorAll('[data-panel=\"cutover\"] .list-row').length")
         )
-    body = devtools.evaluate("document.querySelector('.page').innerText")
+    body = devtools.evaluate("document.querySelector('[data-panel=\"cutover\"]').innerText")
     if "no migration adapter for gemini" not in body:
         failures.append("the client this build cannot migrate does not say why")
 
     gemini_buttons = devtools.evaluate(
         """
         (() => {
-          const rows = [...document.querySelectorAll('.page .list-row')];
+          const rows = [...document.querySelectorAll('[data-panel="cutover"] .list-row')];
           const row = rows.find((r) => r.textContent.includes('gemini'));
           return row ? row.querySelectorAll('button').length : -1;
         })()
@@ -61,7 +61,7 @@ def case_ui7_cutover_confirmation_and_honest_rollback(devtools) -> list[str]:
     # reason.
     cells = devtools.evaluate(
         """
-        [...document.querySelectorAll('.page table td')].map((td) => td.textContent.trim())
+        [...document.querySelectorAll('[data-panel="cutover"] table td')].map((td) => td.textContent.trim())
         """
     )
     for expected in (
@@ -91,7 +91,7 @@ def case_ui7_cutover_confirmation_and_honest_rollback(devtools) -> list[str]:
     # would assert the opposite of what is wanted.
     enabled_now = devtools.evaluate(
         """
-        [...document.querySelectorAll('.page button')]
+        [...document.querySelectorAll('[data-panel="cutover"] button')]
           .filter((b) => b.textContent.includes('Run this cutover'))
           .filter((b) => !b.disabled)
           .length
@@ -107,7 +107,7 @@ def case_ui7_cutover_confirmation_and_honest_rollback(devtools) -> list[str]:
     devtools.evaluate(
         """
         (() => {
-          const rows = [...document.querySelectorAll('.page .list-row')];
+          const rows = [...document.querySelectorAll('[data-panel="cutover"] .list-row')];
           const row = rows.find((r) => r.textContent.includes('claude'));
           [...row.querySelectorAll('button')]
             .find((b) => b.textContent.includes('Run this cutover'))
@@ -150,7 +150,7 @@ def case_ui7_cutover_confirmation_and_honest_rollback(devtools) -> list[str]:
     # (4) The record admits one run, so there is no second one to offer.
     enabled = devtools.evaluate(
         """
-        [...document.querySelectorAll('.page button')]
+        [...document.querySelectorAll('[data-panel="cutover"] button')]
           .filter((b) => b.textContent.includes('Run this cutover'))
           .filter((b) => !b.disabled)
           .length
@@ -185,12 +185,12 @@ def case_ui8_cutover_reports_a_bare_rollback_honestly(devtools) -> list[str]:
     seed(devtools, **CUTOVER_FAILED_QUERY)
     open_page(devtools, "cutover")
     devtools.wait_for(
-        "document.querySelector('.page').innerText.includes('failed')", "the failed record"
+        "document.querySelector('[data-panel=\"cutover\"] [data-state=\"failed\"]') !== null", "the failed record"
     )
 
     # The snapshot is what makes a rollback possible, and the record row has to
     # say there is one rather than leaving the button unexplained.
-    if "1 file(s) captured" not in devtools.evaluate("document.querySelector('.page').innerText"):
+    if "1 file(s) captured" not in devtools.evaluate("document.querySelector('[data-panel=\"cutover\"]').innerText"):
         failures.append("the record row does not say what the snapshot holds")
 
     # A record that has run offers no second run: the machine takes
@@ -198,7 +198,7 @@ def case_ui8_cutover_reports_a_bare_rollback_honestly(devtools) -> list[str]:
     # only after the snapshot was taken.
     enabled = devtools.evaluate(
         """
-        [...document.querySelectorAll('.page button')]
+        [...document.querySelectorAll('[data-panel="cutover"] button')]
           .filter((b) => b.textContent.includes('Run this cutover'))
           .filter((b) => !b.disabled)
           .length
@@ -213,9 +213,7 @@ def case_ui8_cutover_reports_a_bare_rollback_honestly(devtools) -> list[str]:
     devtools.evaluate(
         """
         (() => {
-          const row = [...document.querySelectorAll('.page .list-row')].find((r) =>
-            r.textContent.includes('failed'),
-          );
+          const row = document.querySelector('[data-panel="cutover"] [data-state="failed"]');
           [...row.querySelectorAll('button')].find((b) => b.textContent.includes('Roll back')).click();
         })()
         """
@@ -244,9 +242,9 @@ def case_ui8_cutover_reports_a_bare_rollback_honestly(devtools) -> list[str]:
         "the rollback command",
     )
     devtools.wait_for(
-        "document.querySelector('.page').innerText.includes('Last run')", "the run report"
+        "document.querySelector('[data-panel=\"cutover\"]').innerText.includes('Last run')", "the run report"
     )
-    body = devtools.evaluate("document.querySelector('.page').innerText")
+    body = devtools.evaluate("document.querySelector('[data-panel=\"cutover\"]').innerText")
     if "Nothing was restored" not in body:
         failures.append(
             "a rollback that restored no file is not reported as having restored none, even though "
@@ -341,6 +339,14 @@ def case_ui35_takeover_release_uses_current_strategy(devtools: DevTools) -> list
         devtools.wait_for("document.querySelector(%s) !== null" % json.dumps(release_action), "Codex release action")
         devtools.click_selector(release_action)
         devtools.wait_for("document.querySelectorAll(%s).length === 3" % json.dumps(options), "release strategy choices")
+        # The dialog animates in. A click dispatched mid-entrance can land on
+        # the geometry the dialog had a frame ago, which made the strategy
+        # clicks below flaky; wait until its animations have settled.
+        devtools.wait_for(
+            "document.querySelector(%s)?.getAnimations({subtree:true}).every((a) => a.playState !== 'running')"
+            % json.dumps(dialog),
+            "the release dialog to settle",
+        )
 
     def expect_selection(index: int) -> None:
         selected = devtools.evaluate(

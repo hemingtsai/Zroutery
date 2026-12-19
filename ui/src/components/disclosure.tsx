@@ -14,15 +14,26 @@ export function Disclosure({
   title,
   count,
   defaultOpen = false,
+  open: controlledOpen,
+  onOpenChange,
   children,
 }: {
   title: ReactNode;
   /** Optional trailing count, shown on the header rather than in the body. */
   count?: ReactNode;
   defaultOpen?: boolean;
+  /** Controlled state; omitted, the disclosure keeps its own. */
+  open?: boolean;
+  /** Told about every toggle, controlled or not. */
+  onOpenChange?: (open: boolean) => void;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
   const bodyId = `disclosure-${useId()}`;
   return (
     <div className="disclosure" data-open={open}>
@@ -31,7 +42,7 @@ export function Disclosure({
         className="disclosure-head"
         aria-expanded={open}
         aria-controls={bodyId}
-        onClick={() => setOpen((previous) => !previous)}
+        onClick={() => setOpen(!open)}
       >
         <span className="disclosure-chevron" aria-hidden="true">
           {open ? "▾" : "▸"}

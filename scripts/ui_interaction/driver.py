@@ -216,6 +216,28 @@ def open_page(devtools: DevTools, page: str) -> None:
                 "the %s task panel" % page,
             )
         return
+    if page == "cutover":
+        # The cutover record is the advanced fold at the foot of the takeover
+        # page now: open it the way a reader does, then wait for its panel.
+        # The panel element exists even while the fold is closed (the body is
+        # kept mounted), so the open state is read from the head's
+        # aria-expanded rather than from the panel's presence.
+        head = '[data-advanced="cutover"] .disclosure-head'
+        devtools.wait_for(
+            "document.querySelector(%s) !== null" % json.dumps(head),
+            "the advanced cutover fold",
+        )
+        if devtools.evaluate(
+            "document.querySelector(%s)?.getAttribute('aria-expanded') !== 'true'"
+            % json.dumps(head)
+        ):
+            devtools.click_selector(head)
+        devtools.wait_for(
+            "document.querySelector(%s)?.getAttribute('aria-expanded') === 'true'"
+            % json.dumps(head),
+            "the open cutover fold",
+        )
+        return
     tab_selector = '[data-tab="%s"]' % page
     devtools.wait_for(
         "document.querySelector(%s) !== null" % json.dumps(tab_selector),

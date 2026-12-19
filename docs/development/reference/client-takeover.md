@@ -176,6 +176,12 @@ provide line breaks without adding characters to copied paths
 `ui/src/pages/Takeover.tsx::StatusDetail`, `ui/src/pages/Takeover.tsx::ChangesTable`,
 `ui/src/pages/Takeover.tsx::pathText`, `ui/src/pages/Takeover.tsx::valueText`).
 
+The row leads with a three-band pill - not connected, needs your decision,
+connected - and at most two actions; the exact state name and the remaining
+actions live in its fold. The cutover record is the advanced fold at the foot of
+the same page, not a second tab (`ui/src/pages/Takeover.tsx::AgentRow`,
+`ui/src/pages/takeover/bands.ts::takeoverBand`, `ui/src/pages/Takeover.tsx::Takeover`).
+
 The model-menu preview presents each offered class through the shared model
 summary - display name, context window, capabilities and effort levels - with
 the class's own capability source beside it. The class list remains the

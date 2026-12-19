@@ -53,7 +53,7 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   carries a static inline icon from a fixed per-page map, not a component tree
   (`ui/src/shell/navIcons.tsx::NAV_ICONS`).
 - The interaction harness maps each stable helper route to its parent page, opens its tab
-  and waits for the selected panel to mount (`scripts/ui_interaction/driver.py::open_page`).
+  (the cutover record, which is an advanced fold rather than a tab, opens through that fold) and waits for the selected panel to mount (`scripts/ui_interaction/driver.py::open_page`).
 - The shell skeleton is one component: `ShellFrame` renders the `.shell` grid
   — the sidebar, the main bar, the page column — and owns the frame's
   DOM names (`.shell`, `.main`, `.mainbar`, `.content`, `.page`), which are

@@ -10,7 +10,6 @@ export const Models = lazy(() => import("../pages/Models"));
 export const Providers = lazy(() => import("../pages/Providers"));
 export const Accounts = lazy(() => import("../pages/Accounts"));
 export const Takeover = lazy(() => import("../pages/Takeover"));
-export const Cutover = lazy(() => import("../pages/Cutover"));
 export const Routing = lazy(() => import("../pages/Routing"));
 export const Activity = lazy(() => import("../pages/Activity"));
 export const Settings = lazy(() => import("../pages/Settings"));
