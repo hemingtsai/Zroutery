@@ -2,7 +2,7 @@
 
 # Current state
 
-as of `2026-12-19` · branch `dev` · verified code head `39571ff`
+as of `2026-12-19` · branch `dev` · verified code head `8be4540`
 
 ## Gates
 
@@ -15,14 +15,14 @@ as of `2026-12-19` · branch `dev` · verified code head `39571ff`
 | frontend build | **pass** | asserted | `pnpm --dir ui build` |  |
 | frontend tests | **pass** | asserted | `pnpm --dir ui test` | 106 passed |
 | command surface | **pass** | asserted | `python3 -B scripts/command_surface_test.py` | the interface calls 108 commands; the backend registers 302; 108 are in the handler |
-| documentation sources | **pass** | recorded | `python3 -B scripts/docs_sources.py --check` | docs-sources: 2005 anchor(s) resolved in 36 active document(s) (39571ff) |
-| markdown structure | **pass** | recorded | `python3 -B scripts/markdown_check.py` | markdown-check: fenced blocks and tables are well formed (39571ff) |
-| documentation check | **pass** | recorded | `python3 -B scripts/docs_check.py` | docs-check: 50 active document(s), 0 pending, 0 warning(s), all checks passed (39571ff) |
-| documentation parity | **pass** | recorded | `python3 -B scripts/docs_parity.py --check` | docs-parity: the three READMEs have matching headings, fences, images and source anchors (39571ff) |
-| module coverage | **pass** | recorded | `python3 -B scripts/coverage_check.py` | coverage-check: 38 top-level modules (36 owned, 1 covered elsewhere, 1 unowned) (39571ff) |
-| rendered state | **pass** | recorded | `python3 -B scripts/current_state.py --check` | current-state: clean (39571ff) |
-| invariant evidence | **pass** | recorded | `python3 -B scripts/invariant_check.py` | invariant-check: 15 invariants, 14 with test anchors, 1 explicitly untested (39571ff) |
-| state schema | **pass** | recorded | `python3 -B scripts/state_check.py` | state-check: 27 gates (13 recorded, 14 asserted), 4 blockers; schema and blockers valid (39571ff) |
+| documentation sources | **pass** | recorded | `python3 -B scripts/docs_sources.py --check` | docs-sources: 2007 anchor(s) resolved in 36 active document(s) (8be4540) |
+| markdown structure | **pass** | recorded | `python3 -B scripts/markdown_check.py` | markdown-check: fenced blocks and tables are well formed (8be4540) |
+| documentation check | **pass** | recorded | `python3 -B scripts/docs_check.py` | docs-check: 50 active document(s), 0 pending, 0 warning(s), all checks passed (8be4540) |
+| documentation parity | **pass** | recorded | `python3 -B scripts/docs_parity.py --check` | docs-parity: the three READMEs have matching headings, fences, images and source anchors (8be4540) |
+| module coverage | **pass** | recorded | `python3 -B scripts/coverage_check.py` | coverage-check: 38 top-level modules (36 owned, 1 covered elsewhere, 1 unowned) (8be4540) |
+| rendered state | **pass** | recorded | `python3 -B scripts/current_state.py --check` | current-state: clean (8be4540) |
+| invariant evidence | **pass** | recorded | `python3 -B scripts/invariant_check.py` | invariant-check: 15 invariants, 14 with test anchors, 1 explicitly untested (8be4540) |
+| state schema | **pass** | recorded | `python3 -B scripts/state_check.py` | state-check: 27 gates (13 recorded, 14 asserted), 4 blockers; schema and blockers valid (8be4540) |
 | whitespace | **pass** | asserted | `git diff --check` | no trailing whitespace damage |
 | orchestration docs (legacy) | **retired** | asserted | `scripts/orch_docs_test.py (not run)` | legacy node and evidence records are archived; validation retired |
 | UI budget | **pass** | asserted | `python3 -B scripts/ui_budget_test.py` | JavaScript 841,143 of 848,000; CSS 188,434 of 190,000; largest chunk 218,754 of 320,000 |
@@ -31,10 +31,10 @@ as of `2026-12-19` · branch `dev` · verified code head `39571ff`
 | UI interaction | **pass** | asserted | `python3 -B scripts/ui_interaction_test.py` | Chrome 159.0.8154.58, 15d35de UI: 30/31 before the UI-19 correction, 31/31 on the same build with script blob 8b61604 (Trip duration only). Helium remains unverified. |
 | Rust advisories | **pass** | asserted | `cargo audit --file Cargo.lock` | cargo audit --no-fetch: 0 vulnerabilities, 9 allowed warnings; locked tree on rebased dev |
 | frontend advisories | **pass** | asserted | `pnpm audit --prod` |  |
-| freshness | **pass** | recorded | `python3 -B scripts/freshness_report.py --check` | freshness: 33 documents; every post-review source change is covered by a same-change document edit (39571ff) |
-| rules registry | **pass** | recorded | `python3 -B scripts/docs_rules.py` | docs-rules: 17 rules; 16 machine, 13 executed gates covered (39571ff) |
-| verified ledger | **pass** | recorded | `python3 -B scripts/docs_verified.py --check` | docs-verified: ledger covers 33 document(s) (39571ff) |
-| review evidence | **pass** | recorded | `python3 -B scripts/docs_review.py --check` | docs-review: 33 document(s) have recorded review evidence (39571ff) |
+| freshness | **pass** | recorded | `python3 -B scripts/freshness_report.py --check` | freshness: 33 documents; every post-review source change is covered by a same-change document edit (8be4540) |
+| rules registry | **pass** | recorded | `python3 -B scripts/docs_rules.py` | docs-rules: 17 rules; 16 machine, 13 executed gates covered (8be4540) |
+| verified ledger | **pass** | recorded | `python3 -B scripts/docs_verified.py --check` | docs-verified: ledger covers 33 document(s) (8be4540) |
+| review evidence | **pass** | recorded | `python3 -B scripts/docs_review.py --check` | docs-review: 33 document(s) have recorded review evidence (8be4540) |
 
 ## Blockers
 
