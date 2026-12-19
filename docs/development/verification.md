@@ -79,11 +79,11 @@ surface they cover; the "CI" column says whether the pipeline runs them.
 
 | Gate | Command | When | CI |
 |---|---|---|---|
-| overflow | `python3 -B scripts/ui_overflow_test.py` | UI structure or styles, including open Providers search and zero-match state (`scripts/ui_overflow_test.py::main`) | blocking (reachability) |
+| overflow | `python3 -B scripts/ui_overflow_test.py` | UI structure or styles at 600, 720 and 820 px, including open Providers search, zero-match state and the provider drawer (`scripts/ui_overflow_test.py::main`) | blocking (reachability) |
 | layout | `python3 -B scripts/ui_layout_test.py` | UI controls, form structure, opened Providers search, Settings appearance Segments, History import tabs and range, and settings persistence through real edits (`scripts/ui_layout_test.py::main`, `scripts/ui_layout_test.py::SURFACES`) | local only |
 | interaction | `python3 -B scripts/ui_interaction_test.py`<br>`python3 -B scripts/ui_interaction_harness_test.py -v` (offline) | keyboard, drawers, dialogs, mock IPC (`scripts/ui_interaction/bridge.py::HARNESS`), confirmed release strategy (`scripts/ui_interaction/takeover.py::case_ui35_takeover_release_uses_current_strategy`). Offline checks use Node and simulated resources (`scripts/ui_interaction_harness_test.py::run_bridge`, `scripts/ui_interaction_harness_test.py::RunnerContracts`). | local only |
 | theme baselines | `python3 -B scripts/plugin_theme_test.py`<br>Offline lifecycle only: `python3 -B scripts/plugin_theme_lifecycle_test.py -v` | theme, token or stylesheet changes; differences or `result.json` [harness errors](reference/ui-design-system.md#gates) fail the run (`scripts/plugin_theme_test.py::main`). Simulated resources do not establish parity (`scripts/plugin_theme_lifecycle_test.py::ThemeLifecycleTests`). | local only |
-| budget | `python3 -B scripts/ui_budget_test.py` | shipped bundle (`scripts/ui_budget_test.py::main`) | blocking (reachability) |
+| budget | `python3 -B scripts/ui_budget_test.py` | shipped bundle; a stylesheet that is nothing but `@font-face` rules is reported outside the CSS total (`scripts/ui_budget_test.py::main`, `scripts/ui_budget_test.py::font_only_css`) | blocking (reachability) |
 | feature matrix | `python3 -B scripts/feature_matrix_gate.py` | manifest or feature boundaries | blocking (desktop) |
 | smoke | `python3 -B scripts/smoke_test.py` | proxy, routing or upstream transport | blocking (desktop) |
 | packaging | `.github/workflows/packaging.yml::installer` | installer or release changes | nightly |
