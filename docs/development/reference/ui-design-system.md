@@ -195,7 +195,7 @@ interaction coverage saves both settings without changing the model pool
   replacement or removing its profile (`scripts/ui_interaction_test.py::main`, `scripts/ui_interaction/driver.py::stop_browser`).
 - The headless browser tests share a DevTools client. The interaction driver
   adds per-attempt error tracking (`scripts/cdp_client.py::DevTools`, `scripts/ui_interaction/driver.py::DevTools`).
-- The overflow gate runs at the minimum window size and checks the open Providers search and zero-match state (`scripts/ui_overflow_test.py::main`).
+- The overflow gate runs at 600, 720 and 820 px, checking every page plus the open Providers search, zero-match state and provider drawer; only `overflow-x: auto`/`scroll` ancestors excuse a wide child (`scripts/ui_overflow_test.py::main`, `scripts/ui_overflow_test.py::check`).
 - The theme baseline gate compares computed styles against the frozen v3.2
   baseline (`scripts/plugin_theme_test.py::main`); it is local-only and is not a
   pixel diff. Execution failures, including case/CDP timeouts, and cleanup errors

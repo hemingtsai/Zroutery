@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
-"""Narrow-window overflow test: the shell must not scroll sideways at 820x560.
+"""Narrow-window overflow test: no sideways page scroll at 600, 720 and 820.
 
-The desktop window is resizable down to 820x560, and that size is where the
-stylesheet used to break: a 200px sidebar and 32px of content padding left
-556px for tables that need more, so the *page* scrolled horizontally and the
-sidebar and the main bar slid out of view with it. A horizontal scrollbar on the
-whole window is the one layout defect that cannot be seen at 1200px, which is the
-window size the other two harnesses use.
+The desktop window is resizable down to 820x560, and the stylesheet has
+breakpoints of its own below that (900 px, 720 px and a 600 px block that
+stacks the shell), so a rule can overflow at one width while the next one
+looks fine. A horizontal scrollbar on the whole window is the one layout
+defect that cannot be seen at 1200px, which is the window size the other two
+harnesses use.
 
-This test renders the real built UI at exactly 820x560 with the same stubbed
-Tauri bridge as ``ui_layout_test.py``, walks every page by ``data-page``, and
-fails on any document wider than the viewport. Tables are allowed to scroll;
-the document is not. The offending elements are printed so a failure names the
-rule that broke rather than only the number.
+This test renders the real built UI at each width with the same stubbed
+Tauri bridge as ``ui_layout_test.py``, walks every page by ``data-page``,
+and fails on any document wider than the viewport. Tables are allowed to
+scroll; the document is not. Only a real scroll container
+(``overflow-x: auto`` or ``scroll``) is accepted as the answer for a wide
+child: an element clipped by ``overflow-x: hidden`` is reported, because
+clipping does not let the reader reach the rest. The Providers page is also
+measured with its search open, with a zero-match search, and with the
+provider drawer open -- the states ``ui_layout_test.py`` declares for layout,
+measured here for width.
 
-Usage: python3 scripts/ui_overflow_test.py [--width 820 --height 560]
+Usage: python3 scripts/ui_overflow_test.py [--width N] [--height N]
+       (--width limits the run to one width; default 600, 720 and 820)
 Requires: `pnpm --dir ui build` (dist/) and any Chromium based browser.
 """
 
@@ -32,7 +38,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import ui_layout_test as layout  # noqa: E402  (the harness is shared on purpose)
 
-DEFAULT_WIDTH = 820
+WIDTHS = (600, 720, 820)
 DEFAULT_HEIGHT = 560
 
 PAGES = (
@@ -47,6 +53,12 @@ PAGES = (
     "settings",
 )
 
+PAGE_DOORS = {
+    "routing": "models",
+    "accounts": "providers",
+    "cutover": "takeover",
+}
+
 # One pixel of rounding is not a defect; a page wider than the window is.
 TOLERANCE = 1
 
@@ -56,20 +68,23 @@ MEASURE = """
   const doc = document.documentElement;
   const content = document.querySelector(".content");
   const page = document.querySelector(".page");
+  const drawer = document.querySelector(".drawer");
   const offenders = [];
-  for (const el of document.querySelectorAll(".page *")) {
+  for (const el of document.querySelectorAll(".page *, .drawer *")) {
     const box = el.getBoundingClientRect();
     if (box.width > 0 && box.right > width + %d) {
-      // A table inside its own scroller is the intended answer, not an
-      // overflow: skip anything that has a scrolling ancestor.
+      // A wide table inside its own scroller is the intended answer, not an
+      // overflow. Only `auto`/`scroll` actually let the reader reach the rest:
+      // `hidden` clips the paint, so an element clipped by it is reported.
       let parent = el.parentElement;
       let scrolled = false;
       while (parent && parent !== document.body) {
-        const style = getComputedStyle(parent);
-        if (/(auto|scroll|hidden)/.test(style.overflowX)) {
+        const overflow = getComputedStyle(parent).overflowX;
+        if (overflow === "auto" || overflow === "scroll") {
           scrolled = true;
           break;
         }
+        if (overflow === "hidden" || overflow === "clip") break;
         parent = parent.parentElement;
       }
       if (scrolled) continue;
@@ -88,6 +103,8 @@ MEASURE = """
     contentBox: content ? content.clientWidth : 0,
     pageWidth: page ? page.scrollWidth : 0,
     pageBox: page ? page.clientWidth : 0,
+    drawerWidth: drawer ? drawer.scrollWidth : 0,
+    drawerBox: drawer ? drawer.clientWidth : 0,
     offenders: offenders.slice(0, 8),
   };
 })()
@@ -96,7 +113,7 @@ MEASURE = """
 # A table wider than the window must be absorbed by a scrolling ancestor, not
 # clipped by `.content`'s `overflow-x: hidden`.
 #
-# The fixture's tables happen to fit 660px of content at 820x560, so measuring
+# The fixture's tables happen to fit the content column at 820x560, so measuring
 # them proves the page is fine today but not that the containment rule works. The
 # probe widens the page's first table to 1200px and re-measures: `scrollWidth` is
 # reported for clipped content too, so if no ancestor scrolls, `.content` grows.
@@ -148,18 +165,180 @@ def launch(
     )
 
 
-def measure(devtools: layout.DevTools) -> dict:
-    return devtools.evaluate(MEASURE)
+def open_page(devtools: layout.DevTools, name: str) -> None:
+    """Select the task door (and sub-page tab) that holds ``name``."""
+    door = PAGE_DOORS.get(name, name)
+    selector = '[data-page="%s"]' % door
+    devtools.click(devtools.element(selector))
+    devtools.wait_for(
+        "document.querySelector(%s)?.getAttribute('aria-current') === 'page'"
+        % json.dumps(selector),
+        "the %s page door" % door,
+    )
+    if door != name:
+        tab = '[data-tab="%s"]' % name
+        devtools.wait_for(
+            "document.querySelector(%s) !== null" % json.dumps(tab),
+            "the %s page tab" % name,
+        )
+        devtools.click(devtools.element(tab))
+        devtools.wait_for(
+            "document.querySelector(%s)?.getAttribute('aria-selected') === 'true'"
+            % json.dumps(tab),
+            "the selected %s page tab" % name,
+        )
+
+
+def check(devtools: layout.DevTools, name: str) -> int:
+    """Measure one state, print it, and return 1 when it overflows."""
+    result = devtools.evaluate(MEASURE)
+    over = result["documentWidth"] - result["innerWidth"]
+    clipped = result["contentWidth"] - result["contentBox"]
+    drawer = result["drawerWidth"] - result["drawerBox"]
+    if over > TOLERANCE or clipped > TOLERANCE or drawer > TOLERANCE:
+        detail = (
+            "  FAIL %-20s document %dpx in a %dpx window (+%dpx), "
+            "content %dpx wide in %dpx (+%dpx)"
+            % (
+                name,
+                result["documentWidth"],
+                result["innerWidth"],
+                over,
+                result["contentWidth"],
+                result["contentBox"],
+                clipped,
+            )
+        )
+        if result["drawerBox"]:
+            detail += ", drawer %dpx in %dpx (+%dpx)" % (
+                result["drawerWidth"],
+                result["drawerBox"],
+                drawer,
+            )
+        print(detail)
+        for offender in result["offenders"]:
+            print("         %s" % offender)
+        return 1
+    print(
+        "  ok   %-20s document %dpx in a %dpx window, content fits %dpx"
+        % (name, result["documentWidth"], result["innerWidth"], result["contentBox"])
+    )
+    return 0
+
+
+def check_providers(devtools: layout.DevTools) -> int:
+    """Measure the Providers search and drawer states at the current width.
+
+    The selectors come from the declared surfaces rather than from a private
+    copy, so a layout fixture that moves cannot leave this harness measuring a
+    stale selector: ``providers-search`` is the unfold entry, and the drawer is
+    the page's own provider detail, opened by the row button a reader clicks.
+    """
+    failures = 0
+    search = next(surface for surface in layout.SURFACES if surface.id == "providers-search")
+    if search.unfold is None:
+        raise layout.ProtocolError("providers-search declares no unfold action")
+    devtools.wait_for(
+        "document.querySelector(%s) !== null" % json.dumps(search.unfold_selector),
+        "provider search toggle",
+    )
+    devtools.click(devtools.element(search.unfold_selector, search.unfold))
+    devtools.wait_for(
+        "document.querySelector(%s) !== null"
+        % json.dumps(search.unfold_anchor or ".controls"),
+        "provider search input",
+    )
+    time.sleep(0.05)
+    failures += check(devtools, "providers search")
+    devtools.click_selector("#providers-search input")
+    devtools.insert_text("no-such-provider")
+    devtools.wait_for(
+        "document.querySelector('.empty-state[role=status]') !== null",
+        "provider search zero-match state",
+    )
+    time.sleep(0.05)
+    failures += check(devtools, "providers search empty")
+    devtools.click_selector(".provider-search-toggle")
+    devtools.wait_for(
+        "document.querySelector('#providers-search') === null",
+        "provider search to close",
+    )
+
+    devtools.click_selector(".page .list-row > button")
+    devtools.wait_for("document.querySelector('.drawer') !== null", "the provider drawer")
+    time.sleep(0.1)
+    failures += check(devtools, "providers drawer")
+    devtools.click(devtools.element(".drawer-head button"))
+    devtools.wait_for(
+        "document.querySelector('.drawer') === null", "the provider drawer to close"
+    )
+    return failures
+
+
+def run_width(devtools: layout.DevTools, width: int, height: int) -> int:
+    """Walk every page and provider state at one width and return failures."""
+    print("== %dx%d" % (width, height))
+    devtools.call(
+        "Emulation.setDeviceMetricsOverride",
+        {
+            "width": width,
+            "height": height,
+            "deviceScaleFactor": 1,
+            "mobile": False,
+        },
+    )
+    failures = 0
+    for name in PAGES:
+        open_page(devtools, name)
+        # Let the page's entrance animation finish so a transform is not
+        # measured mid-flight.
+        time.sleep(0.2)
+        failures += check(devtools, name)
+        if name == "providers":
+            failures += check_providers(devtools)
+    return failures
+
+
+def containment_probe(devtools: layout.DevTools) -> int:
+    """Force a table wider than the window and prove a scroller absorbs it."""
+    for name in PAGES:
+        open_page(devtools, name)
+        time.sleep(0.15)
+        if not devtools.evaluate("document.querySelector('.page table') !== null"):
+            continue
+        probe = devtools.evaluate(PROBE)
+        print("  ..   probe on the %s page" % name)
+        if probe["forcedWidth"] < 1000:
+            print(
+                "  FAIL the probe did not widen the table (%dpx): the "
+                "containment check proved nothing" % probe["forcedWidth"]
+            )
+            return 1
+        if probe["after"] > probe["box"] + TOLERANCE:
+            print(
+                "  FAIL a 1200px table widened .content to %dpx in a %dpx "
+                "column, so it is clipped rather than scrolled"
+                % (probe["after"], probe["box"])
+            )
+            return 1
+        print(
+            "  ok   a 1200px table is contained: .content stayed %dpx"
+            % probe["box"]
+        )
+        return 0
+    print("  FAIL no page rendered a table to probe with")
+    return 1
 
 
 def main() -> int:
-    width = DEFAULT_WIDTH
     height = DEFAULT_HEIGHT
-    for index, argument in enumerate(sys.argv[1:]):
-        if argument == "--width" and index + 2 < len(sys.argv):
-            width = int(sys.argv[index + 2])
-        if argument == "--height" and index + 2 < len(sys.argv):
-            height = int(sys.argv[index + 2])
+    widths = list(WIDTHS)
+    arguments = sys.argv[1:]
+    for index, argument in enumerate(arguments):
+        if argument == "--width" and index + 1 < len(arguments):
+            widths = [int(arguments[index + 1])]
+        if argument == "--height" and index + 1 < len(arguments):
+            height = int(arguments[index + 1])
 
     if not os.path.exists(os.path.join(layout.DIST, "index.html")):
         print("ui/dist is missing; run `pnpm --dir ui build` first")
@@ -188,7 +367,7 @@ def main() -> int:
     profile = tempfile.mkdtemp(prefix="zr-overflow-profile-")
     debugging_port = layout.free_port()
     url = "http://127.0.0.1:%d/" % port
-    browser_proc = launch(profile, debugging_port, browser, url, width, height)
+    browser_proc = launch(profile, debugging_port, browser, url, max(widths), height)
     failures = 0
     try:
         socket_url = layout.page_target(debugging_port, url)
@@ -197,181 +376,23 @@ def main() -> int:
             return 2
         devtools = layout.DevTools(socket_url)
         try:
+            devtools.wait_for(
+                "document.querySelector('.nav-item') !== null", "the dashboard shell"
+            )
+            for width in widths:
+                failures += run_width(devtools, width, height)
+            # The containment probe stays on the widest width, where it has the
+            # same meaning it had when 820 was the only one measured.
             devtools.call(
                 "Emulation.setDeviceMetricsOverride",
                 {
-                    "width": width,
+                    "width": widths[-1],
                     "height": height,
                     "deviceScaleFactor": 1,
                     "mobile": False,
                 },
             )
-            devtools.wait_for(
-                "document.querySelector('.nav-item') !== null", "the dashboard shell"
-            )
-            page_doors = {
-                "routing": "models",
-                "accounts": "providers",
-                "cutover": "takeover",
-            }
-
-            def open_page(name: str) -> None:
-                door = page_doors.get(name, name)
-                selector = '[data-page="%s"]' % door
-                devtools.click(devtools.element(selector))
-                devtools.wait_for(
-                    "document.querySelector(%s)?.getAttribute('aria-current') === 'page'"
-                    % json.dumps(selector),
-                    "the %s page door" % door,
-                )
-                if door != name:
-                    tab = '[data-tab="%s"]' % name
-                    devtools.wait_for(
-                        "document.querySelector(%s) !== null" % json.dumps(tab),
-                        "the %s page tab" % name,
-                    )
-                    devtools.click(devtools.element(tab))
-                    devtools.wait_for(
-                        "document.querySelector(%s)?.getAttribute('aria-selected') === 'true'"
-                        % json.dumps(tab),
-                        "the selected %s page tab" % name,
-                    )
-
-            for name in PAGES:
-                open_page(name)
-                # Let the page's entrance animation finish so a transform is not
-                # measured mid-flight.
-                time.sleep(0.2)
-                result = measure(devtools)
-                over = result["documentWidth"] - result["innerWidth"]
-                clipped = result["contentWidth"] - result["contentBox"]
-                if over > TOLERANCE or clipped > TOLERANCE:
-                    failures += 1
-                    print(
-                        "  FAIL %-9s document %dpx in a %dpx window (+%dpx), "
-                        "content %dpx wide in %dpx (+%dpx)"
-                        % (
-                            name,
-                            result["documentWidth"],
-                            result["innerWidth"],
-                            over,
-                            result["contentWidth"],
-                            result["contentBox"],
-                            clipped,
-                        )
-                    )
-                    for offender in result["offenders"]:
-                        print("         %s" % offender)
-                else:
-                    print(
-                        "  ok   %-9s document %dpx in a %dpx window, content fits %dpx"
-                        % (name, result["documentWidth"], result["innerWidth"], result["contentBox"])
-                    )
-                if name == "providers":
-                    # The search field is folded by default; open it and also
-                    # check the zero-match state with its clear action at this
-                    # narrow width.
-                    devtools.wait_for(
-                        "document.querySelector('.provider-search-toggle') !== null",
-                        "provider search toggle",
-                    )
-                    devtools.click_selector(".provider-search-toggle")
-                    devtools.wait_for(
-                        "document.querySelector('#providers-search input') !== null",
-                        "provider search input",
-                    )
-                    time.sleep(0.05)
-                    opened = measure(devtools)
-                    over = opened["documentWidth"] - opened["innerWidth"]
-                    clipped = opened["contentWidth"] - opened["contentBox"]
-                    if over > TOLERANCE or clipped > TOLERANCE:
-                        failures += 1
-                        print(
-                            "  FAIL providers search document %dpx in a %dpx window (+%dpx), "
-                            "content %dpx wide in %dpx (+%dpx)"
-                            % (
-                                opened["documentWidth"],
-                                opened["innerWidth"],
-                                over,
-                                opened["contentWidth"],
-                                opened["contentBox"],
-                                clipped,
-                            )
-                        )
-                    else:
-                        print(
-                            "  ok   providers search document %dpx in a %dpx window, content fits %dpx"
-                            % (opened["documentWidth"], opened["innerWidth"], opened["contentBox"])
-                        )
-                    devtools.click_selector("#providers-search input")
-                    devtools.insert_text("no-such-provider")
-                    devtools.wait_for(
-                        "document.querySelector('.empty-state[role=status]') !== null",
-                        "provider search zero-match state",
-                    )
-                    time.sleep(0.05)
-                    empty = measure(devtools)
-                    over = empty["documentWidth"] - empty["innerWidth"]
-                    clipped = empty["contentWidth"] - empty["contentBox"]
-                    if over > TOLERANCE or clipped > TOLERANCE:
-                        failures += 1
-                        print(
-                            "  FAIL providers search empty document %dpx in a %dpx window (+%dpx), "
-                            "content %dpx wide in %dpx (+%dpx)"
-                            % (
-                                empty["documentWidth"],
-                                empty["innerWidth"],
-                                over,
-                                empty["contentWidth"],
-                                empty["contentBox"],
-                                clipped,
-                            )
-                        )
-                    else:
-                        print(
-                            "  ok   providers search empty document %dpx in a %dpx window, content fits %dpx"
-                            % (empty["documentWidth"], empty["innerWidth"], empty["contentBox"])
-                        )
-                    devtools.click_selector(".provider-search-toggle")
-                    devtools.wait_for(
-                        "document.querySelector('#providers-search') === null",
-                        "provider search to close",
-                    )
-
-            # The containment probe, on the first page that has a table.
-            probed = False
-            for name in PAGES:
-                open_page(name)
-                time.sleep(0.15)
-                if not devtools.evaluate(
-                    "document.querySelector('.page table') !== null"
-                ):
-                    continue
-                probe = devtools.evaluate(PROBE)
-                probed = True
-                print("  ..   probe on the %s page" % name)
-                if probe["forcedWidth"] < 1000:
-                    print(
-                        "  FAIL the probe did not widen the table (%dpx): the "
-                        "containment check proved nothing" % probe["forcedWidth"]
-                    )
-                    failures += 1
-                elif probe["after"] > probe["box"] + TOLERANCE:
-                    print(
-                        "  FAIL a 1200px table widened .content to %dpx in a %dpx "
-                        "column, so it is clipped rather than scrolled"
-                        % (probe["after"], probe["box"])
-                    )
-                    failures += 1
-                else:
-                    print(
-                        "  ok   a 1200px table is contained: .content stayed %dpx"
-                        % probe["box"]
-                    )
-                break
-            if not probed:
-                print("  FAIL no page rendered a table to probe with")
-                failures += 1
+            failures += containment_probe(devtools)
         finally:
             devtools.close()
     finally:
@@ -386,10 +407,17 @@ def main() -> int:
 
     print()
     if failures:
-        print("%d check(s) failed at %dx%d" % (failures, width, height))
+        print(
+            "%d check(s) failed at %s"
+            % (failures, ", ".join("%dx%d" % (width, height) for width in widths))
+        )
         return 1
-    print("all %d pages fit %dx%d with no horizontal page scroll" % (len(PAGES), width, height))
+    print(
+        "all %d pages fit %s with no horizontal page scroll"
+        % (len(PAGES), ", ".join("%dx%d" % (width, height) for width in widths))
+    )
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

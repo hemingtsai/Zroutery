@@ -175,7 +175,7 @@
       "scripts/ui_interaction_harness_test.py": "sha256:e4b9e5fd153dbd2fc66207b13d3b11a9fee4f9c5e6c81eeb266d1b6d886f357e",
       "scripts/ui_interaction_test.py": "sha256:efa1efce18c5149d8d1e55f523afaab036645ad519ca7ba06928ce3b640f39c0",
       "scripts/ui_layout_test.py": "sha256:b951f4dadde3eadec22ab8be35990eef8242b84c0145916644c5e9e057645706",
-      "scripts/ui_overflow_test.py": "sha256:5dd7cc5123058587943529ba358ab9d659abfbb130424fb8d5835dfe680da423",
+      "scripts/ui_overflow_test.py": "sha256:16eef88e364bcb7f825b16bea8fa8eb682ffee163183e0da1d4e30f8554ba820",
       "src-tauri/Cargo.toml": "sha256:6af0c8d6f4c995b90cf465d908d364676d7d2ad40c2c0da2dba6a5a3770d81f7"
     },
     "commands": [
@@ -194,14 +194,14 @@
     ],
     "note": "Commands ran on the local toolchain (rustc 1.98.0). The CI-resolved toolchain was not available offline; this is recorded rather than claimed as a CI-toolchain verification.",
     "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
-    "reviewed_by": "independent-review-b4-model-picker-recheck",
+    "reviewed_by": "independent-review-gates-css-overflow",
     "reviewed_at": "2026-12-19",
     "sample": [
       "the last author cannot review (`scripts/docs_review.py::record`, `scripts/docs_review.py::_review_bytes`, `scripts/docs_review.py::sample`, `scripts/docs_review.py::check`).",
       "The Auto Mode pool keeps the stored candidate id or alias in `.model-choice-id` beside the readable model summary, so the priority case reads the pool order it asserts (`scripts/ui_interaction/config_models.py::case_ui2_candidate_priority`).",
       "Commit messages are checked by the CI range; no local `commit-msg` hook is"
     ],
-    "reviewed_sha": "sha256:296e3810301967355f2c39856655c2aca592f92b24f826b0551dd45c0b635cf2",
+    "reviewed_sha": "sha256:626eb2d1fc592bb72130f073ad1ad29d7b023ae1a70937dc406e2ce74d0b8821",
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG"
   },
   "docs/development/WORKFLOW.md": {
@@ -1045,7 +1045,7 @@
       "scripts/ui_interaction/takeover.py": "sha256:31360d3abe46a9580cb156c7a6a72ba0c0f5260e00c8c6387d8c6cf7d0586865",
       "scripts/ui_interaction_test.py": "sha256:efa1efce18c5149d8d1e55f523afaab036645ad519ca7ba06928ce3b640f39c0",
       "scripts/ui_layout_test.py": "sha256:b951f4dadde3eadec22ab8be35990eef8242b84c0145916644c5e9e057645706",
-      "scripts/ui_overflow_test.py": "sha256:5dd7cc5123058587943529ba358ab9d659abfbb130424fb8d5835dfe680da423",
+      "scripts/ui_overflow_test.py": "sha256:16eef88e364bcb7f825b16bea8fa8eb682ffee163183e0da1d4e30f8554ba820",
       "src-tauri/src/plugins/commands.rs": "sha256:8c98e2f1341c7f69ec7a53380bf6e496e4d6def1bcbccea8afaac9735aecc22f",
       "ui/src/App.tsx": "sha256:5fe8302e15618bb75bcbf0b9f6d93ff652e1f65f1ffa0929710a4826bce5365b",
       "ui/src/accent.ts": "sha256:a4d18a28be58bfe586a90d682934b94a66381587569301fe11ec8e4cb6608662",
@@ -1107,10 +1107,10 @@
       "ui/src/themes/registry.ts": "sha256:1e32a653b0cad0be3ef3508420f3c5ab56fd01fdc8bbe063be4541c573135222"
     },
     "verified_at": "2026-12-19",
-    "reviewed_by": "independent-review-b5-theme-parts",
+    "reviewed_by": "independent-review-gates-css-overflow",
     "reviewed_at": "2026-12-19",
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG",
-    "reviewed_sha": "sha256:a94180b72b497968f84448b13788cda0b4057bddaa806bb98daf23187698f6a8",
+    "reviewed_sha": "sha256:4351c240194c8d7240724e16b09e57cdfc84ddb6e6e5cc4fd71e05e8e8eb88c8",
     "sample": [
       "Application: `ui/src/themes/registry.ts::applyThemeRef`, `ui/src/theme.ts::applyTheme`, `ui/src/accent.ts::applySystemAccent`",
       "sidebar element through the `shell.sidebar` part, whose selector is",
