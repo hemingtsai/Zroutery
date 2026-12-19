@@ -157,10 +157,17 @@ export function CatalogueImport({
         <>
           <div className="controls">
             <input
+              type="search"
               aria-label={t("models.import_search")}
               placeholder={t("models.import_search")}
               value={query}
               onChange={(e) => setQuery(e.currentTarget.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  setQuery("");
+                }
+              }}
             />
             {provider.kind === "opencode_zen_free" && (
               <Toggle

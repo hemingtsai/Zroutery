@@ -7,9 +7,10 @@
  * focus trap, focus restore to whatever opened the drawer, and Escape
  * layering — a confirmation raised from inside the drawer is a nested layer
  * and only the top one answers Escape. What this file owns is the surface's
- * own classes, the save-status foot, and the two escape yields that Radix's
+ * own classes, the save-status foot, and the escape yields that Radix's
  * capture-phase keydown would otherwise swallow: an IME composition owns its
- * keys, and a dirty commit input restores its draft before the layer closes.
+ * keys, a dirty commit input restores its draft before the layer closes, and a
+ * pure search input clears or exits its search without closing the layer.
  */
 import { useRef, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -35,6 +36,22 @@ export function drawerEscapeCloses(
   if (e.key !== "Escape") return false;
   if (!isTop || e.isComposing || e.keyCode === 229) return false;
   return !e.defaultPrevented;
+}
+
+/**
+ * Whether the focused control is a pure search input.
+ *
+ * A search box owns Escape to clear or leave its search; the drawer capture
+ * handler yields to it instead of closing the layer. `type="search"` and the
+ * explicit `role="searchbox"`/`data-search-input` forms are accepted so a
+ * styled search field does not have to depend on native browser decoration.
+ */
+export function drawerSearchInputOwnsEscape(
+  active: { matches?: (selector: string) => boolean } | null,
+): boolean {
+  return Boolean(
+    active?.matches?.('input[type="search"], [role="searchbox"], [data-search-input]'),
+  );
 }
 
 export function Drawer({
@@ -93,13 +110,19 @@ export function Drawer({
             // input restores its draft first — the input marks itself with
             // `data-commit-dirty`, and its restore still runs in its own
             // handler afterwards. The first Escape restores the field, the
-            // next one, finding the draft clean, closes the drawer.
+            // next one, finding the draft clean, closes the drawer. A pure
+            // search input owns Escape too: its own handler clears or exits
+            // the search while the drawer and its selections stay put.
             if (!drawerEscapeCloses(event, true)) {
               event.preventDefault();
               return;
             }
             const active = document.activeElement;
-            if (active instanceof HTMLElement && active.hasAttribute("data-commit-dirty")) {
+            if (
+              active instanceof HTMLElement &&
+              (active.hasAttribute("data-commit-dirty") ||
+                drawerSearchInputOwnsEscape(active))
+            ) {
               event.preventDefault();
             }
           }}

@@ -83,7 +83,8 @@ The module only shapes the *discovery* result. The candidate values are copied
 into a `ModelEntry` when the user imports a model; after that the saved
 configuration is the authority. Re-fetching cannot overwrite an edited field,
 because the import UI does not add a model the configuration already has;
-the backend never merges into configured entries
+the backend never merges into configured entries. Import filtering is local:
+Escape clears the search without closing the import panel or its selected rows
 (`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`,
 `crates/zroutery-core/src/models_dev.rs::enrich_from`).
 

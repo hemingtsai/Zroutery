@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   commitInputKeys,
   drawerEscapeCloses,
+  drawerSearchInputOwnsEscape,
   numberDraftCommit,
   type CommitKeysEvent,
 } from "./components";
@@ -361,6 +362,84 @@ describe("Escape restores before it closes", () => {
     expect(
       drawerEscapeCloses({ key: "Escape", defaultPrevented: false, keyCode: 229 }, true),
     ).toBe(false);
+  });
+});
+
+describe("a pure search input owns Escape inside a drawer", () => {
+  function importDrawerHarness(active: { matches: (selector: string) => boolean }) {
+    let open = true;
+    let query = "deep";
+    const checked = new Set<string>();
+    for (const id of ["alpha", "bravo", "charlie"]) checked.add(id);
+
+    const pressSearchEscape = () => {
+      const event = {
+        key: "Escape",
+        defaultPrevented: false,
+        preventDefault() {
+          event.defaultPrevented = true;
+        },
+      };
+      // Mirrors Drawer.onEscapeKeyDown: Radix captures Escape on the document
+      // before the focused input receives its own keydown.
+      if (!drawerEscapeCloses(event, true)) {
+        event.preventDefault();
+        return;
+      }
+      if (drawerSearchInputOwnsEscape(active)) event.preventDefault();
+      if (!event.defaultPrevented) {
+        open = false;
+        return;
+      }
+      // The search input's own handler runs afterwards: clear search only.
+      query = "";
+    };
+
+    return {
+      pressSearchEscape,
+      get open() {
+        return open;
+      },
+      get query() {
+        return query;
+      },
+      get checked() {
+        return [...checked];
+      },
+    };
+  }
+
+  it("keeps the open import drawer and its three checked rows on search Escape", () => {
+    const drawer = importDrawerHarness({
+      matches: (selector) => selector.includes('input[type="search"]'),
+    });
+
+    drawer.pressSearchEscape();
+
+    expect(drawer.open).toBe(true);
+    expect(drawer.checked).toEqual(["alpha", "bravo", "charlie"]);
+    expect(drawer.query).toBe("");
+  });
+
+  it("leaves Escape to close the drawer when the active control is not a search input", () => {
+    const drawer = importDrawerHarness({
+      matches: (selector) => selector.includes('input[type="checkbox"]'),
+    });
+
+    drawer.pressSearchEscape();
+
+    expect(drawer.open).toBe(false);
+  });
+
+  it("recognizes search, searchbox and explicit search-input controls", () => {
+    const target = (part: string) => ({
+      matches: (selector: string) => selector.includes(part),
+    });
+    expect(drawerSearchInputOwnsEscape(target('input[type="search"]'))).toBe(true);
+    expect(drawerSearchInputOwnsEscape(target('[role="searchbox"]'))).toBe(true);
+    expect(drawerSearchInputOwnsEscape(target("[data-search-input]"))).toBe(true);
+    expect(drawerSearchInputOwnsEscape(target('input[type="text"]'))).toBe(false);
+    expect(drawerSearchInputOwnsEscape(null)).toBe(false);
   });
 });
 

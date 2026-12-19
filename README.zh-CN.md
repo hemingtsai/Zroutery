@@ -56,7 +56,7 @@ cargo run -p zroutery-headless
 
    ![供应商](docs/images/providers.png)
 
-2. 在**模型**页拉取供应商目录并添加要用的模型。OpenCode Console 使用已登录 Console 配置中的目录。决策模型没有模型目录，需按 id 手动添加。
+2. 在**模型**页拉取供应商目录并添加要用的模型。OpenCode Console 使用已登录 Console 配置中的目录。决策模型没有模型目录，需按 id 手动添加。目录筛选框按 Esc 只清空筛选，不关闭导入面板，也不清除已勾选的模型（`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`）。
 
 3. **模型**页给每个模型定档。没有定档的模型仍可以用完整 id 调用，只是不参与 `*-class` 路由，页面会持续提示。档位名称可以自定义（`fast-class`、`haiku-class`、`luna-class` 都可以），在设置里修改。
 

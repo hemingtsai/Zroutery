@@ -56,7 +56,7 @@ In headless mode, keys are read from environment variables, e.g. `ZROUTERY_KEY_P
 
    ![Providers](docs/images/providers.png)
 
-2. On the **Models** page, fetch a provider catalog and add the models you want to use. OpenCode Console reads its catalog from the signed-in Console configuration. A Decision provider has no catalog; add its models by id.
+2. On the **Models** page, fetch a provider catalog and add the models you want to use. OpenCode Console reads its catalog from the signed-in Console configuration. A Decision provider has no catalog; add its models by id. Filtering the catalogue clears on Escape without closing the import panel or its selected models (`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`).
 
 3. Assign a tier to each model on the **Models** page. Models without a tier can still be called by their full id; they just don't participate in `*-class` routing, and the page keeps reminding you. Tier ids are customizable (`fast-class`, or Anthropic-style `haiku-class`, OpenAI-style `luna-class`) in Settings.
 

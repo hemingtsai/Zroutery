@@ -56,7 +56,7 @@ cargo run -p zroutery-headless
 
    ![供應商](docs/images/providers.png)
 
-2. 在**模型**頁拉取供應商目錄並新增要用的模型。OpenCode Console 使用已登入 Console 設定中的目錄。決策模型沒有模型目錄，需按 id 手動新增。
+2. 在**模型**頁拉取供應商目錄並新增要用的模型。OpenCode Console 使用已登入 Console 設定中的目錄。決策模型沒有模型目錄，需按 id 手動新增。目錄篩選框按 Esc 只清空篩選，不關閉匯入面板，也不清除已勾選的模型（`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`）。
 
 3. **模型**頁為每個模型分級。沒有分級的模型仍可以用完整 id 呼叫，只是不參與 `*-class` 路由，頁面會持續提示。層級名稱可以自訂（`fast-class`、`haiku-class`、`luna-class` 都可以），在設定裡修改。
 
