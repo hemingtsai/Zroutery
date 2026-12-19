@@ -51,6 +51,9 @@ not restate them.
   The runner treats [unsupported fixture commands](observability.md#activity-projection)
   as case failures even when the page handles the rejection
   (`scripts/ui_interaction/driver.py::CommandAudit`, `scripts/ui_interaction_test.py::drive_attempt`).
+  Sub-area navigation opens the selected area through its task door; the cutover
+  record, which has no tab of its own, opens through the advanced fold
+  (`scripts/ui_interaction/driver.py::open_page`).
 - The takeover group keeps its per-agent status, adoption/release transitions,
   client-menu preview and fingerprint-checked apply together; its real-entry
   integration test records full responses and both resolved and rejected calls

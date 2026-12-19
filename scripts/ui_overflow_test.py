@@ -175,7 +175,26 @@ def open_page(devtools: layout.DevTools, name: str) -> None:
         % json.dumps(selector),
         "the %s page door" % door,
     )
-    if door != name:
+    if name == "cutover":
+        # The cutover record is the advanced fold at the foot of the takeover
+        # page; its body stays mounted while folded, so openness is the head's
+        # aria-expanded.
+        head = '[data-advanced="cutover"] .disclosure-head'
+        devtools.wait_for(
+            "document.querySelector(%s) !== null" % json.dumps(head),
+            "the advanced cutover fold",
+        )
+        if devtools.evaluate(
+            "document.querySelector(%s)?.getAttribute('aria-expanded') !== 'true'"
+            % json.dumps(head)
+        ):
+            devtools.click(devtools.element(head))
+        devtools.wait_for(
+            "document.querySelector(%s)?.getAttribute('aria-expanded') === 'true'"
+            % json.dumps(head),
+            "the open cutover fold",
+        )
+    elif door != name:
         tab = '[data-tab="%s"]' % name
         devtools.wait_for(
             "document.querySelector(%s) !== null" % json.dumps(tab),

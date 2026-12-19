@@ -110,7 +110,7 @@ def case_ui9_confirm_dialog_takes_focus_and_gives_it_back(devtools) -> list[str]
     seed(devtools, **CUTOVER_QUERY)
     open_page(devtools, "cutover")
     devtools.wait_for(
-        "Boolean(document.querySelector('.page .list-row'))", "the cutover rows"
+        "Boolean(document.querySelector('[data-panel=\"cutover\"] .list-row'))", "the cutover rows"
     )
 
     # A real mouse click, so the button genuinely holds the focus when the
@@ -120,7 +120,7 @@ def case_ui9_confirm_dialog_takes_focus_and_gives_it_back(devtools) -> list[str]
     point = devtools.evaluate(
         """
         (() => {
-          const rows = [...document.querySelectorAll('.page .list-row')];
+          const rows = [...document.querySelectorAll('[data-panel="cutover"] .list-row')];
           const row = rows.find((r) => r.textContent.includes('claude'));
           const button = [...row.querySelectorAll('button')]
             .find((b) => b.textContent.includes('Run this cutover'));

@@ -23,7 +23,7 @@
  * moments a user must decide something, which is the failure mode this
  * subsystem exists to prevent.
  */
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Fragment, lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useI18n, describeBackendError, type TKey } from "../i18n";
 import { Badge, Button, ConfirmDialog, Disclosure, Drawer, EmptyState, Failure, Field, Loading, ModelPicker, ModelSummary, Section, Segment, Toggle, pathText, useToast } from "../components";
 import { setupClassChoice } from "../modelChoices";
@@ -41,6 +41,12 @@ import {
 } from "../api";
 import { SaveFeedbackReset } from "../saveQueue";
 import { sameContent } from "../contentEqual";
+import { takeoverBand, visibleActions, type TakeoverAction } from "./takeover/bands";
+
+// The cutover record is a separate concern and stays its own chunk: it is
+// mounted only once the advanced fold has been opened, and it asks the backend
+// for two records the moment it mounts.
+const Cutover = lazy(() => import("./Cutover"));
 
 const AGENTS: TakeoverAgent[] = ["claude", "codex", "opencode", "gemini"];
 const MENU_AGENTS: TakeoverAgent[] = ["claude", "codex", "opencode"];
@@ -114,7 +120,15 @@ function stateTone(status: TakeoverStatus) {
   }
 }
 
-export default function Takeover() {
+export default function Takeover({
+  advanced = false,
+  onAdvancedChange,
+}: {
+  /** The cutover record's fold starts open, which is what a cutover link means. */
+  advanced?: boolean;
+  /** Told about every fold toggle; the shell keeps the addressable page in step. */
+  onAdvancedChange?: (open: boolean) => void;
+}) {
   const { t, plural } = useI18n();
   const notify = useToast();
 
@@ -153,6 +167,16 @@ export default function Takeover() {
     setPreviewing(false);
     setSetupError(null);
   };
+  // The advanced fold, and whether its body was ever opened. The cutover
+  // record mounts on the first open and stays mounted after, so folding it
+  // again does not throw away a record read or a confirmation in progress.
+  const [advancedOpen, setAdvancedOpen] = useState(advanced);
+  const [cutoverMounted, setCutoverMounted] = useState(advanced);
+  useEffect(() => {
+    if (!advanced) return;
+    setAdvancedOpen(true);
+    setCutoverMounted(true);
+  }, [advanced]);
   // The drawer previews itself. The preview call is read-only and cheap, and
   // the reference grammar (cc-switch, magpie) is one decision, not
   // preview-then-decide: the diff re-derives the moment the drawer opens and
@@ -359,6 +383,32 @@ export default function Takeover() {
           </div>
         )}
       </Section>
+      {/*
+        The cutover record used to be a second tab beside takeover. It is the
+        recovery detail behind the same subject, not a peer of it, so it is a
+        fold at the foot of the page: closed it costs one line, open it holds
+        the whole record. The body keeps `[data-panel="cutover"]` because the
+        plan and record rows are addressed there by the harnesses.
+      */}
+      <div data-advanced="cutover">
+        <Disclosure
+          title={t("cutover.section")}
+          open={advancedOpen}
+          onOpenChange={(open) => {
+            setAdvancedOpen(open);
+            if (open) setCutoverMounted(true);
+            onAdvancedChange?.(open);
+          }}
+        >
+          <div data-panel="cutover">
+            {cutoverMounted && (
+              <Suspense fallback={<Loading>{t("common.loading")}</Loading>}>
+                <Cutover />
+              </Suspense>
+            )}
+          </div>
+        </Disclosure>
+      </div>
       {setupAgent && (
         <Drawer
           title={`${t(`takeover.agent.${setupAgent}`)}\u00a0· ${t("takeover.setup_drawer")}`}
@@ -482,10 +532,12 @@ function AgentRow({
         ? status.searched
         : [];
 
+  // A setup drawer is offered wherever the client is known: the available row
+  // used to be excluded, which left the one state whose question is "what
+  // now?" with no way to read its menu.
   const menuReachable =
     status.state !== "not_detected" &&
     status.state !== "error" &&
-    status.state !== "available" &&
     status.state !== "unsupported";
   // Ready adopts with the previewed fingerprint; released and conflict
   // re-adopt without one (the backend recomputes). On conflict this is the
@@ -496,51 +548,98 @@ function AgentRow({
     status.state === "released" ||
     status.state === "conflict";
   const canRelease = holdsOwnership(status);
+  // Degraded is held too, and re-reading is exactly what it needs: the record
+  // says the gateway cannot vouch for every reason yet.
   const canRefresh =
     status.state === "not_detected" ||
     status.state === "error" ||
-    status.state === "available";
-  const anyAction = Boolean(onSetupMenu && menuReachable) || canAdopt || canRelease || canRefresh;
+    status.state === "available" ||
+    status.state === "degraded";
+  // Two actions stay on the row; the rest are one fold away. The row is a
+  // shape, not a toolbar.
+  const { visible, secondary } = visibleActions({
+    adopt: canAdopt,
+    release: canRelease,
+    menu: Boolean(onSetupMenu && menuReachable),
+    refresh: canRefresh,
+  });
+  // A decision state is the row's reason for existing; a healthy or empty one
+  // is a line until the reader asks.
+  const detailOpen =
+    status.state === "ready" ||
+    status.state === "conflict" ||
+    status.state === "error";
+
+  const action = (name: TakeoverAction) => {
+    switch (name) {
+      case "menu":
+        return onSetupMenu && (
+          <Button kind="ghost" disabled={acting} onClick={onSetupMenu}>
+            {t("takeover.sync_menu")}
+          </Button>
+        );
+      case "refresh":
+        return (
+          <Button kind="ghost" disabled={acting} onClick={onRefresh}>
+            {status.state === "degraded" ? t("takeover.recheck") : t("takeover.refresh")}
+          </Button>
+        );
+      case "adopt":
+        return (
+          <Button
+            kind="primary"
+            disabled={acting}
+            onClick={() => onAdopt(status.state === "ready" ? status.proposal.fingerprint : null)}
+          >
+            {acting ? t("takeover.working") : status.state === "ready" ? t("takeover.adopt") : t("takeover.adopt_again")}
+          </Button>
+        );
+      case "release":
+        return (
+          <Button kind="danger" disabled={acting} onClick={onRelease}>
+            {acting ? t("takeover.working") : t("takeover.release")}
+          </Button>
+        );
+    }
+  };
 
   return (
-    <div className="list-row" data-agent={view.agent}>
+    <div className="list-row" data-agent={view.agent} data-state={status.state}>
       <div className="row-main">
         <div className="row-title">
           <span className="mono">{agentName}</span>
-          <Badge primary tone={stateTone(status)}>{stateLabel}</Badge>
-          {"generation" in status && <span className="row-sub">{plural(status.generation, "takeover.generation")}</span>}
+          {/* The three-band pill is the row's shape; the exact state is in the fold. */}
+          <Badge primary tone={stateTone(status)}>{t(takeoverBand(status.state))}</Badge>
         </div>
         {paths.map((path) => <span key={path} className="row-sub mono">{pathText(path)}</span>)}
-        <StatusDetail status={status} agentName={agentName} />
+        <Disclosure
+          title={stateLabel}
+          count={"generation" in status ? plural(status.generation, "takeover.generation") : undefined}
+          defaultOpen={detailOpen}
+        >
+          <StatusDetail status={status} agentName={agentName} />
+          {secondary.length > 0 && (
+            <div
+              className="field"
+              role="group"
+              aria-label={t("common.actions")}
+            >
+              <div className="controls">
+                {secondary.map((name) => (
+                  <Fragment key={name}>{action(name)}</Fragment>
+                ))}
+              </div>
+            </div>
+          )}
+        </Disclosure>
       </div>
-      {anyAction && (
+      {visible.length > 0 && (
         <div className="field" role="group" aria-labelledby={actionsId}>
           <span className="field-label" id={actionsId}>{t("takeover.actions", { agent: agentName })}</span>
           <div className="controls">
-            {onSetupMenu && menuReachable && (
-              <Button kind="ghost" disabled={acting} onClick={onSetupMenu}>
-                {t("takeover.sync_menu")}
-              </Button>
-            )}
-            {canRefresh && (
-              <Button kind="ghost" disabled={acting} onClick={onRefresh}>
-                {t("takeover.refresh")}
-              </Button>
-            )}
-            {canAdopt && (
-              <Button
-                kind="primary"
-                disabled={acting}
-                onClick={() => onAdopt(status.state === "ready" ? status.proposal.fingerprint : null)}
-              >
-                {acting ? t("takeover.working") : status.state === "ready" ? t("takeover.adopt") : t("takeover.adopt_again")}
-              </Button>
-            )}
-            {canRelease && (
-              <Button kind="danger" disabled={acting} onClick={onRelease}>
-                {acting ? t("takeover.working") : t("takeover.release")}
-              </Button>
-            )}
+            {visible.map((name) => (
+              <Fragment key={name}>{action(name)}</Fragment>
+            ))}
           </div>
         </div>
       )}

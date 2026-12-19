@@ -176,30 +176,32 @@ provide line breaks without adding characters to copied paths
 `ui/src/pages/Takeover.tsx::StatusDetail`, `ui/src/pages/Takeover.tsx::ChangesTable`,
 `ui/src/components/atoms.tsx::pathText`, `ui/src/pages/Takeover.tsx::valueText`).
 
+The row leads with a three-band pill - not connected, needs your decision,
+connected - and at most two actions; the exact state name and the remaining
+actions live in its fold. The cutover record is the advanced fold at the foot of
+the same page, not a second tab (`ui/src/pages/Takeover.tsx::AgentRow`,
+`ui/src/pages/takeover/bands.ts::takeoverBand`, `ui/src/pages/Takeover.tsx::Takeover`).
 The model-menu preview presents each offered class through the shared model
 summary - display name, context window, capabilities and effort levels - in a
-captioned table with scoped column headers that also names the id written to the
-client. The class's own capability source sits beside it. Both the capability
-source and the preview's notes are restated in the reader's language; a
-backend sentence this build does not recognize stays as sent rather than being
-dropped. The class list remains the backend's aggregate: tier pools keep the
-members' common effort intersection, shared capabilities and conservative
-minimum limits, exact configured models are appended, and the drawer adds or
-drops no candidate (`ui/src/pages/Takeover.tsx::Takeover`,
+captioned table with scoped headers naming the id written to the client, with
+the class's own capability source beside it. The source and the preview's notes
+are restated in the reader's language; an unrecognized backend sentence stays as
+sent. The class list stays the backend's aggregate: tier pools keep the members'
+common effort intersection, shared capabilities and conservative limits, exact
+models are appended, and the drawer adds or drops no candidate
+(`ui/src/pages/Takeover.tsx::Takeover`,
 `ui/src/pages/Takeover.tsx::capabilitySourceText`,
 `ui/src/pages/Takeover.tsx::noteText`, `ui/src/modelChoices.ts::setupClassChoice`,
 `ui/src/components/modelPicker.tsx::ModelSummary`, `ui/src/i18n/en.ts::en`).
 
-The takeover page keeps the release confirmation tied to the selected agent,
-while rebuilding its strategy control and confirmation callback from current
-state; changing the strategy before confirmation therefore changes the
-strategy sent to release (`ui/src/pages/Takeover.tsx::Takeover`).
-
-The takeover page's three-second status poll compares the sorted client views
-structurally and keeps the previous state when nothing changed
-(`ui/src/pages/Takeover.tsx::Takeover`, `ui/src/contentEqual.ts::sameContent`).
-Its loading, failed-read and empty views use the shared Loading, Failure and
-EmptyState primitives (`ui/src/pages/Takeover.tsx::Takeover`).
+The release confirmation is tied to the selected agent and rebuilds its strategy
+control and callback from current state, so changing the strategy before
+confirming changes what is sent (`ui/src/pages/Takeover.tsx::Takeover`). Its
+three-second status poll compares sorted client views structurally and keeps the
+previous state when nothing changed
+(`ui/src/pages/Takeover.tsx::Takeover`, `ui/src/contentEqual.ts::sameContent`);
+its loading, failed-read and empty views use the shared state primitives
+(`ui/src/pages/Takeover.tsx::Takeover`).
 
 ## Failure modes
 

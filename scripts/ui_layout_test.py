@@ -903,7 +903,7 @@ SURFACES = (
         anchor=".list-row",
         scope=".drawer",
         drawer=0,
-        drawer_selector='[data-agent="claude"] .controls button',
+        drawer_selector='[data-agent="claude"] .controls button.btn-ghost',
     ),
     Surface(
         "cutover",
@@ -1283,7 +1283,29 @@ def measure_surfaces(devtools: DevTools) -> dict[str, dict]:
             % json.dumps(door_selector),
             "the %s task door" % door,
         )
-        if surface.nav != door:
+        if surface.nav == "cutover":
+            # The cutover record lives in the advanced fold at the foot of the
+            # takeover page, so it is opened the way a reader opens it rather
+            # than through a task tab.
+            advanced = '[data-advanced="cutover"] .disclosure-head'
+            devtools.wait_for(
+                "document.querySelector(%s) !== null" % json.dumps(advanced),
+                "the advanced cutover fold",
+            )
+            # The body stays mounted while folded, so "is it open" is the
+            # head's aria-expanded, not the panel's presence in the document.
+            if devtools.evaluate(
+                "document.querySelector(%s)?.getAttribute('aria-expanded') !== 'true'"
+                % json.dumps(advanced)
+            ):
+                devtools.click(devtools.element(advanced))
+            devtools.wait_for(
+                "document.querySelector(%s)?.getAttribute('aria-expanded') === 'true'"
+                % json.dumps(advanced),
+                "the open cutover fold",
+            )
+            anchor_target = '[data-panel="cutover"] %s' % surface.anchor
+        elif surface.nav != door:
             area_selector = '[data-tab="%s"]' % surface.nav
             devtools.wait_for(
                 "document.querySelector(%s) !== null" % json.dumps(area_selector),
