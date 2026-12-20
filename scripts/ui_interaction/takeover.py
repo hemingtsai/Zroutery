@@ -320,6 +320,74 @@ def case_ui26_client_menu_preview_and_apply(devtools: DevTools) -> list[str]:
     return failures
 
 
+def case_ui39_takeover_prerequisites_are_shared_and_linkable(devtools) -> list[str]:
+    """The available row and its setup drawer show the same three conditions.
+
+    The bar answers "what is missing?" once - token, model, client
+    configuration - and the row and the drawer that continues it must say the
+    same thing. Each item is a text action, not a second combobox, so the
+    drawer keeps its one select.
+    """
+    failures: list[str] = []
+    seed(devtools, takeover=[{
+        "agent": "codex",
+        "status": {
+            "state": "available",
+            "config_path": "C:/fixture/codex",
+            "blocker": "no gateway token",
+        },
+    }])
+    open_page(devtools, "takeover")
+    head = '[data-agent="codex"] .disclosure-head'
+    devtools.wait_for("document.querySelector(%s) !== null" % json.dumps(head), "the codex row")
+    devtools.click_selector(head)
+    group = "[data-prerequisites=setup] button"
+    row_scope = '[data-agent="codex"] '
+    devtools.wait_for(
+        "document.querySelectorAll(%s).length === 3" % json.dumps(row_scope + group),
+        "the row's three prerequisites",
+    )
+    row_labels = devtools.evaluate(
+        "[...document.querySelectorAll(%s)].map((b) => [b.tagName, b.textContent.trim()])"
+        % json.dumps(row_scope + group)
+    )
+
+    devtools.click_selector('[data-agent="codex"] .btn-ghost')
+    devtools.wait_for("document.querySelector('.drawer') !== null", "the setup drawer")
+    devtools.wait_for(
+        "document.querySelectorAll(%s).length === 3" % json.dumps(".drawer " + group),
+        "the drawer's three prerequisites",
+    )
+    drawer_labels = devtools.evaluate(
+        "[...document.querySelectorAll(%s)].map((b) => [b.tagName, b.textContent.trim()])"
+        % json.dumps(".drawer " + group)
+    )
+    if row_labels != drawer_labels:
+        failures.append(
+            "the available row and its setup drawer disagree on the prerequisites: %r vs %r"
+            % (row_labels, drawer_labels)
+        )
+    if any(tag != "BUTTON" for tag, _text in drawer_labels):
+        failures.append("a prerequisite is not a link: %r" % drawer_labels)
+
+    # The client item shows the configuration path; there is no file-manager
+    # command, so the path itself is what the action puts in front of the reader.
+    devtools.wait_for("document.querySelector('.drawer .setup-paths') !== null", "the setup paths")
+    devtools.click_selector(".drawer " + group, 2)
+    path_selection = devtools.evaluate("window.getSelection().toString()")
+    if "codex" not in path_selection:
+        failures.append("the client prerequisite did not surface the config path: %r" % path_selection)
+
+    # The token item is a link to the page that sets it.
+    devtools.click_selector(".drawer " + group, 0)
+    devtools.wait_for(
+        "document.querySelector('[data-page=settings]')?.getAttribute('aria-current') === 'page'",
+        "the settings door after the token link",
+    )
+    devtools.evaluate("window.__zrStub.reset()")
+    return failures
+
+
 def case_ui35_takeover_release_uses_current_strategy(devtools: DevTools) -> list[str]:
     """The selected release strategy and the confirmed IPC must agree."""
     seed(devtools, takeover=[

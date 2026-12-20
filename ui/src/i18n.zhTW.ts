@@ -783,6 +783,14 @@ const overrides: Partial<Dict> = {
     "state.released": "已釋放",
     "state.error": "出錯",
     "band.decide": "需要你決定",
+    "prereq.group": "前置條件",
+    "prereq.token": "閘道器令牌",
+    "prereq.model_setup": "已啟用供應商上的已啟用模型",
+    "prereq.model_cutover": "至少一個帶層級的模型",
+    "prereq.client": "客戶端配置可讀",
+    "prereq.client_error": "客戶端配置讀取失敗",
+    "prereq.client_missing": "找不到客戶端配置",
+    "prereq.client_none": "尚無客戶端配置",
     "hint.unsupported":
       "Gemini CLI 只能通過環境變數設定端點，配置檔案無法記錄，因此不提供接管",
     "hint.not_detected":

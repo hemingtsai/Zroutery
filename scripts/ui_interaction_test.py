@@ -125,6 +125,7 @@ from ui_interaction.takeover import (
     case_ui8_cutover_reports_a_bare_rollback_honestly,
     case_ui26_client_menu_preview_and_apply,
     case_ui35_takeover_release_uses_current_strategy,
+    case_ui39_takeover_prerequisites_are_shared_and_linkable,
 )
 
 
@@ -364,6 +365,7 @@ CASES = (
     },
     {"label": "UI-26 client menu preview, confirmation and stale reply isolation", "run": case_ui26_client_menu_preview_and_apply},
     {"label": "UI-35 takeover release confirms the current strategy", "run": case_ui35_takeover_release_uses_current_strategy},
+    {"label": "UI-39 takeover prerequisites are shared and linkable", "run": case_ui39_takeover_prerequisites_are_shared_and_linkable},
     {
         "label": "UI-31 the add form lands in view and takes focus",
         "run": case_ui31_the_add_form_lands_in_view_and_takes_focus,

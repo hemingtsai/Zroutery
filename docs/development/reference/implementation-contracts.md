@@ -51,6 +51,9 @@ not restate them.
   The runner treats [unsupported fixture commands](observability.md#activity-projection)
   as case failures even when the page handles the rejection
   (`scripts/ui_interaction/driver.py::CommandAudit`, `scripts/ui_interaction_test.py::drive_attempt`).
+  The ordered case registry covers the takeover prerequisites shared by an
+  available row and its setup drawer (`scripts/ui_interaction_test.py::CASES`,
+  `scripts/ui_interaction/takeover.py::case_ui39_takeover_prerequisites_are_shared_and_linkable`).
   Sub-area navigation opens the selected area through its task door; the cutover
   record, which has no tab of its own, opens through the advanced fold
   (`scripts/ui_interaction/driver.py::open_page`).

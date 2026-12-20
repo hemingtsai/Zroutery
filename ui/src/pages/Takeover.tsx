@@ -38,7 +38,10 @@ import {
   type TakeoverView,
   type ClientSetupOptions,
   type ClientSetupPreview,
+  type Snapshot,
 } from "../api";
+import type { Page } from "../navigation";
+import { Prerequisites } from "./takeover/Prerequisites";
 import { SaveFeedbackReset } from "../saveQueue";
 import { sameContent } from "../contentEqual";
 import { takeoverBand, visibleActions, type TakeoverAction } from "./takeover/bands";
@@ -123,11 +126,17 @@ function stateTone(status: TakeoverStatus) {
 export default function Takeover({
   advanced = false,
   onAdvancedChange,
+  snapshot,
+  onNavigate,
 }: {
   /** The cutover record's fold starts open, which is what a cutover link means. */
   advanced?: boolean;
   /** Told about every fold toggle; the shell keeps the addressable page in step. */
   onAdvancedChange?: (open: boolean) => void;
+  /** The one configuration the prerequisite bar reads. */
+  snapshot: Snapshot;
+  /** The task door a prerequisite link opens (Settings, Models). */
+  onNavigate: (page: Page) => void;
 }) {
   const { t, plural } = useI18n();
   const notify = useToast();
@@ -148,6 +157,9 @@ export default function Takeover({
   const [previewing, setPreviewing] = useState(false);
   const [setupError, setSetupError] = useState<string | null>(null);
   const setupVersion = useRef(0);
+  // The config path line, so the client prerequisite in the drawer can put it
+  // in front of the reader (there is no open-in-file-manager command).
+  const setupPathRef = useRef<HTMLParagraphElement | null>(null);
   // The native-menu sync lives in a per-client drawer now: the row is the one
   // place a client's actions live, so its menu sync opens from the row rather
   // than from a top form that made the reader pick the client all over again.
@@ -361,6 +373,19 @@ export default function Takeover({
   return (
     <>
       <Section title={t("takeover.section")} hint={t("takeover.section_hint")}>
+        {/* The three conditions in every state, before the rows: the answer to
+            "what is missing?" should not depend on a row being selected. */}
+        <Prerequisites
+          snapshot={snapshot}
+          status={views?.map((view) => view.status) ?? null}
+          context={advanced ? "cutover" : "setup"}
+          onNavigate={onNavigate}
+          onTarget={(target) => {
+            if (target !== "client") return;
+            const agent = views?.find((view) => MENU_AGENTS.includes(view.agent))?.agent;
+            if (agent) openSetup(agent);
+          }}
+        />
         {loadError ? (
           <Failure>{t("takeover.load_failed", { err: loadError })}</Failure>
         ) : views === null ? (
@@ -373,6 +398,8 @@ export default function Takeover({
               <AgentRow
                 key={view.agent}
                 view={view}
+                snapshot={snapshot}
+                onNavigate={onNavigate}
                 actingAgent={acting}
                 onSetupMenu={MENU_AGENTS.includes(view.agent) ? () => openSetup(view.agent) : undefined}
                 onAdopt={(fingerprint) => void adopt(view.agent, fingerprint)}
@@ -418,6 +445,20 @@ export default function Takeover({
               opens with no verdict inherited from any earlier surface. */}
           <SaveFeedbackReset />
           <p className="section-hint">{t("client_setup.hint")}</p>
+          <Prerequisites
+            snapshot={snapshot}
+            status={views?.find((view) => view.agent === setupAgent)?.status ?? null}
+            context="setup"
+            onNavigate={onNavigate}
+            onTarget={(target) => {
+              if (target !== "client") return;
+              const path = setupPathRef.current;
+              if (!path) return;
+              path.scrollIntoView({ block: "center" });
+              path.focus();
+              window.getSelection()?.selectAllChildren(path);
+            }}
+          />
           <div className="controls">
             <Field label={t("client_setup.default")}>
               <ModelPicker
@@ -443,7 +484,7 @@ export default function Takeover({
           {setupError && <Failure>{setupError}</Failure>}
           {previewing && <p className="field-hint" role="status">{t("client_setup.previewing")}</p>}
           {preview && <>
-            <p className="field-hint setup-paths">{pathText(preview.gateway_url)}<br />{pathText(preview.config_path)}</p>
+            <p className="field-hint setup-paths" ref={setupPathRef} tabIndex={-1}>{pathText(preview.gateway_url)}<br />{pathText(preview.config_path)}</p>
             <div className="table-scroll">
               <table className="table">
                 <caption className="table-caption">{t("client_setup.classes_caption")}</caption>
@@ -499,6 +540,8 @@ export default function Takeover({
  */
 function AgentRow({
   view,
+  snapshot,
+  onNavigate,
   actingAgent,
   onAdopt,
   onRelease,
@@ -506,6 +549,8 @@ function AgentRow({
   onSetupMenu,
 }: {
   view: TakeoverView;
+  snapshot: Snapshot;
+  onNavigate: (page: Page) => void;
   actingAgent: TakeoverAgent | null;
   onAdopt: (fingerprint: string | null) => void;
   onRelease: () => void;
@@ -618,6 +663,19 @@ function AgentRow({
           defaultOpen={detailOpen}
         >
           <StatusDetail status={status} agentName={agentName} />
+          {status.state === "available" && (
+            // The same three conditions as the setup drawer, from the same
+            // component: the row says what the drawer will say before it opens.
+            <Prerequisites
+              snapshot={snapshot}
+              status={status}
+              context="setup"
+              onNavigate={onNavigate}
+              onTarget={(target) => {
+                if (target === "client") onSetupMenu?.();
+              }}
+            />
+          )}
           {secondary.length > 0 && (
             <div
               className="field"
