@@ -953,6 +953,14 @@ export const en = {
     "band.disconnected": "Not connected",
     "band.decide": "Needs your decision",
     "band.connected": "Connected",
+    "prereq.group": "Prerequisites",
+    "prereq.token": "Gateway token",
+    "prereq.model_setup": "An enabled model on an enabled provider",
+    "prereq.model_cutover": "A model with a tier",
+    "prereq.client": "Client configuration readable",
+    "prereq.client_error": "Client configuration unreadable",
+    "prereq.client_missing": "Client configuration not found",
+    "prereq.client_none": "No client configuration yet",
     "hint.unsupported":
       "Gemini CLI's endpoint is only settable through an environment variable, which no config file records. Not offered",
     "hint.not_detected":

@@ -429,6 +429,8 @@ function Shell() {
       {taskPage === "takeover" && (
         <div className="tab-panel" data-panel="takeover">
           <Takeover
+            snapshot={snapshot}
+            onNavigate={setPage}
             advanced={page === "cutover"}
             onAdvancedChange={(open) => {
               if (!open && page === "cutover") setPage("takeover");

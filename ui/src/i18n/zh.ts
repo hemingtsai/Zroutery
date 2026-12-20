@@ -817,6 +817,14 @@ const overrides: Partial<Dict> = {
     "band.disconnected": "未接入",
     "band.decide": "需要你决定",
     "band.connected": "已接入",
+    "prereq.group": "前置条件",
+    "prereq.token": "网关令牌",
+    "prereq.model_setup": "已启用供应商上的已启用模型",
+    "prereq.model_cutover": "至少一个带档位的模型",
+    "prereq.client": "客户端配置可读",
+    "prereq.client_error": "客户端配置读取失败",
+    "prereq.client_missing": "未找到客户端配置",
+    "prereq.client_none": "暂无客户端配置",
     "hint.unsupported":
       "Gemini CLI 只能通过环境变量设置端点，配置文件无法记录，因此不提供接管",
     "hint.not_detected":

@@ -176,7 +176,7 @@ interaction coverage saves both settings without changing the model pool
   seed helpers (`scripts/ui_interaction/driver.py::open_page`, `scripts/ui_interaction/driver.py::seed`)
   and the browser fixture (`scripts/ui_interaction/bridge.py::HARNESS`).
 - UI-35 checks the selected release strategy across cancellation and confirmation
-  (`scripts/ui_interaction/takeover.py::case_ui35_takeover_release_uses_current_strategy`).
+  (`scripts/ui_interaction/takeover.py::case_ui35_takeover_release_uses_current_strategy`). UI-39 checks that an available row and its setup drawer show the same three prerequisite links, and that the client one surfaces the configuration path (`scripts/ui_interaction/takeover.py::case_ui39_takeover_prerequisites_are_shared_and_linkable`).
   UI-34 uses a DOM focus walker, so its results do not establish native Tab or
   screen-reader behavior (`scripts/ui_interaction/bridge.py#L1007-L1026`, `scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`).
 - UI-36–38 send Tab through CDP and check that the chart receives focus after
