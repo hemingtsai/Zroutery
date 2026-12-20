@@ -23,7 +23,7 @@
  * moments a user must decide something, which is the failure mode this
  * subsystem exists to prevent.
  */
-import { Fragment, lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
+import { Fragment, lazy, Suspense, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useI18n, describeBackendError, type TKey } from "../i18n";
 import { Badge, Button, ConfirmDialog, Disclosure, Drawer, EmptyState, Failure, Field, Loading, ModelPicker, ModelSummary, Section, Segment, Toggle, pathText, useToast } from "../components";
 import { setupClassChoice } from "../modelChoices";
@@ -417,17 +417,7 @@ export default function Takeover({
     setActing(agentRowKey(agent));
     try {
       const view = await api.takeoverRelease(agent, strategy);
-      const parts: string[] = [];
-      if (view.report.kept_external.length > 0) {
-        parts.push(t("takeover.report_kept", { n: view.report.kept_external.length }));
-      }
-      if (view.report.overwritten.length > 0) {
-        parts.push(t("takeover.report_overwritten", { n: view.report.overwritten.length }));
-      }
-      if (view.report.skipped.length > 0) {
-        parts.push(t("takeover.report_skipped", { n: view.report.skipped.length }));
-      }
-      notify("ok", [t("takeover.toast_released"), ...parts].join("\u00a0· "));
+      notify("ok", releaseSummary(t, view.report));
       await load();
     } catch (e) {
       notify("error", describeBackendError(t, errorText(e)));
@@ -443,17 +433,7 @@ export default function Takeover({
     setActing(key);
     try {
       const view = await api.pluginClientRelease(client.plugin_id, client.contribution_id, strategy);
-      const parts: string[] = [];
-      if (view.report.kept_external.length > 0) {
-        parts.push(t("takeover.report_kept", { n: view.report.kept_external.length }));
-      }
-      if (view.report.overwritten.length > 0) {
-        parts.push(t("takeover.report_overwritten", { n: view.report.overwritten.length }));
-      }
-      if (view.report.skipped.length > 0) {
-        parts.push(t("takeover.report_skipped", { n: view.report.skipped.length }));
-      }
-      notify("ok", [t("takeover.toast_released"), ...parts].join("\u00a0· "));
+      notify("ok", releaseSummary(t, view.report));
       await loadDeclared();
     } catch (e) {
       notify("error", describeBackendError(t, errorText(e)));
@@ -475,15 +455,9 @@ export default function Takeover({
             <p className="confirm-path mono">{pathText(view.status.config_path)}</p>
           )}
           <p className="confirm-note">{t("takeover.confirm_release_body", { agent: agentName })}</p>
-          <Segment<ResolutionReport["strategy"]>
-            ariaLabel={t("takeover.strategy.label")}
+          <StrategySegment
             value={strategies[view.agent] ?? "keep_external"}
             onChange={(next) => setStrategies((current) => ({ ...current, [view.agent]: next }))}
-            options={[
-              { value: "keep_external", label: t("takeover.strategy.keep_external") },
-              { value: "overwrite_with_managed", label: t("takeover.strategy.overwrite") },
-              { value: "skip", label: t("takeover.strategy.skip") },
-            ]}
           />
         </>
       ),
@@ -506,15 +480,9 @@ export default function Takeover({
             <p className="confirm-path mono">{pathText(client.config_path)}</p>
           )}
           <p className="confirm-note">{t("takeover.plugin.confirm_release_body", { client: clientName })}</p>
-          <Segment<ResolutionReport["strategy"]>
-            ariaLabel={t("takeover.strategy.label")}
+          <StrategySegment
             value={strategies[key] ?? "keep_external"}
             onChange={(next) => setStrategies((current) => ({ ...current, [key]: next }))}
-            options={[
-              { value: "keep_external", label: t("takeover.strategy.keep_external") },
-              { value: "overwrite_with_managed", label: t("takeover.strategy.overwrite") },
-              { value: "skip", label: t("takeover.strategy.skip") },
-            ]}
           />
         </>
       ),
@@ -718,6 +686,110 @@ export default function Takeover({
   );
 }
 
+/** The per-field outcome of a release, in one toast line. */
+function releaseSummary(t: Translate, report: ResolutionReport): string {
+  const parts: string[] = [];
+  if (report.kept_external.length > 0) {
+    parts.push(t("takeover.report_kept", { n: report.kept_external.length }));
+  }
+  if (report.overwritten.length > 0) {
+    parts.push(t("takeover.report_overwritten", { n: report.overwritten.length }));
+  }
+  if (report.skipped.length > 0) {
+    parts.push(t("takeover.report_skipped", { n: report.skipped.length }));
+  }
+  return [t("takeover.toast_released"), ...parts].join("\u00a0· ");
+}
+
+/** What a release does to each field the client changed since. */
+function StrategySegment({
+  value,
+  onChange,
+}: {
+  value: ResolutionReport["strategy"];
+  onChange: (next: ResolutionReport["strategy"]) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <Segment<ResolutionReport["strategy"]>
+      ariaLabel={t("takeover.strategy.label")}
+      value={value}
+      onChange={onChange}
+      options={[
+        { value: "keep_external", label: t("takeover.strategy.keep_external") },
+        { value: "overwrite_with_managed", label: t("takeover.strategy.overwrite") },
+        { value: "skip", label: t("takeover.strategy.skip") },
+      ]}
+    />
+  );
+}
+
+/** The buttons of one row's action set, in the strip's shared shape. */
+function ActionButtons({
+  names,
+  action,
+}: {
+  names: TakeoverAction[];
+  action: (name: TakeoverAction) => ReactNode;
+}) {
+  return (
+    <div className="controls">
+      {names.map((name) => (
+        <Fragment key={name}>{action(name)}</Fragment>
+      ))}
+    </div>
+  );
+}
+
+/** One row's action button; the two row kinds differ only in the callbacks. */
+function RowActionButton({
+  name,
+  acting,
+  onMenu,
+  onRefresh,
+  refreshLabel,
+  onAdopt,
+  adoptLabel,
+  onRelease,
+}: {
+  name: TakeoverAction;
+  acting: boolean;
+  onMenu?: () => void;
+  onRefresh: () => void;
+  refreshLabel: string;
+  onAdopt: () => void;
+  adoptLabel: string;
+  onRelease: () => void;
+}) {
+  const { t } = useI18n();
+  switch (name) {
+    case "menu":
+      return onMenu && (
+        <Button kind="ghost" disabled={acting} onClick={onMenu}>
+          {t("takeover.sync_menu")}
+        </Button>
+      );
+    case "refresh":
+      return (
+        <Button kind="ghost" disabled={acting} onClick={onRefresh}>
+          {refreshLabel}
+        </Button>
+      );
+    case "adopt":
+      return (
+        <Button kind="primary" disabled={acting} onClick={onAdopt}>
+          {acting ? t("takeover.working") : adoptLabel}
+        </Button>
+      );
+    case "release":
+      return (
+        <Button kind="danger" disabled={acting} onClick={onRelease}>
+          {acting ? t("takeover.working") : t("takeover.release")}
+        </Button>
+      );
+  }
+}
+
 /** One agent's whole reading, with the action its state allows.
  *
  * One action strip for every state — the sync button used to be spelled out
@@ -801,38 +873,18 @@ function AgentRow({
     status.state === "conflict" ||
     status.state === "error";
 
-  const action = (name: TakeoverAction) => {
-    switch (name) {
-      case "menu":
-        return onSetupMenu && (
-          <Button kind="ghost" disabled={acting} onClick={onSetupMenu}>
-            {t("takeover.sync_menu")}
-          </Button>
-        );
-      case "refresh":
-        return (
-          <Button kind="ghost" disabled={acting} onClick={onRefresh}>
-            {status.state === "degraded" ? t("takeover.recheck") : t("takeover.refresh")}
-          </Button>
-        );
-      case "adopt":
-        return (
-          <Button
-            kind="primary"
-            disabled={acting}
-            onClick={() => onAdopt(status.state === "ready" ? status.proposal.fingerprint : null)}
-          >
-            {acting ? t("takeover.working") : status.state === "ready" ? t("takeover.adopt") : t("takeover.adopt_again")}
-          </Button>
-        );
-      case "release":
-        return (
-          <Button kind="danger" disabled={acting} onClick={onRelease}>
-            {acting ? t("takeover.working") : t("takeover.release")}
-          </Button>
-        );
-    }
-  };
+  const action = (name: TakeoverAction) => (
+    <RowActionButton
+      name={name}
+      acting={acting}
+      onMenu={onSetupMenu}
+      onRefresh={onRefresh}
+      refreshLabel={status.state === "degraded" ? t("takeover.recheck") : t("takeover.refresh")}
+      onAdopt={() => onAdopt(status.state === "ready" ? status.proposal.fingerprint : null)}
+      adoptLabel={status.state === "ready" ? t("takeover.adopt") : t("takeover.adopt_again")}
+      onRelease={onRelease}
+    />
+  );
 
   return (
     <div className="list-row" data-agent={view.agent} data-state={status.state}>
@@ -868,11 +920,7 @@ function AgentRow({
               role="group"
               aria-label={t("common.actions")}
             >
-              <div className="controls">
-                {secondary.map((name) => (
-                  <Fragment key={name}>{action(name)}</Fragment>
-                ))}
-              </div>
+              <ActionButtons names={secondary} action={action} />
             </div>
           )}
         </Disclosure>
@@ -880,11 +928,7 @@ function AgentRow({
       {visible.length > 0 && (
         <div className="field" role="group" aria-labelledby={actionsId}>
           <span className="field-label" id={actionsId}>{t("takeover.actions", { agent: agentName })}</span>
-          <div className="controls">
-            {visible.map((name) => (
-              <Fragment key={name}>{action(name)}</Fragment>
-            ))}
-          </div>
+          <ActionButtons names={visible} action={action} />
         </div>
       )}
     </div>
@@ -919,36 +963,18 @@ function PluginClientRow({
   const detailOpen = state === "error" || client.conflicts > 0;
   const stateLabel = declaredStateLabel(t, state);
 
-  const action = (action: TakeoverAction) => {
-    switch (action) {
-      case "menu":
-        return (
-          <Button kind="ghost" disabled={acting} onClick={onOpenSetup}>
-            {t("takeover.sync_menu")}
-          </Button>
-        );
-      case "refresh":
-        return (
-          <Button kind="ghost" disabled={acting} onClick={onRefresh}>
-            {t("takeover.refresh")}
-          </Button>
-        );
-      case "adopt":
-        // The declared adoption is the drawer: its preview is the diff the
-        // user confirms, and the fingerprint travels from that preview.
-        return (
-          <Button kind="primary" disabled={acting} onClick={onOpenSetup}>
-            {acting ? t("takeover.working") : t("takeover.adopt")}
-          </Button>
-        );
-      case "release":
-        return (
-          <Button kind="danger" disabled={acting} onClick={onRelease}>
-            {acting ? t("takeover.working") : t("takeover.release")}
-          </Button>
-        );
-    }
-  };
+  const action = (name: TakeoverAction) => (
+    <RowActionButton
+      name={name}
+      acting={acting}
+      onMenu={onOpenSetup}
+      onRefresh={onRefresh}
+      refreshLabel={t("takeover.refresh")}
+      onAdopt={onOpenSetup}
+      adoptLabel={t("takeover.adopt")}
+      onRelease={onRelease}
+    />
+  );
 
   return (
     <div className="list-row" data-plugin-client={declaredClientKey(client)} data-state={state}>
@@ -987,11 +1013,7 @@ function PluginClientRow({
           )}
           {secondary.length > 0 && (
             <div className="field" role="group" aria-label={t("common.actions")}>
-              <div className="controls">
-                {secondary.map((entry) => (
-                  <Fragment key={entry}>{action(entry)}</Fragment>
-                ))}
-              </div>
+              <ActionButtons names={secondary} action={action} />
             </div>
           )}
         </Disclosure>
@@ -999,11 +1021,7 @@ function PluginClientRow({
       {visible.length > 0 && (
         <div className="field" role="group" aria-labelledby={actionsId}>
           <span className="field-label" id={actionsId}>{t("takeover.actions", { agent: name })}</span>
-          <div className="controls">
-            {visible.map((entry) => (
-              <Fragment key={entry}>{action(entry)}</Fragment>
-            ))}
-          </div>
+          <ActionButtons names={visible} action={action} />
         </div>
       )}
     </div>

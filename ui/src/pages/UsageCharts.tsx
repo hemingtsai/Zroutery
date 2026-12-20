@@ -558,6 +558,45 @@ function Heatmap({
   );
 }
 
+/** The geometry both plot layouts share: one window, one scale. */
+function plotGeometry(days: UsageDay[], metric: Metric) {
+  const values = days.map((day) => measure(day, metric));
+  const top = niceMax(Math.max(...values));
+  const plotWidth = PLOT_WIDTH - PLOT_LEFT - PLOT_RIGHT;
+  const plotHeight = PLOT_HEIGHT - PLOT_TOP - PLOT_BOTTOM;
+  const slot = plotWidth / days.length;
+  return { values, top, plotHeight, slot };
+}
+
+/** One transparent hover target per day, at the same place in both layouts. */
+function HoverColumns({
+  days,
+  slot,
+  plotHeight,
+  onHover,
+}: {
+  days: UsageDay[];
+  slot: number;
+  plotHeight: number;
+  onHover: OnHover;
+}) {
+  return (
+    <>
+      {days.map((day, index) => (
+        <rect
+          key={`hit-${day.day}`}
+          x={PLOT_LEFT + index * slot}
+          y={PLOT_TOP}
+          width={slot}
+          height={plotHeight}
+          fill="transparent"
+          onMouseMove={(event) => onHover(day, event.clientX, event.clientY)}
+        />
+      ))}
+    </>
+  );
+}
+
 /** One bar per day over the selected window. */
 function Bars({
   days,
@@ -568,11 +607,7 @@ function Bars({
   metric: Metric;
   onHover: OnHover;
 }) {
-  const values = days.map((day) => measure(day, metric));
-  const top = niceMax(Math.max(...values));
-  const plotWidth = PLOT_WIDTH - PLOT_LEFT - PLOT_RIGHT;
-  const plotHeight = PLOT_HEIGHT - PLOT_TOP - PLOT_BOTTOM;
-  const slot = plotWidth / days.length;
+  const { top, plotHeight, slot } = plotGeometry(days, metric);
   const barWidth = Math.max(1, slot - (days.length > 30 ? 1 : 3));
 
   return (
@@ -590,17 +625,7 @@ function Bars({
        * the width of its slot, and the hover card reads every day again. The
        * data fed to the card is unchanged: same day, same readings.
        */}
-      {days.map((day, index) => (
-        <rect
-          key={`hit-${day.day}`}
-          x={PLOT_LEFT + index * slot}
-          y={PLOT_TOP}
-          width={slot}
-          height={plotHeight}
-          fill="transparent"
-          onMouseMove={(event) => onHover(day, event.clientX, event.clientY)}
-        />
-      ))}
+      <HoverColumns days={days} slot={slot} plotHeight={plotHeight} onHover={onHover} />
       {days.map((day, index) => {
         const value = measure(day, metric);
         const height = (value / top) * plotHeight;
@@ -631,11 +656,7 @@ function Line({
   metric: Metric;
   onHover: OnHover;
 }) {
-  const values = days.map((day) => measure(day, metric));
-  const top = niceMax(Math.max(...values));
-  const plotWidth = PLOT_WIDTH - PLOT_LEFT - PLOT_RIGHT;
-  const plotHeight = PLOT_HEIGHT - PLOT_TOP - PLOT_BOTTOM;
-  const slot = plotWidth / days.length;
+  const { values, top, plotHeight, slot } = plotGeometry(days, metric);
   const x = (index: number) => PLOT_LEFT + index * slot + slot / 2;
   const y = (value: number) => PLOT_TOP + plotHeight - (value / top) * plotHeight;
   const points = values.map((value, index) => `${x(index).toFixed(1)},${y(value).toFixed(1)}`);
@@ -658,17 +679,7 @@ function Line({
        * cannot be pointed at, and a two-pixel one is a difficult target even
        * when it is the thing the reader is aiming for.
        */}
-      {days.map((day, index) => (
-        <rect
-          key={`hit-${day.day}`}
-          x={PLOT_LEFT + index * slot}
-          y={PLOT_TOP}
-          width={slot}
-          height={plotHeight}
-          fill="transparent"
-          onMouseMove={(event) => onHover(day, event.clientX, event.clientY)}
-        />
-      ))}
+      <HoverColumns days={days} slot={slot} plotHeight={plotHeight} onHover={onHover} />
       <DayAxis days={days} slot={slot} plotHeight={plotHeight} />
     </>
   );

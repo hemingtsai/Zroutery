@@ -152,7 +152,7 @@ The webview reaches the same sequence through the four `plugin_client_*` command
    release and read the restored configuration
    (`crates/zroutery-core/src/agent_takeover/plugin_client.rs::round_trip`,
    `crates/zroutery-core/src/agent_takeover/plugin_client.rs::a_json_round_trip_writes_the_fields_and_restores_the_original`,
-   `crates/zroutery-core/src/agent_takeover/plugin_client.rs::a_toml_client_round_trips_through_the_same_engine`). Takeover copy is looked up like every other interface string, and a key missing from a translation falls back to English instead of blanking the page (`ui/src/i18n.tsx::I18nProvider`, `ui/src/i18n/en.ts::en`).
+   `crates/zroutery-core/src/agent_takeover/plugin_client.rs::a_toml_client_round_trips_through_the_same_engine`). Takeover copy is looked up like every other interface string, and a key missing from a translation falls back to English instead of blanking the page; the Chinese dictionaries store only entries that differ from the language they build on, grouped under one prefix per namespace (`ui/src/i18n.tsx::I18nProvider`, `ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`).
 
 ## Operations
 
@@ -183,7 +183,7 @@ The row leads with a three-band pill - not connected, needs your decision,
 connected - and at most two actions; the exact state name and the rest live in
 its fold. The cutover record is an advanced fold at the foot of the page, not a
 second tab, and the list unions built-in and plugin-declared clients by plugin
-and contribution (`ui/src/pages/Takeover.tsx::AgentRow`, `ui/src/pages/takeover/bands.ts::takeoverBand`, `ui/src/pages/Takeover.tsx::Takeover`, `ui/src/pages/takeover/declared.ts::declaredClientsUnion`). A declared client's Take over or model-menu action opens the same setup drawer, and Release the same confirmed strategy dialog (`ui/src/pages/Takeover.tsx::PluginClientRow`).
+and contribution (`ui/src/pages/Takeover.tsx::AgentRow`, `ui/src/pages/takeover/bands.ts::takeoverBand`, `ui/src/pages/Takeover.tsx::Takeover`, `ui/src/pages/takeover/declared.ts::declaredClientsUnion`). Both row kinds draw their buttons and action strips from the same helpers (`ui/src/pages/Takeover.tsx::RowActionButton`, `ui/src/pages/Takeover.tsx::ActionButtons`). A declared client's Take over or model-menu action opens the same setup drawer, and Release the same confirmed strategy dialog (`ui/src/pages/Takeover.tsx::PluginClientRow`).
 The model-menu preview presents each offered class through the shared model
 summary - display name, context window, capabilities and effort levels - in a
 captioned table with scoped headers naming the id written to the client, with
@@ -197,7 +197,7 @@ adds or drops no candidate (`ui/src/pages/Takeover.tsx::Takeover`,
 `ui/src/components/modelPicker.tsx::ModelSummary`, `ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`). The prerequisite bar above the rows, in the setup drawer and in an available row states the same three conditions - gateway token, a usable model, a readable client configuration - each a text link to Settings, Models or the row's drawer (`ui/src/pages/takeover/Prerequisites.tsx::prerequisiteState`, `ui/src/pages/takeover/Prerequisites.tsx::Prerequisites`, `ui/src/i18n/en.ts::en`). A label no source references is dropped from all three dictionaries.
 The release confirmation is tied to the selected agent and rebuilds its strategy
 control and callback from current state, so changing the strategy before
-confirming changes what is sent (`ui/src/pages/Takeover.tsx::Takeover`). Its
+confirming changes what is sent (`ui/src/pages/Takeover.tsx::Takeover`, `ui/src/pages/Takeover.tsx::StrategySegment`). Its
 three-second status poll compares sorted client views structurally and keeps the
 previous state when nothing changed; its loading, failed-read and empty views use
 the shared state primitives

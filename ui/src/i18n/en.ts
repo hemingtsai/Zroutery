@@ -37,8 +37,8 @@ export const en = {
     "clear_slot": "Clear this credential slot…",
     "account_unavailable": "Account auth/rotation services require a published scoped Rust adapter.",
   }),
-  // ------------------------------------------------------------ shared
   ...namespace("common", {
+  // ------------------------------------------------------------ shared
     "dismiss": "Dismiss",
     "cancel": "Cancel",
     "loading": "Loading…",
@@ -55,20 +55,27 @@ export const en = {
     "no": "no",
     "dash": "—",
     "unknown": "unknown",
+    "save": "Save",
+    "try_again": "Try again",
+    "reload": "Reload",
+    "close": "Close",
   }),
   "count.models": "{n} models",
   "count.providers": "{n} providers",
 
-  // ------------------------------------------------------------------ app
-  ...namespace("app", {
-    "live_stopped": "Live updates stopped: {err}",
-    "exposed":
-      "Listening on {host} exposes the gateway and your API keys to your network. Keep authentication on, or bind to 127.0.0.1.",
-    "no_auth": "Authentication is off: any local process can spend your API credit.",
-    "more_notifications": "Show {n} more notification | Show {n} more notifications",
-    "fewer_notifications": "Show fewer notifications",
-  }),
+// ------------------------------------------------------------------ app
+  "app.live_stopped": "Live updates stopped: {err}",
+  "app.exposed":
+    "Listening on {host} exposes the gateway and your API keys to your network. Keep authentication on, or bind to 127.0.0.1.",
+  "app.no_auth": "Authentication is off: any local process can spend your API credit.",
+  "app.more_notifications": "Show {n} more notification | Show {n} more notifications",
+  "app.fewer_notifications": "Show fewer notifications",
   "nav.overview": "Overview",
+  "nav.models": "Models",
+  "nav.routing": "Routing",
+  "nav.settings": "Settings",
+  "nav.unclassified_title": "{n} model without a tier | {n} models without a tier",
+  "nav.main_aria": "Main",
   ...namespace("task", {
     "providers": "Providers",
     "models": "Models and routing",
@@ -102,31 +109,8 @@ export const en = {
     "previewing": "Preparing the preview…",
     "toast_applied": "Wrote {agent}'s configuration.",
   }),
-  "accounting.title": "Ledger",
-  ...namespace("binding", {
-    "review": "Review account binding",
-    "verified": "Verified identity",
-    "pending": "Pending verification",
-    "remote_user": "Remote user",
-    "group": "User group",
-    "source": "Verification source",
-    "panel": "Panel",
-    "previous_identity": "Previous identity",
-    "changed": "This token belongs to a different remote identity.",
-    "confirm_change": "Confirm replacing this account's remote identity",
-    "history_kept":
-      "Earlier requests and prices keep their original identity; the account's other credentials are untouched.",
-    "publish": "Publish binding",
-    "user_hint": "New token's panel user ID (if required)",
-    "probe_kind": "Account observation",
-    "partial": "Partial data ({ok}/{n} accounts)",
-    "probe_none": "No panel observation",
-    "probe_newapi": "NewAPI panel",
-    "probe_sub2api": "Sub2API panel",
-  }),
-  "accounts.sub2api_checkin": "Sub2API check-in",
-  "accounts.sub2api_token_hint": "Use the dashboard access_token after signing in. Inference API keys cannot check in. Sign in again to replace an expired token.",
   ...namespace("accounting", {
+    "title": "Ledger",
     "blocked": "Accounting storage needs attention. No executed call will be replayed.",
     "inspect": "Inspect usage and records",
     "durable":
@@ -148,11 +132,155 @@ export const en = {
     "identity": "Account / inference key",
     "no_replay": "Unknown cost is not zero. A local disk failure must not replay an upstream call or tool action.",
   }),
-  ...namespace("nav", {
-    "models": "Models",
-    "routing": "Routing",
-    "settings": "Settings",
-    "unclassified_title": "{n} model without a tier | {n} models without a tier",
+  ...namespace("binding", {
+    "review": "Review account binding",
+    "verified": "Verified identity",
+    "pending": "Pending verification",
+    "remote_user": "Remote user",
+    "group": "User group",
+    "source": "Verification source",
+    "panel": "Panel",
+    "previous_identity": "Previous identity",
+    "changed": "This token belongs to a different remote identity.",
+    "confirm_change": "Confirm replacing this account's remote identity",
+    "history_kept":
+      "Earlier requests and prices keep their original identity; the account's other credentials are untouched.",
+    "publish": "Publish binding",
+    "user_hint": "New token's panel user ID (if required)",
+    "probe_kind": "Account observation",
+    "partial": "Partial data ({ok}/{n} accounts)",
+    "probe_none": "No panel observation",
+    "probe_newapi": "NewAPI panel",
+    "probe_sub2api": "Sub2API panel",
+  }),
+  ...namespace("accounts", {
+    "sub2api_checkin": "Sub2API check-in",
+    "sub2api_token_hint": "Use the dashboard access_token after signing in. Inference API keys cannot check in. Sign in again to replace an expired token.",
+  // -------------------------------------------------------------- accounts
+    "title": "Accounts",
+    "title_hint": "Once an account has an inference key, chat requests go through it",
+    "empty": "No accounts yet; every request uses the provider's own key.",
+    "lede":
+      "Balance, check-in and panel token for each account. Add or edit accounts in the provider's account section.",
+    "add": "Add account",
+    "id_label": "Account ID",
+    "id_hint": "A stable name within this provider",
+    "key_label_add": "Panel access token (optional)",
+    "key_hint_add":
+      "Empty uses the provider key. For a NewAPI panel paste the personal access token — sk- relay keys do not work.",
+    "duplicate": "Account `{id}` already exists on this provider.",
+    "key_store_failed": "The account was saved, but storing its key failed.",
+    "set_key": "Set credential",
+    "key_label": "Panel access token",
+    "key_hint": "From the panel: personal settings → access tokens",
+    "clear_key": "Clear credential",
+    "clear_key_title": "Clear account {id}'s credential",
+    "clear_key_body": "This account goes back to the provider's key.",
+    "own_key": "Own credential",
+    "no_key": "Credential not stored",
+    "follows_provider": "Provider's credential",
+    "inference_title": "Inference keys",
+    "inference_hint":
+      "What chat requests are sent with, the panel token above is only for balances and check-in",
+    "inference_empty":
+      "Once any account on this provider has an inference key, accounts without one are skipped.",
+    "inference_stored": "secret stored",
+    "inference_missing": "secret missing",
+    "inference_priority": "priority {n}",
+    "inference_priority_label": "Priority",
+    "inference_priority_hint": "Lower is tried first",
+    "inference_note": "Note",
+    "inference_note_placeholder": "e.g. main account",
+    "inference_replace": "Replace secret",
+    "inference_key_label": "New secret",
+    "inference_key_hint": "",
+    "inference_new_id": "Key ID",
+    "inference_new_id_hint": "e.g. wallet-1. Letters, digits, `-` and `_`",
+    "inference_new_secret": "Inference secret",
+    "inference_add": "Add inference key",
+    "inference_duplicate": "Inference key `{id}` already exists on this account.",
+    "inference_store_failed": "The inference key could not be saved.",
+    "inference_remove_title": "Remove inference key {id}",
+    "inference_remove_body": "Requests stop using it immediately.",
+    "remove_title": "Remove account {id}",
+    "remove_body": "The account and its stored key are removed.",
+    "checkin": "Browser check-in",
+    "checkin_settings": "Check-in settings",
+    "checkin_all": "Check in all accounts",
+    "checkin_all_running": "Starting check-ins…",
+    "checkin_all_hint":
+      "Starts every eligible browser check-in, one account at a time; each opens its own isolated window",
+    "checkin_all_none": "No account is ready for a browser check-in right now.",
+    "checkin_all_started": "Started {count} check-in(s).",
+    "checkin_all_partial":
+      "Started {started} check-in(s); {failed} could not start. Each row says why.",
+    "login_path": "Panel sign-in path",
+    "login_path_hint": "NewAPI signs in at /sign-in, older forks use /login",
+    "panel_url": "Panel address",
+    "new_api_user": "Panel user ID",
+    "new_api_user_hint":
+      "Required by some panels (AgentRouter). Filled in automatically by token capture",
+    "panel_url_hint": "Only needed when the panel lives on a different host than the relay",
+    "interval": "Interval (seconds)",
+    "interval_hint": "Empty disables automatic runs",
+    "checkin_path": "Check-in page path",
+    "checkin_path_hint": "Panel-relative path, e.g. /checkin",
+    "checkin_selector": "Check-in button selector",
+    "checkin_selector_hint":
+      "CSS selector of the button to click, e.g. button.checkin",
+  /*
+   * The Accounts page: the runtime face of every declared account. The split
+   * from the provider drawer is declaration (there) versus observation (here),
+   * and the lede says the one thing this page does not do — route by account —
+   * because an operator who assumed it would otherwise learn it from a
+   * misrouted request.
+   */
+    "empty_build": "This build cannot probe or check in accounts.",
+    "none":
+      "No accounts declared. Add one in a provider's Accounts section on the Providers page.",
+    "probe_section": "Account probe",
+    "probe_hint":
+      "Ask each enabled account's panel for its current state. One request per account, only when you press the button",
+    "probe_now": "Probe every account",
+    "probing": "Probing…",
+    "probe_idle":
+      "No probe has run yet.",
+    "probe_none": "No enabled account to probe.",
+    "probe_outcome": "Outcome",
+    "provider_disabled": "provider disabled",
+    "own_key_stored": "its own access token is stored",
+    "own_key_missing": "configured its own credential, but none is stored",
+    "shared_key": "uses the provider's credential",
+    /*
+     * The credential-type hint. The panel API authenticates with the site's
+     * access token — the string on the panel's personal-settings page — and an
+     * `sk-` relay key fails there with an answer that reads as "wrong password".
+     * Saying which is which is the difference between a fixable declaration and
+     * a stale one.
+     */
+    "auth_hint":
+      "The panel rejected this credential. Accounts need the panel's personal access token, not a relay sk- key",
+    "last_failure": "last probe failed",
+    "checkin_api": "Check in (direct)",
+    "checkin_api_hint":
+      "Signs in with the stored token, no browser. Fails if the panel asks for a challenge",
+    "checking": "Checking in…",
+    "checkin_api_failed": "Direct check-in failed",
+    "events_section": "Account events",
+    "events_hint":
+      "Recent account events, newest first, with the source of each figure",
+    "events_none": "Nothing observed yet.",
+    "events_when": "When",
+    "events_what": "What",
+    ...namespace("status", {
+      "active": "active",
+      "suspended": "suspended",
+      "quota_exhausted": "quota exhausted",
+      "rate_limited": "rate limited",
+      "authentication_expired": "credential rejected",
+      "unknown": "unknown",
+      "unprobed": "not probed",
+    }),
   }),
   ...namespace("status", {
     "running": "Running",
@@ -169,30 +297,110 @@ export const en = {
   "theme.system": "Follow system",
   "theme.light": "Light",
   "theme.dark": "Dark",
-  // ------------------------------------------------------------------ mode
-  ...namespace("mode", {
-    "simple": "Simple",
-    "geek": "Advanced",
-    "toggle_aria": "Interface mode",
-    "advanced_active_toast":
-      "Advanced configuration is in effect: {n} item. Simple mode hides it, but it keeps running. | Advanced configuration is in effect: {n} items. Simple mode hides them, but they keep running.",
-    "settings_hint": "Advanced configuration keeps running, it is only hidden",
+// ------------------------------------------------------------------ mode
+  "mode.simple": "Simple",
+  "mode.geek": "Advanced",
+  "mode.toggle_aria": "Interface mode",
+  "mode.advanced_active_toast":
+    "Advanced configuration is in effect: {n} item. Simple mode hides it, but it keeps running. | Advanced configuration is in effect: {n} items. Simple mode hides them, but they keep running.",
+  "mode.settings_hint": "Advanced configuration keeps running, it is only hidden",
+  "gw.address": "Address",
+  "gw.copy_address": "Copy address",
+  "gw.stop": "Stop gateway",
+  "gw.start": "Start gateway",
+  ...namespace("settings", {
+    "language": "Language",
+    "theme": "Theme",
+    "skin": "Skin",
+    "remove_origin": "Remove {origin}",
+
+    // ------------------------------------------------------------ settings
+    "lede": "Application behaviour, the gateway it serves, and what it is allowed to spend.",
+    "gateway": "Gateway",
+    "gateway_hint": "Serving {url} · {path}",
+    "require_auth": "Require the local token",
+    "require_auth_hint": "Strongly recommended",
+    "autostart": "Start the gateway on launch",
+    "bypass_proxy": "Bypass the system proxy",
+    "bypass_proxy_hint": "Needed if a proxy strips the client fingerprint headers",
+    "local_token": "Local token",
+    "reveal": "Reveal",
+    "reveal_title": "Show the token in this window",
+    "copy": "Copy",
+    "regenerate": "Regenerate",
+    "regenerate_title": "Existing clients will need the new token",
+    "token_hint": "Send it as x-api-key or Authorization: Bearer",
+    "point_client": "Point a client at the gateway",
+    "anthropic_clients": "Anthropic-style clients:",
+    "openai_clients": "OpenAI-style clients:",
+    "snippet_comment": "# or any exact model id from the Models page",
+    "cors": "Browser access (CORS)",
+    "cors_hint": "Only needed for clients that run inside a web page",
+    "allow_origins": "Allow browser origins",
+    "no_origins":
+      "No origins listed, so any origin is accepted; add the ones you actually use.",
+    "add_origin": "Add origin",
+    "origin_notice": "An origin looks like https://example.com, with no path.",
+    "budgets": "Budgets",
+    "budgets_hint":
+      "With the reject action, the request that crosses the limit completes and the next is rejected",
+    "balances": "Balances",
+    "balances_hint":
+      "Wallet checks cost one request per provider or account. The last successful figure is kept when a check fails",
+    "balance_auto": "Check balances automatically",
+    "balance_auto_hint": "Runs in the background while the app is open",
+    "balance_interval": "Interval (seconds)",
+    "balance_interval_hint": "Between 60 and 86400 seconds",
+  /*
+   * The weights, under a heading of their own inside the balanced-election
+   * section. They were a section on their own once and read as a peer of the
+   * strategy that gives them meaning; here they are a part of it.
+   */
+    "election_weights": "How it weighs them",
+    /*
+     * One section for tier naming and client aliases, because both decide what id
+     * a client is allowed to ask for, and both are read by every page that
+     * renders a virtual id.
+     */
+    "tier_naming_section": "What a client may ask for",
+    "naming_style_hint":
+      "How tiers are named everywhere in this app, not only in routing",
+    "tab_group": "Settings subjects",
+    "tab_general": "General",
+    "tab_gateway": "Gateway",
+    "tab_budgets": "Budgets",
+    "about": "About",
+    "about_note":
+      "Zroutery stores everything it runs on in this file; changes made in the app are written back to it.",
+    "version": "Version",
+    "config_path": "Configuration file",
+    "aliases": "Client model aliases",
+    "aliases_hint":
+      "Maps an exact model id a client sends onto a tier, wins over the Claude name heuristic",
+    "f_model_id": "Model id",
+    "f_class": "Tier",
+    "add_alias": "Add alias",
+    "price_weight": "Price weight",
+    "price_weight_hint": "Relative, so 3 and 1 means the same as 0.75 and 0.25",
+    "latency_weight": "Latency weight",
+    "ref_input": "Reference input tokens",
+    "ref_input_hint":
+      "Prices are per million tokens, so they need a request size to be compared on",
+    "ref_output": "Reference output tokens",
+    "naming_style": "Tier naming",
+    "naming_internal": "Internal",
+    "naming_anthropic": "Anthropic",
+    "naming_openai": "OpenAI",
+    "window": "Window behaviour",
   }),
-  ...namespace("gw", {
-    "address": "Address",
-    "copy_address": "Copy address",
-    "stop": "Stop gateway",
-    "start": "Start gateway",
-  }),
-  "settings.language": "Language",
-  "settings.theme": "Theme",
-  "settings.skin": "Skin",
   "skin.industrial": "Default",
   "skin.fallback": "The selected skin is unavailable; using the default skin.",
   "lang.zh": "简体中文",
   "lang.zh_tw": "繁體中文",
   "lang.en": "English",
   "action.hide": "Hide",
+  "action.copy_base_url": "Copy base URL",
+  "action.copy_token": "Copy token",
   ...namespace("toast", {
     "copied": "Copied.",
     "region": "Notifications",
@@ -202,9 +410,9 @@ export const en = {
     "balances_refresh_failed":
       "The balance refresh failed; the last readings still stand.",
   }),
+  ...namespace("confirm", {
 
   // ---------------------------------------------------------------- confirm
-  ...namespace("confirm", {
     "remove_provider": "Remove provider",
     "remove_provider_body":
       "Its {n} model and stored key are removed with it. | Its {n} models and stored key are removed with it.",
@@ -218,11 +426,14 @@ export const en = {
     "regenerate_token": "Regenerate token",
     "regenerate_token_body":
       "Existing clients stop working until you give them the new token.",
+    "clear_traces": "Delete recorded history",
+    "clear_traces_body":
+      "The {n} recorded requests are deleted permanently. Later rounds train only on records written after this.",
   }),
+  ...namespace("err", {
   // ------------------------------------------------------- backend errors
   // Raw backend text is English and technical; the few conditions an operator
   // can actually act on are re-stated here and matched in describeBackendError.
-  ...namespace("err", {
     "bind_in_use":
       "Port {addr} is already in use. Stop the other Zroutery process or choose a different port in Settings.",
     "bind_denied":
@@ -276,76 +487,6 @@ export const en = {
     "bind_other":
       "The proxy could not start: {addr} could not be bound ({err}). Pick a different port in Settings.",
   }),
-  // -------------------------------------------------------------- accounts
-  ...namespace("accounts", {
-    "title": "Accounts",
-    "title_hint": "Once an account has an inference key, chat requests go through it",
-    "empty": "No accounts yet; every request uses the provider's own key.",
-    "lede":
-      "Balance, check-in and panel token for each account. Add or edit accounts in the provider's account section.",
-    "add": "Add account",
-    "id_label": "Account ID",
-    "id_hint": "A stable name within this provider",
-    "key_label_add": "Panel access token (optional)",
-    "key_hint_add":
-      "Empty uses the provider key. For a NewAPI panel paste the personal access token — sk- relay keys do not work.",
-    "duplicate": "Account `{id}` already exists on this provider.",
-    "key_store_failed": "The account was saved, but storing its key failed.",
-    "set_key": "Set credential",
-    "key_label": "Panel access token",
-    "key_hint": "From the panel: personal settings → access tokens",
-    "clear_key": "Clear credential",
-    "clear_key_title": "Clear account {id}'s credential",
-    "clear_key_body": "This account goes back to the provider's key.",
-    "own_key": "Own credential",
-    "no_key": "Credential not stored",
-    "follows_provider": "Provider's credential",
-    "inference_title": "Inference keys",
-    "inference_hint":
-      "What chat requests are sent with, the panel token above is only for balances and check-in",
-    "inference_empty":
-      "Once any account on this provider has an inference key, accounts without one are skipped.",
-    "inference_stored": "secret stored",
-    "inference_missing": "secret missing",
-    "inference_priority": "priority {n}",
-    "inference_priority_label": "Priority",
-    "inference_priority_hint": "Lower is tried first",
-    "inference_note": "Note",
-    "inference_note_placeholder": "e.g. main account",
-    "inference_replace": "Replace secret",
-    "inference_key_label": "New secret",
-    "inference_key_hint": "",
-    "inference_new_id": "Key ID",
-    "inference_new_id_hint": "e.g. wallet-1. Letters, digits, `-` and `_`",
-    "inference_new_secret": "Inference secret",
-    "inference_add": "Add inference key",
-    "inference_duplicate": "Inference key `{id}` already exists on this account.",
-    "inference_store_failed": "The inference key could not be saved.",
-    "inference_remove_title": "Remove inference key {id}",
-    "inference_remove_body": "Requests stop using it immediately.",
-  }),
-  "common.save": "Save",
-  ...namespace("accounts", {
-    "remove_title": "Remove account {id}",
-    "remove_body": "The account and its stored key are removed.",
-    "checkin": "Browser check-in",
-    "checkin_settings": "Check-in settings",
-    "checkin_all": "Check in all accounts",
-    "checkin_all_running": "Starting check-ins…",
-    "checkin_all_hint":
-      "Starts every eligible browser check-in, one account at a time; each opens its own isolated window",
-    "checkin_all_none": "No account is ready for a browser check-in right now.",
-    "checkin_all_started": "Started {count} check-in(s).",
-    "checkin_all_partial":
-      "Started {started} check-in(s); {failed} could not start. Each row says why.",
-    "login_path": "Panel sign-in path",
-    "login_path_hint": "NewAPI signs in at /sign-in, older forks use /login",
-    "panel_url": "Panel address",
-    "new_api_user": "Panel user ID",
-    "new_api_user_hint":
-      "Required by some panels (AgentRouter). Filled in automatically by token capture",
-    "panel_url_hint": "Only needed when the panel lives on a different host than the relay",
-  }),
   ...namespace("token_capture", {
     "start": "Get token in browser",
     "starting": "Opening…",
@@ -357,921 +498,13 @@ export const en = {
     "phase.needs_verification": "Finish the verification in the browser…",
     "phase.stored": "Verifying and storing…",
   }),
-  ...namespace("accounts", {
-    "interval": "Interval (seconds)",
-    "interval_hint": "Empty disables automatic runs",
-    "checkin_path": "Check-in page path",
-    "checkin_path_hint": "Panel-relative path, e.g. /checkin",
-    "checkin_selector": "Check-in button selector",
-    "checkin_selector_hint":
-      "CSS selector of the button to click, e.g. button.checkin",
-  }),
   "error.title": "The dashboard hit a bug",
   "error.unaffected": "The proxy is unaffected and keeps running in the menu bar.",
   "error.page_failed": "This page failed to render ({err}). The rest of the interface still works.",
-  "common.try_again": "Try again",
-  "common.reload": "Reload",
-  "nav.main_aria": "Main",
-  "activity.tries": "{n} tries",
-  "providers.open_row": "Open {name}",
-  "models.open_row": "Open {id}",
-  "cc.import_row": "Import {name}",
-  "settings.remove_origin": "Remove {origin}",
-
-  // ------------------------------------------------------------ overview
-  "overview.gateway": "gateway",
-  "overview.gateway_stopped": "gateway stopped",
-  "overview.counts": "{models} models · {providers} providers",
-  "action.copy_base_url": "Copy base URL",
-  "action.copy_token": "Copy token",
-  "overview.configure": "Configure",
-  ...namespace("route", {
-    "default": "Default",
-    "default_hint": "ordinary requests",
-    "auto_review": "Auto review",
-    "review_hint_on": "permission checks",
-  }),
-  ...namespace("routing", {
-    "tab_group": "Routing subjects",
-    "tab_ml": "Learned routing",
-    "tab_main": "Model routes",
-    "tab_auto": "Auto review",
-  }),
-  ...namespace("route", {
-    "review_hint_off": "follows Default",
-    "check": "check",
-    "no_tier": "No tier has a model.",
-    "no_candidate": "Enabled, no candidate.",
-    "off": "Off.",
-  }),
-  "overview.recent": "Recent",
-  "overview.all_activity": "All activity",
-  "overview.no_requests": "No requests yet.",
-  "kind.main": "Main",
-  "kind.review": "Review",
-  "overview.no_providers": "No providers.",
-  "overview.add_provider": "Add a provider",
-  "overview.add_models": "Add models →",
-
-  // -------------------------------------------------------------- models
-  ...namespace("models", {
-    "pick_provider_name": "Pick a provider and fill in the model name.",
-    "duplicate": "That provider already offers “{model}”.",
-    "unclassified":
-      "{n} model has no tier: {ids}. It remains available by exact ID but does not join *-class routing. | {n} models have no tier: {ids}. They remain available by exact ID but do not join *-class routing.",
-    "lede_none": "Models you add to a provider appear here.",
-    "exposed": "{n} models · open one to edit, or add from a catalogue.",
-    "empty": "No models.",
-    "empty_hint": "Add one below, or import from CC Switch on the Providers page",
-    "no_tier": "no tier",
-    "add_section": "Add a model",
-    "add_hint": "Assign a tier after adding, Zroutery does not guess one",
-  }),
-  "field.provider": "Provider",
-  "field.model_name": "Model name",
-  ...namespace("models", {
-    "add": "Add model",
-    "add_provider_first": "Add a provider first.",
-    "missing_provider": "missing provider",
-    "provider": "Provider",
-    "upstream": "Upstream model",
-    "endpoint": "Upstream endpoint",
-    "protocol": "Upstream protocol",
-    "tier": "Tier",
-    "tier_for": "Tier for {model}",
-    "aliases": "Aliases",
-    "performance": "Performance",
-    "no_traffic": "No traffic yet.",
-    "avg_latency": "Average latency",
-    "requests": "Requests",
-    "failures": "Failures",
-    "last_error": "Last error",
-    "cooldown": "Cooldown",
-    "cooldown_manual": "manual trip, {n}s left",
-    "cooldown_rate": "rate limit, {n}s left",
-    "cooldown_circuit": "breaker open, {n}s left",
-    "trip_for": "Trip duration",
-    "trip": "Trip",
-    "trip_minutes": "{n} min",
-    "trip_release": "Restore now",
-    "trip_hint": "A trip stops every send to this model for the chosen window and records no failure. Restore releases it early",
-    "configuration": "Configuration",
-    "f_model_name_hint": "Sent upstream, renaming changes the exposed id",
-    "f_display": "Display name",
-    "f_display_hint": "",
-    "f_priority": "Priority",
-    "f_priority_hint": "Lower wins inside a tier",
-    "f_weight": "Weight",
-    "f_weight_hint": "Tie breaking among equal priorities",
-    "f_max_tokens": "Max output tokens",
-    "f_max_tokens_hint": "Caps what clients may ask for",
-    "f_context_window": "Context window",
-    "f_context_window_hint": "What the model accepts, when known",
-    "f_breaker_threshold": "Failure threshold",
-    "f_breaker_threshold_hint": "Consecutive failures that open this model's breaker; empty follows the global {n}",
-    "f_breaker_cooldown": "Breaker cooldown",
-    "f_breaker_cooldown_hint": "Seconds this model stays tripped - also how long a 429 cools it; empty follows the global {n}s",
-    "context_set_1m": "Set 1M",
-    "context_unknown": "unknown",
-    "f_aliases_hint": "Comma separated short names",
-    "search": "Search models",
-    "f_all": "All",
-    "f_unclassified": "Unclassified only",
-    "sort_name": "By name",
-    "showing": "{shown} of {total}",
-    "no_match": "No model matches “{query}”.",
-    "name_taken": "`{id}` already names another model.",
-    "exposed_as": "Exposed as {id}",
-    "rename_required": "A model name is required.",
-    "rename_failed": "The rename could not be saved; no reference was changed.",
-    "import_browse": "Browse the provider's catalogue",
-    "import_hide": "Hide the catalogue",
-    "import_search": "Filter the catalogue",
-    "import_tier": "Add selected as",
-    "import_add": "Add selected ({n})",
-    "import_empty": "No model matches.",
-    "import_added": "Added",
-    "imported": "{n} models added.",
-    "refresh": "Refresh catalogue",
-    "retry": "Retry",
-    "select_all": "Select all",
-    "selected": "{n} selected",
-    "hidden": "{n} hidden by the filter",
-    "capped": "first {shown} of {total}",
-    "tool_use": "Tool use",
-    "vision": "Vision",
-    "thinking": "Extended thinking",
-    "structured": "Structured output",
-    "audio": "Audio",
-    "video": "Video",
-    "files": "Files",
-    "effort_levels": "Reasoning effort levels",
-    "effort_levels_hint":
-      "Variants offered to the client during takeover, one per level, adjust any that look wrong",
-    "sync": "Sync metadata",
-    "syncing": "Syncing…",
-    "synced": "Filled missing metadata for {n} models",
-    "sync_none": "Every configured model already has its metadata",
-    "sync_failed": "Could not read the catalogue for {names}",
-    "price": "Price per million tokens",
-    "price_cell": "in {input} · out {output} · {currency}/1M",
-    "price_missing": "No price configured",
-    "price_side_unset": "not set",
-    "price_hint":
-      "Leave empty and requests are logged without a cost rather than a guessed one",
-  }),
-  ...namespace("models", {
-    // The batch bar and the drawer's "Used by" section.
-    "select_row": "Select {id}",
-    "bulk_tier": "Set tier for selected…",
-    "bulk_enable": "Enable",
-    "bulk_disable": "Disable",
-    "bulk_delete": "Delete selected models",
-    "bulk_tier_skipped":
-      "{n} decision model skipped: it has no tier | {n} decision models skipped: they have no tier",
-    "bulk_delete_refs": "Deleting these models also removes:",
-    "bulk_delete_plain":
-      "Nothing else references these models; only the model entries are deleted.",
-    "bulk_ref_auto": "Auto Mode candidate · {model} (priority {priority})",
-    "bulk_ref_vision": "Vision fallback · {model}",
-    "used_by": "Used by",
-    "used_tier": "Tier pool",
-    "used_no_tier": "No tier",
-    "used_pool": "{tier} · priority {place} of {total} enabled",
-    "used_pool_absent": "{tier} · not in the enabled pool",
-    "used_elected": "elected #{n}",
-    "used_auto": "Auto Mode pool",
-    "used_auto_entry": "{model} · priority {priority}",
-    "used_auto_none": "Not in the pool",
-    "used_vision": "Vision fallback",
-  }),
-  ...namespace("field", {
-    "currency": "Currency",
-    "currency_hint": "USD, CNY, …",
-    "input": "Input",
-    "input_hint": "per 1M prompt tokens",
-  }),
-  ...namespace("models", {
-    "input_price": "Input price",
-    "output_price": "Output price",
-    "price_unlimited": "unlimited",
-    "price_same_as_input": "same as input",
-    "price_not_billed": "not billed",
-  }),
-  "common.close": "Close",
-  "drawer.saving": "Saving…",
-  "drawer.saved": "Saved · {time}",
-  "drawer.save_failed": "Save failed: {err}",
-  ...namespace("routing", {
-    "priority_for": "Priority for {model}",
-    "move_up": "Move {model} up",
-    "drag_hint": "Drag to reorder, or use the arrows. The order saves as you drop",
-    "strategy_order_note":
-      "The {strategy} strategy decides the live order; this list is only the starting priority.",
-    "move_down": "Move {model} down",
-  }),
-  "field.output": "Output",
-  "field.output_hint": "per 1M completion tokens",
-  ...namespace("models", {
-    "cache_read": "Cache read",
-    "cache_read_hint": "optional, defaults to input",
-    "cache_write": "Cache write",
-    "cache_write_hint": "optional",
-    "clear_price": "Clear price",
-    "remove": "Remove model",
-  }),
-
-  // ----------------------------------------------------------- providers
-  ...namespace("providers", {
-    "lede_none": "One provider per upstream account or endpoint.",
-    "import_cc": "Import from CC Switch",
-    "reading_cc": "Reading CC Switch…",
-    "empty": "No providers.",
-    "empty_hint": "Add one below, or import from CC Switch",
-    "openai_dialect": "OpenAI compatible",
-    "anthropic_dialect": "Anthropic",
-    "provider_off": "(off)",
-    "add_section": "Add a provider",
-    "add_hint": "Endpoint, credential and dialect, models come next on their own page",
-  }),
-  ...namespace("field", {
-    "name": "Name",
-    "api_dialect": "API dialect",
-    "base_url": "Default upstream URL",
-    "base_url_hint": "Used when a protocol has no URL of its own.",
-  }),
-  ...namespace("providers", {
-    "protocol_urls": "Set URLs by protocol",
-    "url_inherit": "Inherits default",
-    "url_override": "Custom URL",
-    "url_active": "Active",
-    "url_invalid": "Use an HTTP or HTTPS URL without credentials, a query or a fragment.",
-    "url_hint": "Clear a field to inherit the default. Only the active protocol is used.",
-    "url_request": "Request URL",
-    "add": "Add provider",
-    "search": "Search providers",
-    "search_close": "Close search",
-    "search_placeholder": "Filter by name, ID, URL, or model",
-    "search_clear": "Clear search",
-    "search_none": "No providers match “{query}”.",
-    "add_failed": "The provider could not be saved; the draft is kept for retry.",
-    "duplicate": "A provider called “{id}” already exists.",
-    "name_optional": "Optional when a base URL is given; otherwise taken from its host.",
-    "name_placeholder": "Leave empty to use the host",
-    "name_required": "Enter a name or a base URL to derive one from.",
-  }),
-  ...namespace("cc", {
-    "source_hint":
-      "Read from {path}, keys go into the OS credential store, never the config file",
-    "reload": "Reload",
-    "import": "Import",
-    "empty": "No Claude Code providers found in CC Switch.",
-    "active": "active",
-    "already": "already here",
-    "imported_notice": "Imported {n} providers; keys went into the credential store.",
-  }),
-  ...namespace("providers", {
-    "endpoint": "Endpoint",
-    "dialect": "Dialect",
-    "auth": "Authentication",
-    "no_key": "no key stored",
-    "no_cred": "no credential needed",
-    "auth_account_key": "an account inference key",
-    "models_count": "{n} on this provider",
-    "models_none": "none yet",
-    "api_key": "API key",
-    "api_key_hint": "Kept in the system credential store, not the config file",
-    "save_key": "Save key",
-    "models_section": "Models",
-    "empty_catalogue": "{name} returned an empty model list.",
-    "configuration": "Configuration",
-  }),
-  "field.timeout": "Timeout (s)",
-  "field.timeout_hint": "Whole request, including streaming idle gaps",
-  "field.connect_timeout": "Connect timeout (s)",
-  ...namespace("providers", {
-    "proxy_policy": "Upstream proxy",
-    "proxy_policy_hint":
-      "Applies to requests to this upstream only",
-    "proxy_inherit": "Inherit gateway setting",
-    "proxy_direct": "Direct · bypass proxy",
-    "proxy_system": "Follow system proxy",
-    "f_version": "anthropic-version",
-    "f_version_hint":
-      "Defaults to 2023-06-01, 2026-10-21 drops temperature, top_p and top_k",
-    "f_beta": "anthropic-beta",
-    "f_beta_hint":
-      "Comma separated beta capabilities, empty sends none",
-    "api_surface": "API surface",
-    "api_surface_hint":
-      "Which OpenAI API this endpoint speaks, some Codex gateways only accept Responses",
-    "surface_chat": "Chat Completions",
-    "surface_responses": "Responses",
-    "advanced_settings": "Advanced",
-    "client_profile": "Client identity",
-    "client_profile_hint":
-      "Who Zroutery presents as upstream. Claude Code and Codex also forward that client's own headers",
-    "profile_auto": "Auto · detect from the client",
-    "profile_native": "Native · no client identity",
-    "profile_claude_code": "Claude Code · with its headers",
-    "profile_codex": "Codex · with its headers",
-    "profile_opencode_cli": "OpenCode CLI · locked for OpenCode providers",
-    "client_profile_locked_hint":
-      "Locked: OpenCode's gateway verifies this identity and rejects any other",
-    "opencode_zen_dialect": "OpenCode Zen (free)",
-    "opencode_console_dialect": "OpenCode Console",
-    "decision_dialect": "Decision model",
-    "decision": "Decisions",
-    "decision_hint":
-      "Answers fixed questions with a probability instead of text, serves Auto review only",
-    "decision_path": "Decision path",
-    "decision_path_hint": "Appended to the Base URL, e.g. /v1/systemone",
-    "decision_threshold": "Required confidence",
-    "decision_threshold_hint":
-      "How sure the model must be before Auto review blocks. Higher blocks more",
-    "decision_no_catalogue":
-      "A decision endpoint has no model catalogue. Add its model on the Models page.",
-  }),
-  "models.tier_decision": "Why no tier",
-  "models.tier_decision_hint":
-    "Decision models serve Auto review only and cannot answer chat, add it to the Auto review pool",
-  ...namespace("providers", {
-    "free_badge": "free",
-    "free_only": "Free models only",
-    "free_only_hint":
-      "Shows models the catalogue marks as free. A free model can still be rate-limited, region-blocked or retired",
-    "catalogue_shown": "Showing {shown} of {total} models",
-    "catalogue_total": "{total} models",
-    "catalogue_no_free":
-      "The catalogue has {total} models and none is marked free. Turn the filter off to see them.",
-    "bearer_auth": "Also send Bearer auth",
-    "bearer_auth_hint":
-      "For relays that read Authorization: Bearer instead of x-api-key",
-    "balance": "Balance",
-    "balance_hint":
-      "Some providers publish remaining credit at their own endpoint. Pick the one this provider uses, Zroutery asks with the provider key",
-    "balance_hint_panel":
-      "Read from this provider's NewAPI panel with an account's personal access token.",
-    "balance_hint_none":
-      "This provider publishes no balance and has no panel account to ask. Pick a probe above, or declare an account and store its personal access token.",
-    "balance_no_source":
-      "This provider has no balance source: it publishes none and declares no panel account.",
-  }),
-  ...namespace("balance_preset", {
-    "none": "Not supported",
-    "deep_seek": "DeepSeek",
-    "moonshot": "Moonshot",
-    "silicon_flow": "SiliconFlow",
-    "open_router": "OpenRouter",
-    "sub2api": "Sub2API relay",
-    "custom": "Custom endpoint",
-  }),
-  ...namespace("balance_hint", {
-    "none": "OpenAI and Anthropic publish no balance of their own.",
-    "deep_seek": "Asks /user/balance on the provider's own endpoint.",
-    "moonshot": "Asks /users/me/balance on the provider's own endpoint.",
-    "silicon_flow": "Asks /user/info on the provider's own endpoint.",
-    "open_router": "Asks /credits on the provider's own endpoint.",
-    "sub2api":
-      "Asks /v1/usage. The answer is a wallet balance, a key quota or a subscription allowance, depending on how the key was issued.",
-    "custom": "Your own path, and your own JSON pointers for the remaining, used and total.",
-  }),
-  "field.probe": "Probe",
-  ...namespace("providers", {
-    "check_now": "Check now",
-    "checking": "Checking…",
-    "compatibility": "Compatibility",
-    "compatibility_hint":
-      "For providers that do not follow the standard protocol exactly. Leave them off unless a request fails",
-    "repair.title": "Request repair",
-    "repair.hint":
-      "Overrides of the Routing page's global repair defaults for this provider. 'Follow the global' inherits the Routing page's switch",
-    "repair.inherit": "Follow the global default",
-    "repair.on": "On for this provider",
-    "repair.off": "Off for this provider",
-  }),
-  ...namespace("quirk", {
-    "max_completion_tokens": "Use max_completion_tokens",
-    "drop_temperature": "Drop temperature",
-    "drop_top_p": "Drop top_p",
-    "drop_stop": "Drop stop sequences",
-    "drop_stop_hint": "Never applied to Auto review queries",
-    "system_as_developer": "System as developer role",
-    "reasoning_effort": "Translate thinking to reasoning_effort",
-    "portable_history": "Reuse Responses history across upstreams",
-    "portable_history_hint":
-      "For relays where another upstream may answer next (AgentRouter, CC Switch). Responses requests only",
-  }),
-  "providers.remove": "Remove provider",
-  "providers.removed_models_notice": "Removed {n} models that belonged to that provider.",
-  "providers.balance_failed": "check failed",
-
-  // ------------------------------------------------------- account maintenance
-  // Phase names are the vocabulary the backend publishes. Each one is a distinct
-  // state rather than a colour, because they call for different things from the
-  // person looking at them.
-  ...namespace("account", {
-    "phase.idle": "not checked in yet",
-    "phase.running": "checking in…",
-    "phase.waiting_for_user":
-      "Needs human verification. Finish it in the open window.",
-    "phase.succeeded": "checked in",
-    "phase.already_completed": "already checked in today",
-    "phase.not_supported": "this provider does not offer check-in",
-    "phase.failed": "check-in failed",
-    "phase.cancelled": "cancelled",
-    "phase.cancelling": "cancelling…",
-    /*
-     * Six scheduler decisions, six sentences. The reasons an account does not run
-     * on a timer are different enough that a shared "nothing happened" would send
-     * the reader to change a setting that is not the problem: one of these is the
-     * user's own choice, one is a gap in their declaration, and only two mean a
-     * schedule is quietly counting down.
-     */
-    "balance": "balance",
-    "balance_amount": "{remaining} {unit} left of {total}",
-    "schedule.disabled": "Check-in is switched off for this account",
-    "schedule.not_applicable":
-      "Check-in is on but cannot run. Set the check-in page and its trigger selector.",
-    "schedule.needs_first_observation":
-      "No check-in has run yet, so there is no due time. Run one to start the schedule.",
-    "schedule.no_policy":
-      "No check-in interval is set, so nothing will run automatically even though this account has been checked in before",
-    "schedule.not_due": "Scheduled",
-    "schedule.due": "Due now",
-    "schedule.unknown": "Schedule not known",
-    "next_run": "next run",
-    "last_checkin": "last check-in",
-    "reward": "reward",
-    // A figure recovered from the provider's log text is weaker evidence than one
-    // it reported in a structured field, and the two are labelled differently so a
-    // panel never presents one as the other.
-    "reward_weak_source": "read from provider log text",
-    "reward_inferred": "inferred from the balance change",
-    "effect.credited": "observed: added",
-    "effect.debited": "observed: taken",
-    "effect.no_change": "observed: nothing moved",
-    "effect.unobserved": "not observed either way",
-    "source.provider_response": "reported by the provider",
-    "source.account_state": "read from the account state",
-    "source.account_log": "read from the account log",
-    "source.operation_response": "from the operation response",
-    "checkin": "Check in",
-    "resume": "Continue in the open window",
-    "cancel": "Cancel",
-    "close_browser": "Close window",
-    "not_enabled":
-      "Check-in is off for this account. Enable it in the provider's account settings.",
-    "need_path":
-      "No check-in page is set. Add it in the provider's account settings.",
-    "need_selector":
-      "No check-in control is set. Add its CSS selector in the provider's account settings, e.g. button.checkin.",
-    "start_failed": "Could not start the check-in",
-    "started": "The check-in has started. The browser will ask for a human if it needs one.",
-    "resumed": "The check-in has resumed.",
-    "cancelled": "The check-in was cancelled.",
-    "resume_failed": "Could not continue the check-in",
-    "cancel_failed": "Could not cancel the check-in",
-  }),
-
-  // ------------------------------------------------------- account probing
-  //
-  // A probe is not a check-in. It asks the provider what state an account is in
-  // and reports what came back; it never opens a browser and never grants
-  // anything. The wording keeps that apart, because "check in" next to a button
-  // that only reads would send the reader looking for a reward that is not there.
-  //
-  // The probe runs on the button and never on a timer: it costs one request per
-  // declared account, and a proxy that probes on its own turns a slow panel into
-  // a slow start. Saying so is part of the hint, not a footnote.
-  /*
-   * One press over `refresh_balance` per provider, which is the only way to do
-   * it today. It also probes every account, because `refresh_balances` does both
-   * levels in one snapshot — so this is not merely "the same thing, all at once"
-   * as the Accounts page's probe, which asks the same accounts but answers with
-   * the per-account outcome.
-   */
-  ...namespace("providers", {
-    "refresh_all": "Refresh every balance",
-    "wallet_holds": "Empty wallets blocked",
-    "wallet_holds_hint":
-      "A provider answered that its wallet is empty, so the router stopped sending to it. Refilling does not release the block, press Release after the account is usable again",
-    "wallet_empty": "wallet empty",
-    "wallet_held_since": "held since {time}",
-    "wallet_release": "Release",
-    "panel_info": "Panel information",
-    "panel_info_hint":
-      "Read announcements and USD prices from this provider's NewAPI panel. Uses the selected account's panel address when set",
-    "panel_account": "Panel account",
-    "panel_account_hint": "Select which account's panel address to read. These public requests use no credentials",
-    "panel_group": "Pricing group",
-    "panel_group_hint": "Select the public group quote to use for this account or key",
-    "price_account_scope": "All keys on this account",
-    "price_fallback_hint": "Public quotes are estimates, not verified charges. The selected fallback expires after 24 hours, other accounts and manual overrides are preserved",
-    "panel_no_announcements": "The panel has no active announcements.",
-    "panel_announcements_failed": "Announcements could not be read: {error}",
-    "panel_prices_failed": "Prices could not be read: {error}",
-    "panel_price_caption": "Published model prices in USD",
-    "panel_cache_read": "Cache read",
-    "panel_cache_write": "Cache write",
-    "panel_per_request": "Per request",
-    "panel_read": "Read panel",
-    "panel_read_hint":
-      "Read the panel's announcements and published prices. Nothing is changed until you apply the prices",
-    "panel_announcement": "Announcement",
-    "panel_prices": "{matched} of {total} published prices match this provider's models (group {group}).",
-    "panel_apply_prices": "Use as account/key fallback",
-    "panel_prices_imported": "Estimated account/key fallback prices saved.",
-  }),
-  /*
-   * The Accounts page: the runtime face of every declared account. The split
-   * from the provider drawer is declaration (there) versus observation (here),
-   * and the lede says the one thing this page does not do — route by account —
-   * because an operator who assumed it would otherwise learn it from a
-   * misrouted request.
-   */
-  ...namespace("accounts", {
-    "empty_build": "This build cannot probe or check in accounts.",
-    "none":
-      "No accounts declared. Add one in a provider's Accounts section on the Providers page.",
-    "probe_section": "Account probe",
-    "probe_hint":
-      "Ask each enabled account's panel for its current state. One request per account, only when you press the button",
-    "probe_now": "Probe every account",
-    "probing": "Probing…",
-    "probe_idle":
-      "No probe has run yet.",
-    "probe_none": "No enabled account to probe.",
-    "probe_outcome": "Outcome",
-    "provider_disabled": "provider disabled",
-    "own_key_stored": "its own access token is stored",
-    "own_key_missing": "configured its own credential, but none is stored",
-    "shared_key": "uses the provider's credential",
-    /*
-     * The credential-type hint. The panel API authenticates with the site's
-     * access token — the string on the panel's personal-settings page — and an
-     * `sk-` relay key fails there with an answer that reads as "wrong password".
-     * Saying which is which is the difference between a fixable declaration and
-     * a stale one.
-     */
-    "auth_hint":
-      "The panel rejected this credential. Accounts need the panel's personal access token, not a relay sk- key",
-    "last_failure": "last probe failed",
-    "checkin_api": "Check in (direct)",
-    "checkin_api_hint":
-      "Signs in with the stored token, no browser. Fails if the panel asks for a challenge",
-    "checking": "Checking in…",
-    "checkin_api_failed": "Direct check-in failed",
-    "events_section": "Account events",
-    "events_hint":
-      "Recent account events, newest first, with the source of each figure",
-    "events_none": "Nothing observed yet.",
-    "events_when": "When",
-    "events_what": "What",
-    "status.active": "active",
-    "status.suspended": "suspended",
-    "status.quota_exhausted": "quota exhausted",
-    "status.rate_limited": "rate limited",
-    "status.authentication_expired": "credential rejected",
-    "status.unknown": "unknown",
-    "status.unprobed": "not probed",
-  }),
-  "field.account": "Account",
-  /*
-   * Four outcomes, four sentences. They are kept apart because each answers a
-   * different question, and a single healthy/unhealthy pair would say an account
-   * nobody could ask about was an account in trouble.
-   */
-  ...namespace("account", {
-    "sync.refreshed": "Probed",
-    "sync.partially_reported": "Reported without",
-    "sync.unsupported": "This build cannot ask this provider; not probed.",
-    "sync.failed": "Probe failed",
-  }),
-
-  // ------------------------------------------------------------ takeover
-  /*
-   * The takeover page. A takeover writes Zroutery's local gateway address and
-   * token into a client's own config file, records what it replaced, and
-   * restores it on release. The states are rendered per state because four of
-   * them need a decision, and a collapsed held/not-held pair would hide the
-   * exact moments a user must make one.
-   */
-  ...namespace("takeover", {
-    "section": "Client takeover",
-    "section_hint":
-      "Writes the gateway address and token into a client's own config, and restores the original values on release",
-    "none": "This build has no known external clients.",
-    "load_failed":
-      "The takeover record could not be read: {err}; nothing on this page has changed a client's configuration.",
-    "agent.claude": "Claude Code",
-    "agent.codex": "Codex CLI",
-    "agent.opencode": "OpenCode",
-    "agent.gemini": "Gemini CLI",
-    "state.unsupported": "not supported",
-    "state.not_detected": "not detected",
-    "state.available": "available",
-    "state.ready": "ready",
-    "state.active": "active",
-    "state.conflict": "conflict",
-    "state.degraded": "degraded",
-    "state.released": "released",
-    "state.error": "error",
-    "band.disconnected": "Not connected",
-    "band.decide": "Needs your decision",
-    "band.connected": "Connected",
-    "prereq.group": "Prerequisites",
-    "prereq.token": "Gateway token",
-    "prereq.model_setup": "An enabled model on an enabled provider",
-    "prereq.model_cutover": "A model with a tier",
-    "prereq.client": "Client configuration readable",
-    "prereq.client_error": "Client configuration unreadable",
-    "prereq.client_missing": "Client configuration not found",
-    "prereq.client_none": "No client configuration yet",
-    "hint.unsupported":
-      "Gemini CLI's endpoint is only settable through an environment variable, which no config file records. Not offered",
-    "hint.not_detected":
-      "No {agent} config found. Install and run it once, then refresh",
-    "hint.ready":
-      "Takeover saves the current value before updating this field. | Takeover saves the current values before updating these {n} fields.",
-    "confirm_inline":
-      "Releasing {agent} restores only these fields in its configuration.",
-    "hint.active":
-      "A request from this client reached the gateway, and its managed fields match what Zroutery wrote",
-    "hint.degraded":
-      "The config is managed, but verification is incomplete. See the reason below",
-    "hint.conflict":
-      "{n} managed field changed outside Zroutery. Choose how to handle it on release. | {n} managed fields changed outside Zroutery. Choose how to handle them on release.",
-    "hint.released":
-      "Released, original values restored. Taking over again records the current values",
-    "blocker.no_token":
-      "No gateway token yet. Set or regenerate it in Settings → Gateway.",
-    "blocker.no_classes":
-      "No enabled model has a tier. Assign a tier first so the client can request a model.",
-    "reason.unverified":
-      "The takeover has not been confirmed by a real request from this client yet.",
-    "reason.token_changed":
-      "The gateway token changed after this client was taken over; release and take over again to hand it the new token.",
-    "table.field": "Field",
-    "table.current": "Current value",
-    "table.next": "After takeover",
-    "table.managed": "Zroutery wrote",
-    "generation": "Taken over once | Taken over {n} times",
-    "actions": "Actions for {agent}",
-    "adopt": "Take over",
-    "adopt_again": "Take over again",
-    "sync_menu": "Sync model menu",
-    "setup_drawer": "Model menu & default tier",
-    "refresh": "Refresh",
-    "recheck": "Recheck",
-    "restart.claude": "Restart Claude Code to pick it up.",
-    "restart.codex": "Restart Codex CLI to pick it up.",
-    "restart.opencode": "Restart OpenCode to pick it up.",
-    "restart.gemini": "Restart Gemini CLI to pick it up.",
-    "release": "Release",
-    "working": "Working…",
-    "strategy.label": "Conflict resolution",
-    "strategy.keep_external": "Keep my edits",
-    "strategy.overwrite": "Restore Zroutery's values",
-    "strategy.skip": "Skip changed fields",
-    "confirm_release_title": "Release {agent}?",
-    "confirm_release_body":
-      "The managed fields in {agent}'s config will be restored to the recorded values; Zroutery stops managing them.",
-    "toast_adopted": "{agent} is now taken over.",
-    "toast_released": "Released.",
-    "report_kept": "kept {n} of your edit(s)",
-    "report_overwritten": "restored {n} field(s)",
-    "report_skipped": "skipped {n} field(s)",
-    "plugin.declared_by": "Declared by {plugin}",
-    "plugin.load_failed": "The plugin-declared clients could not be read: {err}",
-    "plugin.not_detected": "The client's config file was not found.",
-    "plugin.package_gone":
-      "Its plugin package is gone; release still restores the recorded fields.",
-    "plugin.managed_fields": "{n} managed field | {n} managed fields",
-    "plugin.conflicts":
-      "{n} managed field changed outside Zroutery; choose how to handle it on release. | {n} managed fields changed outside Zroutery; choose how to handle them on release.",
-    "plugin.toast_applied": "{client} is now taken over.",
-    "plugin.restart": "Restart the client to pick it up.",
-    "plugin.confirm_release_title": "Release {client}?",
-    "plugin.confirm_release_body":
-      "The managed fields in {client}'s config will be restored to the recorded values; Zroutery stops managing them.",
-    "plugin_state.verified": "verified",
-    "plugin_state.adopted": "taken over",
-    "plugin_state.releasing": "releasing",
-    "plugin_state.released": "released",
-    "plugin_state.error": "error",
-  }),
-
-  // ------------------------------------------------------------- cutover
-  /*
-   * The cutover page. A cutover replaces a client's whole configuration file
-   * with a staged copy, having first snapshotted the original byte for byte.
-   * It overlaps the takeover page on purpose and the two are not the same
-   * tool: takeover writes managed fields and tracks their previous values,
-   * this writes the file and keeps the file — which is the only one of the two
-   * that survives the process dying mid-run. That is why this page exists
-   * rather than a second set of buttons on the takeover page: the case it
-   * answers is a cutover that failed or was interrupted, and whether the
-   * user's file came back.
-   */
-  ...namespace("cutover", {
-    "section": "Configuration cutover",
-    "state.section": "Migration record",
-    "state.detected": "nothing run yet",
-    "state.prepared": "interrupted while preparing",
-    "state.verified": "interrupted after verifying",
-    "state.switched": "interrupted after switching",
-    "state.completed": "completed",
-    "state.rolled_back": "rolled back",
-    "state.failed": "failed",
-    "state.hint.detected":
-      "No cutover has been run from this record, nothing on this page has changed a client's configuration",
-    "state.hint.completed":
-      "The client configuration has been switched.",
-    "state.hint.rolled_back":
-      "Rolled back and the captured files were restored, starting again uses the original file",
-    "state.hint.prepared":
-      "The new configuration is staged and the client file not yet written, the snapshot is the only copy of the original",
-    "state.hint.verified":
-      "Staged and verified, the client file not changed, the snapshot is the only copy of the original",
-    "state.hint.switched":
-      "Switched and the client file was replaced; the snapshot holds the original bytes",
-    "state.hint.failed": "The configuration change failed.",
-    "band.detected": "Not run yet",
-    "band.interrupted": "Interrupted",
-    "band.done": "Ended",
-    "fact.interrupted": "Restart Zroutery to recover it.",
-    "fact.no_snapshot": "No snapshot was captured.",
-    "owned": "Started by this run: {list}",
-    "snapshot.none": "No rollback snapshot has been captured.",
-    "snapshot.files": "{n} file(s) captured in the snapshot.",
-    "not_durable":
-      "This build's migration record is not durable; an interrupted cutover cannot be recovered after a restart.",
-    "persist_error": "The record is not reaching disk: {err}",
-    "plans.section": "Cutover plans",
-    "blocked.no_config": "No {agent} configuration to cut over.",
-    "blocked.no_adapter": "This build has no migration adapter for {agent}.",
-    "blocked.two_files": "{agent} uses two configuration files. Use Takeover instead of whole-file cutover.",
-    "blocked.gateway": "Zroutery is not ready. Set the gateway token in Settings and assign at least one enabled model to a tier.",
-    "blocked.home": "Cannot locate the home directory. Neither HOME nor USERPROFILE is set.",
-    "plans.hint":
-      "Each plan is built from the client's real configuration, nothing changes until you confirm",
-    "none":
-      "No external client is known to this build; install and run one, then refresh this page.",
-    "load_failed":
-      "The migration record could not be read: {err}; nothing on this page has changed a client's configuration.",
-    "reload": "Read again",
-    "interrupted": "The cutover did not finish.",
-    "step.not_reversible": "cannot be undone",
-    "step.reversible": "restored by a rollback",
-    // The plan's own sentences, in the reader's language. The backend sends the
-    // values each one is built from, because a sentence that names a client, a
-    // port, a file or an endpoint cannot be translated without them — and a
-    // Chinese table with English sentences down the middle of it is a page that
-    // reads as half-made.
-    "step.stop_external": "check whether {name} is still running",
-    "step.start_zroutery": "check that port {port} is free",
-    "step.copy_config": "install the staged document over {path}",
-    "step.verify_endpoint": "confirm {url} answers as Zroutery",
-    // The two column headers of the plan table. The first says what the column
-    // holds — whether a rollback puts the step back — and the second names the
-    // step. Both used to repeat the section's own title, which is how a table
-    // ends up with two headers that say the same thing and neither of them
-    // names its column.
-    "table.undo": "Undo",
-    "table.step": "Step",
-    "run": "Run this cutover",
-    "running": "Running…",
-    "rollback": "Roll back",
-    "rolling_back": "Rolling back…",
-    "already_run":
-      "This record allows one cutover and has already run; to start over, delete it from the config directory.",
-    "confirm_run_title": "Replace {agent}'s configuration?",
-    "confirm_run_body":
-      "{n} step(s); the file is backed up before writing so a failed run can be undone, and a running external process is reported, not stopped.",
-    "confirm_rollback_title": "Put the configuration file back?",
-    "confirm_rollback_body":
-      "{n} file(s) will be overwritten with the bytes captured before the cutover; later edits and the cutover's changes are lost.",
-    "result.title": "Last run",
-    "result.steps": "{done} of {total} step(s)",
-    "result.duration": "{ms} ms",
-    "result.errors": "Errors",
-    "result.warnings": "Warnings",
-    "result.restored": "Restored {n} file(s)",
-    "result.restore_failed":
-      "{n} file(s) could not be restored and the configuration on disk differs; fix them by hand.",
-    "result.rolled_back_nothing":
-      "Nothing was restored; the state advanced but the files on disk are unchanged.",
-    "result.ok": "The cutover finished and the endpoint answered as Zroutery.",
-    "toast_applied": "Cutover finished for {agent}.",
-    "toast_failed":
-      "The cutover failed with {n} error(s). Check the migration record for rollback options.",
-    "toast_rolled_back": "Restored {n} file(s).",
-    "toast_nothing_restored": "Nothing was restored.",
-    "agent.claude": "Claude Code",
-    "agent.codex": "Codex CLI",
-    "agent.opencode": "OpenCode",
-    "agent.gemini": "Gemini CLI",
-  }),
-
-  // ------------------------------------------------------------- routing
-  "routing.lede": "How requests are routed, by purpose; works with any Anthropic or OpenAI client.",
-  "routing.default_hint": "Every ordinary request, by the tier the client asks for",
-  "routing.edit": "Edit",
-  ...namespace("tier", {
-    "hint.fast": "short tasks, response first",
-    "hint.standard": "everyday questions and coding",
-    "hint.reasoning": "multi-step analysis and complex coding",
-    "hint.frontier": "your pool for demanding tasks",
-  }),
-  "overview.setup_path": "Connect your workflow",
-  "overview.setup_hint": "Manage a provider, assign models, then connect your client",
-  "overview.setup_done": "Completed",
-  ...namespace("tier", {
-    "name.fast": "Fast",
-    "name.standard": "Standard",
-    "name.reasoning": "Reasoning",
-    "name.frontier": "Frontier",
-  }),
-  ...namespace("routing", {
-    "tier_empty": "Empty; requests for {id} fail until a model joins this tier.",
-    "fallback_n": "fallback {n}",
-    "more_fallbacks": "{n} more fallbacks",
-    "request": "request",
-    "side_query": "Auto review",
-    "review_hint_on": "Permission checks go to their own pool of models.",
-    "review_hint_off": "Off; permission checks follow Default routing.",
-    "verdict": "verdict",
-    "next": "next",
-    "review_no_candidate": "Enabled, but no candidate is live; permission checks will fail.",
-    "review_off": "Off; turning it on sends permission checks to the pool below.",
-    "default_drawer": "Default routing",
-  }),
-  "field.strategy": "Strategy",
-  ...namespace("strategy", {
-    "priority": "Priority",
-    "weighted_random": "Weighted random",
-    "round_robin": "Round robin",
-    "lowest_latency": "Lowest latency",
-    "balanced": "Balanced (elected)",
-  }),
-  "field.max_attempts": "Max attempts",
-  "field.max_attempts_hint": "Upstream tries per request",
-  "field.unknown_ids": "Unknown model ids",
-  ...namespace("routing", {
-    "unknown_404": "Return 404",
-    "unknown_serve": "serve from {id}",
-    "failover": "Fail over inside a tier",
-    "failover_hint": "Try the next model when one errors",
-    "claude_names": "Understand Claude model names",
-    "claude_names_hint": "claude-*-sonnet-* maps onto the matching tier",
-    "aliases_note":
-      "Everything else must be an exact id, or one of the client aliases below.",
-    "election": "Election",
-    "election_hint":
-      "One tiny request per model measures latency and price, then pins the order",
-    "rerun": "Re-run now",
-    "elect_on_start": "Hold one at startup",
-    "no_election": "No election has been held this run.",
-    "no_election_tiers": "No enabled model was available to measure.",
-    "primary": "primary",
-    "route_review": "Route permission checks",
-    "route_review_hint":
-      "Permission checks go to the pool below instead of the conversation's model, covers Claude Code Auto Mode and Codex Guardian",
-    "review_failover": "Fail over inside the pool",
-    "review_failover_hint": "Try the next candidate when one errors",
-    "server_review": "Claude Code server-side auto review",
-    "server_review_hint":
-      "While permission routing is on, use this pool when the upstream supplies no safeguard results. The reviewer sees the conversation and tool inputs; its actual usage is billed separately. Native results stay unchanged.",
-    "server_review_timeout": "Total review timeout (seconds)",
-    "server_review_contract": "Per-tool results before the final stream event; no approval on an unusable verdict",
-    "pool": "Pool",
-    "pool_hint":
-      "Models come from the Models page, provider, key and price settings are reused",
-    "no_candidates": "No candidates yet. Pick a model below.",
-    "not_configured": "not a configured model",
-    "decision_candidate": "Decision model",
-    "add_jev": "Add OpenCode Zen's free Jev",
-    "add_jev_hint":
-      "Adds the keyless Jev decision model to the top of the pool with a threshold of 0.6, the free offer can end, and the text being checked is sent to Zen",
-    "jev_added": "Jev was added first in the pool, and Auto review is on.",
-    "enable_for": "Enable {model}",
-    "add_model": "Add a model…",
-    "behaviour": "Behaviour",
-    "detection": "Detection",
-    "automatic": "automatic",
-    "verdict_parsing": "Verdict parsing",
-    "verdict_only": "<block>yes|no</block> only",
-    "verdict_only_hint":
-      "Standalone Claude checks use <block> or <severity>; server review uses per-tool JSON. Codex Guardian uses outcome. Decision models return a probability, mapped with the provider's threshold.",
-    "no_verdict": "When no verdict",
-    "fails_closed": "fails closed; the client asks the user",
-    "fail_closed_note":
-      "Errors, timeouts and unsure verdicts all count as blocked, never allowed; prose in a reply is never read as permission.",
-  }),
+  ...namespace("activity", {
+    "tries": "{n} tries",
 
   // ------------------------------------------------------------ activity
-  ...namespace("activity", {
     "lede_none": "Nothing yet. Point a client at the gateway to see traffic here.",
     "lede_since": "Totals since {since}.",
     "lede_imported": "This device since {since}; imported history starts {imported}.",
@@ -1444,10 +677,6 @@ export const en = {
     "kind": "Kind",
     "result": "Result",
     "attempts": "Attempts",
-  }),
-  "kind.main_kv": "main",
-  "kind.check_kv": "permission check",
-  ...namespace("activity", {
     "timing": "Timing",
     "total": "Total",
     "first_token": "First token",
@@ -1524,12 +753,461 @@ export const en = {
     "facet_all_providers": "All providers",
     "facet_all_models": "All models",
   }),
+  ...namespace("providers", {
+    "open_row": "Open {name}",
 
-  // ------------------------------------------------------------ settings
-  "settings.lede": "Application behaviour, the gateway it serves, and what it is allowed to spend.",
-  "settings.gateway": "Gateway",
-  "settings.gateway_hint": "Serving {url} · {path}",
+  // ----------------------------------------------------------- providers
+    "lede_none": "One provider per upstream account or endpoint.",
+    "import_cc": "Import from CC Switch",
+    "reading_cc": "Reading CC Switch…",
+    "empty": "No providers.",
+    "empty_hint": "Add one below, or import from CC Switch",
+    "openai_dialect": "OpenAI compatible",
+    "anthropic_dialect": "Anthropic",
+    "provider_off": "(off)",
+    "add_section": "Add a provider",
+    "add_hint": "Endpoint, credential and dialect, models come next on their own page",
+    "protocol_urls": "Set URLs by protocol",
+    "url_inherit": "Inherits default",
+    "url_override": "Custom URL",
+    "url_active": "Active",
+    "url_invalid": "Use an HTTP or HTTPS URL without credentials, a query or a fragment.",
+    "url_hint": "Clear a field to inherit the default. Only the active protocol is used.",
+    "url_request": "Request URL",
+    "add": "Add provider",
+    "search": "Search providers",
+    "search_close": "Close search",
+    "search_placeholder": "Filter by name, ID, URL, or model",
+    "search_clear": "Clear search",
+    "search_none": "No providers match “{query}”.",
+    "add_failed": "The provider could not be saved; the draft is kept for retry.",
+    "duplicate": "A provider called “{id}” already exists.",
+    "name_optional": "Optional when a base URL is given; otherwise taken from its host.",
+    "name_placeholder": "Leave empty to use the host",
+    "name_required": "Enter a name or a base URL to derive one from.",
+    "endpoint": "Endpoint",
+    "dialect": "Dialect",
+    "auth": "Authentication",
+    "no_key": "no key stored",
+    "no_cred": "no credential needed",
+    "auth_account_key": "an account inference key",
+    "models_count": "{n} on this provider",
+    "models_none": "none yet",
+    "api_key": "API key",
+    "api_key_hint": "Kept in the system credential store, not the config file",
+    "save_key": "Save key",
+    "models_section": "Models",
+    "empty_catalogue": "{name} returned an empty model list.",
+    "configuration": "Configuration",
+    "proxy_policy": "Upstream proxy",
+    "proxy_policy_hint":
+      "Applies to requests to this upstream only",
+    "proxy_inherit": "Inherit gateway setting",
+    "proxy_direct": "Direct · bypass proxy",
+    "proxy_system": "Follow system proxy",
+    "f_version": "anthropic-version",
+    "f_version_hint":
+      "Defaults to 2023-06-01, 2026-10-21 drops temperature, top_p and top_k",
+    "f_beta": "anthropic-beta",
+    "f_beta_hint":
+      "Comma separated beta capabilities, empty sends none",
+    "api_surface": "API surface",
+    "api_surface_hint":
+      "Which OpenAI API this endpoint speaks, some Codex gateways only accept Responses",
+    "surface_chat": "Chat Completions",
+    "surface_responses": "Responses",
+    "advanced_settings": "Advanced",
+    "client_profile": "Client identity",
+    "client_profile_hint":
+      "Who Zroutery presents as upstream. Claude Code and Codex also forward that client's own headers",
+    "profile_auto": "Auto · detect from the client",
+    "profile_native": "Native · no client identity",
+    "profile_claude_code": "Claude Code · with its headers",
+    "profile_codex": "Codex · with its headers",
+    "profile_opencode_cli": "OpenCode CLI · locked for OpenCode providers",
+    "client_profile_locked_hint":
+      "Locked: OpenCode's gateway verifies this identity and rejects any other",
+    "opencode_zen_dialect": "OpenCode Zen (free)",
+    "opencode_console_dialect": "OpenCode Console",
+    "decision_dialect": "Decision model",
+    "decision": "Decisions",
+    "decision_hint":
+      "Answers fixed questions with a probability instead of text, serves Auto review only",
+    "decision_path": "Decision path",
+    "decision_path_hint": "Appended to the Base URL, e.g. /v1/systemone",
+    "decision_threshold": "Required confidence",
+    "decision_threshold_hint":
+      "How sure the model must be before Auto review blocks. Higher blocks more",
+    "decision_no_catalogue":
+      "A decision endpoint has no model catalogue. Add its model on the Models page.",
+    "free_badge": "free",
+    "free_only": "Free models only",
+    "free_only_hint":
+      "Shows models the catalogue marks as free. A free model can still be rate-limited, region-blocked or retired",
+    "catalogue_shown": "Showing {shown} of {total} models",
+    "catalogue_total": "{total} models",
+    "catalogue_no_free":
+      "The catalogue has {total} models and none is marked free. Turn the filter off to see them.",
+    "bearer_auth": "Also send Bearer auth",
+    "bearer_auth_hint":
+      "For relays that read Authorization: Bearer instead of x-api-key",
+    "balance": "Balance",
+    "balance_hint":
+      "Some providers publish remaining credit at their own endpoint. Pick the one this provider uses, Zroutery asks with the provider key",
+    "balance_hint_panel":
+      "Read from this provider's NewAPI panel with an account's personal access token.",
+    "balance_hint_none":
+      "This provider publishes no balance and has no panel account to ask. Pick a probe above, or declare an account and store its personal access token.",
+    "balance_no_source":
+      "This provider has no balance source: it publishes none and declares no panel account.",
+    "check_now": "Check now",
+    "checking": "Checking…",
+    "compatibility": "Compatibility",
+    "compatibility_hint":
+      "For providers that do not follow the standard protocol exactly. Leave them off unless a request fails",
+    "repair.title": "Request repair",
+    "repair.hint":
+      "Overrides of the Routing page's global repair defaults for this provider. 'Follow the global' inherits the Routing page's switch",
+    "repair.inherit": "Follow the global default",
+    "repair.on": "On for this provider",
+    "repair.off": "Off for this provider",
+    "remove": "Remove provider",
+    "removed_models_notice": "Removed {n} models that belonged to that provider.",
+    "balance_failed": "check failed",
+
+  // ------------------------------------------------------- account probing
+  //
+  // A probe is not a check-in. It asks the provider what state an account is in
+  // and reports what came back; it never opens a browser and never grants
+  // anything. The wording keeps that apart, because "check in" next to a button
+  // that only reads would send the reader looking for a reward that is not there.
+  //
+  // The probe runs on the button and never on a timer: it costs one request per
+  // declared account, and a proxy that probes on its own turns a slow panel into
+  // a slow start. Saying so is part of the hint, not a footnote.
+  /*
+   * One press over `refresh_balance` per provider, which is the only way to do
+   * it today. It also probes every account, because `refresh_balances` does both
+   * levels in one snapshot — so this is not merely "the same thing, all at once"
+   * as the Accounts page's probe, which asks the same accounts but answers with
+   * the per-account outcome.
+   */
+    "refresh_all": "Refresh every balance",
+    "wallet_holds": "Empty wallets blocked",
+    "wallet_holds_hint":
+      "A provider answered that its wallet is empty, so the router stopped sending to it. Refilling does not release the block, press Release after the account is usable again",
+    "wallet_empty": "wallet empty",
+    "wallet_held_since": "held since {time}",
+    "wallet_release": "Release",
+    "panel_info": "Panel information",
+    "panel_info_hint":
+      "Read announcements and USD prices from this provider's NewAPI panel. Uses the selected account's panel address when set",
+    "panel_account": "Panel account",
+    "panel_account_hint": "Select which account's panel address to read. These public requests use no credentials",
+    "panel_group": "Pricing group",
+    "panel_group_hint": "Select the public group quote to use for this account or key",
+    "price_account_scope": "All keys on this account",
+    "price_fallback_hint": "Public quotes are estimates, not verified charges. The selected fallback expires after 24 hours, other accounts and manual overrides are preserved",
+    "panel_no_announcements": "The panel has no active announcements.",
+    "panel_announcements_failed": "Announcements could not be read: {error}",
+    "panel_prices_failed": "Prices could not be read: {error}",
+    "panel_price_caption": "Published model prices in USD",
+    "panel_cache_read": "Cache read",
+    "panel_cache_write": "Cache write",
+    "panel_per_request": "Per request",
+    "panel_read": "Read panel",
+    "panel_read_hint":
+      "Read the panel's announcements and published prices. Nothing is changed until you apply the prices",
+    "panel_announcement": "Announcement",
+    "panel_prices": "{matched} of {total} published prices match this provider's models (group {group}).",
+    "panel_apply_prices": "Use as account/key fallback",
+    "panel_prices_imported": "Estimated account/key fallback prices saved.",
+  }),
+  ...namespace("models", {
+    "open_row": "Open {id}",
+
+  // -------------------------------------------------------------- models
+    "pick_provider_name": "Pick a provider and fill in the model name.",
+    "duplicate": "That provider already offers “{model}”.",
+    "unclassified":
+      "{n} model has no tier: {ids}. It remains available by exact ID but does not join *-class routing. | {n} models have no tier: {ids}. They remain available by exact ID but do not join *-class routing.",
+    "lede_none": "Models you add to a provider appear here.",
+    "exposed": "{n} models · open one to edit, or add from a catalogue.",
+    "empty": "No models.",
+    "empty_hint": "Add one below, or import from CC Switch on the Providers page",
+    "no_tier": "no tier",
+    "add_section": "Add a model",
+    "add_hint": "Assign a tier after adding, Zroutery does not guess one",
+    "add": "Add model",
+    "add_provider_first": "Add a provider first.",
+    "missing_provider": "missing provider",
+    "provider": "Provider",
+    "upstream": "Upstream model",
+    "endpoint": "Upstream endpoint",
+    "protocol": "Upstream protocol",
+    "tier": "Tier",
+    "tier_for": "Tier for {model}",
+    "aliases": "Aliases",
+    "performance": "Performance",
+    "no_traffic": "No traffic yet.",
+    "avg_latency": "Average latency",
+    "requests": "Requests",
+    "failures": "Failures",
+    "last_error": "Last error",
+    "cooldown": "Cooldown",
+    "cooldown_manual": "manual trip, {n}s left",
+    "cooldown_rate": "rate limit, {n}s left",
+    "cooldown_circuit": "breaker open, {n}s left",
+    "trip_for": "Trip duration",
+    "trip": "Trip",
+    "trip_minutes": "{n} min",
+    "trip_release": "Restore now",
+    "trip_hint": "A trip stops every send to this model for the chosen window and records no failure. Restore releases it early",
+    "configuration": "Configuration",
+    "f_model_name_hint": "Sent upstream, renaming changes the exposed id",
+    "f_display": "Display name",
+    "f_display_hint": "",
+    "f_priority": "Priority",
+    "f_priority_hint": "Lower wins inside a tier",
+    "f_weight": "Weight",
+    "f_weight_hint": "Tie breaking among equal priorities",
+    "f_max_tokens": "Max output tokens",
+    "f_max_tokens_hint": "Caps what clients may ask for",
+    "f_context_window": "Context window",
+    "f_context_window_hint": "What the model accepts, when known",
+    "f_breaker_threshold": "Failure threshold",
+    "f_breaker_threshold_hint": "Consecutive failures that open this model's breaker; empty follows the global {n}",
+    "f_breaker_cooldown": "Breaker cooldown",
+    "f_breaker_cooldown_hint": "Seconds this model stays tripped - also how long a 429 cools it; empty follows the global {n}s",
+    "context_set_1m": "Set 1M",
+    "context_unknown": "unknown",
+    "f_aliases_hint": "Comma separated short names",
+    "search": "Search models",
+    "f_all": "All",
+    "f_unclassified": "Unclassified only",
+    "sort_name": "By name",
+    "showing": "{shown} of {total}",
+    "no_match": "No model matches “{query}”.",
+    "name_taken": "`{id}` already names another model.",
+    "exposed_as": "Exposed as {id}",
+    "rename_required": "A model name is required.",
+    "rename_failed": "The rename could not be saved; no reference was changed.",
+    "import_browse": "Browse the provider's catalogue",
+    "import_hide": "Hide the catalogue",
+    "import_search": "Filter the catalogue",
+    "import_tier": "Add selected as",
+    "import_add": "Add selected ({n})",
+    "import_empty": "No model matches.",
+    "import_added": "Added",
+    "imported": "{n} models added.",
+    "refresh": "Refresh catalogue",
+    "retry": "Retry",
+    "select_all": "Select all",
+    "selected": "{n} selected",
+    "hidden": "{n} hidden by the filter",
+    "capped": "first {shown} of {total}",
+    "tool_use": "Tool use",
+    "vision": "Vision",
+    "thinking": "Extended thinking",
+    "structured": "Structured output",
+    "audio": "Audio",
+    "video": "Video",
+    "files": "Files",
+    "effort_levels": "Reasoning effort levels",
+    "effort_levels_hint":
+      "Variants offered to the client during takeover, one per level, adjust any that look wrong",
+    "sync": "Sync metadata",
+    "syncing": "Syncing…",
+    "synced": "Filled missing metadata for {n} models",
+    "sync_none": "Every configured model already has its metadata",
+    "sync_failed": "Could not read the catalogue for {names}",
+    "price": "Price per million tokens",
+    "price_cell": "in {input} · out {output} · {currency}/1M",
+    "price_missing": "No price configured",
+    "price_side_unset": "not set",
+    "price_hint":
+      "Leave empty and requests are logged without a cost rather than a guessed one",
+    // The batch bar and the drawer's "Used by" section.
+    "select_row": "Select {id}",
+    "bulk_tier": "Set tier for selected…",
+    "bulk_enable": "Enable",
+    "bulk_disable": "Disable",
+    "bulk_delete": "Delete selected models",
+    "bulk_tier_skipped":
+      "{n} decision model skipped: it has no tier | {n} decision models skipped: they have no tier",
+    "bulk_delete_refs": "Deleting these models also removes:",
+    "bulk_delete_plain":
+      "Nothing else references these models; only the model entries are deleted.",
+    "bulk_ref_auto": "Auto Mode candidate · {model} (priority {priority})",
+    "bulk_ref_vision": "Vision fallback · {model}",
+    "used_by": "Used by",
+    "used_tier": "Tier pool",
+    "used_no_tier": "No tier",
+    "used_pool": "{tier} · priority {place} of {total} enabled",
+    "used_pool_absent": "{tier} · not in the enabled pool",
+    "used_elected": "elected #{n}",
+    "used_auto": "Auto Mode pool",
+    "used_auto_entry": "{model} · priority {priority}",
+    "used_auto_none": "Not in the pool",
+    "used_vision": "Vision fallback",
+    "input_price": "Input price",
+    "output_price": "Output price",
+    "price_unlimited": "unlimited",
+    "price_same_as_input": "same as input",
+    "price_not_billed": "not billed",
+    "cache_read": "Cache read",
+    "cache_read_hint": "optional, defaults to input",
+    "cache_write": "Cache write",
+    "cache_write_hint": "optional",
+    "clear_price": "Clear price",
+    "remove": "Remove model",
+    "tier_decision": "Why no tier",
+    "tier_decision_hint":
+      "Decision models serve Auto review only and cannot answer chat, add it to the Auto review pool",
+  }),
+  ...namespace("cc", {
+    "import_row": "Import {name}",
+    "source_hint":
+      "Read from {path}, keys go into the OS credential store, never the config file",
+    "reload": "Reload",
+    "import": "Import",
+    "empty": "No Claude Code providers found in CC Switch.",
+    "active": "active",
+    "already": "already here",
+    "imported_notice": "Imported {n} providers; keys went into the credential store.",
+  }),
+  ...namespace("overview", {
+
+    // ------------------------------------------------------------ overview
+    "gateway": "gateway",
+    "gateway_stopped": "gateway stopped",
+    "counts": "{models} models · {providers} providers",
+    "configure": "Configure",
+    "recent": "Recent",
+    "all_activity": "All activity",
+    "no_requests": "No requests yet.",
+    "no_providers": "No providers.",
+    "add_provider": "Add a provider",
+    "add_models": "Add models →",
+    "setup_path": "Connect your workflow",
+    "setup_hint": "Manage a provider, assign models, then connect your client",
+    "setup_done": "Completed",
+  }),
+  ...namespace("route", {
+    "default": "Default",
+    "default_hint": "ordinary requests",
+    "auto_review": "Auto review",
+    "review_hint_on": "permission checks",
+    "review_hint_off": "follows Default",
+    "check": "check",
+    "no_tier": "No tier has a model.",
+    "no_candidate": "Enabled, no candidate.",
+    "off": "Off.",
+  }),
+  ...namespace("routing", {
+    "tab_group": "Routing subjects",
+    "tab_ml": "Learned routing",
+    "tab_main": "Model routes",
+    "tab_auto": "Auto review",
+    "priority_for": "Priority for {model}",
+    "move_up": "Move {model} up",
+    "drag_hint": "Drag to reorder, or use the arrows. The order saves as you drop",
+    "strategy_order_note":
+      "The {strategy} strategy decides the live order; this list is only the starting priority.",
+    "move_down": "Move {model} down",
+
+    // ------------------------------------------------------------- routing
+    "lede": "How requests are routed, by purpose; works with any Anthropic or OpenAI client.",
+    "default_hint": "Every ordinary request, by the tier the client asks for",
+    "edit": "Edit",
+    "tier_empty": "Empty; requests for {id} fail until a model joins this tier.",
+    "fallback_n": "fallback {n}",
+    "more_fallbacks": "{n} more fallbacks",
+    "request": "request",
+    "side_query": "Auto review",
+    "review_hint_on": "Permission checks go to their own pool of models.",
+    "review_hint_off": "Off; permission checks follow Default routing.",
+    "verdict": "verdict",
+    "next": "next",
+    "review_no_candidate": "Enabled, but no candidate is live; permission checks will fail.",
+    "review_off": "Off; turning it on sends permission checks to the pool below.",
+    "default_drawer": "Default routing",
+    "unknown_404": "Return 404",
+    "unknown_serve": "serve from {id}",
+    "failover": "Fail over inside a tier",
+    "failover_hint": "Try the next model when one errors",
+    "claude_names": "Understand Claude model names",
+    "claude_names_hint": "claude-*-sonnet-* maps onto the matching tier",
+    "aliases_note":
+      "Everything else must be an exact id, or one of the client aliases below.",
+    "election": "Election",
+    "election_hint":
+      "One tiny request per model measures latency and price, then pins the order",
+    "rerun": "Re-run now",
+    "elect_on_start": "Hold one at startup",
+    "no_election": "No election has been held this run.",
+    "no_election_tiers": "No enabled model was available to measure.",
+    "primary": "primary",
+    "route_review": "Route permission checks",
+    "route_review_hint":
+      "Permission checks go to the pool below instead of the conversation's model, covers Claude Code Auto Mode and Codex Guardian",
+    "review_failover": "Fail over inside the pool",
+    "review_failover_hint": "Try the next candidate when one errors",
+    "server_review": "Claude Code server-side auto review",
+    "server_review_hint":
+      "While permission routing is on, use this pool when the upstream supplies no safeguard results. The reviewer sees the conversation and tool inputs; its actual usage is billed separately. Native results stay unchanged.",
+    "server_review_timeout": "Total review timeout (seconds)",
+    "server_review_contract": "Per-tool results before the final stream event; no approval on an unusable verdict",
+    "pool": "Pool",
+    "pool_hint":
+      "Models come from the Models page, provider, key and price settings are reused",
+    "no_candidates": "No candidates yet. Pick a model below.",
+    "not_configured": "not a configured model",
+    "decision_candidate": "Decision model",
+    "add_jev": "Add OpenCode Zen's free Jev",
+    "add_jev_hint":
+      "Adds the keyless Jev decision model to the top of the pool with a threshold of 0.6, the free offer can end, and the text being checked is sent to Zen",
+    "jev_added": "Jev was added first in the pool, and Auto review is on.",
+    "enable_for": "Enable {model}",
+    "add_model": "Add a model…",
+    "behaviour": "Behaviour",
+    "detection": "Detection",
+    "automatic": "automatic",
+    "verdict_parsing": "Verdict parsing",
+    "verdict_only": "<block>yes|no</block> only",
+    "verdict_only_hint":
+      "Standalone Claude checks use <block> or <severity>; server review uses per-tool JSON. Codex Guardian uses outcome. Decision models return a probability, mapped with the provider's threshold.",
+    "no_verdict": "When no verdict",
+    "fails_closed": "fails closed; the client asks the user",
+    "fail_closed_note":
+      "Errors, timeouts and unsure verdicts all count as blocked, never allowed; prose in a reply is never read as permission.",
+  }),
+  "kind.main": "Main",
+  "kind.review": "Review",
+  "kind.main_kv": "main",
+  "kind.check_kv": "permission check",
   ...namespace("field", {
+    "provider": "Provider",
+    "model_name": "Model name",
+    "currency": "Currency",
+    "currency_hint": "USD, CNY, …",
+    "input": "Input",
+    "input_hint": "per 1M prompt tokens",
+    "output": "Output",
+    "output_hint": "per 1M completion tokens",
+    "name": "Name",
+    "api_dialect": "API dialect",
+    "base_url": "Default upstream URL",
+    "base_url_hint": "Used when a protocol has no URL of its own.",
+    "timeout": "Timeout (s)",
+    "timeout_hint": "Whole request, including streaming idle gaps",
+    "connect_timeout": "Connect timeout (s)",
+    "probe": "Probe",
+    "account": "Account",
+    "strategy": "Strategy",
+    "max_attempts": "Max attempts",
+    "max_attempts_hint": "Upstream tries per request",
+    "unknown_ids": "Unknown model ids",
     "host": "Host",
     "host_hint": "127.0.0.1 keeps it on this machine",
     "port": "Port",
@@ -1537,45 +1215,383 @@ export const en = {
     "body_limit_hint": "Inline images make prompts big",
     "log_limit": "Kept requests",
     "log_limit_hint": "Size of the in-memory activity log",
+    "allowed_origin": "Allowed origin",
+    "allowed_origin_hint": "Scheme, host and port, no path",
   }),
-  ...namespace("settings", {
-    "require_auth": "Require the local token",
-    "require_auth_hint": "Strongly recommended",
-    "autostart": "Start the gateway on launch",
-    "bypass_proxy": "Bypass the system proxy",
-    "bypass_proxy_hint": "Needed if a proxy strips the client fingerprint headers",
-    "local_token": "Local token",
-    "reveal": "Reveal",
-    "reveal_title": "Show the token in this window",
-    "copy": "Copy",
-    "regenerate": "Regenerate",
-    "regenerate_title": "Existing clients will need the new token",
-    "token_hint": "Send it as x-api-key or Authorization: Bearer",
-    "point_client": "Point a client at the gateway",
-    "anthropic_clients": "Anthropic-style clients:",
-    "openai_clients": "OpenAI-style clients:",
-    "snippet_comment": "# or any exact model id from the Models page",
-    "cors": "Browser access (CORS)",
-    "cors_hint": "Only needed for clients that run inside a web page",
-    "allow_origins": "Allow browser origins",
-    "no_origins":
-      "No origins listed, so any origin is accepted; add the ones you actually use.",
+  "drawer.saving": "Saving…",
+  "drawer.saved": "Saved · {time}",
+  "drawer.save_failed": "Save failed: {err}",
+  ...namespace("balance_preset", {
+    "none": "Not supported",
+    "deep_seek": "DeepSeek",
+    "moonshot": "Moonshot",
+    "silicon_flow": "SiliconFlow",
+    "open_router": "OpenRouter",
+    "sub2api": "Sub2API relay",
+    "custom": "Custom endpoint",
   }),
-  "field.allowed_origin": "Allowed origin",
-  "field.allowed_origin_hint": "Scheme, host and port, no path",
-  ...namespace("settings", {
-    "add_origin": "Add origin",
-    "origin_notice": "An origin looks like https://example.com, with no path.",
-    "budgets": "Budgets",
-    "budgets_hint":
-      "With the reject action, the request that crosses the limit completes and the next is rejected",
-    "balances": "Balances",
-    "balances_hint":
-      "Wallet checks cost one request per provider or account. The last successful figure is kept when a check fails",
-    "balance_auto": "Check balances automatically",
-    "balance_auto_hint": "Runs in the background while the app is open",
-    "balance_interval": "Interval (seconds)",
-    "balance_interval_hint": "Between 60 and 86400 seconds",
+  ...namespace("balance_hint", {
+    "none": "OpenAI and Anthropic publish no balance of their own.",
+    "deep_seek": "Asks /user/balance on the provider's own endpoint.",
+    "moonshot": "Asks /users/me/balance on the provider's own endpoint.",
+    "silicon_flow": "Asks /user/info on the provider's own endpoint.",
+    "open_router": "Asks /credits on the provider's own endpoint.",
+    "sub2api":
+      "Asks /v1/usage. The answer is a wallet balance, a key quota or a subscription allowance, depending on how the key was issued.",
+    "custom": "Your own path, and your own JSON pointers for the remaining, used and total.",
+  }),
+  ...namespace("quirk", {
+    "max_completion_tokens": "Use max_completion_tokens",
+    "drop_temperature": "Drop temperature",
+    "drop_top_p": "Drop top_p",
+    "drop_stop": "Drop stop sequences",
+    "drop_stop_hint": "Never applied to Auto review queries",
+    "system_as_developer": "System as developer role",
+    "reasoning_effort": "Translate thinking to reasoning_effort",
+    "portable_history": "Reuse Responses history across upstreams",
+    "portable_history_hint":
+      "For relays where another upstream may answer next (AgentRouter, CC Switch). Responses requests only",
+  }),
+  ...namespace("account", {
+    ...namespace("phase", {
+
+    // ------------------------------------------------------- account maintenance
+    // Phase names are the vocabulary the backend publishes. Each one is a distinct
+    // state rather than a colour, because they call for different things from the
+    // person looking at them.
+      "idle": "not checked in yet",
+      "running": "checking in…",
+      "waiting_for_user":
+        "Needs human verification. Finish it in the open window.",
+      "succeeded": "checked in",
+      "already_completed": "already checked in today",
+      "not_supported": "this provider does not offer check-in",
+      "failed": "check-in failed",
+      "cancelled": "cancelled",
+      "cancelling": "cancelling…",
+    }),
+    /*
+     * Six scheduler decisions, six sentences. The reasons an account does not run
+     * on a timer are different enough that a shared "nothing happened" would send
+     * the reader to change a setting that is not the problem: one of these is the
+     * user's own choice, one is a gap in their declaration, and only two mean a
+     * schedule is quietly counting down.
+     */
+    "balance": "balance",
+    "balance_amount": "{remaining} {unit} left of {total}",
+    ...namespace("schedule", {
+      "disabled": "Check-in is switched off for this account",
+      "not_applicable":
+        "Check-in is on but cannot run. Set the check-in page and its trigger selector.",
+      "needs_first_observation":
+        "No check-in has run yet, so there is no due time. Run one to start the schedule.",
+      "no_policy":
+        "No check-in interval is set, so nothing will run automatically even though this account has been checked in before",
+      "not_due": "Scheduled",
+      "due": "Due now",
+      "unknown": "Schedule not known",
+    }),
+    "next_run": "next run",
+    "last_checkin": "last check-in",
+    "reward": "reward",
+    // A figure recovered from the provider's log text is weaker evidence than one
+    // it reported in a structured field, and the two are labelled differently so a
+    // panel never presents one as the other.
+    "reward_weak_source": "read from provider log text",
+    "reward_inferred": "inferred from the balance change",
+    "effect.credited": "observed: added",
+    "effect.debited": "observed: taken",
+    "effect.no_change": "observed: nothing moved",
+    "effect.unobserved": "not observed either way",
+    "source.provider_response": "reported by the provider",
+    "source.account_state": "read from the account state",
+    "source.account_log": "read from the account log",
+    "source.operation_response": "from the operation response",
+    "checkin": "Check in",
+    "resume": "Continue in the open window",
+    "cancel": "Cancel",
+    "close_browser": "Close window",
+    "not_enabled":
+      "Check-in is off for this account. Enable it in the provider's account settings.",
+    "need_path":
+      "No check-in page is set. Add it in the provider's account settings.",
+    "need_selector":
+      "No check-in control is set. Add its CSS selector in the provider's account settings, e.g. button.checkin.",
+    "start_failed": "Could not start the check-in",
+    "started": "The check-in has started. The browser will ask for a human if it needs one.",
+    "resumed": "The check-in has resumed.",
+    "cancelled": "The check-in was cancelled.",
+    "resume_failed": "Could not continue the check-in",
+    "cancel_failed": "Could not cancel the check-in",
+  /*
+   * Four outcomes, four sentences. They are kept apart because each answers a
+   * different question, and a single healthy/unhealthy pair would say an account
+   * nobody could ask about was an account in trouble.
+   */
+    "sync.refreshed": "Probed",
+    "sync.partially_reported": "Reported without",
+    "sync.unsupported": "This build cannot ask this provider; not probed.",
+    "sync.failed": "Probe failed",
+  }),
+  ...namespace("takeover", {
+
+  // ------------------------------------------------------------ takeover
+  /*
+   * The takeover page. A takeover writes Zroutery's local gateway address and
+   * token into a client's own config file, records what it replaced, and
+   * restores it on release. The states are rendered per state because four of
+   * them need a decision, and a collapsed held/not-held pair would hide the
+   * exact moments a user must make one.
+   */
+    "section": "Client takeover",
+    "section_hint":
+      "Writes the gateway address and token into a client's own config, and restores the original values on release",
+    "none": "This build has no known external clients.",
+    "load_failed":
+      "The takeover record could not be read: {err}; nothing on this page has changed a client's configuration.",
+    "agent.claude": "Claude Code",
+    "agent.codex": "Codex CLI",
+    "agent.opencode": "OpenCode",
+    "agent.gemini": "Gemini CLI",
+    ...namespace("state", {
+      "unsupported": "not supported",
+      "not_detected": "not detected",
+      "available": "available",
+      "ready": "ready",
+      "active": "active",
+      "conflict": "conflict",
+      "degraded": "degraded",
+      "released": "released",
+      "error": "error",
+    }),
+    "band.disconnected": "Not connected",
+    "band.decide": "Needs your decision",
+    "band.connected": "Connected",
+    ...namespace("prereq", {
+      "group": "Prerequisites",
+      "token": "Gateway token",
+      "model_setup": "An enabled model on an enabled provider",
+      "model_cutover": "A model with a tier",
+      "client": "Client configuration readable",
+      "client_error": "Client configuration unreadable",
+      "client_missing": "Client configuration not found",
+      "client_none": "No client configuration yet",
+    }),
+    ...namespace("hint", {
+      "unsupported":
+        "Gemini CLI's endpoint is only settable through an environment variable, which no config file records. Not offered",
+      "not_detected":
+        "No {agent} config found. Install and run it once, then refresh",
+      "ready":
+        "Takeover saves the current value before updating this field. | Takeover saves the current values before updating these {n} fields.",
+      "active":
+        "A request from this client reached the gateway, and its managed fields match what Zroutery wrote",
+      "degraded":
+        "The config is managed, but verification is incomplete. See the reason below",
+      "conflict":
+        "{n} managed field changed outside Zroutery. Choose how to handle it on release. | {n} managed fields changed outside Zroutery. Choose how to handle them on release.",
+      "released":
+        "Released, original values restored. Taking over again records the current values",
+    }),
+    "confirm_inline":
+      "Releasing {agent} restores only these fields in its configuration.",
+    "blocker.no_token":
+      "No gateway token yet. Set or regenerate it in Settings → Gateway.",
+    "blocker.no_classes":
+      "No enabled model has a tier. Assign a tier first so the client can request a model.",
+    "reason.unverified":
+      "The takeover has not been confirmed by a real request from this client yet.",
+    "reason.token_changed":
+      "The gateway token changed after this client was taken over; release and take over again to hand it the new token.",
+    "table.field": "Field",
+    "table.current": "Current value",
+    "table.next": "After takeover",
+    "table.managed": "Zroutery wrote",
+    "generation": "Taken over once | Taken over {n} times",
+    "actions": "Actions for {agent}",
+    "adopt": "Take over",
+    "adopt_again": "Take over again",
+    "sync_menu": "Sync model menu",
+    "setup_drawer": "Model menu & default tier",
+    "refresh": "Refresh",
+    "recheck": "Recheck",
+    "restart.claude": "Restart Claude Code to pick it up.",
+    "restart.codex": "Restart Codex CLI to pick it up.",
+    "restart.opencode": "Restart OpenCode to pick it up.",
+    "restart.gemini": "Restart Gemini CLI to pick it up.",
+    "release": "Release",
+    "working": "Working…",
+    "strategy.label": "Conflict resolution",
+    "strategy.keep_external": "Keep my edits",
+    "strategy.overwrite": "Restore Zroutery's values",
+    "strategy.skip": "Skip changed fields",
+    "confirm_release_title": "Release {agent}?",
+    "confirm_release_body":
+      "The managed fields in {agent}'s config will be restored to the recorded values; Zroutery stops managing them.",
+    "toast_adopted": "{agent} is now taken over.",
+    "toast_released": "Released.",
+    "report_kept": "kept {n} of your edit(s)",
+    "report_overwritten": "restored {n} field(s)",
+    "report_skipped": "skipped {n} field(s)",
+    ...namespace("plugin", {
+      "declared_by": "Declared by {plugin}",
+      "load_failed": "The plugin-declared clients could not be read: {err}",
+      "not_detected": "The client's config file was not found.",
+      "package_gone":
+        "Its plugin package is gone; release still restores the recorded fields.",
+      "managed_fields": "{n} managed field | {n} managed fields",
+      "conflicts":
+        "{n} managed field changed outside Zroutery; choose how to handle it on release. | {n} managed fields changed outside Zroutery; choose how to handle them on release.",
+      "toast_applied": "{client} is now taken over.",
+      "restart": "Restart the client to pick it up.",
+      "confirm_release_title": "Release {client}?",
+      "confirm_release_body":
+        "The managed fields in {client}'s config will be restored to the recorded values; Zroutery stops managing them.",
+    }),
+    ...namespace("plugin_state", {
+      "verified": "verified",
+      "adopted": "taken over",
+      "releasing": "releasing",
+      "released": "released",
+      "error": "error",
+    }),
+  }),
+  ...namespace("cutover", {
+
+  // ------------------------------------------------------------- cutover
+  /*
+   * The cutover page. A cutover replaces a client's whole configuration file
+   * with a staged copy, having first snapshotted the original byte for byte.
+   * It overlaps the takeover page on purpose and the two are not the same
+   * tool: takeover writes managed fields and tracks their previous values,
+   * this writes the file and keeps the file — which is the only one of the two
+   * that survives the process dying mid-run. That is why this page exists
+   * rather than a second set of buttons on the takeover page: the case it
+   * answers is a cutover that failed or was interrupted, and whether the
+   * user's file came back.
+   */
+    "section": "Configuration cutover",
+    ...namespace("state", {
+      "section": "Migration record",
+      "detected": "nothing run yet",
+      "prepared": "interrupted while preparing",
+      "verified": "interrupted after verifying",
+      "switched": "interrupted after switching",
+      "completed": "completed",
+      "rolled_back": "rolled back",
+      "failed": "failed",
+      "hint.detected":
+        "No cutover has been run from this record, nothing on this page has changed a client's configuration",
+      "hint.completed":
+        "The client configuration has been switched.",
+      "hint.rolled_back":
+        "Rolled back and the captured files were restored, starting again uses the original file",
+      "hint.prepared":
+        "The new configuration is staged and the client file not yet written, the snapshot is the only copy of the original",
+      "hint.verified":
+        "Staged and verified, the client file not changed, the snapshot is the only copy of the original",
+      "hint.switched":
+        "Switched and the client file was replaced; the snapshot holds the original bytes",
+      "hint.failed": "The configuration change failed.",
+    }),
+    "band.detected": "Not run yet",
+    "band.interrupted": "Interrupted",
+    "band.done": "Ended",
+    "fact.interrupted": "Restart Zroutery to recover it.",
+    "fact.no_snapshot": "No snapshot was captured.",
+    "owned": "Started by this run: {list}",
+    "snapshot.none": "No rollback snapshot has been captured.",
+    "snapshot.files": "{n} file(s) captured in the snapshot.",
+    "not_durable":
+      "This build's migration record is not durable; an interrupted cutover cannot be recovered after a restart.",
+    "persist_error": "The record is not reaching disk: {err}",
+    "plans.section": "Cutover plans",
+    "plans.hint":
+      "Each plan is built from the client's real configuration, nothing changes until you confirm",
+    ...namespace("blocked", {
+      "no_config": "No {agent} configuration to cut over.",
+      "no_adapter": "This build has no migration adapter for {agent}.",
+      "two_files": "{agent} uses two configuration files. Use Takeover instead of whole-file cutover.",
+      "gateway": "Zroutery is not ready. Set the gateway token in Settings and assign at least one enabled model to a tier.",
+      "home": "Cannot locate the home directory. Neither HOME nor USERPROFILE is set.",
+    }),
+    "none":
+      "No external client is known to this build; install and run one, then refresh this page.",
+    "load_failed":
+      "The migration record could not be read: {err}; nothing on this page has changed a client's configuration.",
+    "reload": "Read again",
+    "interrupted": "The cutover did not finish.",
+    "step.not_reversible": "cannot be undone",
+    "step.reversible": "restored by a rollback",
+    // The plan's own sentences, in the reader's language. The backend sends the
+    // values each one is built from, because a sentence that names a client, a
+    // port, a file or an endpoint cannot be translated without them — and a
+    // Chinese table with English sentences down the middle of it is a page that
+    // reads as half-made.
+    "step.stop_external": "check whether {name} is still running",
+    "step.start_zroutery": "check that port {port} is free",
+    "step.copy_config": "install the staged document over {path}",
+    "step.verify_endpoint": "confirm {url} answers as Zroutery",
+    // The two column headers of the plan table. The first says what the column
+    // holds — whether a rollback puts the step back — and the second names the
+    // step. Both used to repeat the section's own title, which is how a table
+    // ends up with two headers that say the same thing and neither of them
+    // names its column.
+    "table.undo": "Undo",
+    "table.step": "Step",
+    "run": "Run this cutover",
+    "running": "Running…",
+    "rollback": "Roll back",
+    "rolling_back": "Rolling back…",
+    "already_run":
+      "This record allows one cutover and has already run; to start over, delete it from the config directory.",
+    "confirm_run_title": "Replace {agent}'s configuration?",
+    "confirm_run_body":
+      "{n} step(s); the file is backed up before writing so a failed run can be undone, and a running external process is reported, not stopped.",
+    "confirm_rollback_title": "Put the configuration file back?",
+    "confirm_rollback_body":
+      "{n} file(s) will be overwritten with the bytes captured before the cutover; later edits and the cutover's changes are lost.",
+    ...namespace("result", {
+      "title": "Last run",
+      "steps": "{done} of {total} step(s)",
+      "duration": "{ms} ms",
+      "errors": "Errors",
+      "warnings": "Warnings",
+      "restored": "Restored {n} file(s)",
+      "restore_failed":
+        "{n} file(s) could not be restored and the configuration on disk differs; fix them by hand.",
+      "rolled_back_nothing":
+        "Nothing was restored; the state advanced but the files on disk are unchanged.",
+      "ok": "The cutover finished and the endpoint answered as Zroutery.",
+    }),
+    "toast_applied": "Cutover finished for {agent}.",
+    "toast_failed":
+      "The cutover failed with {n} error(s). Check the migration record for rollback options.",
+    "toast_rolled_back": "Restored {n} file(s).",
+    "toast_nothing_restored": "Nothing was restored.",
+    "agent.claude": "Claude Code",
+    "agent.codex": "Codex CLI",
+    "agent.opencode": "OpenCode",
+    "agent.gemini": "Gemini CLI",
+  }),
+  ...namespace("tier.hint", {
+    "fast": "short tasks, response first",
+    "standard": "everyday questions and coding",
+    "reasoning": "multi-step analysis and complex coding",
+    "frontier": "your pool for demanding tasks",
+  }),
+  ...namespace("tier.name", {
+    "fast": "Fast",
+    "standard": "Standard",
+    "reasoning": "Reasoning",
+    "frontier": "Frontier",
+  }),
+  ...namespace("strategy", {
+    "priority": "Priority",
+    "weighted_random": "Weighted random",
+    "round_robin": "Round robin",
+    "lowest_latency": "Lowest latency",
+    "balanced": "Balanced (elected)",
   }),
   ...namespace("budget", {
     "covers": "Covers",
@@ -1584,11 +1600,6 @@ export const en = {
     "spent": "Spent",
     "when": "When reached",
     "on": "On",
-  }),
-  "scope.global": "everything",
-  "period.day": "per day",
-  "period.month": "per month",
-  ...namespace("budget", {
     "reject": "refuse the request",
     "degrade": "serve from {id}",
     "used_up": "used up",
@@ -1597,49 +1608,9 @@ export const en = {
     "preconditions_hint": "When enabled, covered requests need an effective or explicit fallback rate. Each covered scope must have an enabled limit matching the executed billing currency. If either condition is unmet, requests are rejected even below the limit.",
     "create_hint": "New budgets are enabled immediately when saved and default to rejecting requests when the limit is reached. Check the pricing and currency requirements above before adding one.",
   }),
-  /*
-   * The weights, under a heading of their own inside the balanced-election
-   * section. They were a section on their own once and read as a peer of the
-   * strategy that gives them meaning; here they are a part of it.
-   */
-  ...namespace("settings", {
-    "election_weights": "How it weighs them",
-    /*
-     * One section for tier naming and client aliases, because both decide what id
-     * a client is allowed to ask for, and both are read by every page that
-     * renders a virtual id.
-     */
-    "tier_naming_section": "What a client may ask for",
-    "naming_style_hint":
-      "How tiers are named everywhere in this app, not only in routing",
-    "tab_group": "Settings subjects",
-    "tab_general": "General",
-    "tab_gateway": "Gateway",
-    "tab_budgets": "Budgets",
-    "about": "About",
-    "about_note":
-      "Zroutery stores everything it runs on in this file; changes made in the app are written back to it.",
-    "version": "Version",
-    "config_path": "Configuration file",
-    "aliases": "Client model aliases",
-    "aliases_hint":
-      "Maps an exact model id a client sends onto a tier, wins over the Claude name heuristic",
-    "f_model_id": "Model id",
-    "f_class": "Tier",
-    "add_alias": "Add alias",
-    "price_weight": "Price weight",
-    "price_weight_hint": "Relative, so 3 and 1 means the same as 0.75 and 0.25",
-    "latency_weight": "Latency weight",
-    "ref_input": "Reference input tokens",
-    "ref_input_hint":
-      "Prices are per million tokens, so they need a request size to be compared on",
-    "ref_output": "Reference output tokens",
-    "naming_style": "Tier naming",
-    "naming_internal": "Internal",
-    "naming_anthropic": "Anthropic",
-    "naming_openai": "OpenAI",
-    "window": "Window behaviour",
-  }),
+  "scope.global": "everything",
+  "period.day": "per day",
+  "period.month": "per month",
   ...namespace("win", {
     "launch_on_login": "Launch at login",
     "launch_on_login_hint": "Start Zroutery automatically when you sign in",
@@ -1666,8 +1637,8 @@ export const en = {
     "placeholder": "Placeholder",
     "placeholder_hint": "What replaces an image when no description was possible",
   }),
-  // --------------------------------------------------------- request repair
   ...namespace("rectifier", {
+  // --------------------------------------------------------- request repair
     "title": "Request repair",
     "hint":
       "When an upstream rejects a request, send it again to the same provider and model in a form it accepts, repairs do not count against the circuit breaker and never switch providers. These are the global defaults, each provider can override them in its own drawer",
@@ -1692,8 +1663,8 @@ export const en = {
     "thinking_fallback_hint":
       "A reasoning request may go to a model that does not declare thinking support, with the reasoning controls removed. The attempt is marked degraded",
   }),
-  // ------------------------------------------------------------ learned routing
   ...namespace("ml", {
+  // ------------------------------------------------------------ learned routing
     "title": "Learned routing",
     "hint":
       "When on, the trained model may re-order the provider plan, off keeps routing deterministic",
@@ -1722,24 +1693,26 @@ export const en = {
     "samples": "samples",
     "traces": "traces",
     "criteria": "Gate criteria",
-    /*
-     * The nine promotion criteria, by the stable identifier the gate reports.
-     *
-     * `PromotionCriterion::name` is documented as stable "so a decision can be
-     * reasoned about by name", which makes it a translation key rather than a
-     * display string — so these are looked up by id and an id this build does not
-     * know falls back to itself, which is how a criterion added by a newer backend
-     * stays visible instead of rendering as a blank row.
-     */
-    "criterion.baseline_present": "Baseline paired",
-    "criterion.paired_evidence": "Paired evidence",
-    "criterion.holdout_quality": "Holdout quality",
-    "criterion.routing_utility": "Routing utility",
-    "criterion.selection_safety": "Selection safety",
-    "criterion.success_regression": "Success regressions",
-    "criterion.cost_regression": "Cost regression",
-    "criterion.latency_regression": "Latency regression",
-    "criterion.dataset_identity": "Dataset identity",
+    ...namespace("criterion", {
+      /*
+       * The nine promotion criteria, by the stable identifier the gate reports.
+       *
+       * `PromotionCriterion::name` is documented as stable "so a decision can be
+       * reasoned about by name", which makes it a translation key rather than a
+       * display string — so these are looked up by id and an id this build does not
+       * know falls back to itself, which is how a criterion added by a newer backend
+       * stays visible instead of rendering as a blank row.
+       */
+      "baseline_present": "Baseline paired",
+      "paired_evidence": "Paired evidence",
+      "holdout_quality": "Holdout quality",
+      "routing_utility": "Routing utility",
+      "selection_safety": "Selection safety",
+      "success_regression": "Success regressions",
+      "cost_regression": "Cost regression",
+      "latency_regression": "Latency regression",
+      "dataset_identity": "Dataset identity",
+    }),
     /*
      * The figure a criterion was decided on. ADR-0007 asks for every criterion
      * "with the number it was decided on", so the two structured fields are
@@ -1770,7 +1743,6 @@ export const en = {
     "gaps": "Unusable records:",
     "rollback_action": "Roll back to the previous model",
     "rolling_back": "Rolling back…",
-
     "config_title": "Collection settings",
     "config_hint": "Shadow produces the samples, no samples, no learning",
     "config_unavailable": "This build cannot learn, so there is nothing to configure.",
@@ -1860,10 +1832,8 @@ export const en = {
     "log_cleared": "Deleted {bytes} of recorded history.",
     "log_clear_nothing": "There was nothing recorded to delete.",
   }),
-  "confirm.clear_traces": "Delete recorded history",
-  "confirm.clear_traces_body":
-    "The {n} recorded requests are deleted permanently. Later rounds train only on records written after this.",
   "bytes.value": "{n} bytes",
+
 } as const;
 
 export type TKey = keyof typeof en;

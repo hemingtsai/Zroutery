@@ -456,6 +456,14 @@ export default function Activity({
     void loadImportedBrowse({ page: 1 });
   };
 
+  /** Clear one import run, but only if a newer one has not taken over. */
+  const settleImport = (epoch: number) => {
+    if (epoch !== importEpoch.current) return;
+    importRun.current = null;
+    setImportBusy(false);
+    setImportPhase(null);
+  };
+
   const previewImport = async (path: string) => {
     if (importRun.current) return;
     const epoch = ++importEpoch.current;
@@ -487,11 +495,7 @@ export default function Activity({
     } catch (error) {
       if (epoch === importEpoch.current) setImportError(String(error));
     } finally {
-      if (epoch === importEpoch.current) {
-        importRun.current = null;
-        setImportBusy(false);
-        setImportPhase(null);
-      }
+      settleImport(epoch);
     }
   };
 
@@ -530,11 +534,7 @@ export default function Activity({
     } catch (error) {
       if (epoch === importEpoch.current) setImportError(String(error));
     } finally {
-      if (epoch === importEpoch.current) {
-        importRun.current = null;
-        setImportBusy(false);
-        setImportPhase(null);
-      }
+      settleImport(epoch);
     }
   };
 

@@ -104,6 +104,56 @@ function ClientNameCell({
 const isStray = (client: ClientTotals) =>
   client.requests <= 1 && client.failures >= client.requests && Object.keys(client.cost).length === 0;
 
+/** One client's totals row, shared by the major and the stray tables. */
+function ClientRow({
+  client,
+  selected,
+  usageSource,
+  onToggle,
+  onClear,
+}: {
+  client: ClientTotals;
+  selected: boolean;
+  usageSource: "local" | "standby";
+  onToggle: () => void;
+  onClear: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <tr
+      className={`selectable${selected ? " selected" : ""}`}
+      onClick={rowActivate(onToggle)}
+    >
+      <td>
+        <ClientNameCell client={client} pressed={selected} onToggle={onToggle} />
+      </td>
+      <td className="mono nowrap">
+        {num(client.requests)}
+        {client.failures > 0 && (
+          <Badge tone="danger">{t("activity.n_failed", { n: client.failures })}</Badge>
+        )}
+      </td>
+      <td className="muted mono">
+        {num(client.input_tokens)} / {num(client.output_tokens)}
+      </td>
+      <td className="mono nowrap">{totalsText(client.cost)}</td>
+      {usageSource === "local" && (
+        <td>
+          <Button
+            kind="ghost"
+            ariaLabel={t("activity.clear_client_named", {
+              name: client.client_name || client.client_id,
+            })}
+            onClick={onClear}
+          >
+            {t("activity.clear_client")}
+          </Button>
+        </td>
+      )}
+    </tr>
+  );
+}
+
 export function ActivityLedger({
   summary,
   health,
@@ -205,42 +255,14 @@ export function ActivityLedger({
                     </thead>
                     <tbody>
                       {majorClients.map((client) => (
-                        <tr
+                        <ClientRow
                           key={client.client_id}
-                          className={`selectable${streamClient === client.client_id ? " selected" : ""}`}
-                          onClick={rowActivate(() => onToggleClient(client.client_id))}
-                        >
-                          <td>
-                            <ClientNameCell
-                              client={client}
-                              pressed={streamClient === client.client_id}
-                              onToggle={() => onToggleClient(client.client_id)}
-                            />
-                          </td>
-                          <td className="mono nowrap">
-                            {num(client.requests)}
-                            {client.failures > 0 && (
-                              <Badge tone="danger">{t("activity.n_failed", { n: client.failures })}</Badge>
-                            )}
-                          </td>
-                          <td className="muted mono">
-                            {num(client.input_tokens)} / {num(client.output_tokens)}
-                          </td>
-                          <td className="mono nowrap">{totalsText(client.cost)}</td>
-                          {usageSource === "local" && (
-                            <td>
-                              <Button
-                                kind="ghost"
-                                ariaLabel={t("activity.clear_client_named", {
-                                  name: client.client_name || client.client_id,
-                                })}
-                                onClick={() => onClearClient(client.client_id, client.client_name)}
-                              >
-                                {t("activity.clear_client")}
-                              </Button>
-                            </td>
-                          )}
-                        </tr>
+                          client={client}
+                          selected={streamClient === client.client_id}
+                          usageSource={usageSource}
+                          onToggle={() => onToggleClient(client.client_id)}
+                          onClear={() => onClearClient(client.client_id, client.client_name)}
+                        />
                       ))}
                     </tbody>
                   </table>
@@ -253,40 +275,14 @@ export function ActivityLedger({
                       <table className="table">
                         <tbody>
                           {strayClients.map((client) => (
-                            <tr
+                            <ClientRow
                               key={client.client_id}
-                              className={`selectable${streamClient === client.client_id ? " selected" : ""}`}
-                              onClick={rowActivate(() => onToggleClient(client.client_id))}
-                            >
-                              <td>
-                                <ClientNameCell
-                                  client={client}
-                                  pressed={streamClient === client.client_id}
-                                  onToggle={() => onToggleClient(client.client_id)}
-                                />
-                              </td>
-                              <td className="mono nowrap">
-                                {num(client.requests)}
-                                {client.failures > 0 && (
-                                  <Badge tone="danger">{t("activity.n_failed", { n: client.failures })}</Badge>
-                                )}
-                              </td>
-                              <td className="muted mono">
-                                {num(client.input_tokens)} / {num(client.output_tokens)}
-                              </td>
-                              <td className="mono nowrap">{totalsText(client.cost)}</td>
-                              {usageSource === "local" && <td>
-                                <Button
-                                  kind="ghost"
-                                  ariaLabel={t("activity.clear_client_named", {
-                                    name: client.client_name || client.client_id,
-                                  })}
-                                  onClick={() => onClearClient(client.client_id, client.client_name)}
-                                >
-                                  {t("activity.clear_client")}
-                                </Button>
-                              </td>}
-                            </tr>
+                              client={client}
+                              selected={streamClient === client.client_id}
+                              usageSource={usageSource}
+                              onToggle={() => onToggleClient(client.client_id)}
+                              onClear={() => onClearClient(client.client_id, client.client_name)}
+                            />
                           ))}
                         </tbody>
                       </table>

@@ -108,8 +108,8 @@ Every interface string, including the Models page's facets, its batch actions
 and the drawer's Used by labels, and the catalogue panel's retry, selection and
 price wording, lives in the three dictionaries; English is the key source, and
 each Chinese dictionary stores only the entries that differ from the language it
-builds on
-(`ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`).
+builds on, grouped along the key tree so one prefix is written once per namespace
+(`ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`, `ui/src/i18n/namespace.ts::namespace`).
 Add a new string to English first and to both Chinese dictionaries - Traditional
 only where its wording differs - then run `pnpm --dir ui test`, which includes
 the placeholder parity gate over the three
