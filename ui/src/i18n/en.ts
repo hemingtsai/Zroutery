@@ -1007,6 +1007,24 @@ export const en = {
     "report_kept": "kept {n} of your edit(s)",
     "report_overwritten": "restored {n} field(s)",
     "report_skipped": "skipped {n} field(s)",
+    "plugin.declared_by": "Declared by {plugin}",
+    "plugin.load_failed": "The plugin-declared clients could not be read: {err}",
+    "plugin.not_detected": "The client's config file was not found.",
+    "plugin.package_gone":
+      "Its plugin package is gone; release still restores the recorded fields.",
+    "plugin.managed_fields": "{n} managed field | {n} managed fields",
+    "plugin.conflicts":
+      "{n} managed field changed outside Zroutery; choose how to handle it on release. | {n} managed fields changed outside Zroutery; choose how to handle them on release.",
+    "plugin.toast_applied": "{client} is now taken over.",
+    "plugin.restart": "Restart the client to pick it up.",
+    "plugin.confirm_release_title": "Release {client}?",
+    "plugin.confirm_release_body":
+      "The managed fields in {client}'s config will be restored to the recorded values; Zroutery stops managing them.",
+    "plugin_state.verified": "verified",
+    "plugin_state.adopted": "taken over",
+    "plugin_state.releasing": "releasing",
+    "plugin_state.released": "released",
+    "plugin_state.error": "error",
   }),
 
   // ------------------------------------------------------------- cutover

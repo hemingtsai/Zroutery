@@ -1,6 +1,6 @@
 # IPC Reference
 
-> Authority: reference · Owner: frontend · Last verified: 2026-12-19 · Verified by: `scripts/command_surface_test.py`
+> Authority: reference · Owner: frontend · Last verified: 2026-12-20 · Verified by: `scripts/command_surface_test.py`
 
 The webview calls Rust through Tauri commands (`ui/src/api/commands.ts::api`, `src-tauri/src/lib.rs::generate_handler`).
 
@@ -109,7 +109,7 @@ The browser mock installs Tauri invoke and callback globals through a separate r
 (`ui/mock-runtime.ts::installMockRuntime`).
 
 In UI-16 the provider picker receives an empty `list_plugins` array
-(`scripts/ui_interaction/bridge.py#L310-L312`, `scripts/ui_interaction/shell.py::case_ui16_a_build_without_the_opencode_stack_offers_its_kinds`,
+(`scripts/ui_interaction/bridge.py#L352-L354`, `scripts/ui_interaction/shell.py::case_ui16_a_build_without_the_opencode_stack_offers_its_kinds`,
 `ui/src/plugins/provider.tsx::PluginProviderPicker` (errors through shared Failure), `ui/src/api/commands.ts#L39`).
 The development mock clones its plugin list. The desktop reads installations from the plugin manager
 (`ui/mock/handlers/plugins.ts::createPluginHandlers`, `src-tauri/src/plugins/commands.rs::list_plugins`).
@@ -120,8 +120,7 @@ The bridge entry composes the registered command map from ML, plugin, imported-
 usage, takeover, migration, token-capture and local-history fixture groups. The imported-usage group models source
 discovery and the preview/commit/cancel lifecycle, pending imports and imported
 totals for Activity. The takeover group models per-agent status, adoption and
-release, plus client-menu preview and fingerprint-checked apply. Commands
-outside those groups still reject as unknown when no fixture is registered.
+release, plus client-menu preview and fingerprint-checked apply. Commands outside those groups still reject as unknown when no fixture is registered; the takeover group also models the declared clients' list/preview/apply/release over a seeded list (`scripts/ui_interaction/bridge.py::pluginPreview`).
 Current-entry tests check command maps and behavior; historical baseline tests
 instead exercise the pinned `ui/src/test-fixtures/p5-legacy/mock-bridge.ts`
 (`ui/mock-bridge.ts::handlers`, `ui/mock/handlers/ml.ts::createMlHandlers`, `ui/mock/handlers/plugins.ts::createPluginHandlers`,

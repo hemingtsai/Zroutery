@@ -182,8 +182,8 @@ characters to copied paths
 The row leads with a three-band pill - not connected, needs your decision,
 connected - and at most two actions; the exact state name and the rest live in
 its fold. The cutover record is an advanced fold at the foot of the page, not a
-second tab (`ui/src/pages/Takeover.tsx::AgentRow`,
-`ui/src/pages/takeover/bands.ts::takeoverBand`, `ui/src/pages/Takeover.tsx::Takeover`).
+second tab, and the list unions built-in and plugin-declared clients by plugin
+and contribution (`ui/src/pages/Takeover.tsx::AgentRow`, `ui/src/pages/takeover/bands.ts::takeoverBand`, `ui/src/pages/Takeover.tsx::Takeover`, `ui/src/pages/takeover/declared.ts::declaredClientsUnion`). A declared client's Take over or model-menu action opens the same setup drawer, and Release the same confirmed strategy dialog (`ui/src/pages/Takeover.tsx::PluginClientRow`).
 The model-menu preview presents each offered class through the shared model
 summary - display name, context window, capabilities and effort levels - in a
 captioned table with scoped headers naming the id written to the client, with
@@ -242,8 +242,8 @@ the shared state primitives
 - `src-tauri/src/takeover_commands.rs::client_setup_apply`
 - `src-tauri/src/takeover_commands.rs::takeover_adopt`
 - `src-tauri/src/takeover_commands.rs::takeover_release`
-- `ui/src/pages/Takeover.tsx::Takeover`
+- `ui/src/pages/Takeover.tsx::Takeover`, `ui/src/pages/Takeover.tsx::PluginClientRow`
 - `ui/src/pages/Takeover.tsx::capabilitySourceText`
 - `ui/src/pages/Takeover.tsx::noteText`
-- `ui/src/components/atoms.tsx::pathText`
+- `ui/src/components/atoms.tsx::pathText`, `ui/src/pages/takeover/declared.ts::declaredClientsUnion`
 - `ui/src/i18n/en.ts::en`

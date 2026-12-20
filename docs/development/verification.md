@@ -1,6 +1,6 @@
 # Verification
 
-> Authority: normative · Owner: backend · Last verified: 2026-12-15 · Verified by: `scripts/docs_check.py`
+> Authority: normative · Owner: backend · Last verified: 2026-12-20 · Verified by: `scripts/docs_check.py`
 
 This is the only document that defines the toolchain and the gates. Other
 documents point here; they do not restate a command. Current pass/fail status
@@ -81,7 +81,7 @@ surface they cover; the "CI" column says whether the pipeline runs them.
 |---|---|---|---|
 | overflow | `python3 -B scripts/ui_overflow_test.py` | UI structure or styles at 600, 720 and 820 px, including open Providers search, zero-match state and the provider drawer (`scripts/ui_overflow_test.py::main`) | blocking (reachability) |
 | layout | `python3 -B scripts/ui_layout_test.py` | UI controls, form structure, opened Providers search, Settings appearance Segments, History import tabs and range, and settings persistence through real edits (`scripts/ui_layout_test.py::main`, `scripts/ui_layout_test.py::SURFACES`) | local only |
-| interaction | `python3 -B scripts/ui_interaction_test.py`<br>`python3 -B scripts/ui_interaction_harness_test.py -v` (offline) | keyboard, drawers, dialogs, mock IPC (`scripts/ui_interaction/bridge.py::HARNESS`), confirmed release strategy (`scripts/ui_interaction/takeover.py::case_ui35_takeover_release_uses_current_strategy`). Offline checks use Node and simulated resources (`scripts/ui_interaction_harness_test.py::run_bridge`, `scripts/ui_interaction_harness_test.py::RunnerContracts`). | local only |
+| interaction | `python3 -B scripts/ui_interaction_test.py`<br>`python3 -B scripts/ui_interaction_harness_test.py -v` (offline) | keyboard, drawers, dialogs, mock IPC (`scripts/ui_interaction/bridge.py::HARNESS`), declared-client fixture group (`scripts/ui_interaction/bridge.py::pluginPreview`), confirmed release strategy (`scripts/ui_interaction/takeover.py::case_ui35_takeover_release_uses_current_strategy`). Offline checks use Node and simulated resources (`scripts/ui_interaction_harness_test.py::run_bridge`, `scripts/ui_interaction_harness_test.py::RunnerContracts`). | local only |
 | theme baselines | `python3 -B scripts/plugin_theme_test.py`<br>Offline lifecycle only: `python3 -B scripts/plugin_theme_lifecycle_test.py -v` | theme, token or stylesheet changes; differences or `result.json` [harness errors](reference/ui-design-system.md#gates) fail the run (`scripts/plugin_theme_test.py::main`). Simulated resources do not establish parity (`scripts/plugin_theme_lifecycle_test.py::ThemeLifecycleTests`). | local only |
 | budget | `python3 -B scripts/ui_budget_test.py` | shipped bundle; a stylesheet that is nothing but `@font-face` rules is reported outside the CSS total (`scripts/ui_budget_test.py::main`, `scripts/ui_budget_test.py::font_only_css`) | blocking (reachability) |
 | feature matrix | `python3 -B scripts/feature_matrix_gate.py` | manifest or feature boundaries | blocking (desktop) |
@@ -100,7 +100,7 @@ then clears both fixtures in `finally` and restores Geek mode
 
 UI-28 checks read-only standby usage; UI-33 checks failed reads and recovery
 (`scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
-UI-34 uses a DOM focus walker for chart navigation (`scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`, `scripts/ui_interaction/bridge.py#L1007-L1026`).
+UI-34 uses a DOM focus walker for chart navigation (`scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`, `scripts/ui_interaction/bridge.py#L1095-L1114`).
 UI-36–38 cover [chart recovery](reference/ui-design-system.md#gates) in Chromium (`scripts/ui_interaction_test.py::CASES`).
 
 The runner accepts one optional label substring such as `--only=UI-19` (`scripts/ui_interaction_test.py::select_cases`).

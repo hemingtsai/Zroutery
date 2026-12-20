@@ -38,10 +38,22 @@ import {
   type TakeoverView,
   type ClientSetupOptions,
   type ClientSetupPreview,
+  type PluginClientPreview,
+  type PluginClientView,
 } from "../api";
 import { SaveFeedbackReset } from "../saveQueue";
 import { sameContent } from "../contentEqual";
 import { takeoverBand, visibleActions, type TakeoverAction } from "./takeover/bands";
+import {
+  declaredActions,
+  declaredBand,
+  declaredClientKey,
+  declaredClientName,
+  declaredClientsUnion,
+  declaredRowKey,
+  declaredState,
+  declaredTone,
+} from "./takeover/declared";
 
 // The cutover record is a separate concern and stays its own chunk: it is
 // mounted only once the advanced fold has been opened, and it asks the backend
@@ -50,6 +62,50 @@ const Cutover = lazy(() => import("./Cutover"));
 
 const AGENTS: TakeoverAgent[] = ["claude", "codex", "opencode", "gemini"];
 const MENU_AGENTS: TakeoverAgent[] = ["claude", "codex", "opencode"];
+
+/** What a setup drawer manages: one built-in agent or one declared client. */
+type SetupTarget =
+  | { kind: "agent"; agent: TakeoverAgent }
+  | { kind: "plugin"; client: PluginClientView };
+
+/**
+ * The in-flight key of one row.
+ *
+ * Native rows and declared rows share one `acting` slot so exactly one write
+ * runs at a time while the rest of the page stays readable; the prefix keeps an
+ * agent name from colliding with a plugin's contribution id.
+ */
+const agentRowKey = (agent: TakeoverAgent) => `agent:${agent}`;
+
+/** The setup drawer's own key, or null when it is closed. */
+function setupKey(target: SetupTarget | null): string | null {
+  if (!target) return null;
+  return target.kind === "agent" ? agentRowKey(target.agent) : declaredRowKey(target.client);
+}
+
+/** One declared state word in the reader's language; unknown words as sent. */
+function declaredStateLabel(t: Translate, state: string): string {
+  switch (state) {
+    case "verified":
+      return t("takeover.plugin_state.verified");
+    case "adopted":
+      return t("takeover.plugin_state.adopted");
+    case "releasing":
+      return t("takeover.plugin_state.releasing");
+    case "released":
+      return t("takeover.plugin_state.released");
+    case "error":
+      return t("takeover.plugin_state.error");
+    default:
+      return state;
+  }
+}
+
+/** One declared state's band pill; an unknown state stays as sent. */
+function declaredBandLabel(t: Translate, state: string): string {
+  const band = declaredBand(state);
+  return band.startsWith("takeover.band.") ? t(band as TKey) : band;
+}
 
 type Translate = (key: TKey, params?: Record<string, string | number>) => string;
 
@@ -129,7 +185,7 @@ export default function Takeover({
   /** Told about every fold toggle; the shell keeps the addressable page in step. */
   onAdvancedChange?: (open: boolean) => void;
 }) {
-  const { t, plural } = useI18n();
+  const { t, plural, lang } = useI18n();
   const notify = useToast();
 
   const [views, setViews] = useState<TakeoverView[] | null>(null);
@@ -137,13 +193,17 @@ export default function Takeover({
   const viewsRef = useRef<TakeoverView[] | null>(null);
   const loadErrorRef = useRef<string | null>(null);
   // A per-row in-flight marker, not a page-wide lock: one client's adopt must
-  // not freeze the other three rows. Each button answers only for its own
-  // agent; the 3s poll still pauses while anything is in flight, which keeps
-  // a landing response from being overwritten mid-action by a stale poll.
-  const [acting, setActing] = useState<TakeoverAgent | null>(null);
+  // not freeze the other rows. Each button answers only for its own row; the
+  // 3s poll still pauses while anything is in flight, which keeps a landing
+  // response from being overwritten mid-action by a stale poll.
+  const [acting, setActing] = useState<string | null>(null);
+  const [declared, setDeclared] = useState<PluginClientView[]>([]);
+  const [declaredError, setDeclaredError] = useState<string | null>(null);
+  const declaredRef = useRef<PluginClientView[]>([]);
   const [confirmAgent, setConfirmAgent] = useState<TakeoverAgent | null>(null);
+  const [confirmPlugin, setConfirmPlugin] = useState<PluginClientView | null>(null);
   const [setup, setSetup] = useState<ClientSetupOptions>({ default_class: null, standby: false });
-  const [preview, setPreview] = useState<ClientSetupPreview | null>(null);
+  const [preview, setPreview] = useState<ClientSetupPreview | PluginClientPreview | null>(null);
   const [offeredModels, setOfferedModels] = useState<ClientSetupPreview["classes"]>([]);
   const [previewing, setPreviewing] = useState(false);
   const [setupError, setSetupError] = useState<string | null>(null);
@@ -151,10 +211,12 @@ export default function Takeover({
   // The native-menu sync lives in a per-client drawer now: the row is the one
   // place a client's actions live, so its menu sync opens from the row rather
   // than from a top form that made the reader pick the client all over again.
-  const [setupAgent, setSetupAgent] = useState<TakeoverAgent | null>(null);
-  const openSetup = (agent: TakeoverAgent) => {
+  // The drawer serves a declared client through the same flow; only the two
+  // IPC calls differ.
+  const [setupTarget, setSetupTarget] = useState<SetupTarget | null>(null);
+  const openSetup = (target: SetupTarget) => {
     setupVersion.current += 1;
-    setSetupAgent(agent);
+    setSetupTarget(target);
     setSetup({ default_class: null, standby: false });
     setPreview(null);
     setOfferedModels([]);
@@ -162,7 +224,7 @@ export default function Takeover({
   };
   const closeSetup = () => {
     setupVersion.current += 1;
-    setSetupAgent(null);
+    setSetupTarget(null);
     setPreview(null);
     setPreviewing(false);
     setSetupError(null);
@@ -184,11 +246,14 @@ export default function Takeover({
   // result every option tweak silently invalidated. Each preview is
   // versioned; only the newest option set may land.
   useEffect(() => {
-    if (!setupAgent) return;
+    if (!setupTarget) return;
     const version = ++setupVersion.current;
     setPreviewing(true);
     const timer = setTimeout(() => {
-      api.clientSetupPreview(setupAgent, setup)
+      const request = setupTarget.kind === "agent"
+        ? api.clientSetupPreview(setupTarget.agent, setup)
+        : api.pluginClientPreview(setupTarget.client.installation_id, setupTarget.client.contribution_id, setup);
+      request
         .then((next) => {
           if (version !== setupVersion.current) return;
           setPreview(next);
@@ -205,19 +270,27 @@ export default function Takeover({
         });
     }, 200);
     return () => clearTimeout(timer);
-  }, [setupAgent, setup, t]);
+  }, [setupTarget, setup, t]);
   const applySetup = async () => {
-    if (!setupAgent || !preview || acting === setupAgent) return;
-    const agent = setupAgent;
+    const key = setupKey(setupTarget);
+    if (!setupTarget || !preview || (key !== null && acting === key)) return;
+    const target = setupTarget;
     const fingerprint = preview.proposal.fingerprint;
     const version = setupVersion.current;
-    setActing(agent);
+    setActing(key);
     setSetupError(null);
     try {
-      await api.clientSetupApply(agent, setup, fingerprint);
-      if (version === setupVersion.current) closeSetup();
-      notify("ok", `${t("client_setup.toast_applied", { agent: t(`takeover.agent.${agent}`) })} ${t(`takeover.restart.${agent}`)}`);
+      if (target.kind === "agent") {
+        await api.clientSetupApply(target.agent, setup, fingerprint);
+        if (version === setupVersion.current) closeSetup();
+        notify("ok", `${t("client_setup.toast_applied", { agent: t(`takeover.agent.${target.agent}`) })} ${t(`takeover.restart.${target.agent}`)}`);
+      } else {
+        await api.pluginClientApply(target.client.installation_id, target.client.contribution_id, setup, fingerprint);
+        if (version === setupVersion.current) closeSetup();
+        notify("ok", `${t("takeover.plugin.toast_applied", { client: declaredClientName(lang, target.client.name) })} ${t("takeover.plugin.restart")}`);
+      }
       await load();
+      await loadDeclared();
     } catch (error) {
       if (version === setupVersion.current) setSetupError(describeBackendError(t, errorText(error)));
     }
@@ -263,9 +336,35 @@ export default function Takeover({
     }
   }, [notify, t]);
 
+  /**
+   * The declared clients, read on mount and after a declared write.
+   *
+   * Not part of the 3s poll: each row reads a client's config file from disk,
+   * which is work a poll would repeat for nothing. A failure keeps the last
+   * good rows and is remembered as one - a build without the plugin feature
+   * has no such command, and the native rows are still the page's subject.
+   */
+  const loadDeclared = useCallback(async () => {
+    try {
+      const next = declaredClientsUnion(await api.pluginClients());
+      if (!sameContent(declaredRef.current, next)) {
+        declaredRef.current = next;
+        setDeclared(next);
+      }
+      setDeclaredError((current) => (current === null ? current : null));
+    } catch (error) {
+      const message = errorText(error);
+      setDeclaredError((current) => (current === message ? current : message));
+    }
+  }, []);
+
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    void loadDeclared();
+  }, [loadDeclared]);
 
   useEffect(() => {
     if (acting) return;
@@ -288,7 +387,7 @@ export default function Takeover({
    * the same two fields. The toast carries the restart verb this client
    * needs — a written config is not yet an effect. */
   const adopt = async (agent: TakeoverAgent, fingerprint: string | null) => {
-    setActing(agent);
+    setActing(agentRowKey(agent));
     try {
       await api.takeoverAdopt(agent, fingerprint);
       notify("ok", `${t("takeover.toast_adopted", { agent: t(`takeover.agent.${agent}`) })} ${t(`takeover.restart.${agent}`)}`);
@@ -303,7 +402,7 @@ export default function Takeover({
   /** Release after confirmation, then show what was decided, per field. */
   const release = async (agent: TakeoverAgent) => {
     const strategy = strategies[agent] ?? "keep_external";
-    setActing(agent);
+    setActing(agentRowKey(agent));
     try {
       const view = await api.takeoverRelease(agent, strategy);
       const parts: string[] = [];
@@ -318,6 +417,32 @@ export default function Takeover({
       }
       notify("ok", [t("takeover.toast_released"), ...parts].join("\u00a0· "));
       await load();
+    } catch (e) {
+      notify("error", describeBackendError(t, errorText(e)));
+    } finally {
+      setActing(null);
+    }
+  };
+
+  /** Release a declared client, then show what was decided, per field. */
+  const releasePlugin = async (client: PluginClientView) => {
+    const key = declaredRowKey(client);
+    const strategy = strategies[key] ?? "keep_external";
+    setActing(key);
+    try {
+      const view = await api.pluginClientRelease(client.plugin_id, client.contribution_id, strategy);
+      const parts: string[] = [];
+      if (view.report.kept_external.length > 0) {
+        parts.push(t("takeover.report_kept", { n: view.report.kept_external.length }));
+      }
+      if (view.report.overwritten.length > 0) {
+        parts.push(t("takeover.report_overwritten", { n: view.report.overwritten.length }));
+      }
+      if (view.report.skipped.length > 0) {
+        parts.push(t("takeover.report_skipped", { n: view.report.skipped.length }));
+      }
+      notify("ok", [t("takeover.toast_released"), ...parts].join("\u00a0· "));
+      await loadDeclared();
     } catch (e) {
       notify("error", describeBackendError(t, errorText(e)));
     } finally {
@@ -356,7 +481,44 @@ export default function Takeover({
     };
   };
 
+  /** The declared client's release question; the strategy control and the
+   * callback are rebuilt from the same current state as a native row's. */
+  const pluginReleaseRequest = (client: PluginClientView): ConfirmRequest => {
+    const key = declaredRowKey(client);
+    const clientName = declaredClientName(lang, client.name);
+    return {
+      title: t("takeover.plugin.confirm_release_title", { client: clientName }),
+      body: (
+        <>
+          {client.config_path !== "" && (
+            <p className="confirm-path mono">{pathText(client.config_path)}</p>
+          )}
+          <p className="confirm-note">{t("takeover.plugin.confirm_release_body", { client: clientName })}</p>
+          <Segment<ResolutionReport["strategy"]>
+            ariaLabel={t("takeover.strategy.label")}
+            value={strategies[key] ?? "keep_external"}
+            onChange={(next) => setStrategies((current) => ({ ...current, [key]: next }))}
+            options={[
+              { value: "keep_external", label: t("takeover.strategy.keep_external") },
+              { value: "overwrite_with_managed", label: t("takeover.strategy.overwrite") },
+              { value: "skip", label: t("takeover.strategy.skip") },
+            ]}
+          />
+        </>
+      ),
+      confirmLabel: t("takeover.release"),
+      danger: true,
+      onConfirm: () => void releasePlugin(client),
+    };
+  };
+
   const confirmView = views?.find((view) => view.agent === confirmAgent) ?? null;
+  const confirmRequest = confirmPlugin
+    ? pluginReleaseRequest(confirmPlugin)
+    : confirmView
+      ? releaseRequest(confirmView)
+      : null;
+  const activeSetupKey = setupKey(setupTarget);
 
   return (
     <>
@@ -365,22 +527,43 @@ export default function Takeover({
           <Failure>{t("takeover.load_failed", { err: loadError })}</Failure>
         ) : views === null ? (
           <Loading>{t("common.loading")}</Loading>
-        ) : views.length === 0 ? (
-          <EmptyState title={t("takeover.none")} />
+        ) : views.length === 0 && declared.length === 0 ? (
+          declaredError ? (
+            <Failure>{t("takeover.plugin.load_failed", { err: declaredError })}</Failure>
+          ) : (
+            <EmptyState title={t("takeover.none")} />
+          )
         ) : (
-          <div className="list">
-            {views.map((view) => (
-              <AgentRow
-                key={view.agent}
-                view={view}
-                actingAgent={acting}
-                onSetupMenu={MENU_AGENTS.includes(view.agent) ? () => openSetup(view.agent) : undefined}
-                onAdopt={(fingerprint) => void adopt(view.agent, fingerprint)}
-                onRelease={() => setConfirmAgent(view.agent)}
-                onRefresh={() => void load()}
-              />
-            ))}
-          </div>
+          <>
+            <div className="list">
+              {views.map((view) => (
+                <AgentRow
+                  key={view.agent}
+                  view={view}
+                  acting={acting === agentRowKey(view.agent)}
+                  onSetupMenu={MENU_AGENTS.includes(view.agent) ? () => openSetup({ kind: "agent", agent: view.agent }) : undefined}
+                  onAdopt={(fingerprint) => void adopt(view.agent, fingerprint)}
+                  onRelease={() => setConfirmAgent(view.agent)}
+                  onRefresh={() => void load()}
+                />
+              ))}
+              {declared.map((client) => (
+                <PluginClientRow
+                  key={declaredRowKey(client)}
+                  client={client}
+                  acting={acting === declaredRowKey(client)}
+                  onOpenSetup={() => openSetup({ kind: "plugin", client })}
+                  onRelease={() => setConfirmPlugin(client)}
+                  onRefresh={() => void loadDeclared()}
+                />
+              ))}
+            </div>
+            {declaredError && (
+              <Failure role="status">
+                {t("takeover.plugin.load_failed", { err: declaredError })}
+              </Failure>
+            )}
+          </>
         )}
       </Section>
       {/*
@@ -409,9 +592,9 @@ export default function Takeover({
           </div>
         </Disclosure>
       </div>
-      {setupAgent && (
+      {setupTarget && (
         <Drawer
-          title={`${t(`takeover.agent.${setupAgent}`)}\u00a0· ${t("takeover.setup_drawer")}`}
+          title={`${setupTarget.kind === "agent" ? t(`takeover.agent.${setupTarget.agent}`) : declaredClientName(lang, setupTarget.client.name)}\u00a0· ${t("takeover.setup_drawer")}`}
           onClose={closeSetup}
         >
           {/* The sync menu is a client task, not a configuration edit: it
@@ -423,7 +606,7 @@ export default function Takeover({
               <ModelPicker
                 value={setup.default_class ?? "keep"}
                 ariaLabel={t("client_setup.default")}
-                disabled={acting === setupAgent}
+                disabled={acting === activeSetupKey}
                 choices={[
                   { value: "keep", name: t("client_setup.keep") },
                   ...offeredModels.map(setupClassChoice),
@@ -437,7 +620,7 @@ export default function Takeover({
           <Toggle
             label={t("client_setup.standby")}
             checked={setup.standby}
-            disabled={acting === setupAgent}
+            disabled={acting === activeSetupKey}
             onChange={(standby) => setSetup({ ...setup, standby })}
           />
           {setupError && <Failure>{setupError}</Failure>}
@@ -459,10 +642,10 @@ export default function Takeover({
                 </tr>)}</tbody>
               </table>
             </div>
-            {preview.unavailable_classes.length > 0 && (
+            {"unavailable_classes" in preview && preview.unavailable_classes.length > 0 && (
               <p className="field-hint">{t("client_setup.unavailable", { ids: preview.unavailable_classes.join(", ") })}</p>
             )}
-            {preview.notes.map((note) => <p className="field-hint" key={note}>{noteText(t, note)}</p>)}
+            {"notes" in preview && preview.notes.map((note) => <p className="field-hint" key={note}>{noteText(t, note)}</p>)}
             <Disclosure title={plural(preview.proposal.changes.length, "takeover.hint.ready")} defaultOpen>
               <ChangesTable rows={preview.proposal.changes} />
             </Disclosure>
@@ -473,18 +656,21 @@ export default function Takeover({
               depend on a request's latency, and read as nothing to press. */}
           <div className="controls">
             <Button
-              disabled={!preview || previewing || acting === setupAgent}
+              disabled={!preview || previewing || acting === activeSetupKey}
               kind="primary"
               onClick={() => void applySetup()}
             >
-              {acting === setupAgent ? t("takeover.working") : t("client_setup.apply")}
+              {acting === activeSetupKey ? t("takeover.working") : t("client_setup.apply")}
             </Button>
           </div>
         </Drawer>
       )}
       <ConfirmDialog
-        request={confirmView ? releaseRequest(confirmView) : null}
-        onClose={() => setConfirmAgent(null)}
+        request={confirmRequest}
+        onClose={() => {
+          setConfirmAgent(null);
+          setConfirmPlugin(null);
+        }}
       />
     </>
   );
@@ -494,19 +680,19 @@ export default function Takeover({
  *
  * One action strip for every state — the sync button used to be spelled out
  * in three separate state branches and drifted copy-paste-wise. The button
- * set is derived from the state; `actingAgent` locks only this row, so a
- * slow adopt on Codex does not freeze the other three clients.
+ * set is derived from the state; `acting` locks only this row, so a
+ * slow adopt on Codex does not freeze the other clients.
  */
 function AgentRow({
   view,
-  actingAgent,
+  acting,
   onAdopt,
   onRelease,
   onRefresh,
   onSetupMenu,
 }: {
   view: TakeoverView;
-  actingAgent: TakeoverAgent | null;
+  acting: boolean;
   onAdopt: (fingerprint: string | null) => void;
   onRelease: () => void;
   /** The way out of the dead ends: not_detected, error and available rows
@@ -521,7 +707,6 @@ function AgentRow({
   const status = view.status;
   const agentName = t(`takeover.agent.${view.agent}` as TKey);
   const stateLabel = t(`takeover.state.${status.state}` as TKey);
-  const acting = actingAgent === view.agent;
   // Every state with a path to show: where the managed config lives. For
   // not_detected the searched list replaces it — that list is the only thing
   // that lets the user fix the detection themselves.
@@ -639,6 +824,125 @@ function AgentRow({
           <div className="controls">
             {visible.map((name) => (
               <Fragment key={name}>{action(name)}</Fragment>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** One plugin-declared client's reading, with the action its state allows.
+ *
+ * The declared half of the page's union: it renders beside the built-in agent
+ * rows with the same shape (band pill, path, fold, at most two actions) but
+ * speaks in the declared client's own identity - plugin and contribution, not
+ * a variant of the fixed agent enum.
+ */
+function PluginClientRow({
+  client,
+  acting,
+  onOpenSetup,
+  onRelease,
+  onRefresh,
+}: {
+  client: PluginClientView;
+  acting: boolean;
+  onOpenSetup: () => void;
+  onRelease: () => void;
+  onRefresh: () => void;
+}) {
+  const { t, plural, lang } = useI18n();
+  const actionsId = useId();
+  const { state, reason } = declaredState(client);
+  const name = declaredClientName(lang, client.name);
+  const { visible, secondary } = visibleActions(declaredActions(client));
+  const detailOpen = state === "error" || client.conflicts > 0;
+  const stateLabel = declaredStateLabel(t, state);
+
+  const action = (action: TakeoverAction) => {
+    switch (action) {
+      case "menu":
+        return (
+          <Button kind="ghost" disabled={acting} onClick={onOpenSetup}>
+            {t("takeover.sync_menu")}
+          </Button>
+        );
+      case "refresh":
+        return (
+          <Button kind="ghost" disabled={acting} onClick={onRefresh}>
+            {t("takeover.refresh")}
+          </Button>
+        );
+      case "adopt":
+        // The declared adoption is the drawer: its preview is the diff the
+        // user confirms, and the fingerprint travels from that preview.
+        return (
+          <Button kind="primary" disabled={acting} onClick={onOpenSetup}>
+            {acting ? t("takeover.working") : t("takeover.adopt")}
+          </Button>
+        );
+      case "release":
+        return (
+          <Button kind="danger" disabled={acting} onClick={onRelease}>
+            {acting ? t("takeover.working") : t("takeover.release")}
+          </Button>
+        );
+    }
+  };
+
+  return (
+    <div className="list-row" data-plugin-client={declaredClientKey(client)} data-state={state}>
+      <div className="row-main">
+        <div className="row-title">
+          <span className="mono">{name}</span>
+          <Badge primary tone={declaredTone(state)}>{declaredBandLabel(t, state)}</Badge>
+        </div>
+        <span className="row-sub muted">
+          {t("takeover.plugin.declared_by", { plugin: client.plugin_id })}
+        </span>
+        {client.config_path !== "" && (
+          <span className="row-sub mono">{pathText(client.config_path)}</span>
+        )}
+        <Disclosure
+          title={stateLabel}
+          count={client.managed_fields.length > 0
+            ? plural(client.managed_fields.length, "takeover.plugin.managed_fields")
+            : undefined}
+          defaultOpen={detailOpen}
+        >
+          {reason && <p className="row-sub warn-text">{reason}</p>}
+          {!client.detected && <p className="row-sub">{t("takeover.plugin.not_detected")}</p>}
+          {!client.plugin_present && (
+            <p className="row-sub warn-text">{t("takeover.plugin.package_gone")}</p>
+          )}
+          {client.conflicts > 0 && (
+            <p className="row-sub warn-text">
+              {plural(client.conflicts, "takeover.plugin.conflicts")}
+            </p>
+          )}
+          {client.managed_fields.length > 0 && (
+            <ul className="row-sub mono">
+              {client.managed_fields.map((field) => <li key={field}>{pathText(field)}</li>)}
+            </ul>
+          )}
+          {secondary.length > 0 && (
+            <div className="field" role="group" aria-label={t("common.actions")}>
+              <div className="controls">
+                {secondary.map((entry) => (
+                  <Fragment key={entry}>{action(entry)}</Fragment>
+                ))}
+              </div>
+            </div>
+          )}
+        </Disclosure>
+      </div>
+      {visible.length > 0 && (
+        <div className="field" role="group" aria-labelledby={actionsId}>
+          <span className="field-label" id={actionsId}>{t("takeover.actions", { agent: name })}</span>
+          <div className="controls">
+            {visible.map((entry) => (
+              <Fragment key={entry}>{action(entry)}</Fragment>
             ))}
           </div>
         </div>

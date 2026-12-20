@@ -1,6 +1,6 @@
 # Implementation Contracts Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-12-19 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-20 · Verified by: `cargo test --workspace --all-features --locked`
 
 These are the boundaries a change must preserve. `AGENTS.md` links here; it does
 not restate them.
@@ -58,7 +58,11 @@ not restate them.
   client-menu preview and fingerprint-checked apply together; its real-entry
   integration test records full responses and both resolved and rejected calls
   (`ui/mock/handlers/takeover.ts::createTakeoverHandlers`,
-  `ui/src/mockTakeover.integration.test.ts#L125-L132`).
+  `ui/src/mockTakeover.integration.test.ts#L125-L132`). Its browser fixture also
+  models the four declared-client commands over a seeded list, with a
+  fingerprint-checked apply and an adopted-only release
+  (`scripts/ui_interaction/bridge.py::pluginPreview`,
+  `scripts/ui_interaction/bridge.py::pluginFingerprint`).
 - The migration group returns fresh fixed status, previews, apply and rollback
   responses; apply ignores its inputs, rollback always succeeds, and the status
   stays completed. Its real-entry baseline test checks full responses and fresh

@@ -1,6 +1,6 @@
 # Observability Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-12-19 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-20 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page describes the request log, the health view, the activity projection and
 the sessions kept in memory. It does not describe accounting; spend is durable
@@ -108,7 +108,7 @@ and one failure (`scripts/ui_interaction/bridge.py::standbySummary`,
 `scripts/ui_interaction_harness_test.py::test_standby_failures_agree_across_projections`).
 Rejected names survive log resets, and the default branch rejects unsupported IPC
 without recording arguments (`scripts/ui_interaction/bridge.py::recordRejection`,
-`scripts/ui_interaction/bridge.py#L838-L845`, `scripts/ui_interaction/bridge.py#L964-L970`).
+`scripts/ui_interaction/bridge.py#L926-L933`, `scripts/ui_interaction/bridge.py#L1052-L1058`).
 The page and host mask names outside the registered handlers, event commands and
 named probe (`scripts/command_surface_test.py::registered_handlers`, `scripts/ui_interaction/bridge.py::AUDIT_NAMES`,
 `scripts/ui_interaction/bridge.py::auditName`, `scripts/ui_interaction/driver.py::unmodeled_failures`).
@@ -117,10 +117,10 @@ The in-page command log records fixture choices and unexpected fields without
 copying raw IPC payloads (`scripts/ui_interaction/bridge.py::fixtureChoices`,
 `scripts/ui_interaction_harness_test.py::test_modeled_commands_do_not_log_raw_arguments_or_hide_extra_fields`).
 For the latest accepted save, the test reads the configuration from the simulated
-backend on demand (`scripts/ui_interaction/bridge.py#L638-L641`, `scripts/ui_interaction/bridge.py#L956-L963`).
+backend on demand (`scripts/ui_interaction/bridge.py#L726-L729`, `scripts/ui_interaction/bridge.py#L1044-L1051`).
 
 The tab buffers a case ID, sanitized unsupported names and a storage failure flag
-across reloads (`scripts/ui_interaction/bridge.py::storeCommandAudit`, `scripts/ui_interaction/bridge.py#L141-L165`).
+across reloads (`scripts/ui_interaction/bridge.py::storeCommandAudit`, `scripts/ui_interaction/bridge.py#L144-L168`).
 The host assigns startup evidence to the first selected case, collects before controlled
 navigation and keeps outgoing evidence with its case across browser replacement
 (`scripts/ui_interaction_test.py::main`, `scripts/ui_interaction_test.py::collect_outgoing_audit`,
@@ -132,13 +132,13 @@ Delayed calls from a prior case cannot add unsupported names to the new case
 
 The fixture uses import lookup tables without a prototype, rejects missing or stale commits,
 logs local aliases for preview bindings and omits arguments for cancelled attempts
-(`scripts/ui_interaction/bridge.py::resetImportRuns`, `scripts/ui_interaction/bridge.py#L507-L537`,
-`scripts/ui_interaction/bridge.py#L543-L567`, `scripts/ui_interaction_harness_test.py::test_import_log_distinguishes_previews_and_omits_raw_paths_and_bindings`).
+(`scripts/ui_interaction/bridge.py::resetImportRuns`, `scripts/ui_interaction/bridge.py#L549-L579`,
+`scripts/ui_interaction/bridge.py#L585-L609`, `scripts/ui_interaction_harness_test.py::test_import_log_distinguishes_previews_and_omits_raw_paths_and_bindings`).
 The mock's `copy_text` checks the string argument and returns a simulated unit
 reply without clipboard access or text retention
-(`scripts/ui_interaction/bridge.py#L830-L837`, `ui/src/api/commands.ts#L536`, `src-tauri/src/commands/desktop.rs::copy_text`).
+(`scripts/ui_interaction/bridge.py#L918-L925`, `ui/src/api/commands.ts#L536`, `src-tauri/src/commands/desktop.rs::copy_text`).
 
-A plugin client apply or release announces the config change (`src-tauri/src/plugins/client_commands.rs::plugin_client_apply`, `src-tauri/src/plugins/client_commands.rs::plugin_client_release`, `src-tauri/src/commands/mod.rs::announce_config`).
+A plugin client apply or release announces the config change, and the interaction fixture models that group over a seeded list - preview fingerprints the option set, apply refuses a stale one, release requires adoption (`src-tauri/src/plugins/client_commands.rs::plugin_client_apply`, `src-tauri/src/plugins/client_commands.rs::plugin_client_release`, `src-tauri/src/commands/mod.rs::announce_config`, `scripts/ui_interaction/bridge.py::pluginPreview`).
 
 The Activity ledger keeps client identity and its keyboard filter visible for
 both local and standby sources; clear actions exist only for the local source,
