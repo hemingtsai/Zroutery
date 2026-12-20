@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TIERS, money, tierName, type AppConfig, type Budget, type BudgetPeriod, type BudgetScope, type ModelTier, type Snapshot } from "../api";
 import { Badge, Button, CommitNumber, ConfirmDialog, Field, Section, Select, Toggle, type ConfirmRequest } from "../components";
 import { useI18n } from "../i18n";
+import { Fold } from "./activity/Fold";
 
 /** The single budget editor belongs to usage, not application appearance. */
 export default function Budgets({ snapshot, save, busy }: {
@@ -36,25 +37,29 @@ export default function Budgets({ snapshot, save, busy }: {
   >
     <ConfirmDialog request={confirm} onClose={() => setConfirm(null)} />
     <p className="field-hint">{t("budget.preconditions_hint")}</p>
-    <div className="table-scroll"><table className="table">
-      <caption className="table-caption">{t("settings.budgets")}</caption>
-      <thead><tr>
-        <th scope="col">{t("budget.covers")}</th><th scope="col">{t("budget.window")}</th><th scope="col">{t("budget.limit")}</th>
-        <th scope="col">{t("budget.spent")}</th><th scope="col">{t("budget.when")}</th><th scope="col">{t("budget.on")}</th><th scope="col">{t("common.actions")}</th>
-      </tr></thead>
-      <tbody>{snapshot.budgets.map(({ budget, spent, used }) => <tr key={budget.id}>
-        <td>{budget.scope.kind === "global" ? t("scope.global") : budget.scope.kind === "tier" ? tierName(budget.scope.tier, t) : providerName(budget.scope, snapshot)}</td>
-        <td>{t(budget.period === "day" ? "period.day" : "period.month")}</td>
-        <td>{money(budget.limit.currency, budget.limit.amount)}</td>
-        <td>{money(spent.currency, spent.amount)} {used >= 1 && <Badge tone="danger">{t("budget.used_up")}</Badge>}</td>
-        <td><Select value={budget.on_exceeded.action === "reject" ? "reject" : budget.on_exceeded.to} ariaLabel={t("budget.when")}
-          onChange={(next) => patch(budget.id, { on_exceeded: next === "reject" ? { action: "reject" } : { action: "degrade", to: next as ModelTier } })}
-          options={[{ value: "reject", label: t("budget.reject") }, ...TIERS.map((tier) => ({ value: tier, label: t("budget.degrade", { id: tierName(tier, t) }) }))]} /></td>
-        <td><Toggle label={t("budget.on")} checked={budget.enabled} onChange={(enabled) => patch(budget.id, { enabled })} /></td>
-        <td><Button kind="ghost" disabled={busy} onClick={() => setConfirm({ title: t("confirm.remove_budget"), danger: true, confirmLabel: t("common.delete"),
-          onConfirm: () => void save((config) => { config.budgets = config.budgets.filter((item) => item.id !== budget.id); return config; }) })}>{t("common.delete")}</Button></td>
-      </tr>)}</tbody>
-    </table></div>
+    <Fold id="budgets" title={t("settings.budgets")} count={snapshot.budgets.length}>
+      <div className="table-scroll">
+        <table className="table">
+          <caption className="table-caption">{t("settings.budgets")}</caption>
+          <thead><tr>
+            <th scope="col">{t("budget.covers")}</th><th scope="col">{t("budget.window")}</th><th scope="col">{t("budget.limit")}</th>
+            <th scope="col">{t("budget.spent")}</th><th scope="col">{t("budget.when")}</th><th scope="col">{t("budget.on")}</th><th scope="col">{t("common.actions")}</th>
+          </tr></thead>
+          <tbody>{snapshot.budgets.map(({ budget, spent, used }) => <tr key={budget.id}>
+            <td>{budget.scope.kind === "global" ? t("scope.global") : budget.scope.kind === "tier" ? tierName(budget.scope.tier, t) : providerName(budget.scope, snapshot)}</td>
+            <td>{t(budget.period === "day" ? "period.day" : "period.month")}</td>
+            <td>{money(budget.limit.currency, budget.limit.amount)}</td>
+            <td>{money(spent.currency, spent.amount)} {used >= 1 && <Badge tone="danger">{t("budget.used_up")}</Badge>}</td>
+            <td><Select value={budget.on_exceeded.action === "reject" ? "reject" : budget.on_exceeded.to} ariaLabel={t("budget.when")}
+              onChange={(next) => patch(budget.id, { on_exceeded: next === "reject" ? { action: "reject" } : { action: "degrade", to: next as ModelTier } })}
+              options={[{ value: "reject", label: t("budget.reject") }, ...TIERS.map((tier) => ({ value: tier, label: t("budget.degrade", { id: tierName(tier, t) }) }))]} /></td>
+            <td><Toggle label={t("budget.on")} checked={budget.enabled} onChange={(enabled) => patch(budget.id, { enabled })} /></td>
+            <td><Button kind="ghost" disabled={busy} onClick={() => setConfirm({ title: t("confirm.remove_budget"), danger: true, confirmLabel: t("common.delete"),
+              onConfirm: () => void save((config) => { config.budgets = config.budgets.filter((item) => item.id !== budget.id); return config; }) })}>{t("common.delete")}</Button></td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </Fold>
     {adding && <>
       <p className="field-hint">{t("budget.create_hint")}</p>
       <div className="controls">

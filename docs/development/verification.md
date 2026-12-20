@@ -99,7 +99,7 @@ then clears both fixtures in `finally` and restores Geek mode
 (`scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`, `scripts/ui_interaction/activity.py::OVERVIEW_RECENT`).
 
 UI-28 checks read-only standby usage; UI-33 checks failed reads and recovery
-(`scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
+(`scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`). UI-28 expands the stray-client disclosure through its own block selector, so the ledger's remembered folds above it cannot change which disclosure the case toggles (`scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`, `ui/src/pages/activity/Ledger.tsx::ActivityLedger`).
 UI-34 uses a DOM focus walker for chart navigation (`scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`, `scripts/ui_interaction/bridge.py#L1007-L1026`).
 UI-36–38 cover [chart recovery](reference/ui-design-system.md#gates) in Chromium (`scripts/ui_interaction_test.py::CASES`).
 

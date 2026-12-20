@@ -17,6 +17,7 @@ import {
   type StatsSummary,
 } from "../../api";
 import { useI18n } from "../../i18n";
+import { Fold } from "./Fold";
 
 interface LedgerProps {
   summary: Pick<StatsSummary, "per_client" | "per_model">;
@@ -172,10 +173,23 @@ export function ActivityLedger({
         </p>
       )}
       {dimension === "client" ? (
-        <>
-          {summary.per_client.length === 0 ? (
-            <EmptyState title={t("activity.nothing")} />
-          ) : (
+        summary.per_client.length === 0 ? (
+          <EmptyState title={t("activity.nothing")} />
+        ) : (
+          /*
+           * Each cut is its own remembered block: a reader who folded the
+           * model table keeps it folded when the segment switches back, and
+           * the client table's state is not the model table's. The `key` is
+           * load-bearing -- both branches sit at the same position, so
+           * without it React would hand the new dimension the old one's
+           * remembered open state.
+           */
+          <Fold
+            key="client"
+            id="ledger-client"
+            title={t("activity.by_client")}
+            count={summary.per_client.length}
+          >
             <>
               {majorClients.length > 0 && (
                 <div className="table-scroll">
@@ -233,137 +247,141 @@ export function ActivityLedger({
                 </div>
               )}
               {strayClients.length > 0 && (
-                <Disclosure title={t("activity.minor_clients", { n: strayClients.length })}>
-                  <div className="table-scroll">
-                    <table className="table">
-                      <tbody>
-                        {strayClients.map((client) => (
-                          <tr
-                            key={client.client_id}
-                            className={`selectable${streamClient === client.client_id ? " selected" : ""}`}
-                            onClick={rowActivate(() => onToggleClient(client.client_id))}
-                          >
-                            <td>
-                              <ClientNameCell
-                                client={client}
-                                pressed={streamClient === client.client_id}
-                                onToggle={() => onToggleClient(client.client_id)}
-                              />
-                            </td>
-                            <td className="mono nowrap">
-                              {num(client.requests)}
-                              {client.failures > 0 && (
-                                <Badge tone="danger">{t("activity.n_failed", { n: client.failures })}</Badge>
-                              )}
-                            </td>
-                            <td className="muted mono">
-                              {num(client.input_tokens)} / {num(client.output_tokens)}
-                            </td>
-                            <td className="mono nowrap">{totalsText(client.cost)}</td>
-                            {usageSource === "local" && <td>
-                              <Button
-                                kind="ghost"
-                                ariaLabel={t("activity.clear_client_named", {
-                                  name: client.client_name || client.client_id,
-                                })}
-                                onClick={() => onClearClient(client.client_id, client.client_name)}
-                              >
-                                {t("activity.clear_client")}
-                              </Button>
-                            </td>}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </Disclosure>
+                <div className="stray-clients">
+                  <Disclosure title={t("activity.minor_clients", { n: strayClients.length })}>
+                    <div className="table-scroll">
+                      <table className="table">
+                        <tbody>
+                          {strayClients.map((client) => (
+                            <tr
+                              key={client.client_id}
+                              className={`selectable${streamClient === client.client_id ? " selected" : ""}`}
+                              onClick={rowActivate(() => onToggleClient(client.client_id))}
+                            >
+                              <td>
+                                <ClientNameCell
+                                  client={client}
+                                  pressed={streamClient === client.client_id}
+                                  onToggle={() => onToggleClient(client.client_id)}
+                                />
+                              </td>
+                              <td className="mono nowrap">
+                                {num(client.requests)}
+                                {client.failures > 0 && (
+                                  <Badge tone="danger">{t("activity.n_failed", { n: client.failures })}</Badge>
+                                )}
+                              </td>
+                              <td className="muted mono">
+                                {num(client.input_tokens)} / {num(client.output_tokens)}
+                              </td>
+                              <td className="mono nowrap">{totalsText(client.cost)}</td>
+                              {usageSource === "local" && <td>
+                                <Button
+                                  kind="ghost"
+                                  ariaLabel={t("activity.clear_client_named", {
+                                    name: client.client_name || client.client_id,
+                                  })}
+                                  onClick={() => onClearClient(client.client_id, client.client_name)}
+                                >
+                                  {t("activity.clear_client")}
+                                </Button>
+                              </td>}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </Disclosure>
+                </div>
               )}
             </>
-          )}
-        </>
+          </Fold>
+        )
       ) : ledgerModels.length > 0 ? (
-        <div className="table-scroll">
-          <table className="table">
-            <thead>
-              <tr>
-                <th scope="col">{t("field.model_name")}</th>
-                <th scope="col">{t("models.requests")}</th>
-                <th scope="col">{t("field.input")} / {t("field.output")}</th>
-                <th scope="col">{t("activity.spend")}</th>
-                <th scope="col">{t("activity.health_col")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ledgerModels.map((model) => {
-                const item = healthByModel.get(model.model_id);
-                const healthState = item
-                  ? [
-                      item.total_success + item.total_failure > 0
-                        ? t("activity.ok_failed", {
-                            ok: num(item.total_success),
-                            failed: num(item.total_failure),
-                          })
-                        : null,
-                      item.cooldown_remaining_secs > 0
-                        ? t(
-                            (item.rate_limit_remaining_secs ?? 0) > 0
-                              ? "activity.rate_cooling"
-                              : "activity.cooling",
-                            { n: item.cooldown_remaining_secs },
-                          )
-                        : null,
-                      item.last_error,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")
-                  : undefined;
-                return (
-                  <tr
-                    key={model.model_id}
-                    className={`selectable${streamModel === model.model_id ? " selected" : ""}`}
-                    onClick={rowActivate(() => onToggleModel(model.model_id))}
-                  >
-                    <td>
-                      <LedgerName
-                        pressed={streamModel === model.model_id}
-                        onToggle={() => onToggleModel(model.model_id)}
-                        title={model.model_id}
-                      >
-                        <span className="mono">{modelLabel(model.model_id)}</span>
-                      </LedgerName>
-                    </td>
-                    <td className="mono nowrap">
-                      {num(model.requests)}
-                      {model.failures > 0 && (
-                        <Badge tone="danger">{t("activity.n_failed", { n: model.failures })}</Badge>
-                      )}
-                    </td>
-                    <td className="muted mono">
-                      {num(model.input_tokens)} / {num(model.output_tokens)}
-                    </td>
-                    <td className="mono nowrap">{totalsText(model.cost)}</td>
-                    <td>
-                      {item && (
-                        <span title={healthState}>
-                          <StatusDot
-                            tone={
-                              item.cooldown_remaining_secs > 0
-                                ? "warn"
-                                : item.total_failure > item.total_success
-                                  ? "danger"
-                                  : "ok"
-                            }
-                            state={healthState}
-                          />
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <Fold key="model" id="ledger-model" title={t("activity.by_model")} count={ledgerModels.length}>
+          <div className="table-scroll">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th scope="col">{t("field.model_name")}</th>
+                  <th scope="col">{t("models.requests")}</th>
+                  <th scope="col">{t("field.input")} / {t("field.output")}</th>
+                  <th scope="col">{t("activity.spend")}</th>
+                  <th scope="col">{t("activity.health_col")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ledgerModels.map((model) => {
+                  const item = healthByModel.get(model.model_id);
+                  const healthState = item
+                    ? [
+                        item.total_success + item.total_failure > 0
+                          ? t("activity.ok_failed", {
+                              ok: num(item.total_success),
+                              failed: num(item.total_failure),
+                            })
+                          : null,
+                        item.cooldown_remaining_secs > 0
+                          ? t(
+                              (item.rate_limit_remaining_secs ?? 0) > 0
+                                ? "activity.rate_cooling"
+                                : "activity.cooling",
+                              { n: item.cooldown_remaining_secs },
+                            )
+                          : null,
+                        item.last_error,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : undefined;
+                  return (
+                    <tr
+                      key={model.model_id}
+                      className={`selectable${streamModel === model.model_id ? " selected" : ""}`}
+                      onClick={rowActivate(() => onToggleModel(model.model_id))}
+                    >
+                      <td>
+                        <LedgerName
+                          pressed={streamModel === model.model_id}
+                          onToggle={() => onToggleModel(model.model_id)}
+                          title={model.model_id}
+                        >
+                          <span className="mono">{modelLabel(model.model_id)}</span>
+                        </LedgerName>
+                      </td>
+                      <td className="mono nowrap">
+                        {num(model.requests)}
+                        {model.failures > 0 && (
+                          <Badge tone="danger">{t("activity.n_failed", { n: model.failures })}</Badge>
+                        )}
+                      </td>
+                      <td className="muted mono">
+                        {num(model.input_tokens)} / {num(model.output_tokens)}
+                      </td>
+                      <td className="mono nowrap">{totalsText(model.cost)}</td>
+                      <td>
+                        {item && (
+                          <span title={healthState}>
+                            <StatusDot
+                              tone={
+                                item.cooldown_remaining_secs > 0
+                                  ? "warn"
+                                  : item.total_failure > item.total_success
+                                    ? "danger"
+                                    : "ok"
+                              }
+                              state={healthState}
+                            />
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Fold>
       ) : (
         <EmptyState title={t("activity.nothing")} />
       )}

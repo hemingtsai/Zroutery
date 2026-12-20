@@ -1119,6 +1119,7 @@ const overrides: Partial<Dict> = {
     "import_browse_hint": "筛选、分页浏览、导出或清除导入事实。这些记录与本机自身用量分开存储。",
     "import_filter_source": "来源",
     "import_filter_data_source": "数据来源",
+    "import_filter_data_source_hint": "任意数据来源",
     "import_filter_instance": "实例",
     "import_filter_client": "客户端",
     "import_filter_provider": "服务商",
