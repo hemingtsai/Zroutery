@@ -112,6 +112,7 @@ export const en = {
     "group": "User group",
     "source": "Verification source",
     "panel": "Panel",
+    "previous_identity": "Previous identity",
     "changed": "This token belongs to a different remote identity.",
     "confirm_change": "Confirm replacing this account's remote identity",
     "history_kept":

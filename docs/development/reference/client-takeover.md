@@ -246,4 +246,4 @@ the shared state primitives
 - `ui/src/pages/Takeover.tsx::capabilitySourceText`
 - `ui/src/pages/Takeover.tsx::noteText`
 - `ui/src/components/atoms.tsx::pathText`
-- `ui/src/i18n/en.ts::en`
+- `ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`

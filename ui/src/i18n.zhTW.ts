@@ -107,6 +107,7 @@ const overrides: Partial<Dict> = {
     "remote_user": "遠端使用者",
     "group": "使用者群組",
     "source": "驗證來源",
+    "previous_identity": "原身分",
     "changed": "此 Token 屬於另一個遠端身分。",
     "confirm_change": "確認更換此帳戶綁定的遠端身分",
     "history_kept": "既有請求與費率保留原身分",
