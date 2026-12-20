@@ -85,6 +85,9 @@ HARNESS = """
     // A model on that provider.
     decisionModel: query("decisionModel") || null,
     takeover: query("takeover") || [],
+    // The plugin-declared clients the takeover page unions with its native
+    // rows. Empty unless a case seeds them: reading them touches client files.
+    pluginClients: query("pluginClients") || [],
     commandLog: [],
     unmodeledCommands: [],
     rejectedCommands: [],
@@ -292,6 +295,45 @@ HARNESS = """
     agent: agents,
     options: { default_class: ["standard-class", "fixture-exact-model"], standby: [true, false] },
   };
+  // One declared client's preview and its fingerprint, the same shape the
+  // backend binds to the installation, contribution and option set.
+  const pluginFingerprint = (options) => "plugin-preview-" + (options.standby ? "standby" : "8787");
+  const pluginPreview = (client, options) => ({
+    installation_id: client.installation_id,
+    plugin_id: client.plugin_id,
+    contribution_id: client.contribution_id,
+    proposal: {
+      managed_fields: ["base_url", "api_key"],
+      changes: [
+        {
+          field_path: "base_url",
+          current: "https://relay.example.com",
+          managed: "http://127.0.0.1:" + (options.standby ? 8788 : 8787),
+        },
+        { field_path: "api_key", current: "<redacted>", managed: "<redacted>" },
+      ],
+      fingerprint: pluginFingerprint(options),
+    },
+    config_path: client.config_path,
+    gateway_url: "http://127.0.0.1:" + (options.standby ? 8788 : 8787),
+    classes: [{
+      model: "standard-class",
+      display_name: "Standard fixture",
+      effort_levels: ["high"],
+      capabilities: { tools: true, vision: false, thinking: true, structured_output: false, audio: false, video: false, files: false },
+      context_window: null,
+      max_output_tokens: null,
+      capability_source: "configured fixture",
+    }, {
+      model: "fixture-exact-model",
+      display_name: "Exact model fixture",
+      effort_levels: ["medium"],
+      capabilities: { tools: true, vision: false, thinking: true, structured_output: false, audio: false, video: false, files: false },
+      context_window: 64000,
+      max_output_tokens: 8192,
+      capability_source: "configured exact fixture",
+    }],
+  });
   const accountChoices = { providerId: ["deepseek"], accountId: ["main", "spare"] };
   const sourcePaths = ["C:/fixture/cc-switch.db", "C:/fixture/.claude/projects"];
   // The import case compares preview identity. Log a local alias for each
@@ -593,6 +635,8 @@ HARNESS = """
         return "C:/fixture/exported-imported-history.json";
       case "takeover_status":
         return clone(state.takeover);
+      case "plugin_client_list":
+        return clone(state.pluginClients);
       case "takeover_release": {
         state.commandLog.push({ cmd, args: fixtureChoices(args, {
           agent: agents, strategy: ["keep_external", "overwrite_with_managed", "skip"],
@@ -635,6 +679,50 @@ HARNESS = """
           ...setupChoices, expectedFingerprint: agents.flatMap(agent => [`preview-${agent}`, `preview-${agent}-standby`]),
         }) });
         return { agent: args.agent, status: { state: "active", config_path: "C:/fixture/settings.json", generation: 2 } };
+      /*
+       * The declared-client group. It mirrors the four plugin_client_* IPC
+       * commands over the seeded list: preview derives a fingerprint from the
+       * options, apply refuses a stale one, release refuses a client that is
+       * not adopted - the same guards the backend puts on the real files.
+       */
+      case "plugin_client_preview": {
+        state.commandLog.push({ cmd, args: fixtureChoices(args, {
+          installationId: ["installation-relay"], contributionId: ["client"], options: setupChoices.options,
+        }) });
+        const client = state.pluginClients.find((entry) => entry.installation_id === args.installationId);
+        if (!client || client.contribution_id !== args.contributionId) throw new Error("unknown plugin client");
+        return pluginPreview(client, args.options);
+      }
+      case "plugin_client_apply": {
+        state.commandLog.push({ cmd, args: fixtureChoices(args, {
+          installationId: ["installation-relay"], contributionId: ["client"], options: setupChoices.options,
+          expectedFingerprint: ["plugin-preview-8787", "plugin-preview-standby"],
+        }) });
+        const client = state.pluginClients.find((entry) => entry.installation_id === args.installationId);
+        if (!client || client.contribution_id !== args.contributionId) throw new Error("unknown plugin client");
+        if (args.expectedFingerprint !== pluginFingerprint(args.options)) {
+          throw new Error("the client's configuration changed since the takeover was previewed");
+        }
+        client.state = "adopted";
+        client.managed_fields = ["base_url", "api_key"];
+        return clone(client);
+      }
+      case "plugin_client_release": {
+        state.commandLog.push({ cmd, args: fixtureChoices(args, {
+          pluginId: ["com.example.relay"], contributionId: ["client"],
+          strategy: ["keep_external", "overwrite_with_managed", "skip"],
+        }) });
+        const client = state.pluginClients.find((entry) =>
+          entry.plugin_id === args.pluginId && entry.contribution_id === args.contributionId);
+        if (!client || client.state !== "adopted") throw new Error("client is not currently adopted");
+        client.state = "released";
+        client.managed_fields = [];
+        return {
+          report: { strategy: args.strategy, kept_external: ["base_url"], overwritten: ["api_key"], skipped: [] },
+          conflicts: [],
+          state: "released",
+        };
+      }
       case "save_config":
         state.config = clone(args.config);
         state.commandLog.push({ cmd });
@@ -906,7 +994,7 @@ HARNESS = """
     // the snapshot, so a case that seeds it has to be able to install it. A key
     // missing from this list is a seed that is silently dropped and a case that
     // times out with no explanation.
-    for (const key of ["config", "server", "keys", "catalogues", "account", "ml", "migration", "deepLink", "opencode", "balances", "decisionProvider", "decisionModel", "takeover"]) {
+    for (const key of ["config", "server", "keys", "catalogues", "account", "ml", "migration", "deepLink", "opencode", "balances", "decisionProvider", "decisionModel", "takeover", "pluginClients"]) {
       if (seed && seed[key] !== undefined) state[key] = clone(seed[key]);
     }
     if (seed && seed.delays) state.delays = Object.assign(Object.create(null), seed.delays);

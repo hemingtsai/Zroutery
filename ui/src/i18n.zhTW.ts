@@ -836,6 +836,22 @@ const overrides: Partial<Dict> = {
     "report_kept": "保留 {n} 處修改",
     "report_overwritten": "恢復 {n} 個欄位",
     "report_skipped": "跳過 {n} 個欄位",
+    "plugin.declared_by": "由外掛程式 {plugin} 宣告",
+    "plugin.load_failed": "外掛程式宣告的客戶端讀取失敗：{err}",
+    "plugin.not_detected": "未找到該客戶端的配置檔案。",
+    "plugin.package_gone": "外掛套件已移除；釋放仍會還原記錄過的欄位。",
+    "plugin.managed_fields": "{n} 個託管欄位",
+    "plugin.conflicts": "{n} 個託管欄位被外部修改；釋放時請選擇如何處理",
+    "plugin.toast_applied": "{client} 已接管。",
+    "plugin.restart": "重新啟動該客戶端後生效。",
+    "plugin.confirm_release_title": "釋放 {client}?",
+    "plugin.confirm_release_body":
+      "{client} 配置中的託管欄位將還原為記錄值，Zroutery 不再管理它們。",
+    "plugin_state.verified": "已驗證",
+    "plugin_state.adopted": "接管中",
+    "plugin_state.releasing": "正在釋放",
+    "plugin_state.released": "已釋放",
+    "plugin_state.error": "出錯",
   }),
   // ------------------------------------------------------------- cutover
   /*

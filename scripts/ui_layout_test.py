@@ -615,6 +615,23 @@ HARNESS = """
       },
     },
   ];
+  // One plugin-declared client, so the takeover surface measures the declared
+  // row's controls beside the native ones: the page unions two sources, and a
+  // fixture with only one of them would let the other's layout rot.
+  const PLUGIN_CLIENTS = [
+    {
+      installation_id: "installation-relay",
+      plugin_id: "com.example.relay",
+      contribution_id: "client",
+      name: { en: "Relay client", "zh-CN": "中转客户端", "zh-TW": "中轉客戶端" },
+      config_path: "C:/Users/dev/.relay/config.json",
+      detected: true,
+      state: "adopted",
+      conflicts: 0,
+      managed_fields: ["base_url", "api_key"],
+      plugin_present: true,
+    },
+  ];
   // The cutover fixture. The record is deliberately `failed` *with* a snapshot:
   // that is the one state where the rollback button exists, so a fixture in any
   // other state would silently stop exercising it and the surface would pass
@@ -699,6 +716,8 @@ HARNESS = """
             ? []
           : cmd === "takeover_status"
             ? TAKEOVER
+            : cmd === "plugin_client_list"
+              ? PLUGIN_CLIENTS
             : cmd === "migration_status"
               ? MIGRATION_STATUS
               : cmd === "migration_previews"

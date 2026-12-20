@@ -190,7 +190,7 @@ class DomainContracts(unittest.TestCase):
         actual = [int(re.match(r'UI-(\d+)', spec['label'])[1]) for spec in harness.CASES]
         existing = [number for number in actual if number not in (36, 37, 38)]
         self.assertEqual(existing, [32, 1, 2, 3, 4, 5, 6, 27, 28, 29, 30, 7, 8, 9, 10, 11,
-                                    12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 35, 31, 33, 34])
+                                    12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 35, 42, 31, 39, 40, 41, 33, 34])
         self.assertEqual(actual[-3:], [36, 37, 38])
         self.assertIs(harness.CASES[actual.index(19)]['run'], config_models.case_ui19_a_decision_provider_offers_its_own_settings)
         self.assertIs(harness.CASES[actual.index(35)]['run'], takeover.case_ui35_takeover_release_uses_current_strategy)

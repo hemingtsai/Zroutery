@@ -320,7 +320,7 @@ def case_ui26_client_menu_preview_and_apply(devtools: DevTools) -> list[str]:
     return failures
 
 
-def case_ui39_takeover_prerequisites_are_shared_and_linkable(devtools) -> list[str]:
+def case_ui42_takeover_prerequisites_are_shared_and_linkable(devtools) -> list[str]:
     """The available row and its setup drawer show the same three conditions.
 
     The bar answers "what is missing?" once - token, model, client

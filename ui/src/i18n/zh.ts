@@ -900,6 +900,22 @@ const overrides: Partial<Dict> = {
     "report_kept": "保留 {n} 处修改",
     "report_overwritten": "恢复 {n} 个字段",
     "report_skipped": "跳过 {n} 个字段",
+    "plugin.declared_by": "由插件 {plugin} 声明",
+    "plugin.load_failed": "插件声明的客户端读取失败：{err}",
+    "plugin.not_detected": "未找到该客户端的配置文件。",
+    "plugin.package_gone": "插件包已移除；释放仍会恢复记录过的字段。",
+    "plugin.managed_fields": "{n} 个托管字段",
+    "plugin.conflicts": "{n} 个托管字段被外部修改；释放时请选择如何处理",
+    "plugin.toast_applied": "{client} 已接管。",
+    "plugin.restart": "重启该客户端后生效。",
+    "plugin.confirm_release_title": "释放 {client}?",
+    "plugin.confirm_release_body":
+      "{client} 配置中的托管字段将恢复为记录值，Zroutery 不再管理它们。",
+    "plugin_state.verified": "已验证",
+    "plugin_state.adopted": "接管中",
+    "plugin_state.releasing": "正在释放",
+    "plugin_state.released": "已释放",
+    "plugin_state.error": "出错",
   }),
   // ------------------------------------------------------------- cutover
   /*

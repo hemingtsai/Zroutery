@@ -53,7 +53,7 @@ not restate them.
   (`scripts/ui_interaction/driver.py::CommandAudit`, `scripts/ui_interaction_test.py::drive_attempt`).
   The ordered case registry covers the takeover prerequisites shared by an
   available row and its setup drawer (`scripts/ui_interaction_test.py::CASES`,
-  `scripts/ui_interaction/takeover.py::case_ui39_takeover_prerequisites_are_shared_and_linkable`).
+  `scripts/ui_interaction/takeover.py::case_ui42_takeover_prerequisites_are_shared_and_linkable`).
   Sub-area navigation opens the selected area through its task door; the cutover
   record, which has no tab of its own, opens through the advanced fold
   (`scripts/ui_interaction/driver.py::open_page`).
@@ -61,7 +61,7 @@ not restate them.
   client-menu preview and fingerprint-checked apply together; its real-entry
   integration test records full responses and both resolved and rejected calls
   (`ui/mock/handlers/takeover.ts::createTakeoverHandlers`,
-  `ui/src/mockTakeover.integration.test.ts#L125-L132`).
+  `ui/src/mockTakeover.integration.test.ts#L125-L132`). Its browser fixture also models the four declared-client commands over a seeded list, with a fingerprint-checked apply and an adopted-only release (`scripts/ui_interaction/bridge.py::pluginPreview`, `scripts/ui_interaction/bridge.py::pluginFingerprint`).
 - The migration group returns fresh fixed status, previews, apply and rollback
   responses; apply ignores its inputs, rollback always succeeds, and the status
   stays completed. Its real-entry baseline test checks full responses and fresh
