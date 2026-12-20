@@ -194,8 +194,8 @@
       "pnpm audit --prod"
     ],
     "note": "Commands ran on the local toolchain (rustc 1.98.0). The CI-resolved toolchain was not available offline; this is recorded rather than claimed as a CI-toolchain verification.",
-    "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
-    "reviewed_by": "independent-review-d3-merge",
+    "reviewed_commit": "fae3c391ede3e15daef74254bf882e690433a2c9",
+    "reviewed_by": "independent-review-ledger-merge",
     "reviewed_at": "2026-12-20",
     "sample": [
       "the last author cannot review (`scripts/docs_review.py::record`, `scripts/docs_review.py::_review_bytes`, `scripts/docs_review.py::sample`, `scripts/docs_review.py::check`).",
@@ -203,7 +203,7 @@
       "Commit messages are checked by the CI range; no local `commit-msg` hook is"
     ],
     "reviewed_sha": "sha256:b7a51154b92a9008ef848d54aa6403f0ae7024782ffa50d3e0e41027bfa0cba7",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=subagent-of-ses_d76a7ea81ffecSU11SYeONRrDG"
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=subagent-of-ses_d76a7ea81ffecSU11SYeONRrDG; baseline advance after the D3 merge"
   },
   "docs/development/WORKFLOW.md": {
     "verified_at": "2026-12-15",
