@@ -195,15 +195,15 @@
     ],
     "note": "Commands ran on the local toolchain (rustc 1.98.0). The CI-resolved toolchain was not available offline; this is recorded rather than claimed as a CI-toolchain verification.",
     "reviewed_commit": "fae3c391ede3e15daef74254bf882e690433a2c9",
-    "reviewed_by": "independent-review-c3-merge-2",
+    "reviewed_by": "lead-review-dedup",
     "reviewed_at": "2026-12-20",
     "sample": [
       "the last author cannot review (`scripts/docs_review.py::record`, `scripts/docs_review.py::_review_bytes`, `scripts/docs_review.py::sample`, `scripts/docs_review.py::check`).",
       "The Auto Mode pool keeps the stored candidate id or alias in `.model-choice-id` beside the readable model summary, so the priority case reads the pool order it asserts (`scripts/ui_interaction/config_models.py::case_ui2_candidate_priority`).",
       "Commit messages are checked by the CI range; no local `commit-msg` hook is"
     ],
-    "reviewed_sha": "sha256:7677593a4f2c5e867e837a5b5602c98d700ea17adf38f66d2991962390abb1bc",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; UI-39 renumbered to UI-42 after the C3 merge"
+    "reviewed_sha": "sha256:8fb116f9602932bff5f8c3efc8ecc51c53e7748a4684afaee68d785b37389336",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; reviewed the dedup docs: dictionary layout note, shared row/action helpers, commit-input lifecycle, chart geometry"
   },
   "docs/development/WORKFLOW.md": {
     "verified_at": "2026-12-15",
@@ -336,15 +336,15 @@
     ],
     "note": "The ownership state machine and manifest are the source; the production takeover status is deliberately not claimed.",
     "reviewed_commit": "9ff982da50d9afcc2b26e848d3649fb9a31360cd",
-    "reviewed_by": "independent-review-c3-merge",
+    "reviewed_by": "lead-review-dedup",
     "reviewed_at": "2026-12-20",
     "sample": [
       "`crates/zroutery-core/src/agent_takeover/plugin_client.rs::remove_slot`,",
       "(`crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipState`).",
       "`src-tauri/src/plugins/clients.rs::plugin_client_preview`)."
     ],
-    "reviewed_sha": "sha256:f3b642389582e864481b6bfec20390e87f7f73887c1c733e9a13276419775981",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; C3 merge into dev, declared-client union paragraphs plus the C2/C4/D3/D6 paragraphs"
+    "reviewed_sha": "sha256:a9ca742a55407ba122ab14487663be81b9f8941de772685c2ce14f9bae8058dd",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; reviewed the dedup docs: dictionary layout note, shared row/action helpers, commit-input lifecycle, chart geometry"
   },
   "docs/development/reference/routing-data.md": {
     "verified_at": "2026-11-28",
@@ -479,15 +479,15 @@
     ],
     "note": "Operational facts are anchored to the commands, config paths, bundle and rollback state; the start/stop steps are exercised manually.",
     "reviewed_commit": "c4f30c4991a10df6f3da918783611d0e17b38448",
-    "reviewed_by": "independent-review-c3-merge",
+    "reviewed_by": "lead-review-dedup",
     "reviewed_at": "2026-12-20",
     "sample": [
       "`plugins/opencode-xingchi-guard/guard.mjs::setup`).",
       "`plugins/opencode-xingchi-guard/guard.mjs::setup`).",
       "`plugins/opencode-xingchi-guard/guard.mjs::setup`)."
     ],
-    "reviewed_sha": "sha256:8bcf3633b915c62e9f7622ddbb42e275927a3e0eff86d2b7c727000932ae7214",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; C3 merge into dev, declared-client union paragraphs plus the C2/C4/D3/D6 paragraphs"
+    "reviewed_sha": "sha256:33e4f9dc8c384898181fa32fb880c916065fdec5fbf1db1fb2d3288a84d85e17",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; reviewed the dedup docs: dictionary layout note, shared row/action helpers, commit-input lifecycle, chart geometry"
   },
   "docs/development/reference/migration.md": {
     "verified_at": "2026-11-28",
@@ -631,15 +631,15 @@
     ],
     "note": "The record and observation structs are the source; process-local versus durable is the distinction the page preserves.",
     "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671",
-    "reviewed_by": "independent-review-c3-merge",
+    "reviewed_by": "lead-review-dedup",
     "reviewed_at": "2026-12-20",
     "sample": [
       "(`crates/zroutery-core/src/observability.rs::RequestProjection`);",
       "`crates/zroutery-core/src/observability.rs::AttemptProjection`",
       "(`crates/zroutery-core/src/observability.rs::CorrelationKeys`); the attempt id"
     ],
-    "reviewed_sha": "sha256:f705cf62a6fef00ac6d08928140a494129e5add352386cddf28a53f479ad3d69",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; C3 merge into dev, declared-client union paragraphs plus the C2/C4/D3/D6 paragraphs"
+    "reviewed_sha": "sha256:6899042d4199f8916ea63e1d7ca4ac1970e66cc5b4d085188916347dc5abf85f",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; reviewed the dedup docs: dictionary layout note, shared row/action helpers, commit-input lifecycle, chart geometry"
   },
   "docs/development/reference/rectifier.md": {
     "verified_at": "2026-11-28",
@@ -975,15 +975,11 @@
       "ui/src/plugins/provider.tsx": "sha256:11dab1b0667c49d3a45b56514bf4d02b45a988bb9d106f747b8cc40968643743"
     },
     "verified_at": "2026-12-20",
-    "reviewed_by": "independent-review-c3-merge",
+    "reviewed_by": "lead-review-dedup",
     "reviewed_at": "2026-12-20",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; C3 merge into dev, declared-client union paragraphs plus the C2/C4/D3/D6 paragraphs",
-    "reviewed_sha": "sha256:308a7ea2b27581fad9d0816db14718c08455715865dd80e5e53f58c956e8ecee",
-    "sample": [
-      "`unsupported_host_service` in that build, and per-installation availability",
-      "(`ui/src/api/types/config.ts::Provider`, `ui/src/api/types/config.ts::ProviderUpstreamUrls`, `ui/src/api/commands.ts::saveConfig`, `src-tauri/src/commands/desktop.rs::save_config`).",
-      "stale (`src-tauri/capabilities/default.json::permissions`)."
-    ],
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; reviewed the dedup docs: dictionary layout note, shared row/action helpers, commit-input lifecycle, chart geometry",
+    "reviewed_sha": "sha256:d48b0937250bb49b93539584d00f16245b8a163d509e48c48335a88a50d17080",
+    "sample": ["`unsupported_host_service` in that build, and per-installation availability", "paginated local query remains exposed (`ui/src/pages/Activity.tsx::Activity`, `ui/src/pages/Activity.tsx::settleImport`, `ui/src/pages/activity/Fold.tsx::Fold`, `ui/src/api/commands.ts::api`).", "(`ui/src/api/types/config.ts::Provider`, `ui/src/api/types/config.ts::ProviderUpstreamUrls`, `ui/src/api/commands.ts::saveConfig`, `src-tauri/src/commands/desktop.rs::save_config`)."],
     "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671"
   },
   "docs/development/reference/providers.md": {
@@ -1142,10 +1138,10 @@
       "ui/src/themes/registry.ts": "sha256:1e32a653b0cad0be3ef3508420f3c5ab56fd01fdc8bbe063be4541c573135222"
     },
     "verified_at": "2026-12-20",
-    "reviewed_by": "independent-review-c3-merge-2",
+    "reviewed_by": "lead-review-dedup",
     "reviewed_at": "2026-12-20",
-    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; UI-39 renumbered to UI-42 after the C3 merge",
-    "reviewed_sha": "sha256:fcded52b1ec9ee60da994b0d7cc786d278f4028cd12b462eb2f7644fb3ce1483",
+    "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; reviewed the dedup docs: dictionary layout note, shared row/action helpers, commit-input lifecycle, chart geometry",
+    "reviewed_sha": "sha256:99d5270117f8f0e7d9444e98119dd547881babfe346597cbc02ddeba26baf4ea",
     "sample": [
       "Application: `ui/src/themes/registry.ts::applyThemeRef`, `ui/src/theme.ts::applyTheme`, `ui/src/accent.ts::applySystemAccent`",
       "sidebar element through the `shell.sidebar` part, whose selector is",
