@@ -76,7 +76,12 @@ DEFAULT_DIST = os.path.join(REPO, "ui", "dist")
 # 830,381 B with the Radix set installed; react-select 2.3.7 -> 2.4.1 (the
 # in-Dialog keyboard fix) brought the final build to 799,803 B. CSS and
 # largest-chunk ceilings are unchanged.
-JS_TOTAL_MAX = 848_000
+# 848,000 -> 865,000: the 2026-12-20 UI task book lands takeover prerequisites,
+# model batch actions and the activity folds on a 845,963 B build. Merged
+# together the three branches measured 857,479 B (849,089 / 847,256 / 853,061),
+# and the owner approved this ceiling against those numbers; the margin is
+# 7,521 B.
+JS_TOTAL_MAX = 865_000
 # 180,000 -> 190,000: the 2026-11-21 theme batches bought it. Full interaction
 # state coverage in both plugin packs (pressed/disabled/checked/hover recipes
 # for buttons, checkbox, selects, menus, navigation, segments, tables); MD3

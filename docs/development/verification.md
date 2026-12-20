@@ -1,6 +1,6 @@
 # Verification
 
-> Authority: normative · Owner: backend · Last verified: 2026-12-15 · Verified by: `scripts/docs_check.py`
+> Authority: normative · Owner: backend · Last verified: 2026-12-20 · Verified by: `scripts/docs_check.py`
 
 This is the only document that defines the toolchain and the gates. Other
 documents point here; they do not restate a command. Current pass/fail status
@@ -91,7 +91,7 @@ surface they cover; the "CI" column says whether the pipeline runs them.
 
 A budget or layout limit may only be raised together with a measured
 justification comment beside the constant
-(`scripts/ui_budget_test.py::CSS_TOTAL_MAX`).
+(`scripts/ui_budget_test.py::JS_TOTAL_MAX`, `scripts/ui_budget_test.py::CSS_TOTAL_MAX`).
 
 Overview requires localized outcome words (`scripts/ui_layout_test.py::measure_surfaces`).
 UI-32 checks both modes, HTTP 200 stream failures, read-only rendering and All activity,

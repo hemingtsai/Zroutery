@@ -168,7 +168,7 @@ interaction coverage saves both settings without changing the model pool
 ## Gates
 
 - After `pnpm --dir ui build`, the budget gate measures total JavaScript, total CSS and
-  the largest chunk, with `@font-face`-only CSS listed apart (`scripts/ui_budget_test.py::measure`, `scripts/ui_budget_test.py::font_only_css`).
+  the largest chunk, with `@font-face`-only CSS listed apart; each ceiling is a named constant raised only with its measured justification beside it (`scripts/ui_budget_test.py::measure`, `scripts/ui_budget_test.py::font_only_css`, `scripts/ui_budget_test.py::JS_TOTAL_MAX`, `scripts/ui_budget_test.py::CSS_TOTAL_MAX`).
 - The layout harness measures control height and row alignment per control kind, including the open Providers search (`scripts/ui_layout_test.py::main`, `scripts/ui_layout_test.py::SURFACES`). It is a local gate, not a CI gate; see
   [verification.md](../verification.md).
 - The entry point owns the ordered case registry and runner (`scripts/ui_interaction_test.py::CASES`,
