@@ -142,8 +142,8 @@ A plugin client apply or release announces the config change, and the interactio
 
 The Activity ledger keeps client identity and its keyboard filter visible for
 both local and standby sources; clear actions exist only for the local source,
-including the collapsed minor-client rows, and each ledger cut, the imported-history rows and the budget table fold separately, expanded by default and remembered in local storage
-(`ui/src/pages/activity/Ledger.tsx::ActivityLedger`, `ui/src/pages/activity/Fold.tsx::Fold`, `ui/src/pages/activity/folds.ts::foldOpen`,
+including the collapsed minor-client rows, and each ledger cut, the imported-history rows and the budget table fold separately, expanded by default and remembered in local storage; the major and minor client tables draw the same row
+(`ui/src/pages/activity/Ledger.tsx::ActivityLedger`, `ui/src/pages/activity/Ledger.tsx::ClientRow`, `ui/src/pages/activity/Fold.tsx::Fold`, `ui/src/pages/activity/folds.ts::foldOpen`,
 `scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`). History
 read errors and empty lists use the shared Failure and EmptyState primitives. Request
 rows show a local date and time and localized success/failure words derived from

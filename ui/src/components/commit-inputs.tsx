@@ -104,6 +104,57 @@ export function numberDraftCommit(
 }
 
 /**
+ * The draft state and key wiring a text commit input needs.
+ *
+ * The four commit inputs below differ in what they render and how they
+ * canonicalise a committed value; the draft lifecycle is the same for all of
+ * them, so it lives here once instead of being rebuilt per component.
+ */
+function useTextCommit(value: string, onCommit: (value: string) => void) {
+  const [draft, setDraft] = useState(value);
+  // Adopt values that changed underneath us, e.g. after a save elsewhere.
+  useEffect(() => setDraft(value), [value]);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const skipNextBlur = useRef(false);
+  const keys = commitInputKeys({
+    dirty: draft !== value,
+    commit: () => {
+      if (draft !== value) onCommit(draft);
+    },
+    restore: () => setDraft(value),
+    blur: () => inputRef.current?.blur(),
+    skipNextBlur,
+  });
+  return { draft, dirty: draft !== value, setDraft, inputRef, keys };
+}
+
+/** The same lifecycle for a number, with clamping and canonical text. */
+function useNumberCommit(
+  value: number | null,
+  onCommit: (value: number | null) => void,
+  limits: { min?: number; max?: number; integer?: boolean },
+) {
+  const text = value === null ? "" : String(value);
+  const [draft, setDraft] = useState(text);
+  useEffect(() => setDraft(text), [text]);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const skipNextBlur = useRef(false);
+  const commit = () => {
+    const result = numberDraftCommit(draft, value, limits);
+    if (result.kind === "commit") onCommit(result.value);
+    setDraft(result.canonical);
+  };
+  const keys = commitInputKeys({
+    dirty: draft !== text,
+    commit,
+    restore: () => setDraft(text),
+    blur: () => inputRef.current?.blur(),
+    skipNextBlur,
+  });
+  return { draft, dirty: draft !== text, setDraft, inputRef, keys };
+}
+
+/**
  * Text input that reports its value when the user is done with it.
  *
  * Every commit round trips through Rust and rewrites the configuration file, so
@@ -139,20 +190,7 @@ export function TextField({
   /** Accessible name, for inputs whose visible label is generic. */
   ariaLabel?: string;
 }) {
-  const [draft, setDraft] = useState(value);
-  // Adopt values that changed underneath us, e.g. after a save elsewhere.
-  useEffect(() => setDraft(value), [value]);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const skipNextBlur = useRef(false);
-  const keys = commitInputKeys({
-    dirty: draft !== value,
-    commit: () => {
-      if (draft !== value) onCommit(draft);
-    },
-    restore: () => setDraft(value),
-    blur: () => inputRef.current?.blur(),
-    skipNextBlur,
-  });
+  const { draft, dirty, setDraft, inputRef, keys } = useTextCommit(value, onCommit);
 
   return (
     <Field label={label} hint={error ?? hint} wide={wide} danger={Boolean(error)}>
@@ -168,7 +206,7 @@ export function TextField({
         // The dirty mark the drawer's Escape yield reads: Radix answers
         // Escape in the capture phase, before this handler can mark the
         // event, so the mark has to live on the element instead.
-        data-commit-dirty={draft !== value ? "" : undefined}
+        data-commit-dirty={dirty ? "" : undefined}
         onChange={(e) => setDraft(e.currentTarget.value)}
         onFocus={keys.onFocus}
         onBlur={keys.onBlur}
@@ -242,25 +280,7 @@ export function CompactNumber({
   /** Round committed values to whole numbers (counts, ports, seconds). */
   integer?: boolean;
 }) {
-  const text = value === null ? "" : String(value);
-  const [draft, setDraft] = useState(text);
-  useEffect(() => setDraft(text), [text]);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const skipNextBlur = useRef(false);
-
-  const commit = () => {
-    const result = numberDraftCommit(draft, value, { min, max, integer });
-    if (result.kind === "commit") onCommit(result.value);
-    setDraft(result.canonical);
-  };
-
-  const keys = commitInputKeys({
-    dirty: draft !== text,
-    commit,
-    restore: () => setDraft(text),
-    blur: () => inputRef.current?.blur(),
-    skipNextBlur,
-  });
+  const { draft, dirty, setDraft, inputRef, keys } = useNumberCommit(value, onCommit, { min, max, integer });
 
   return (
     <input
@@ -273,7 +293,7 @@ export function CompactNumber({
       placeholder={placeholder}
       aria-label={ariaLabel}
       // Dirty mark for the drawer's Escape yield (see TextField).
-      data-commit-dirty={draft !== text ? "" : undefined}
+      data-commit-dirty={dirty ? "" : undefined}
       value={draft}
       onChange={(e) => setDraft(e.currentTarget.value)}
       onFocus={keys.onFocus}
@@ -307,19 +327,7 @@ export function CommitInput({
    */
   ariaLabel: string;
 }) {
-  const [draft, setDraft] = useState(value);
-  useEffect(() => setDraft(value), [value]);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const skipNextBlur = useRef(false);
-  const keys = commitInputKeys({
-    dirty: draft !== value,
-    commit: () => {
-      if (draft !== value) onCommit(draft);
-    },
-    restore: () => setDraft(value),
-    blur: () => inputRef.current?.blur(),
-    skipNextBlur,
-  });
+  const { draft, dirty, setDraft, inputRef, keys } = useTextCommit(value, onCommit);
 
   return (
     <input
@@ -329,7 +337,7 @@ export function CommitInput({
       aria-label={ariaLabel}
       placeholder={placeholder}
       // Dirty mark for the drawer's Escape yield (see TextField).
-      data-commit-dirty={draft !== value ? "" : undefined}
+      data-commit-dirty={dirty ? "" : undefined}
       onChange={(e) => setDraft(e.currentTarget.value)}
       onFocus={keys.onFocus}
       onBlur={keys.onBlur}
@@ -355,25 +363,7 @@ export function CommitNumber({
   /** Required in practice — see [`CommitInput`]. */
   ariaLabel: string;
 }) {
-  const text = value === null ? "" : String(value);
-  const [draft, setDraft] = useState(text);
-  useEffect(() => setDraft(text), [text]);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const skipNextBlur = useRef(false);
-
-  const commit = () => {
-    const result = numberDraftCommit(draft, value, { min, max, integer });
-    if (result.kind === "commit") onCommit(result.value);
-    setDraft(result.canonical);
-  };
-
-  const keys = commitInputKeys({
-    dirty: draft !== text,
-    commit,
-    restore: () => setDraft(text),
-    blur: () => inputRef.current?.blur(),
-    skipNextBlur,
-  });
+  const { draft, dirty, setDraft, inputRef, keys } = useNumberCommit(value, onCommit, { min, max, integer });
 
   return (
     <input
@@ -386,7 +376,7 @@ export function CommitNumber({
       step={integer ? 1 : "any"}
       value={draft}
       // Dirty mark for the drawer's Escape yield (see TextField).
-      data-commit-dirty={draft !== text ? "" : undefined}
+      data-commit-dirty={dirty ? "" : undefined}
       onChange={(e) => setDraft(e.currentTarget.value)}
       onFocus={keys.onFocus}
       onBlur={keys.onBlur}

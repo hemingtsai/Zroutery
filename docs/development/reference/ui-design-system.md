@@ -30,7 +30,7 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
 - Takeover groups actions by client. The field comparison uses three columns
   above 640px of available table width and stacks the two labelled values under each field at smaller widths, including in the setup drawer. The drawer's candidate table is captioned, scopes its column headers, and names the id written to the client beside the class; its capability source and notes are localized
   (`ui/src/pages/Takeover.tsx::AgentRow`, `ui/src/pages/Takeover.tsx::ChangesTable`, `ui/src/pages/Takeover.tsx::capabilitySourceText`, `ui/src/pages/Takeover.tsx::noteText`,
-  `ui/src/industrial.css#L863-L895`).
+  `ui/src/industrial.css#L863-L895`). Native and declared rows draw their buttons from one helper, so a state offers the same action shape in both (`ui/src/pages/Takeover.tsx::RowActionButton`, `ui/src/pages/Takeover.tsx::ActionButtons`, `ui/src/pages/Takeover.tsx::StrategySegment`).
 - Takeover states and completed cutovers use the primary badge variant. Fluent dark uses its text role for these labels over the status background
   (`ui/src/components/atoms.tsx::Badge`, `ui/src/pages/Takeover.tsx::AgentRow`,
   `ui/src/pages/Cutover.tsx::RecordRow`, `ui/src/pages/Cutover.tsx::ResultPanel`,
@@ -83,8 +83,9 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   action rather than an unexplained empty list (`ui/src/pages/Providers.tsx::Providers`, `ui/src/pages/providers/providerSearch.ts::filterProviders`).
 - Routing inputs capture event values before enqueueing; provider decision path and
   threshold use shared commit inputs saving on commit and clamping threshold to 0.5–1;
+  the four commit inputs share one draft lifecycle, so Enter, blur and Escape behave alike;
   loopback providers show green rows and omit the key field (`ui/src/pages/providers/kindMeta.ts::isLocalHost`,
-  `ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`, `ui/src/components/commit-inputs.tsx::numberDraftCommit`, `ui/src/pages/deferredEventRead.test.ts::change`).
+  `ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`, `ui/src/components/commit-inputs.tsx::numberDraftCommit`, `ui/src/components/commit-inputs.tsx::useTextCommit`, `ui/src/components/commit-inputs.tsx::useNumberCommit`, `ui/src/pages/deferredEventRead.test.ts::change`).
 - Overview's routing, providers and recent blocks use the shared `Section`
   (h2 heading + `aria-labelledby` region); recent outcomes stay localized words below the request kind, and each recent request is a button that opens Activity; the setup path checks enabled provider/model and observed traffic and disappears when all three are done (`ui/src/pages/Overview.tsx::Overview`, `ui/src/pages/Overview.tsx::RecentRow`,
   `ui/src/components/atoms.tsx::Section`, `ui/src/components/atoms.tsx::StatusDot`,
@@ -93,13 +94,13 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   arrows move by day and Home/End select endpoints. The live caption follows the current
   report; removing the figure clears pointer and keyboard state
   (`ui/src/pages/activity/TimelineRow.tsx::TimelineRow`, `ui/src/pages/UsageCharts.tsx::UsageCharts`,
-  `ui/src/pages/UsageCharts.tsx#L213-L221`, `ui/src/pages/UsageCharts.tsx#L310-L355`, `scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`).
+  `ui/src/pages/UsageCharts.tsx::HoverColumns`, `ui/src/pages/UsageCharts.tsx::plotGeometry`, `ui/src/pages/UsageCharts.tsx#L213-L221`, `ui/src/pages/UsageCharts.tsx#L310-L355`, `scripts/ui_interaction/activity.py::case_ui34_chart_keyboard`).
 - Activity labels the chart type, metric and optional range separately. Metric
   and range use a selection fill. The cache-hit info button opens a formula
   note without changing the chart metric (`ui/src/pages/UsageCharts.tsx::ChartChoice`,
   `ui/src/industrial.css#L2877-L2892`, `ui/src/pages/Activity.tsx#L1349-L1358`,
   `ui/src/pages/activity/Kpi.tsx::Kpi`).
-- Imported-history clearing previews the source, instance, client and estimated count, and identifies filters that cannot narrow deletion; its browse filters use shared Field/Select controls whose option lists and query mapping live in one module, its data-source hint is a dictionary sentence while the accepted identifiers stay datalist values, results use the shared table class, and its tab row is counted in the layout surface. Activity's long blocks fold independently and remember it: each ledger cut, the imported-history rows and the budget table are disclosures whose state lives in local storage under the `zroutery-activity-fold:` prefix, and a first visit expands them; a folded body stays mounted but inert (`ui/src/pages/Activity.tsx::Activity`, `ui/src/pages/activity/importClear.ts::importedClearConfirmation`, `ui/src/pages/activity/importFilters.ts::filterOptions`, `ui/src/pages/activity/importFilters.ts::DATA_SOURCE_PLACEHOLDER`, `ui/src/pages/activity/Fold.tsx::Fold`, `ui/src/pages/activity/folds.ts::foldOpen`, `ui/src/pages/activity/Ledger.tsx::ActivityLedger`, `ui/src/pages/Budgets.tsx::Budgets`).
+- Imported-history clearing previews the source, instance, client and estimated count, and identifies filters that cannot narrow deletion; its browse filters use shared Field/Select controls whose option lists and query mapping live in one module, its data-source hint is a dictionary sentence while the accepted identifiers stay datalist values, results use the shared table class, and its tab row is counted in the layout surface. Activity's long blocks fold independently and remember it: each ledger cut, the imported-history rows and the budget table are disclosures whose state lives in local storage under the `zroutery-activity-fold:` prefix, and a first visit expands them; a folded body stays mounted but inert (`ui/src/pages/Activity.tsx::Activity`, `ui/src/pages/activity/importClear.ts::importedClearConfirmation`, `ui/src/pages/activity/importFilters.ts::filterOptions`, `ui/src/pages/activity/importFilters.ts::DATA_SOURCE_PLACEHOLDER`, `ui/src/pages/activity/Fold.tsx::Fold`, `ui/src/pages/activity/folds.ts::foldOpen`, `ui/src/pages/activity/Ledger.tsx::ActivityLedger`, `ui/src/pages/activity/Ledger.tsx::ClientRow`, `ui/src/pages/Budgets.tsx::Budgets`).
 - Shared Loading, Failure and EmptyState primitives own page feedback: Loading is a status line, Failure is an alert by default with optional retry, and EmptyState carries title, description and optional action; Cutover keeps one page alert and puts the re-read action on it (`ui/src/components/states.tsx::Loading`, `ui/src/components/states.tsx::Failure`, `ui/src/components/states.tsx::EmptyState`, `ui/src/pages/Cutover.tsx::Cutover`). Startup, takeover and migration distinguish loading from a failed read, and Models reports synchronization only after the save succeeds (`ui/src/App.tsx::Shell`, `ui/src/pages/Takeover.tsx::Takeover`, `ui/src/pages/Cutover.tsx::Cutover`, `ui/src/pages/Models.tsx::Models`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`).
 - The accounts page refreshes snapshots while check-ins are running or waiting
   for the operator, then stops polling after they settle; its token-capture
@@ -130,10 +131,11 @@ interaction coverage saves both settings without changing the model pool
 
 - English, Simplified Chinese and Traditional Chinese share one key set; a string identical to the
   language it builds on is inherited (`ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`,
-  `ui/src/i18n.zhTW.ts::zhTW`). A unit gate checks each key's placeholder variables
+  `ui/src/i18n.zhTW.ts::zhTW`). Entries are laid out along the key tree, so one prefix is written
+  once per namespace instead of once per key. A unit gate checks each key's placeholder variables
   (`ui/src/i18n.placeholder.test.ts::variables`). An omitted placeholder is missing from the output;
   a template keeps braces only without a matching argument (`ui/src/i18n.tsx::interpolate`).
-- Contiguous locale sections expand through a typed namespace helper, retaining
+- Locale sections expand through a typed namespace helper, retaining
   full lookup keys, entry order, values and placeholders; the helper's unit tests
   check ordinary property descriptors and literal key/value types
   (`ui/src/i18n/namespace.ts::namespace`, `ui/src/i18n/namespace.test.ts`).
