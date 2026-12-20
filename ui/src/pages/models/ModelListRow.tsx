@@ -29,9 +29,11 @@ export const ModelListRow = memo(function ModelListRow({
   priceTitle,
   latency,
   selected,
+  checked,
   busy,
   onOpen,
   onRemove,
+  onSelect,
 }: {
   id: string;
   name: string;
@@ -41,9 +43,12 @@ export const ModelListRow = memo(function ModelListRow({
   priceTitle: string | null;
   latency: string;
   selected: boolean;
+  /** Whether the row is in the page's multi-select set. */
+  checked: boolean;
   busy?: boolean;
   onOpen: (id: string) => void;
   onRemove?: (id: string) => void;
+  onSelect: (id: string, checked: boolean) => void;
 }) {
   const { t } = useI18n();
   // One word per tone: "warn" is a cooling model, not an enabled one.
@@ -57,6 +62,19 @@ export const ModelListRow = memo(function ModelListRow({
           : t("status.enabled");
   return (
     <div className={`list-row ${selected ? "selected" : ""}`} onClick={() => onOpen(id)}>
+      {/*
+       * The multi-select box, beside the row rather than inside its open
+       * button: a checkbox nested in a button is an interactive control in an
+       * interactive control. Its click stops here, so checking a row for a
+       * batch never opens the drawer as a side effect.
+       */}
+      <input
+        type="checkbox"
+        checked={checked}
+        aria-label={t("models.select_row", { id: name })}
+        onClick={(event) => event.stopPropagation()}
+        onChange={(event) => onSelect(id, event.currentTarget.checked)}
+      />
       <button
         type="button"
         className="ledger-name row gap"

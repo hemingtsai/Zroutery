@@ -98,10 +98,11 @@ to Industrial without changing the stored preference, and Settings shows the
 fallback notice (`ui/src/skin.ts::resolveSkin`, `ui/src/App.tsx::Shell`,
 `ui/src/pages/settings/general.tsx::GeneralPane`). Appearance uses Segments for
 mode, language and theme; Start silently shows only with Launch at login.
-Every interface string, including the Models page's facets and the catalogue
-panel's retry, selection and price wording, lives in the three dictionaries;
-English is the key source, and each Chinese dictionary stores only the entries
-that differ from the language it builds on
+Every interface string, including the Models page's facets, its batch actions
+and the drawer's Used by labels, and the catalogue panel's retry, selection and
+price wording, lives in the three dictionaries; English is the key source, and
+each Chinese dictionary stores only the entries that differ from the language it
+builds on
 (`ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`).
 
 ## Xingchi native history policy

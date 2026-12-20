@@ -18,6 +18,7 @@ import {
   ms,
   previewId,
   TIERS,
+  tierMembers,
   tierName,
   type DiscoveredModel,
   type ModelEntry,
@@ -42,14 +43,26 @@ import {
 } from "../components";
 import { draftChoice } from "../modelChoices";
 import { CatalogueImport } from "./models/CatalogueImport";
-import { ModelDrawer } from "./models/ModelDrawer";
+import { ModelDrawer, type ModelUsedBy } from "./models/ModelDrawer";
 import { ModelListRow, type ListTone } from "./models/ModelListRow";
 import { modelPriceText } from "./models/priceText";
+import { detachModelReferences, namesOf, referencesTo } from "./models/references";
 import { revealAddFormLanding } from "./models/reveal";
 import type { TaskKind } from "../saveQueue";
 
 /** Rows per page. The same page size the Activity log's pager (U8) cuts at. */
 const MODEL_PAGE_SIZE = 50;
+
+/**
+ * The identity a model entry is matched by inside a save.
+ *
+ * A batch edit runs against whatever config the queue commits (a later save
+ * may have rebased under it), so the checked rows are remembered by the pair
+ * that identifies an entry, never by an array index.
+ */
+function modelKey(model: Pick<ModelEntry, "provider_id" | "upstream_model">): string {
+  return `${model.provider_id}\u0000${model.upstream_model}`;
+}
 
 
 
@@ -118,6 +131,22 @@ export default function Models({
     );
   }, [snapshot.config.models, snapshot.config.providers, snapshot.exposed_ids]);
   const [openId, setOpenId] = useState<string | null>(null);
+  /*
+   * The multi-select set, by exposed id. Batch actions read the rows it still
+   * names, so an id whose row was renamed or deleted between a check and a
+   * click is simply not part of the batch.
+   */
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  // A selection is a set of ids, and an id is only meaningful while its row
+  // exists: a save that deletes or renames a model must not leave the old id
+  // checked forever. Rows are the authority, so prune against them.
+  const rowIds = useMemo(() => new Set(rows.map((row) => row.id)), [rows]);
+  useEffect(() => {
+    setSelected((current) => {
+      if ([...current].every((id) => rowIds.has(id))) return current;
+      return new Set([...current].filter((id) => rowIds.has(id)));
+    });
+  }, [rowIds]);
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -319,6 +348,7 @@ export default function Models({
           unclassified: unclassifiedIds.has(r.id),
           status,
           selected: openId === r.id,
+          checked: selected.has(r.id),
           providerLine:
             (provider?.name ?? t("models.missing_provider")) +
             (provider?.enabled === false ? ` ${t("providers.provider_off")}` : "") +
@@ -340,7 +370,7 @@ export default function Models({
             .toLowerCase(),
         };
       }),
-    [rows, providerById, healthById, cooling, openId, unclassifiedIds, t],
+    [rows, providerById, healthById, cooling, openId, selected, unclassifiedIds, t],
   );
 
   /** The rows the search box and the facets let through, in the chosen order. */
@@ -405,21 +435,12 @@ export default function Models({
         (m) => previewId(m.provider_id, m.upstream_model) === id,
       );
       if (index < 0) return null;
-      // The Auto Mode pool names models by exposed id or alias. Deleting the
-      // model deletes its pool membership with it — leaving the candidate would
-      // dangle it, and a dangling candidate used to block every save until it
-      // was hunted down by hand.
+      // The Auto Mode pool names models by exposed id or alias, and vision
+      // names one by id: both references go with the entry through the one
+      // cleanup a removal has always used (`detachModelReferences`).
       const gone = [id, ...next.models[index].aliases];
       next.models.splice(index, 1);
-      next.classifier.candidates = next.classifier.candidates.filter(
-        (c) => !gone.includes(c.model),
-      );
-      // Vision is the other reference a removal used to leave dangling: the
-      // configured model no longer exists, so the image path silently degraded
-      // to the placeholder.
-      if (next.vision.model !== null && gone.includes(next.vision.model)) {
-        next.vision.model = null;
-      }
+      detachModelReferences(next, gone);
       return next;
     });
     setOpenId(null);
@@ -435,6 +456,156 @@ export default function Models({
       onConfirm: () => remove(id),
     });
   }, [remove, t]);
+
+  /** Check or uncheck one row for a batch action. */
+  const toggleSelected = useCallback((id: string, checked: boolean) => {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
+
+  /** The rows the selection still names, in list order. */
+  const selectedRows = useMemo(
+    () => rows.filter((row) => selected.has(row.id)),
+    [rows, selected],
+  );
+  /** Those rows' entries by identity, for matching inside a save. */
+  const selectedKeys = useMemo(
+    () => new Set(selectedRows.map((row) => modelKey(row.model))),
+    [selectedRows],
+  );
+
+  /**
+   * Set one field on every selected entry in a single save.
+   *
+   * `mutate` sees the entry from the config being committed, like `update`,
+   * and says whether it changed anything; the save is skipped when none did.
+   */
+  const patchSelected = (mutate: (model: ModelEntry) => boolean) => {
+    void save((cfg) => {
+      const next = structuredClone(cfg);
+      let changed = 0;
+      for (const model of next.models) {
+        if (!selectedKeys.has(modelKey(model))) continue;
+        if (mutate(model)) changed += 1;
+      }
+      return changed > 0 ? next : null;
+    });
+  };
+
+  const setSelectedEnabled = (enabled: boolean) =>
+    patchSelected((model) => {
+      if (model.enabled === enabled) return false;
+      model.enabled = enabled;
+      return true;
+    });
+
+  /**
+   * One tier for the selected entries, except decision models.
+   *
+   * A decision model has no tier by design (it answers typed questions, not
+   * chat requests), so writing one would be a value the router ignores. The
+   * batch skips them and says how many, rather than silently doing less than
+   * the button promised.
+   */
+  const setSelectedTier = async (tier: ModelTier) => {
+    const skipped = selectedRows.filter(
+      (row) => providerById.get(row.model.provider_id)?.kind === "decision",
+    ).length;
+    let changed = 0;
+    await save((cfg) => {
+      const next = structuredClone(cfg);
+      for (const model of next.models) {
+        if (!selectedKeys.has(modelKey(model))) continue;
+        if (next.providers.find((p) => p.id === model.provider_id)?.kind === "decision") {
+          continue;
+        }
+        if (model.tier === tier) continue;
+        model.tier = tier;
+        changed += 1;
+      }
+      return changed > 0 ? next : null;
+    });
+    if (skipped > 0) notify("info", plural(skipped, "models.bulk_tier_skipped"));
+  };
+
+  /** Delete the given rows in one save, references included. */
+  const removeRows = useCallback((affected: ModelRow[]) => {
+    // The exposed id is the snapshot's, not a re-derived preview: the pool may
+    // name the model by it. Keyed by identity so a save that rebased under the
+    // confirmation still targets the entries it was made for.
+    const ids = new Map(affected.map((row) => [modelKey(row.model), row.id]));
+    void save((cfg) => {
+      const next = structuredClone(cfg);
+      const gone: string[] = [];
+      next.models = next.models.filter((model) => {
+        const id = ids.get(modelKey(model));
+        if (id === undefined) return true;
+        gone.push(id, ...model.aliases);
+        return false;
+      });
+      if (gone.length === 0) return null;
+      detachModelReferences(next, gone);
+      return next;
+    });
+    setSelected(new Set());
+    setOpenId((current) =>
+      current !== null && affected.some((row) => row.id === current) ? null : current,
+    );
+  }, [save]);
+
+  /** Ask before deleting the selected models, listing every reference going with them. */
+  const confirmRemoveSelected = useCallback(() => {
+    const affected = selectedRows;
+    if (affected.length === 0) return;
+    const entries = affected.map((row) => ({
+      row,
+      refs: referencesTo(config, new Set(namesOf(row))),
+    }));
+    const referenced = entries.filter(
+      ({ refs }) => refs.autoMode.length > 0 || refs.vision !== null,
+    );
+    setConfirm({
+      title: plural(affected.length, "confirm.remove_models"),
+      body: (
+        <div>
+          {referenced.length === 0 ? (
+            <p>{t("models.bulk_delete_plain")}</p>
+          ) : (
+            <>
+              <p>{t("models.bulk_delete_refs")}</p>
+              <ul>
+                {referenced.map(({ row, refs }) => (
+                  <li key={row.id}>
+                    <span className="mono">{modelName(row.model)}</span>
+                    <ul>
+                      {refs.autoMode.map((candidate, index) => (
+                        <li key={`auto-${index}-${candidate.model}`}>
+                          {t("models.bulk_ref_auto", {
+                            model: candidate.model,
+                            priority: candidate.priority,
+                          })}
+                        </li>
+                      ))}
+                      {refs.vision !== null && (
+                        <li>{t("models.bulk_ref_vision", { model: refs.vision })}</li>
+                      )}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      ),
+      confirmLabel: t("common.delete"),
+      danger: true,
+      onConfirm: () => removeRows(affected),
+    });
+  }, [config, removeRows, selectedRows, t, plural]);
 
   /**
    * Rename a model, and move everything that named it by its exposed id.
@@ -527,6 +698,40 @@ export default function Models({
   };
 
   const open = rows.find((r) => r.id === openId) ?? null;
+  /**
+   * Everything that names the open model, in the shape the drawer prints.
+   *
+   * Resolved here, from the snapshot: the drawer is a view and does not
+   * re-derive the pool order, the election or the reference search.
+   */
+  const openUsedBy = useMemo<ModelUsedBy | null>(() => {
+    if (!open) return null;
+    const decision = providerById.get(open.model.provider_id)?.kind === "decision";
+    const tier = decision ? null : open.model.tier;
+    let place: number | null = null;
+    let poolSize = 0;
+    let elected: number | null = null;
+    if (tier) {
+      // The pool the router would actually try: enabled models on enabled
+      // providers, in priority order.
+      const members = tierMembers(rows, config.providers, tier);
+      poolSize = members.length;
+      const index = members.findIndex((member) => member.id === open.id);
+      place = index >= 0 ? index + 1 : null;
+      const ranked = snapshot.election?.tiers[tier]?.ranked ?? [];
+      const rank = ranked.findIndex((entry) => entry.model_id === open.id);
+      elected = rank >= 0 ? rank + 1 : null;
+    }
+    const refs = referencesTo(config, new Set(namesOf(open)));
+    return {
+      tier,
+      place,
+      poolSize,
+      elected,
+      autoMode: refs.autoMode,
+      vision: refs.vision !== null,
+    };
+  }, [open, providerById, rows, config, snapshot.election]);
   /*
    * The draft, in the same six-field shape every other place reads a model in.
    * A configured model with this provider and upstream name supplies the
@@ -745,6 +950,37 @@ export default function Models({
         </div>
       )}
 
+      {/*
+       * The batch bar appears only while something is checked: a row of
+       * actions with no subject is furniture. Each action is one save, and
+       * the tier picker keeps its placeholder because it is an action, not a
+       * value.
+       */}
+      {selectedRows.length > 0 && (
+        <div className="controls">
+          <span className="muted">{t("models.selected", { n: selectedRows.length })}</span>
+          <Select<ModelTier>
+            ariaLabel={t("models.bulk_tier")}
+            value={null}
+            placeholder={t("models.bulk_tier")}
+            onChange={(tier) => void setSelectedTier(tier)}
+            options={TIERS.map((tier) => ({ value: tier, label: tierName(tier, t) }))}
+          />
+          <Button kind="ghost" disabled={busy} onClick={() => setSelectedEnabled(true)}>
+            {t("models.bulk_enable")}
+          </Button>
+          <Button kind="ghost" disabled={busy} onClick={() => setSelectedEnabled(false)}>
+            {t("models.bulk_disable")}
+          </Button>
+          <Button kind="danger" disabled={busy} ariaLabel={t("models.bulk_delete")} onClick={confirmRemoveSelected}>
+            {t("common.delete")}
+          </Button>
+          <Button kind="ghost" onClick={() => setSelected(new Set())}>
+            {t("common.clear")}
+          </Button>
+        </div>
+      )}
+
       {rows.length === 0 ? (
         <EmptyState title={t("models.empty")} description={t("models.empty_hint")} />
       ) : view.length === 0 ? (
@@ -764,6 +1000,7 @@ export default function Models({
               busy={busy}
               onOpen={openRow}
               onRemove={confirmRemoveModel}
+              onSelect={toggleSelected}
             />
           ))}
         </div>
@@ -808,7 +1045,7 @@ export default function Models({
         </div>
       )}
 
-      {open && (
+      {open && openUsedBy && (
         <ModelDrawer
           row={open}
           provider={config.providers.find((p) => p.id === open.model.provider_id)}
@@ -817,6 +1054,7 @@ export default function Models({
           namingStyle={config.routing.naming_style}
           globalBreakAfterFailures={config.routing.break_after_failures}
           globalCooldownSecs={config.routing.cooldown_secs}
+          usedBy={openUsedBy}
           onClose={() => setOpenId(null)}
           onUpdate={(mutate) => update(open.id, mutate)}
           onRename={(next) => rename(open, next)}

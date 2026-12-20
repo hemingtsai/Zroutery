@@ -11,6 +11,7 @@ import {
   contextText,
   modelName,
   ms,
+  tierName,
   virtualId,
   type ModelTier,
   type ModelEntry,
@@ -62,6 +63,28 @@ const CAPABILITY_TOGGLES: readonly { key: keyof ModelEntry["capabilities"]; labe
 ];
 
 /**
+ * Everything outside a model entry that names it, resolved by the page.
+ *
+ * The drawer renders this and never re-derives it: the pool order, the
+ * election and the Auto Mode candidates all come from the snapshot, and a
+ * second derivation inside the drawer would be a second answer to drift.
+ */
+export interface ModelUsedBy {
+  /** The model's tier, or null when it holds none (a decision model never does). */
+  tier: ModelTier | null;
+  /** 1-based place among the tier's enabled members, or null when not in that pool. */
+  place: number | null;
+  /** Enabled members in the tier's pool. */
+  poolSize: number;
+  /** 1-based place in the last election's order for the tier, when it was ranked. */
+  elected: number | null;
+  /** Auto Mode pool entries naming this model, each with its pool priority. */
+  autoMode: { model: string; priority: number; enabled: boolean }[];
+  /** Whether the vision fallback names this model. */
+  vision: boolean;
+}
+
+/**
  * One model's whole story. "Used for" answers where it sits in routing;
  * performance is what the proxy has observed, not a promise.
  */
@@ -73,6 +96,7 @@ export function ModelDrawer({
   namingStyle,
   globalBreakAfterFailures,
   globalCooldownSecs,
+  usedBy,
   onClose,
   onUpdate,
   onRename,
@@ -88,6 +112,8 @@ export function ModelDrawer({
   /** The global breaker tunables, shown as what an empty override follows. */
   globalBreakAfterFailures: number;
   globalCooldownSecs: number;
+  /** Where else this model is named, resolved from the snapshot by the page. */
+  usedBy: ModelUsedBy;
   onClose: () => void;
   /** Receives the model being committed, so a nested object is merged onto
    *  the latest one rather than a copy captured at render time. */
@@ -209,12 +235,64 @@ export function ModelDrawer({
     ],
   );
 
+  /*
+   * The "Used by" lines, in words. A tier with no pool entry says so rather
+   * than printing a rank of zero; an election place is only shown when the last
+   * election actually ranked this model.
+   */
+  const tierUsedText =
+    usedBy.tier === null
+      ? t("models.used_no_tier")
+      : usedBy.place === null
+        ? t("models.used_pool_absent", { tier: tierName(usedBy.tier, t) })
+        : [
+            t("models.used_pool", {
+              tier: tierName(usedBy.tier, t),
+              place: usedBy.place,
+              total: usedBy.poolSize,
+            }),
+            ...(usedBy.elected !== null
+              ? [t("models.used_elected", { n: usedBy.elected })]
+              : []),
+          ].join(" · ");
+  const autoModeUsedText =
+    usedBy.autoMode.length === 0
+      ? t("models.used_auto_none")
+      : usedBy.autoMode
+          .map(
+            (candidate) =>
+              t("models.used_auto_entry", {
+                model: candidate.model,
+                priority: candidate.priority,
+              }) + (candidate.enabled ? "" : ` · ${t("status.disabled")}`),
+          )
+          .join("; ");
+
   return (
     <Drawer title={<><StatusDot tone={status} /> <span>{modelName(m)}</span></>} onClose={onClose}>
       {/* A drawer opened for one model starts with no verdict inherited from
           the surface before it. */}
       <SaveFeedbackReset />
       <KeyValue rows={rows} />
+
+      {/*
+       * What else names this model: the tier pool it competes in (and the
+       * election's place, when one was held), the Auto Mode pool entries that
+       * reach it by id or alias, and the vision fallback. Resolved by the page
+       * from the snapshot; the drawer only prints it.
+       */}
+      <Section title={t("models.used_by")}>
+        <KeyValue
+          rows={[
+            [t("models.used_tier"), tierUsedText],
+            [t("models.used_auto"), autoModeUsedText],
+            [
+              t("models.used_vision"),
+              usedBy.vision ? t("common.yes") : t("common.no"),
+            ],
+          ]}
+        />
+      </Section>
 
       <Section title={t("models.performance")}>
         {health ? (

@@ -115,8 +115,10 @@ describe("row more menus", () => {
         priceTitle={null}
         latency="812 ms"
         selected={false}
+        checked={false}
         onOpen={() => {}}
         onRemove={() => {}}
+        onSelect={() => {}}
       />,
     );
     expect(html).toContain(en["common.more"]);
