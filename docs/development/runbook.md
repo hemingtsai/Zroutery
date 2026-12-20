@@ -100,6 +100,10 @@ panel's retry, selection and price wording, lives in the three dictionaries;
 English is the key source, and each Chinese dictionary stores only the entries
 that differ from the language it builds on
 (`ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`).
+Add a new string to English first and to both Chinese dictionaries - Traditional
+only where its wording differs - then run `pnpm --dir ui test`, which includes
+the placeholder parity gate over the three
+(`ui/src/i18n.placeholder.test.ts::variables`).
 
 ## Xingchi native history policy
 

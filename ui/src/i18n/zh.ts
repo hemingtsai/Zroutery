@@ -111,6 +111,7 @@ const overrides: Partial<Dict> = {
     "group": "用户分组",
     "source": "验证来源",
     "panel": "面板",
+    "previous_identity": "原身份",
     "changed": "此 Token 属于另一个远端身份。",
     "confirm_change": "确认更换此账户绑定的远端身份",
     "history_kept": "既有请求与费率保留原身份",

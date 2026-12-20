@@ -26,6 +26,14 @@ export function AccountBindingReview({ preview, busy, publish, discard }: {
       [t("binding.source"), preview.identity.source],
       [t("binding.panel"), preview.identity.panel_root],
     ]} />}
+    {/* What the new token replaces, in the same facts as the block above, so
+        the two can be compared before the change is confirmed. Absent means
+        the account had no verified identity, and then nothing is shown. */}
+    {preview.previous_identity && <KeyValue rows={[
+      [t("binding.previous_identity"), `${preview.previous_identity.user_id} · ${preview.previous_identity.username ?? ""}`],
+      [t("binding.group"), preview.previous_identity.group ?? t("common.unknown")],
+      [t("binding.panel"), preview.previous_identity.panel_root],
+    ]} />}
     {preview.reason && <p className="field-hint">{preview.reason}</p>}
     {preview.identity_changed && <>
       <Failure>{t("binding.changed")}</Failure>

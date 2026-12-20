@@ -1,6 +1,6 @@
 # IPC Reference
 
-> Authority: reference · Owner: frontend · Last verified: 2026-12-19 · Verified by: `scripts/command_surface_test.py`
+> Authority: reference · Owner: frontend · Last verified: 2026-12-20 · Verified by: `scripts/command_surface_test.py`
 
 The webview calls Rust through Tauri commands (`ui/src/api/commands.ts::api`, `src-tauri/src/lib.rs::generate_handler`).
 
@@ -112,7 +112,7 @@ In UI-16 the provider picker receives an empty `list_plugins` array
 (`scripts/ui_interaction/bridge.py#L310-L312`, `scripts/ui_interaction/shell.py::case_ui16_a_build_without_the_opencode_stack_offers_its_kinds`,
 `ui/src/plugins/provider.tsx::PluginProviderPicker` (errors through shared Failure), `ui/src/api/commands.ts#L39`).
 The development mock clones its plugin list. The desktop reads installations from the plugin manager
-(`ui/mock/handlers/plugins.ts::createPluginHandlers`, `src-tauri/src/plugins/commands.rs::list_plugins`).
+(`ui/mock/handlers/plugins.ts::createPluginHandlers`, `src-tauri/src/plugins/commands.rs::list_plugins`). The plugin provider drawer's credential slots keep the typed secret until the store accepts it, say they are saving in place while the queue writes, and repeat a failure beside the slot that caused it; a write dropped behind another failure borrows the queue's message (`ui/src/plugins/provider.tsx::CredentialSlot`, `ui/src/plugins/provider.tsx::credentialFeedback`).
 UI-29 drives the Settings Appearance theme Segment and Skin combobox, then
 reloads and checks theme, skin and accent persistence (`scripts/ui_interaction/shell.py::case_ui29_appearance_persists_through_reload`). UI-9 opens the cutover record through the advanced fold and scopes its run button to `[data-panel="cutover"]` (`scripts/ui_interaction/shell.py::case_ui9_confirm_dialog_takes_focus_and_gives_it_back`).
 
