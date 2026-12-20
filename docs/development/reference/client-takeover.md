@@ -194,7 +194,7 @@ capabilities and conservative limits, exact models are appended, and the drawer
 adds or drops no candidate (`ui/src/pages/Takeover.tsx::Takeover`,
 `ui/src/pages/Takeover.tsx::capabilitySourceText`,
 `ui/src/pages/Takeover.tsx::noteText`, `ui/src/modelChoices.ts::setupClassChoice`,
-`ui/src/components/modelPicker.tsx::ModelSummary`, `ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`). The prerequisite bar above the rows, in the setup drawer and in an available row states the same three conditions - gateway token, a usable model, a readable client configuration - each a text link to Settings, Models or the row's drawer (`ui/src/pages/takeover/Prerequisites.tsx::prerequisiteState`, `ui/src/pages/takeover/Prerequisites.tsx::Prerequisites`, `ui/src/i18n/en.ts::en`).
+`ui/src/components/modelPicker.tsx::ModelSummary`, `ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`). The prerequisite bar above the rows, in the setup drawer and in an available row states the same three conditions - gateway token, a usable model, a readable client configuration - each a text link to Settings, Models or the row's drawer (`ui/src/pages/takeover/Prerequisites.tsx::prerequisiteState`, `ui/src/pages/takeover/Prerequisites.tsx::Prerequisites`, `ui/src/i18n/en.ts::en`). A label no source references is dropped from all three dictionaries.
 The release confirmation is tied to the selected agent and rebuilds its strategy
 control and callback from current state, so changing the strategy before
 confirming changes what is sent (`ui/src/pages/Takeover.tsx::Takeover`). Its

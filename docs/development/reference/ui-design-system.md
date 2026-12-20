@@ -63,7 +63,7 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   (`ui/src/shell/ShellFrame.tsx::ShellFrame`,
   `ui/src/themes/parts.ts::THEME_PARTS`, `scripts/ui_layout_test.py::main`,
   `scripts/ui_interaction_test.py::main`). The state behind the frame —
-  navigation, the save pipeline, page routing — stays in `App.tsx`.
+  navigation, the save pipeline, page routing — stays in `App.tsx`. A page's render failure is contained inside `.page` by `PageBoundary`, which keeps the sidebar and gateway menu usable and resets on navigation or retry (`ui/src/shell/PageBoundary.tsx::PageBoundary`, `ui/src/App.tsx::Shell`).
 - `Tabs` is a real tablist: arrow keys, Home/End, roving tabindex, and only the
   selected panel is mounted (`ui/src/components/tabs.tsx::Tabs`).
 - At 720px and below, tabs and settings choices fill each wrapped line.
@@ -86,9 +86,7 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   loopback providers show green rows and omit the key field (`ui/src/pages/providers/kindMeta.ts::isLocalHost`,
   `ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`, `ui/src/components/commit-inputs.tsx::numberDraftCommit`, `ui/src/pages/deferredEventRead.test.ts::change`).
 - Overview's routing, providers and recent blocks use the shared `Section`
-  (h2 heading + `aria-labelledby` region); recent outcomes stay localized words
-  below the request kind; the setup path checks enabled provider/model and
-  observed traffic and disappears when all three are done (`ui/src/pages/Overview.tsx::Overview`,
+  (h2 heading + `aria-labelledby` region); recent outcomes stay localized words below the request kind, and each recent request is a button that opens Activity; the setup path checks enabled provider/model and observed traffic and disappears when all three are done (`ui/src/pages/Overview.tsx::Overview`, `ui/src/pages/Overview.tsx::RecentRow`,
   `ui/src/components/atoms.tsx::Section`, `ui/src/components/atoms.tsx::StatusDot`,
   `scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`).
 - Activity adds a local timestamp and outcome words. Its chart has one keyboard stop;
