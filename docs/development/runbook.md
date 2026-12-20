@@ -49,7 +49,9 @@ balances), `--experiment` (run the ML routing experiment) and
   with the reason (`ui/src/components/menu.tsx::MenuItem`, `ui/src/i18n/en.ts::en`).
 - On **Overview**, the setup path checks off an enabled provider, an enabled
   model and observed client traffic from the snapshot, and disappears once all
-  three are complete (`ui/src/pages/Overview.tsx::Overview`).
+  three are complete (`ui/src/pages/Overview.tsx::Overview`). Each recent
+  request row is a button that opens Activity
+  (`ui/src/pages/Overview.tsx::RecentRow`).
 - Page-level save feedback sits beside the main-bar title (saving/saved/failed);
   a failed save scrolls its banner into view, honours reduced motion and is not
   repeated as a toast (`ui/src/shell/SaveStatusLine.tsx::SaveStatusLine`,
@@ -59,6 +61,10 @@ balances), `--experiment` (run the ML routing experiment) and
   primitives; a failed cutover read renders one page alert with a re-read action
   (`ui/src/components/states.tsx::Failure`,
   `ui/src/pages/Cutover.tsx::Cutover`, `ui/src/plugins/manager.tsx::PluginManager`).
+- A page that fails to render is replaced inside the page column by a failure
+  with **Try again**; the sidebar and gateway menu stay usable, and opening
+  another page clears it (`ui/src/shell/PageBoundary.tsx::PageBoundary`,
+  `ui/src/App.tsx::Shell`).
 - Config directory: macOS
   `~/Library/Application Support/app.zroutery.desktop/`, Windows
   `%APPDATA%\app.zroutery.desktop\`; override with `ZROUTERY_CONFIG_DIR`.
@@ -414,7 +420,7 @@ gate you did not run. A development build is not an authorized deployment.
 |---|---|
 | a learned model | Routing → rollback; the pointer returns to deterministic routing |
 | a configuration change | restore the previous `config.json` from its backup |
-| a client takeover | Client setup → Takeover → Release on the client's row. Choose how to handle changed fields before confirming; the setup drawer's model menu lists the gateway's aggregated classes (tier pools by their common intersection), not a second candidate list (`ui/src/App.tsx#L404-L408`, `ui/src/pages/Takeover.tsx::Takeover`, `ui/src/modelChoices.ts::setupClassChoice`, `ui/src/i18n/en.ts::en`). |
+| a client takeover | Client setup → Takeover → Release on the client's row. Choose how to handle changed fields before confirming; the setup drawer's model menu lists the gateway's aggregated classes (tier pools by their common intersection), not a second candidate list (`ui/src/App.tsx#L436-L445`, `ui/src/pages/Takeover.tsx::Takeover`, `ui/src/modelChoices.ts::setupClassChoice`, `ui/src/i18n/en.ts::en`). |
 | a migration | Client setup → Takeover → Configuration cutover at the foot of the page. A failed run with a saved snapshot offers **Roll back** on the record row. Check the last run for files actually restored and for the names of files a failed restore left behind (`ui/src/App.tsx::App`, `ui/src/pages/Cutover.tsx::RecordRow`, `ui/src/pages/Cutover.tsx::ResultPanel`, `ui/src/i18n/en.ts::en`). |
 | the gateway | stop it from the tray; a stale process holding the port must be stopped before a restart |
 

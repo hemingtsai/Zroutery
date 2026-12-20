@@ -41,9 +41,9 @@ import { PriceFields } from "./PriceFields";
 /**
  * Reasoning-effort levels the gateway accepts, in picker order.
  *
- * Must match `zroutery_core::config::EFFORT_LEVELS`: the takeover writes these
- * as client variants, and a value outside this list is not encodable to any
- * dialect.
+ * Must match `zroutery_core::config::EFFORT_LEVELS`: the takeover offers each
+ * class's declared subset as client variants, and a value outside this list is
+ * not encodable to any dialect.
  */
 export const EFFORT_LEVELS = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"] as const;
 

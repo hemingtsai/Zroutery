@@ -32,6 +32,7 @@ import { NAV } from "./shell/nav";
 import { toggleGateway } from "./shell/menus";
 import { BannerStack } from "./shell/BannerStack";
 import { saveFailureBannerText } from "./saveFeedback";
+import { PageBoundary } from "./shell/PageBoundary";
 import { ShellFrame } from "./shell/ShellFrame";
 import {
   useActivityPolling,
@@ -394,6 +395,12 @@ function Shell() {
         onNavigate={setPage}
       />
 
+      {/*
+        A page's render bug is contained here: the frame around `.page` keeps
+        the sidebar and the gateway menu, and the boundary resets when `page`
+        changes so navigating away is always possible.
+      */}
+      <PageBoundary resetKey={page}>
       <Suspense fallback={<Loading>{t("common.loading")}</Loading>}>
       {page === "overview" && (
         <Overview
@@ -453,6 +460,7 @@ function Shell() {
         />
       )}
       </Suspense>
+      </PageBoundary>
     </ShellFrame>
     </SaveFeedbackResetContext.Provider>
     </SaveStatusContext.Provider>

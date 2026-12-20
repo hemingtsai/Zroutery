@@ -14,6 +14,7 @@ import {
   type AppConfig,
   type BalanceStatus,
   type ModelTier,
+  type RequestRecord,
   type RoutingStrategy,
   type Snapshot,
 } from "../api";
@@ -387,36 +388,64 @@ export default function Overview({
             <EmptyState title={t("overview.no_requests")} />
           ) : (
             <div className="timeline">
-              {recent.slice(0, 5).map((r) => (
-                <span className="timeline-item" key={r.id} style={{ cursor: "default" }}>
-                  <span className="timeline-time">
-                    {new Date(r.at).toLocaleTimeString([], { hour12: false })}
-                  </span>
-                  <span className="timeline-kind timeline-outcome">
-                    <span>{isSideKind(r.kind) ? t("kind.review") : t("kind.main")}</span>
-                    <StatusDot
-                      tone={r.ok ? "ok" : "danger"}
-                      label={r.ok ? t("status.succeeded") : t("status.failed")}
-                    />
-                  </span>
-                  <span className="timeline-main-cell">
-                    <span className="timeline-model">
-                      {r.model_name ?? (rows.find((row) => row.id === r.resolved_model) ? modelName(rows.find((row) => row.id === r.resolved_model)!.model) : r.resolved_model ?? r.requested_model)}
-                    </span>
-                    {r.provider_name && (
-                      <span className="timeline-provider">{r.provider_name}</span>
-                    )}
-                  </span>
-                  <span className="timeline-meta">
-                    <span>{ms(r.latency_ms)}</span>
-                  </span>
-                </span>
-              ))}
+              {recent.slice(0, 5).map((r) => {
+                const known = rows.find((row) => row.id === r.resolved_model);
+                return (
+                  <RecentRow
+                    key={r.id}
+                    record={r}
+                    model={r.model_name ?? (known ? modelName(known.model) : r.resolved_model ?? r.requested_model)}
+                    onOpen={() => onNavigate("activity")}
+                  />
+                );
+              })}
             </div>
           )}
         </Section>
       )}
     </>
+  );
+}
+
+/**
+ * One recent request on the home page, as a button: the row opens the
+ * Activity log, where the same request can be inspected. A native button is
+ * what makes the row keyboard-reachable (Enter and Space activate it), and the
+ * stylesheet already draws `.timeline-item` as a row either way.
+ */
+export function RecentRow({
+  record,
+  model,
+  onOpen,
+}: {
+  record: RequestRecord;
+  /** The model's display name, already resolved by the page. */
+  model: string;
+  onOpen: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <button type="button" className="timeline-item" onClick={onOpen}>
+      <span className="timeline-time">
+        {new Date(record.at).toLocaleTimeString([], { hour12: false })}
+      </span>
+      <span className="timeline-kind timeline-outcome">
+        <span>{isSideKind(record.kind) ? t("kind.review") : t("kind.main")}</span>
+        <StatusDot
+          tone={record.ok ? "ok" : "danger"}
+          label={record.ok ? t("status.succeeded") : t("status.failed")}
+        />
+      </span>
+      <span className="timeline-main-cell">
+        <span className="timeline-model">{model}</span>
+        {record.provider_name && (
+          <span className="timeline-provider">{record.provider_name}</span>
+        )}
+      </span>
+      <span className="timeline-meta">
+        <span>{ms(record.latency_ms)}</span>
+      </span>
+    </button>
   );
 }
 

@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { emptyModel, emptyProvider, type Snapshot } from "../api";
 import { en, type Dict, type TKey } from "../i18n/en";
-import Overview from "./Overview";
+import Overview, { RecentRow } from "./Overview";
 
 let dictionary: Dict = en;
 vi.mock("../i18n", async (original) => {
@@ -159,5 +159,19 @@ describe("Overview sections and setup path", () => {
   it("removes the entire setup path once all three steps are complete", () => {
     expect(setupPath(render(snapshot({ provider: true, model: true })))).not.toBeNull();
     expect(setupPath(render(snapshot({ provider: true, model: true, recent: true })))).toBeNull();
+  });
+
+  it("opens Activity from a recent request row, as a native keyboard button", () => {
+    const state = snapshot({ provider: true, model: true, recent: true });
+    const html = render(state);
+    expect(html).toContain('<button type="button" class="timeline-item"');
+    expect(html).not.toContain('<span class="timeline-item"');
+
+    const onOpen = vi.fn();
+    const row = RecentRow({ record: state.recent[0], model: "Model", onOpen });
+    expect(row.type).toBe("button");
+    expect(row.props.type).toBe("button");
+    row.props.onClick();
+    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 });
