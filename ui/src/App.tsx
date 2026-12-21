@@ -12,7 +12,7 @@ import { flushSync } from "react-dom";
 import { api, errorText, type AppConfig, type Snapshot } from "./api";
 import { Failure, Loading, Tabs, ToastProvider, useToast } from "./components";
 import { describeBackendError, I18nProvider, useI18n } from "./i18n";
-import { ModeContext, loadMode, storeMode, type UiMode } from "./mode";
+import { ModeContext, type UiMode } from "./mode";
 import {
   createSaveQueue,
   createSaveVerdict,
@@ -23,7 +23,17 @@ import {
   type SaveVerdict,
 } from "./saveQueue";
 import { loadSkin, resolveSkin, selectSkin, SkinContext, type Skin } from "./skin";
-import { applyTheme, loadThemePref, storeThemePref, type ThemePref } from "./theme";
+import { applyTheme, type ThemePref } from "./theme";
+import {
+  clearLegacyAppearance,
+  DEFAULT_APPEARANCE,
+  hasUnstoredAppearance,
+  legacyAppearance,
+  migrationPatch,
+  resolveAppearance,
+  storedAppearance,
+  type AppearancePreferences,
+} from "./appearance";
 import { subscribeThemes } from "./themes/registry";
 import { taskFor, type Page } from "./navigation";
 import { applyActivityPoll } from "./contentEqual";
@@ -126,14 +136,12 @@ function Shell() {
     }
     document.startViewTransition(() => flushSync(() => setPage(next)));
   };
-  const [themePref, setThemePref] = useState<ThemePref>(loadThemePref);
-  // The mode is a presentation preference like the theme: read once from local
-  // storage, written back on every change, never part of the configuration.
-  const [mode, setMode] = useState<UiMode>(loadMode);
-  // So is the skin, and by the same mechanism — one attribute on the document,
-  // applied here so a stored md3/fluent choice lands before the first paint of
-  // anything that reads the tokens. The state holds the skin actually in
-  // effect, and records when a stored preference had to fall back.
+  // The mode and the light/dark preference are document fields now (see
+  // appearance.ts). The shell starts from the first-launch defaults and applies
+  // what the snapshot carries as soon as it arrives; from then on every change
+  // is saved back. The skin is a separate axis and keeps its own storage.
+  const [themePref, setThemePref] = useState<ThemePref>(DEFAULT_APPEARANCE.theme);
+  const [mode, setMode] = useState<UiMode>(DEFAULT_APPEARANCE.mode);
   const [skin, setSkin] = useState<Skin>(loadSkin);
   const [skinFallback, setSkinFallback] = useState(false);
   const syncSkin = useCallback(() => {
@@ -149,11 +157,6 @@ function Shell() {
     const resolved = selectSkin(next);
     setSkin(resolved.skin);
     setSkinFallback(resolved.fallback);
-  };
-  const changeThemePref = (next: ThemePref) => {
-    storeThemePref(next);
-    applyTheme(next);
-    setThemePref(next);
   };
   const [error, setError] = useState<string | null>(null);
   const [pollError, setPollError] = useState<string | null>(null);
@@ -178,27 +181,6 @@ function Shell() {
   }, [themePref]);
 
   useSystemAccent(themePref);
-
-  /**
-   * Switch the interface mode — the one handler behind both entrances.
-   *
-   * Persisting comes first so even an interrupted render has recorded the
-   * choice. Narrowing to simple may hide configuration that is in effect, and
-   * that is worth saying exactly once per session: the notice counts what is
-   * running behind the curtain so a hidden setting is never read as an off
-   * one. A session that has already seen the notice (or an installation with
-   * nothing advanced in play) switches silently.
-   */
-  const applyMode = (next: UiMode) => {
-    if (next === mode) return;
-    storeMode(next);
-    setMode(next);
-    if (next !== "simple" || !snapshot) return;
-    const advanced = countAdvanced(snapshot.config);
-    if (advanced === 0 || sessionStorage.getItem(ADVANCED_TOAST_FLAG)) return;
-    sessionStorage.setItem(ADVANCED_TOAST_FLAG, "1");
-    notify("ok", plural(advanced, "mode.advanced_active_toast"));
-  };
 
   // The newest config known to have been committed (or loaded). Saves are
   // updaters against this, so an edit queued behind an in-flight save is
@@ -337,6 +319,76 @@ function Shell() {
       }),
     [run],
   );
+
+  /**
+   * Apply the appearance the document carries, once.
+   *
+   * A field the document has never held is filled from the pre-configuration
+   * storage and written back in the same queued save; only after that save
+   * lands are the old keys removed. A failed save keeps them so the next
+   * start retries, and the queue's banner reports it. Once the document holds
+   * every field, local storage is never consulted again.
+   */
+  const appearanceLoaded = useRef(false);
+  useEffect(() => {
+    if (!snapshot || appearanceLoaded.current) return;
+    appearanceLoaded.current = true;
+    const stored = storedAppearance(snapshot.config.appearance);
+    const legacy = hasUnstoredAppearance(stored) ? legacyAppearance() : {};
+    const resolved = resolveAppearance(stored, legacy);
+    setMode(resolved.mode);
+    setThemePref(resolved.theme);
+    const patch = migrationPatch(stored, legacy);
+    if (Object.keys(patch).length === 0) return;
+    void run(async () => {
+      const base = configRef.current;
+      if (!base) throw new Error("not ready");
+      const saved = await api.saveConfig({
+        ...base,
+        appearance: { ...base.appearance, ...patch },
+      });
+      clearLegacyAppearance();
+      return saved;
+    });
+  }, [snapshot, run]);
+
+  /** Save one appearance field through the same queue and rebase as every setting. */
+  const persistAppearance = useCallback(
+    (patch: Partial<AppearancePreferences>) =>
+      save((config) => ({
+        ...config,
+        appearance: { ...config.appearance, ...patch },
+      })),
+    [save],
+  );
+
+  const changeThemePref = (next: ThemePref) => {
+    setThemePref(next);
+    void persistAppearance({ theme: next });
+  };
+
+  /**
+   * Switch the interface mode.
+   *
+   * The choice is queued for the document immediately and the shell switches
+   * at once; a failed write is reported by the queue's banner rather than
+   * silently keeping a choice that will not survive a restart. Narrowing to
+   * simple may hide configuration that is in effect, and that is worth saying
+   * exactly once per session: the notice counts what is running behind the
+   * curtain so a hidden setting is never read as an off one. A session that
+   * has already seen the notice (or an installation with nothing advanced in
+   * play) switches silently.
+   */
+  const applyMode = (next: UiMode) => {
+    if (next === mode) return;
+    setMode(next);
+    void persistAppearance({ mode: next });
+    if (next !== "simple" || !snapshot) return;
+    const advanced = countAdvanced(snapshot.config);
+    if (advanced === 0 || sessionStorage.getItem(ADVANCED_TOAST_FLAG)) return;
+    sessionStorage.setItem(ADVANCED_TOAST_FLAG, "1");
+    notify("ok", plural(advanced, "mode.advanced_active_toast"));
+  };
 
   // A decision model is deliberately outside every tier: it answers typed
   // questions and cannot serve a request that wants prose. Counting it would

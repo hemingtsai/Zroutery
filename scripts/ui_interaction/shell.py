@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import time
+import urllib.parse
 from cdp_client import DevTools, ProtocolError
 from .driver import open_page, unfold_page_form, seed
 from .fixtures import SERVER_STATUS, CUTOVER_QUERY
@@ -644,8 +645,87 @@ def case_ui18_a_backend_failure_is_restated_in_chinese(devtools) -> list[str]:
     return failures
 
 
+def case_ui43_legacy_appearance_migrates_once(devtools: DevTools) -> list[str]:
+    """Old local-storage appearance moves into the document once, then loses."""
+    failures: list[str] = []
+    seed(devtools)
+    original_url = devtools.evaluate("location.href")
+    url = urllib.parse.urlsplit(original_url)
+    query = urllib.parse.parse_qs(url.query, keep_blank_values=True)
+    # The harness pins an interface mode for every other case; this one needs
+    # a document that carries no appearance at all, so it asks for that.
+    query["appearanceMigration"] = ["true"]
+    migration_url = urllib.parse.urlunsplit(
+        url._replace(query=urllib.parse.urlencode(query, doseq=True))
+    )
+    try:
+        devtools.evaluate(
+            'history.replaceState(null, "", %s); '
+            'localStorage.setItem("zroutery-mode", "geek"); '
+            'localStorage.setItem("zroutery-theme", "dark")'
+            % json.dumps(migration_url)
+        )
+        devtools.call("Page.reload", {"ignoreCache": True})
+        devtools.wait_for(
+            "document.readyState === 'complete' && Boolean(window.__zrHarnessReady)",
+            "the reloaded application",
+            timeout=25.0,
+        )
+        devtools.wait_for(
+            "window.__zrStub.state.config.appearance?.theme === 'dark'",
+            "the migrated appearance to be saved",
+        )
+        devtools.wait_for(
+            "localStorage.getItem('zroutery-mode') === null"
+            " && localStorage.getItem('zroutery-theme') === null",
+            "the legacy keys to be removed",
+        )
+        saved = devtools.evaluate(
+            "JSON.stringify(window.__zrStub.state.config.appearance)"
+        )
+        expected = {"mode": "geek", "theme": "dark"}
+        if json.loads(saved) != expected:
+            failures.append("the migration did not save every legacy value: %s" % saved)
+        if devtools.evaluate("document.documentElement.dataset.theme") != "dark":
+            failures.append("the migrated theme was not applied")
+
+        # A later start whose document already holds the choices ignores the
+        # legacy keys, even if they were written again.
+        devtools.evaluate(
+            'localStorage.setItem("zroutery-mode", "simple"); '
+            'localStorage.setItem("zroutery-theme", "light")'
+        )
+        url = urllib.parse.urlsplit(devtools.evaluate("location.href"))
+        query = urllib.parse.parse_qs(url.query, keep_blank_values=True)
+        query["config"] = [devtools.evaluate("JSON.stringify(window.__zrStub.state.config)")]
+        devtools.evaluate(
+            'history.replaceState(null, "", %s)'
+            % json.dumps(
+                urllib.parse.urlunsplit(url._replace(query=urllib.parse.urlencode(query, doseq=True)))
+            )
+        )
+        devtools.call("Page.reload", {"ignoreCache": True})
+        devtools.wait_for(
+            "document.readyState === 'complete' && Boolean(window.__zrHarnessReady)",
+            "the reloaded application",
+            timeout=25.0,
+        )
+        if devtools.evaluate("document.documentElement.dataset.theme") != "dark":
+            failures.append("a legacy value overrode the document on the next start")
+        saves = devtools.evaluate("window.__zrStub.log('save_config').length")
+        if saves:
+            failures.append("a complete document was migrated again (%d save)" % saves)
+    finally:
+        devtools.evaluate('history.replaceState(null, "", %s)' % json.dumps(original_url))
+        devtools.evaluate(
+            "localStorage.removeItem('zroutery-theme'); localStorage.removeItem('zroutery-skin'); "
+            "localStorage.removeItem('zroutery-theme-ref'); localStorage.removeItem('zroutery-mode')"
+        )
+    return failures
+
+
 def case_ui29_appearance_persists_through_reload(devtools: DevTools) -> list[str]:
-    """Theme, skin and native accent survive a real document reload."""
+    """Theme, skin and native accent are saved to the document and survive reload."""
     failures: list[str] = []
     seed(devtools)
     open_page(devtools, "settings")
@@ -654,45 +734,78 @@ def case_ui29_appearance_persists_through_reload(devtools: DevTools) -> list[str
         " && document.querySelectorAll('.setting-row button[role=combobox]').length >= 1",
         "appearance controls",
     )
+    original_url = devtools.evaluate("location.href")
+    try:
+        devtools.click_selector(
+            '.setting-row [role=radiogroup][aria-label="Theme"] [role=radio]', 2
+        )
+        devtools.wait_for(
+            "document.documentElement.dataset.theme === 'dark'",
+            "the dark theme to apply",
+        )
 
-    devtools.click_selector(
-        '.setting-row [role=radiogroup][aria-label="Theme"] [role=radio]', 2
-    )
-    devtools.wait_for(
-        "document.documentElement.dataset.theme === 'dark'",
-        "the dark theme to apply",
-    )
+        devtools.click_selector(".setting-row button[role=combobox]", 0)
+        devtools.wait_for("document.querySelectorAll('.select-item').length === 3", "skin options")
+        devtools.click_selector(".select-item", 1)
+        devtools.wait_for(
+            "document.documentElement.dataset.pluginTheme === 'org.zroutery.theme.md3'",
+            "the MD3 skin to apply",
+        )
+        devtools.wait_for(
+            "getComputedStyle(document.documentElement).getPropertyValue('--system-accent').trim() === '#0078d4'",
+            "the native accent CSS variable",
+        )
+        stored = devtools.evaluate(
+            "JSON.stringify(window.__zrStub.state.config.appearance || null)"
+        )
+        if json.loads(stored) != {"mode": "geek", "theme": "dark"}:
+            failures.append(
+                "mode and theme did not reach the configuration document: %s" % stored
+            )
+        mirrored = devtools.evaluate(
+            "JSON.stringify({theme: localStorage.getItem('zroutery-theme'), "
+            "skin: localStorage.getItem('zroutery-theme-ref')})"
+        )
+        # The skin is a separate axis and keeps its own storage; the theme must
+        # not be mirrored there any more.
+        if json.loads(mirrored) != {"theme": None, "skin": "org.zroutery.theme.md3"}:
+            failures.append("theme was still written to local storage: %s" % mirrored)
 
-    devtools.click_selector(".setting-row button[role=combobox]", 0)
-    devtools.wait_for("document.querySelectorAll('.select-item').length === 3", "skin options")
-    devtools.click_selector(".select-item", 1)
-    devtools.wait_for(
-        "document.documentElement.dataset.pluginTheme === 'org.zroutery.theme.md3'",
-        "the MD3 skin to apply",
-    )
-    devtools.wait_for(
-        "getComputedStyle(document.documentElement).getPropertyValue('--system-accent').trim() === '#0078d4'",
-        "the native accent CSS variable",
-    )
-    stored = devtools.evaluate(
-        "JSON.stringify({theme: localStorage.getItem('zroutery-theme'), skin: localStorage.getItem('zroutery-theme-ref')})"
-    )
-    if json.loads(stored) != {"theme": "dark", "skin": "org.zroutery.theme.md3"}:
-        failures.append("appearance choices were not stored synchronously: %s" % stored)
-
-    devtools.call("Page.reload", {"ignoreCache": True})
-    devtools.wait_for(
-        "document.readyState === 'complete' && Boolean(window.__zrHarnessReady)",
-        "the reloaded application",
-        timeout=25.0,
-    )
-    restored = devtools.evaluate(
-        "JSON.stringify({theme: document.documentElement.dataset.theme, skin: document.documentElement.dataset.pluginTheme, "
-        "accent: getComputedStyle(document.documentElement).getPropertyValue('--system-accent').trim()})"
-    )
-    if json.loads(restored) != {"theme": "dark", "skin": "org.zroutery.theme.md3", "accent": "#0078d4"}:
-        failures.append("appearance did not survive reload: %s" % restored)
-    devtools.evaluate(
-        "localStorage.removeItem('zroutery-theme'); localStorage.removeItem('zroutery-skin'); localStorage.removeItem('zroutery-theme-ref')"
-    )
+        # A real reload keeps the Rust document; the fake backend lives in the
+        # page, so hand its saved document back through the query the harness
+        # reads and reload.
+        saved = devtools.evaluate("JSON.stringify(window.__zrStub.state.config)")
+        url = urllib.parse.urlsplit(original_url)
+        query = urllib.parse.parse_qs(url.query, keep_blank_values=True)
+        query["config"] = [saved]
+        devtools.evaluate(
+            'history.replaceState(null, "", %s)'
+            % json.dumps(
+                urllib.parse.urlunsplit(url._replace(query=urllib.parse.urlencode(query, doseq=True)))
+            )
+        )
+        devtools.call("Page.reload", {"ignoreCache": True})
+        devtools.wait_for(
+            "document.readyState === 'complete' && Boolean(window.__zrHarnessReady)",
+            "the reloaded application",
+            timeout=25.0,
+        )
+        restored = devtools.evaluate(
+            "JSON.stringify({theme: document.documentElement.dataset.theme, "
+            "skin: document.documentElement.dataset.pluginTheme, "
+            "accent: getComputedStyle(document.documentElement).getPropertyValue('--system-accent').trim()})"
+        )
+        if json.loads(restored) != {
+            "theme": "dark",
+            "skin": "org.zroutery.theme.md3",
+            "accent": "#0078d4",
+        }:
+            failures.append("appearance did not survive reload: %s" % restored)
+    finally:
+        # Put the case's fixtures back even when an assertion above failed.
+        devtools.evaluate('history.replaceState(null, "", %s)' % json.dumps(original_url))
+        devtools.evaluate(
+            "localStorage.removeItem('zroutery-theme'); localStorage.removeItem('zroutery-skin'); "
+            "localStorage.removeItem('zroutery-theme-ref'); localStorage.removeItem('zroutery-mode')"
+        )
     return failures

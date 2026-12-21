@@ -20,6 +20,7 @@ not restate them.
   typed frontend contract (`ui/src/api.ts`).
 - Configuration is declaration; runtime observations, credentials and historical
   accounting have separate owners (`crates/zroutery-core/src/config/app.rs::AppConfig`,
+  `crates/zroutery-core/src/config/app.rs::AppearanceConfig`,
   `crates/zroutery-core/src/observation.rs::ObservationStore`,
   `src-tauri/src/secrets.rs::KeychainSecrets`). The scoped plugin path stores
   slot secrets in keyring chunks small enough to fit the platform's
@@ -52,8 +53,8 @@ not restate them.
   as case failures even when the page handles the rejection
   (`scripts/ui_interaction/driver.py::CommandAudit`, `scripts/ui_interaction_test.py::drive_attempt`).
   The ordered case registry covers the takeover prerequisites shared by an
-  available row and its setup drawer (`scripts/ui_interaction_test.py::CASES`,
-  `scripts/ui_interaction/takeover.py::case_ui42_takeover_prerequisites_are_shared_and_linkable`).
+  available row and its setup drawer, and the one-time appearance migration
+  (`scripts/ui_interaction_test.py::CASES`, `scripts/ui_interaction/takeover.py::case_ui42_takeover_prerequisites_are_shared_and_linkable`, `scripts/ui_interaction/shell.py::case_ui43_legacy_appearance_migrates_once`).
   Sub-area navigation opens the selected area through its task door; the cutover
   record, which has no tab of its own, opens through the advanced fold
   (`scripts/ui_interaction/driver.py::open_page`).

@@ -96,7 +96,7 @@ justification comment beside the constant
 Overview requires localized outcome words (`scripts/ui_layout_test.py::measure_surfaces`).
 UI-32 checks both modes, HTTP 200 stream failures, read-only rendering and All activity,
 then clears both fixtures in `finally` and restores Geek mode
-(`scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`, `scripts/ui_interaction/activity.py::OVERVIEW_RECENT`).
+(`scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`, `scripts/ui_interaction/activity.py::OVERVIEW_RECENT`). UI-29 and UI-43 cover appearance persistence in the configuration document and its one-time migration (`scripts/ui_interaction/shell.py::case_ui29_appearance_persists_through_reload`, `scripts/ui_interaction/shell.py::case_ui43_legacy_appearance_migrates_once`).
 
 UI-28 checks read-only standby usage; UI-33 checks failed reads and recovery
 (`scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`, `scripts/ui_interaction/page_feedback.py::case_ui33_page_feedback`). UI-28 expands the stray-client disclosure through its own block selector, so the ledger's remembered folds above it cannot change which disclosure the case toggles (`scripts/ui_interaction/activity.py::case_ui28_standby_usage_is_read_only`, `ui/src/pages/activity/Ledger.tsx::ActivityLedger`, `ui/src/pages/activity/Ledger.tsx::ClientRow`).

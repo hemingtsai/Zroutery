@@ -43,7 +43,7 @@ a reference, not a pixel specification; the shipped values are in the stylesheet
   `applyThemeRef` sets `data-plugin-theme` for a plugin skin and removes the legacy `data-skin`
   (`ui/src/themes/registry.ts::applyThemeRef`).
 - The desktop accent supplies CSS variables. A null accent leaves the skin's own accent (`ui/src/accent.ts::applySystemAccent`).
-- Theme, skin and accent are presentation preferences. They are not part of the configuration document and do not change routing. When a selected skin is unavailable or disabled, the effective skin falls back to Industrial without changing the stored preference, and Settings shows the fallback notice (`ui/src/skin.ts::resolveSkin`, `ui/src/App.tsx::Shell`, `ui/src/pages/settings/general.tsx::GeneralPane`, `ui/src/i18n/en.ts::en`).
+- Theme, skin, mode and accent are presentation preferences and do not change routing. Mode and theme live in the configuration document's `appearance` section; the skin and the accent keep their own storage (the accent is read from the OS). A field the document lacks is migrated once from the old local storage, after which the document is authoritative. When a selected skin is unavailable or disabled, the effective skin falls back to Industrial without changing the stored preference, and Settings shows the fallback notice (`crates/zroutery-core/src/config/app.rs::AppearanceConfig`, `ui/src/appearance.ts::resolveAppearance`, `ui/src/skin.ts::resolveSkin`, `ui/src/App.tsx::Shell`, `ui/src/pages/settings/general.tsx::GeneralPane`, `ui/src/i18n/en.ts::en`).
 
 ## Shell and primitives
 
@@ -240,7 +240,7 @@ interaction coverage saves both settings without changing the model pool
 ## Sources
 
 - Tokens: `ui/src/styles.css::--control-h`, `ui/src/industrial.css`, `ui/src/themes/compiler.ts::compileTheme`
-- Application: `ui/src/themes/registry.ts::applyThemeRef`, `ui/src/theme.ts::applyTheme`, `ui/src/accent.ts::applySystemAccent`
+- Application: `ui/src/themes/registry.ts::applyThemeRef`, `ui/src/theme.ts::applyTheme`, `ui/src/appearance.ts::resolveAppearance`, `ui/src/accent.ts::applySystemAccent`
 - Plugins: `ui/src/plugins/renderer.tsx`, `scripts/plugin_theme_test.py::main`
 - Navigation: `ui/src/shell/nav.ts::NAV`, `ui/src/components/tabs.tsx::Tabs`, `ui/src/components/drawer.tsx::Drawer`
 - Updates: `ui/src/saveQueue.ts::createSaveQueue`, `ui/src/pages/Accounts.tsx::Accounts`, `ui/src/accountCheckin.ts::hasLiveCheckin`

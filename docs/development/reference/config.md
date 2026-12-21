@@ -1,6 +1,6 @@
 # Configuration Reference
 
-> Authority: reference · Owner: backend · Last verified: 2026-12-19 · Verified by: `cargo test --workspace --all-features --locked`
+> Authority: reference · Owner: backend · Last verified: 2026-12-20 · Verified by: `cargo test --workspace --all-features --locked`
 
 This page describes the configuration document: defaults, validation,
 normalisation, persistence and the secret boundary. It is not a settings guide;
@@ -19,8 +19,18 @@ the service option defaults to absent; see the
 `AppConfig` is the document (`crates/zroutery-core/src/config/app.rs::AppConfig`):
 
 - `schema_version`, `server`, `routing`, `classifier`, `window`,
-  `notifications`, `vision`, `balances`, `providers`, `models`, `budgets`,
-  `plugin_instances`;
+  `notifications`, `vision`, `balances`, `appearance`, `providers`, `models`,
+  `budgets`, `plugin_instances`;
+- `appearance` holds the interface mode and the light/dark preference. Every
+  field is optional and an absent field is omitted from the document, so an
+  older document parses unchanged and "never chosen" stays distinct from
+  "chosen the default"
+  (`crates/zroutery-core/src/config/app.rs::AppearanceConfig`,
+  `crates/zroutery-core/src/config/app.rs::UiMode`,
+  `crates/zroutery-core/src/config/app.rs::ThemePreference`). The gateway never
+  reads it; the dashboard migrates its old local storage once and then treats
+  the document as authoritative (`ui/src/appearance.ts::legacyAppearance`,
+  `ui/src/appearance.ts::migrationPatch`);
 - optional `shadow` and `ml_routing` (feature `ml`); provider `accounts` is
   declared unconditionally, while the account subsystem that reads it is gated
   by the `account` feature
@@ -190,6 +200,9 @@ provider key. `SecretStore` is the credential boundary
 ## Sources
 
 - `crates/zroutery-core/src/config/app.rs::AppConfig`
+- `crates/zroutery-core/src/config/app.rs::AppearanceConfig`
+- `crates/zroutery-core/src/config/app.rs::UiMode`
+- `crates/zroutery-core/src/config/app.rs::ThemePreference`
 - `crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`
 - `crates/zroutery-core/src/config/plugin.rs::CONFIG_SCHEMA_VERSION`
 - `crates/zroutery-core/src/config/registry.rs::ProviderConfig`

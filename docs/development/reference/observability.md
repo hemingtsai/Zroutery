@@ -124,7 +124,7 @@ across reloads (`scripts/ui_interaction/bridge.py::storeCommandAudit`, `scripts/
 The host assigns startup evidence to the first selected case, collects before controlled
 navigation and keeps outgoing evidence with its case across browser replacement
 (`scripts/ui_interaction_test.py::main`, `scripts/ui_interaction_test.py::collect_outgoing_audit`,
-`scripts/ui_interaction/driver.py::DevTools`, `scripts/ui_interaction/driver.py::CommandAudit`). The ordered case registry includes the takeover prerequisites case (`scripts/ui_interaction_test.py::CASES`).
+`scripts/ui_interaction/driver.py::DevTools`, `scripts/ui_interaction/driver.py::CommandAudit`). The ordered case registry includes the takeover prerequisites case (`scripts/ui_interaction_test.py::CASES`). The Overview mode case asks for each mode through the snapshot's appearance section, which the harness pins in the served configuration (`scripts/ui_interaction/activity.py::case_ui32_overview_outcomes`, `scripts/ui_interaction/bridge.py::HARNESS`).
 Navigation through `open_page` is audited like any other controlled navigation,
 including the cutover record's advanced fold (`scripts/ui_interaction/driver.py::open_page`).
 Delayed calls from a prior case cannot add unsupported names to the new case

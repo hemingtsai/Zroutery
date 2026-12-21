@@ -276,7 +276,11 @@ def case_ui32_overview_outcomes(devtools: DevTools) -> list[str]:
             query = urllib.parse.parse_qs(url.query)
             query["mode"] = [mode]
             devtools.call("Page.navigate", {"url": urllib.parse.urlunsplit(url._replace(query=urllib.parse.urlencode(query, doseq=True)))})
-            devtools.wait_for("localStorage.getItem('zroutery-mode') === %s && document.readyState === 'complete'" % json.dumps(mode), "the requested Overview mode")
+            devtools.wait_for(
+                "Boolean(window.__zrStub) && window.__zrStub.state.config.appearance?.mode === %s"
+                " && document.readyState === 'complete'" % json.dumps(mode),
+                "the requested Overview mode",
+            )
             reload(devtools)
             devtools.wait_for("document.querySelectorAll('.timeline-item').length === 2", "Overview recent requests")
             provider_rows = devtools.evaluate("document.querySelectorAll('.page .list-row').length")
@@ -301,9 +305,10 @@ def case_ui32_overview_outcomes(devtools: DevTools) -> list[str]:
         if devtools.evaluate("document.querySelectorAll('.timeline-time time[datetime]').length") != 2:
             failures.append("Activity request rows do not expose their dates")
     finally:
-        # Query values win over storage on reload. Remove this case's fixtures
-        # before restoring the shared Geek boundary, including on a failed case.
-        devtools.evaluate('history.replaceState(null, "", %s); localStorage.setItem("zroutery-mode", "geek")' % json.dumps(boundary_url))
+        # The harness pins the mode from the query on every load. Remove this
+        # case's fixture before restoring the shared Geek boundary, including on
+        # a failed case.
+        devtools.evaluate('history.replaceState(null, "", %s)' % json.dumps(boundary_url))
         reload(devtools)
     return failures
 

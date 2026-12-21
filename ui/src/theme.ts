@@ -1,5 +1,12 @@
+/**
+ * Light, dark, or follow the system.
+ *
+ * The choice lives in the configuration document (see `appearance.ts`); the
+ * storage helpers below are the one-time migration path from the old key.
+ */
 export type ThemePref = "system" | "light" | "dark";
 
+/** The pre-configuration key, read once by the migration. */
 const STORAGE_KEY = "zroutery-theme";
 
 export function loadThemePref(): ThemePref {
