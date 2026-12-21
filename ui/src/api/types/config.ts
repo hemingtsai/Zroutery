@@ -210,6 +210,25 @@ export interface BalanceRefreshConfig {
   interval_secs: number;
 }
 
+/** The two presentations of the interface: simple filters, geek shows all. */
+export type UiMode = "simple" | "geek";
+
+/** Light, dark, or whatever the operating system reports. */
+export type ThemePreference = "system" | "light" | "dark";
+
+/**
+ * Interface presentation preferences.
+ *
+ * Every field is optional: an absent field means the operator never stored a
+ * choice, which is how the dashboard tells "never chosen" from "chosen the
+ * default" while it migrates its pre-configuration storage once. The gateway
+ * never reads this section.
+ */
+export interface AppearanceConfig {
+  mode?: UiMode | null;
+  theme?: ThemePreference | null;
+}
+
 /** One announcement from a NewAPI panel's public `/api/status`. */
 export interface NewApiAnnouncement {
   id: number | null;
@@ -600,6 +619,8 @@ export interface AppConfig {
   vision: VisionConfig;
   /** Automatic wallet checks for providers that publish a balance. */
   balances: BalanceRefreshConfig;
+  /** Interface presentation preferences; absent when none was ever stored. */
+  appearance?: AppearanceConfig;
   /** Shadow evaluation — the hard prerequisite for any sample. Absent in builds without `ml`. */
   shadow?: ShadowConfig;
   /** Learned routing — re-orders plan when enabled and durable state is configured. */

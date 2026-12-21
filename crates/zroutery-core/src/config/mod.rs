@@ -39,7 +39,10 @@ mod validate;
 #[cfg(test)]
 mod tests;
 
-pub use app::{AppConfig, BalanceRefreshConfig, NotificationConfig, WindowBehavior};
+pub use app::{
+    AppConfig, AppearanceConfig, BalanceRefreshConfig, NotificationConfig, ThemePreference, UiMode,
+    WindowBehavior,
+};
 pub use binding::{
     panel_root as account_panel_root, AccountBinding, AccountProbeKind, BindingVerification,
     RemoteIdentity, BINDING_SCHEMA_VERSION,

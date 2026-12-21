@@ -103,7 +103,9 @@ When a selected skin is unavailable or disabled, the effective skin falls back
 to Industrial without changing the stored preference, and Settings shows the
 fallback notice (`ui/src/skin.ts::resolveSkin`, `ui/src/App.tsx::Shell`,
 `ui/src/pages/settings/general.tsx::GeneralPane`). Appearance uses Segments for
-mode, language and theme; Start silently shows only with Launch at login.
+mode, language and theme; mode and theme are saved to the configuration
+document and a failed save is reported in the banner, while the skin keeps its
+own storage and Start silently shows only with Launch at login.
 Every interface string, including the Models page's facets, its batch actions
 and the drawer's Used by labels, and the catalogue panel's retry, selection and
 price wording, lives in the three dictionaries; English is the key source, and
@@ -455,5 +457,5 @@ gate you did not run. A development build is not an authorized deployment.
 - Bundle targets and signing: `src-tauri/tauri.conf.json::bundle`.
 - Learned-model rollback: `crates/zroutery-core/src/server/ml_state.rs::rollback_active_model`.
 - Migration state and rollback: `crates/zroutery-core/src/migration/state.rs::MigrationState`.
-- Plugin and theme surfaces: `crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`, `ui/src/themes/registry.ts`, `scripts/plugin_theme_test.py`.
+- Plugin and theme surfaces: `crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`, `ui/src/themes/registry.ts`, `ui/src/appearance.ts::resolveAppearance`, `scripts/plugin_theme_test.py`.
 - Takeover release state: `crates/zroutery-core/src/agent_takeover/ownership.rs::OwnershipState`.

@@ -119,6 +119,7 @@ from ui_interaction.shell import (
     BACKEND_ERRORS,
     case_ui18_a_backend_failure_is_restated_in_chinese,
     case_ui29_appearance_persists_through_reload,
+    case_ui43_legacy_appearance_migrates_once,
 )
 from ui_interaction.takeover import (
     case_ui7_cutover_confirmation_and_honest_rollback,
@@ -385,6 +386,7 @@ CASES = (
     },
     {"label": "UI-33 failed page operations keep honest feedback", "run": case_ui33_page_feedback},
     {"label": "UI-34 chart keyboard reads current daily reports", "run": case_ui34_chart_keyboard, "query": {"usageDays": CHART_DAYS}},
+    {"label": "UI-43 legacy appearance migrates into the document once", "run": case_ui43_legacy_appearance_migrates_once},
     {"label": "UI-36 chart date removal and return keeps normalized selection", "run": case_ui36_chart_date_returns, "query": {"usageDays": CHART_DAYS}},
     {"label": "UI-37 chart ranges shrink and expand in bars and line", "run": case_ui37_chart_range_cycle, "query": {"usageDays": CHART_RANGE_DAYS}},
     {"label": "UI-38 chart recovers from quiet data and zero Tokens", "run": case_ui38_chart_quiet_recovery, "query": {"usageDays": CHART_DAYS}},

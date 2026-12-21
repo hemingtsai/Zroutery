@@ -70,6 +70,52 @@ pub struct NotificationConfig {
     pub notify_on_tier_escalation: bool,
 }
 
+/// The two presentations of the interface.
+///
+/// Simple filters what the window *shows*; geek shows everything. Nothing
+/// behind the curtain stops working in simple mode, so this is a reading
+/// preference rather than a switch on any behaviour.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum UiMode {
+    Simple,
+    Geek,
+}
+
+/// Light, dark, or whatever the operating system reports.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ThemePreference {
+    System,
+    Light,
+    Dark,
+}
+
+/// Interface presentation preferences: the mode and the light/dark choice.
+///
+/// The gateway never reads this section; like [`WindowBehavior`] and
+/// [`NotificationConfig`] it belongs to the window layer. Every field is
+/// optional on purpose: an absent field means the operator never stored a
+/// choice, which lets the dashboard migrate its pre-configuration storage once
+/// and then treat the document as authoritative. A defaulted field could not
+/// tell "never chosen" from "chosen the default".
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AppearanceConfig {
+    /// The interface mode. Absent means the dashboard's first-launch default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<UiMode>,
+    /// The light/dark/system preference. Absent means follow the system.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub theme: Option<ThemePreference>,
+}
+
+impl AppearanceConfig {
+    /// Whether no preference has ever been stored in the document.
+    pub fn is_empty(&self) -> bool {
+        self.mode.is_none() && self.theme.is_none()
+    }
+}
+
 /// Automatic balance checks. The panel path costs one request per account, so
 /// the interval is deliberately coarse and can be switched off.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -128,6 +174,9 @@ pub struct AppConfig {
     /// Automatic wallet checks for providers that publish a balance.
     #[serde(default)]
     pub balances: BalanceRefreshConfig,
+    /// Interface presentation preferences. The gateway never reads this.
+    #[serde(default, skip_serializing_if = "AppearanceConfig::is_empty")]
+    pub appearance: AppearanceConfig,
     /// Shadow decision evaluation. Only present in `ml` builds; the default
     /// (off) keeps request handling byte-identical to a build without it.
     #[cfg(feature = "ml")]
@@ -166,4 +215,58 @@ fn serialize_native_providers<S: serde::Serializer>(
         .filter(|provider| provider.plugin_binding.is_none())
         .collect();
     serde::Serialize::serialize(&providers, serializer)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn appearance_preferences_are_absent_by_default_and_old_documents_parse() {
+        let legacy: AppConfig =
+            serde_json::from_str(r#"{"server":{"auth_token":"zr-x"},"models":[]}"#).unwrap();
+        assert!(legacy.appearance.is_empty());
+        assert_eq!(legacy.appearance.mode, None);
+        assert_eq!(legacy.appearance.theme, None);
+        // Nothing was chosen, so nothing is written back into the document.
+        let json = serde_json::to_string(&legacy).unwrap();
+        assert!(!json.contains("appearance"));
+
+        // A section with one field leaves the others unset rather than
+        // defaulted: "never chosen" and "chosen the default" stay distinct.
+        let partial: AppConfig =
+            serde_json::from_str(r#"{"appearance":{"theme":"light"}}"#).unwrap();
+        assert_eq!(partial.appearance.theme, Some(ThemePreference::Light));
+        assert_eq!(partial.appearance.mode, None);
+    }
+
+    #[test]
+    fn appearance_preferences_round_trip_with_the_ui_names() {
+        let mut config = AppConfig::default();
+        config.appearance.mode = Some(UiMode::Geek);
+        config.appearance.theme = Some(ThemePreference::Dark);
+        let json = serde_json::to_string(&config).unwrap();
+        assert!(json.contains(r#""mode":"geek""#));
+        assert!(json.contains(r#""theme":"dark""#));
+        let back: AppConfig = serde_json::from_str(&json).unwrap();
+        assert_eq!(config, back);
+
+        // Every name the UI sends has the same wire name back.
+        for (mode, wire) in [(UiMode::Simple, "simple"), (UiMode::Geek, "geek")] {
+            assert_eq!(
+                serde_json::to_value(mode).unwrap(),
+                serde_json::Value::String(wire.into())
+            );
+        }
+        for (theme, wire) in [
+            (ThemePreference::System, "system"),
+            (ThemePreference::Light, "light"),
+            (ThemePreference::Dark, "dark"),
+        ] {
+            assert_eq!(
+                serde_json::to_value(theme).unwrap(),
+                serde_json::Value::String(wire.into())
+            );
+        }
+    }
 }

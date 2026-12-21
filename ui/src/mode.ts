@@ -4,29 +4,27 @@ import { createContext, useContext } from "react";
  * The two presentations of the same application.
  *
  * Simple mode filters what the interface *shows*; geek mode shows everything.
- * The split is a reading preference, not a configuration: nothing behind the
- * simple mode's curtain stops working, and nothing about the mode is written
- * to the config file. Switching is one click, and it is remembered the way the
- * theme is remembered — in local storage, under this application's namespace.
+ * The split is a reading preference, not a switch on behaviour: nothing behind
+ * the simple mode's curtain stops working. The choice is stored in the
+ * configuration document (see `appearance.ts`); the local-storage helpers
+ * below are the one-time migration path from where it used to live.
  */
 export type UiMode = "simple" | "geek";
 
-/** The same storage mechanism, and the same namespace, as the theme. */
+/** The pre-configuration key, read once by the migration. */
 const STORAGE_KEY = "zroutery-mode";
 
 /**
- * The mode to start in.
+ * The mode the pre-configuration storage holds, for the one-time migration.
  *
- * A first launch has no stored preference, and a first user is served by the
- * short list: simple is the default. An unreadable or absent value reads as
- * simple for the same reason — the only stored string that means geek is
- * "geek".
+ * An unreadable or absent value reads as simple: the only stored string that
+ * means geek is "geek".
  */
 export function loadMode(): UiMode {
   return localStorage.getItem(STORAGE_KEY) === "geek" ? "geek" : "simple";
 }
 
-/** Remember the mode across sessions, the way the theme preference is. */
+/** Write the pre-configuration key; only the migration tests use this now. */
 export function storeMode(mode: UiMode): void {
   localStorage.setItem(STORAGE_KEY, mode);
 }

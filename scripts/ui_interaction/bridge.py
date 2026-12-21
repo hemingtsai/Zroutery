@@ -28,11 +28,6 @@ HARNESS = """
   const auditNames = new Set(__APP_COMMANDS__);
   const rejections = new Map();
 
-  // The interaction cases cover the advanced task doors. Simple is the real
-  // first-launch default, so pin this isolated browser profile before the
-  // deferred application bundle reads the preference.
-  localStorage.setItem("zroutery-mode", new URLSearchParams(location.search).get("mode") || "geek");
-
   // The case labels below are English; the app follows the system language, so
   // pin the preference before the bundle reads it. A case that wants to check
   // the Chinese page asks for it — `?lang=zh` — because the claim it is
@@ -103,6 +98,18 @@ HARNESS = """
     inferenceWriteActive: false,
     inferenceWriteOverlap: false,
   };
+
+  // The interaction cases cover the advanced task doors. Simple is the real
+  // first-launch default, so pin the mode in the document the snapshot serves:
+  // `?mode=simple` asks for the narrow presentation, everything else is geek.
+  // The migration case needs a document with no appearance at all, so it asks
+  // for that and seeds the old storage itself.
+  if (!query("appearanceMigration")) {
+    state.config.appearance = {
+      ...(state.config.appearance || {}),
+      mode: new URLSearchParams(location.search).get("mode") || "geek",
+    };
+  }
 
   // A tab survives reloads. Keep only sanitized names, a case id and a sticky
   // storage-failure bit in its buffer. Never copy arguments or exception text.

@@ -114,7 +114,8 @@ In UI-16 the provider picker receives an empty `list_plugins` array
 The development mock clones its plugin list. The desktop reads installations from the plugin manager
 (`ui/mock/handlers/plugins.ts::createPluginHandlers`, `src-tauri/src/plugins/commands.rs::list_plugins`). The plugin provider drawer's credential slots keep the typed secret until the store accepts it, say they are saving in place while the queue writes, and repeat a failure beside the slot that caused it; a write dropped behind another failure borrows the queue's message (`ui/src/plugins/provider.tsx::CredentialSlot`, `ui/src/plugins/provider.tsx::credentialFeedback`).
 UI-29 drives the Settings Appearance theme Segment and Skin combobox, then
-reloads and checks theme, skin and accent persistence (`scripts/ui_interaction/shell.py::case_ui29_appearance_persists_through_reload`). UI-9 opens the cutover record through the advanced fold and scopes its run button to `[data-panel="cutover"]` (`scripts/ui_interaction/shell.py::case_ui9_confirm_dialog_takes_focus_and_gives_it_back`).
+reloads the saved document and checks theme, skin and accent persistence; UI-43
+checks the one-time local-storage migration (`scripts/ui_interaction/shell.py::case_ui29_appearance_persists_through_reload`, `scripts/ui_interaction/shell.py::case_ui43_legacy_appearance_migrates_once`). UI-9 opens the cutover record through the advanced fold and scopes its run button to `[data-panel="cutover"]` (`scripts/ui_interaction/shell.py::case_ui9_confirm_dialog_takes_focus_and_gives_it_back`).
 
 The bridge entry composes the registered command map from ML, plugin, imported-
 usage, takeover, migration, token-capture and local-history fixture groups. The imported-usage group models source

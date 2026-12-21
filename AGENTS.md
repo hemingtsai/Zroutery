@@ -37,7 +37,7 @@ reported as unverified. Never weaken a gate or use `--no-verify`.
 - `crates/zroutery-core/`: protocol codecs, routing, accounts, accounting, storage, optional ML.
 - `src-tauri/`: lifecycle, native integrations, credential store, IPC commands.
 - `crates/zroutery-headless/`: the same Core and desktop state without a GUI.
-- `ui/`: React/TS. Provider URL previews mirror `crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url` (`ui/src/pages/providers/upstreamUrls.ts::requestUrl`). Mock groups use `ui/mock-runtime.ts::installMockRuntime`
+- `ui/`: React/TS. Interface mode and theme are configuration fields read from the snapshot, not local storage; the skin keeps its own storage (`crates/zroutery-core/src/config/app.rs::AppearanceConfig`, `ui/src/appearance.ts::resolveAppearance`). Provider URL previews mirror `crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url` (`ui/src/pages/providers/upstreamUrls.ts::requestUrl`). Mock groups use `ui/mock-runtime.ts::installMockRuntime`
   (`ui/mock/handlers/usage-imports.ts::createUsageImportHandlers`, `ui/mock/handlers/takeover.ts::createTakeoverHandlers`, `ui/mock/handlers/migration.ts::createMigrationHandlers`, `ui/mock/handlers/token-capture.ts::createTokenCaptureHandlers`, `ui/mock/handlers/local-history.ts::createLocalHistoryHandlers`, `ui/mock/handlers/accounts.ts::createAccountHandlers`, `ui/mock/handlers/gateway.ts::createGatewayHandlers`, `ui/mock/handlers/newapi.ts::createNewapiHandlers`, `ui/mock/handlers/deep-link.ts::createDeepLinkHandlers`).
 - `docs/`: current documentation; `docs/archive/` is history, never current fact.
 
