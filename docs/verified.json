@@ -62,7 +62,7 @@
       "pnpm --dir ui test"
     ],
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
-    "reviewed_commit": "3a594aeeaae1e20850b3a57ae4dd2ea2053d66a9",
+    "reviewed_commit": "348179b",
     "reviewed_by": "lead-review-margin",
     "reviewed_at": "2026-12-22",
     "sample": [
@@ -114,7 +114,7 @@
       "pnpm --dir ui test"
     ],
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
-    "reviewed_commit": "3a594aeeaae1e20850b3a57ae4dd2ea2053d66a9",
+    "reviewed_commit": "348179b",
     "reviewed_by": "lead-review-margin",
     "reviewed_at": "2026-12-22",
     "sample": [
@@ -421,10 +421,14 @@
       "pnpm --dir ui test"
     ],
     "note": "Key facts are anchored to the manifest, defaults, routes, bundle and data-path code; translations share the same anchors.",
-    "reviewed_commit": "3a594aeeaae1e20850b3a57ae4dd2ea2053d66a9",
+    "reviewed_commit": "348179b",
     "reviewed_by": "lead-review-margin",
     "reviewed_at": "2026-12-22",
-    "sample": ["\u4ecb\u9762\u6587\u6848\uff1a`ui/src/i18n/en.ts::en` \u662f\u9375\u96c6\u5408\uff1b`ui/src/i18n/zh.ts::zh` \u8207 `ui/src/i18n.zhTW.ts::zhTW` \u53ea\u4fdd\u5b58\u8207\u5176\u6240\u7e7c\u627f\u8a9e\u8a00\u4e0d\u540c\u7684\u689d\u76ee\uff0c\u4e09\u7a2e\u8a9e\u8a00\u5b8c\u5168\u76f8\u540c\u7684\u6587\u6848\u53ea\u4fdd\u7559\u4e00\u500b\u9375\u3002", "\u4e0a\u6e38\u5354\u5b9a\u8207\u7db2\u5740\u9078\u64c7\u898b `crates/zroutery-core/src/config/provider.rs::ProviderKind`\u3001`crates/zroutery-core/src/config/provider.rs::ApiSurface`\u3001`crates/zroutery-core/src/config/provider.rs::ProviderKind::is_decision`\u3001`crates/zroutery-core/src/config/registry.rs::ProviderConfig::dialect`\u3001`crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`\u3002", "\u5ba2\u6236\u7aef\u7528\u54ea\u7a2e\u5354\u5b9a\u90fd\u884c\u2014\u2014Anthropic\u3001OpenAI Chat\u3001OpenAI Responses\u3001Gemini\uff1bClaude Code\u3001Codex\u3001Chatbox \u6216\u4efb\u610f SDK \u6307\u5411 `http://127.0.0.1:8787` \u5373\u53ef\u4f7f\u7528\uff0c\u8acb\u6c42\u5931\u6557\u6703\u81ea\u52d5\u5207\u63db\u5230\u4e0b\u4e00\u500b\u6a21\u578b\u3002macOS \u548c Windows \u4e0a\u662f\u5e38\u99d0\u9078\u55ae\u5217 / \u7cfb\u7d71\u5323\u7684\u684c\u9762\u61c9\u7528\uff0c\u4e5f\u53ef\u4ee5\u4e0d\u958b\u4ecb\u9762\uff0c\u53ea\u8dd1\u4ee3\u7406\u7a0b\u5e8f\u3002"],
+    "sample": [
+      "\u4ecb\u9762\u6587\u6848\uff1a`ui/src/i18n/en.ts::en` \u662f\u9375\u96c6\u5408\uff1b`ui/src/i18n/zh.ts::zh` \u8207 `ui/src/i18n.zhTW.ts::zhTW` \u53ea\u4fdd\u5b58\u8207\u5176\u6240\u7e7c\u627f\u8a9e\u8a00\u4e0d\u540c\u7684\u689d\u76ee\uff0c\u4e09\u7a2e\u8a9e\u8a00\u5b8c\u5168\u76f8\u540c\u7684\u6587\u6848\u53ea\u4fdd\u7559\u4e00\u500b\u9375\u3002",
+      "\u4e0a\u6e38\u5354\u5b9a\u8207\u7db2\u5740\u9078\u64c7\u898b `crates/zroutery-core/src/config/provider.rs::ProviderKind`\u3001`crates/zroutery-core/src/config/provider.rs::ApiSurface`\u3001`crates/zroutery-core/src/config/provider.rs::ProviderKind::is_decision`\u3001`crates/zroutery-core/src/config/registry.rs::ProviderConfig::dialect`\u3001`crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`\u3002",
+      "\u5ba2\u6236\u7aef\u7528\u54ea\u7a2e\u5354\u5b9a\u90fd\u884c\u2014\u2014Anthropic\u3001OpenAI Chat\u3001OpenAI Responses\u3001Gemini\uff1bClaude Code\u3001Codex\u3001Chatbox \u6216\u4efb\u610f SDK \u6307\u5411 `http://127.0.0.1:8787` \u5373\u53ef\u4f7f\u7528\uff0c\u8acb\u6c42\u5931\u6557\u6703\u81ea\u52d5\u5207\u63db\u5230\u4e0b\u4e00\u500b\u6a21\u578b\u3002macOS \u548c Windows \u4e0a\u662f\u5e38\u99d0\u9078\u55ae\u5217 / \u7cfb\u7d71\u5323\u7684\u684c\u9762\u61c9\u7528\uff0c\u4e5f\u53ef\u4ee5\u4e0d\u958b\u4ecb\u9762\uff0c\u53ea\u8dd1\u4ee3\u7406\u7a0b\u5e8f\u3002"
+    ],
     "reviewed_sha": "sha256:a3c5ed2988bd0eba3a4d10a12d4c9d7c21ae8d4cbf84c7b1c56009a8efa95be1",
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; reviewed the merged-key i18n guidance in the three READMEs"
   },
@@ -638,7 +642,7 @@
       "cargo test --workspace --all-features --locked"
     ],
     "note": "The record and observation structs are the source; process-local versus durable is the distinction the page preserves.",
-    "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671",
+    "reviewed_commit": "348179b",
     "reviewed_by": "lead-review-margin",
     "reviewed_at": "2026-12-22",
     "sample": [
@@ -782,7 +786,7 @@
       "cargo test --workspace --all-features --locked"
     ],
     "note": "Detection is shape-based and fail-closed; the model name is never used as evidence.",
-    "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f",
+    "reviewed_commit": "348179b",
     "reviewed_by": "lead-review-margin",
     "reviewed_at": "2026-12-22",
     "sample": [
@@ -994,7 +998,7 @@
       "paginated local query remains exposed (`ui/src/pages/Activity.tsx::Activity`, `ui/src/pages/Activity.tsx::settleImport`, `ui/src/pages/activity/Fold.tsx::Fold`, `ui/src/api/commands.ts::api`).",
       "reloads the saved document and checks theme, skin and accent persistence; UI-43"
     ],
-    "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671"
+    "reviewed_commit": "348179b"
   },
   "docs/development/reference/providers.md": {
     "sources": {
@@ -1206,7 +1210,7 @@
       "Status and HTTP: `src-tauri/src/checkin_commands.rs::get_checkin_status`, `src-tauri/src/checkin_commands.rs::api_checkin`",
       "(`src-tauri/src/checkin_commands.rs::api_checkin_once`,"
     ],
-    "reviewed_commit": "15d35ded8f6cf178b8b07f4fac76f16ac2a0d671"
+    "reviewed_commit": "348179b"
   },
   "docs/development/reference/protocol.md": {
     "sources": {
@@ -1296,7 +1300,7 @@
       "`crates/zroutery-core/src/config/registry.rs::ProviderUpstreamUrls`).",
       "from `generate_handler!` when their feature is disabled"
     ],
-    "reviewed_commit": "ad22f8d2894d81e601ec966d797e9fc87081365f"
+    "reviewed_commit": "348179b"
   },
   "docs/development/reference/security.md": {
     "sources": {
