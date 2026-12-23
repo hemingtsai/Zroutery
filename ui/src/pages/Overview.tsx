@@ -50,7 +50,7 @@ const TIER_HINT: Record<ModelTier, TKey> = {
 
 /** Strategy names for the honest order note under the home pools. */
 const STRATEGY_LABEL: Record<RoutingStrategy, TKey> = {
-  priority: "strategy.priority",
+  priority: "models.f_priority",
   weighted_random: "strategy.weighted_random",
   round_robin: "strategy.round_robin",
   lowest_latency: "strategy.lowest_latency",
@@ -269,7 +269,7 @@ export default function Overview({
 
             <div className="flow-row">
               <div className="flow-kind">
-                <span className="flow-kind-name">{t("route.auto_review")}</span>
+                <span className="flow-kind-name">{t("routing.tab_auto")}</span>
                 <span className="flow-kind-hint">
                   {config.classifier.enabled
                     ? t("route.review_hint_on")
@@ -368,10 +368,10 @@ export default function Overview({
 
       {providers.length === 0 ? (
         <EmptyState
-          title={t("overview.no_providers")}
+          title={t("providers.empty")}
           action={
             <button type="button" className="linky" onClick={() => onNavigate("providers")}>
-              {t("overview.add_provider")}
+              {t("providers.add_section")}
             </button>
           }
         />

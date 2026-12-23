@@ -106,7 +106,8 @@ whose empty candidate list uses the shared EmptyState
 menu present each candidate through the same model summary as the other
 pickers, keeping the stored id or alias beside the readable name
 (`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`,
-`ui/src/components/modelPicker.tsx::ModelSummary`).
+`ui/src/components/modelPicker.tsx::ModelSummary`). Its controls and candidate
+labels resolve through the shared interface key set (`ui/src/i18n/en.ts::en`).
 
 The document's `validate` method returns `ConfigIssue`s with a severity
 (`crates/zroutery-core/src/config/validate.rs::AppConfig::validate`,

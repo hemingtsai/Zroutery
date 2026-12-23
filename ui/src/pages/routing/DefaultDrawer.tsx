@@ -71,8 +71,8 @@ export const TIER_HINT_KEY: Record<ModelTier, "tier.hint.fast" | "tier.hint.stan
 };
 
 /** The strategy select's own labels, reused when a hint must name a strategy. */
-export const STRATEGY_LABEL: Record<RoutingStrategy, "strategy.priority" | "strategy.weighted_random" | "strategy.round_robin" | "strategy.lowest_latency" | "strategy.balanced"> = {
-  priority: "strategy.priority",
+export const STRATEGY_LABEL: Record<RoutingStrategy, "models.f_priority" | "strategy.weighted_random" | "strategy.round_robin" | "strategy.lowest_latency" | "strategy.balanced"> = {
+  priority: "models.f_priority",
   weighted_random: "strategy.weighted_random",
   round_robin: "strategy.round_robin",
   lowest_latency: "strategy.lowest_latency",
@@ -144,7 +144,7 @@ export function DefaultDrawer({
             disabled={busy}
             onChange={(strategy) => patch({ strategy })}
             options={[
-              { value: "priority", label: t("strategy.priority") },
+              { value: "priority", label: t("models.f_priority") },
               { value: "weighted_random", label: t("strategy.weighted_random") },
               { value: "round_robin", label: t("strategy.round_robin") },
               { value: "lowest_latency", label: t("strategy.lowest_latency") },
@@ -172,7 +172,7 @@ export function DefaultDrawer({
               { value: "unset", label: t("routing.unknown_404") },
               ...TIERS.map((c) => ({
                 value: c as ModelTier,
-                label: t("routing.unknown_serve", { id: virtualId(c, snapshot.config.routing.naming_style) }),
+                label: t("budget.degrade", { id: virtualId(c, snapshot.config.routing.naming_style) }),
               })),
             ]}
           />

@@ -142,7 +142,7 @@ export function GeneralPane({
               value={skin}
               onChange={onSkinChange}
               options={[
-                { value: "industrial", label: t("skin.industrial") },
+                { value: "industrial", label: t("route.default") },
                 ...themeEntries().filter((entry) => entry.enabled).map((entry) => ({
                   value: entry.id,
                   label: entry.name[lang === "zh" ? "zh-CN" : lang],

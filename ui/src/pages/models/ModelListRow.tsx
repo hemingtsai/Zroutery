@@ -136,7 +136,7 @@ export const ModelListRow = memo(function ModelListRow({
                   onRemove(id);
                 }}
               >
-                {t("models.remove")}
+                {t("confirm.remove_model")}
               </MenuItem>
             )}
           </Popover>

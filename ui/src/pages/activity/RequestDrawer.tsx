@@ -42,7 +42,7 @@ export function RequestDrawer({ record, onClose }: { record: RequestRecord; onCl
             tone={record.ok ? "ok" : "danger"}
             state={record.ok ? t("status.succeeded") : t("status.failed")}
           />
-          {isSideKind(record.kind) ? t("activity.review") : t("activity.request")}
+          {isSideKind(record.kind) ? t("kind.review") : t("activity.request")}
         </>
       }
       onClose={onClose}
@@ -58,7 +58,7 @@ export function RequestDrawer({ record, onClose }: { record: RequestRecord; onCl
               t("common.dash")
             ),
           ],
-          [t("models.provider"), record.provider_name ?? t("common.dash")],
+          [t("field.provider"), record.provider_name ?? t("common.dash")],
           ...(record.usage_source
             ? [[t("activity.usage_source"), record.usage_source] as [string, ReactNode]]
             : []),
@@ -125,8 +125,8 @@ export function RequestDrawer({ record, onClose }: { record: RequestRecord; onCl
           rows={[
             [t("activity.input_tokens"), <span className="mono">{num(record.usage.input_tokens)}</span>],
             [t("activity.output_tokens"), <span className="mono">{num(record.usage.output_tokens)}</span>],
-            [t("activity.cache_read"), <span className="mono">{num(record.usage.cache_read_tokens)}</span>],
-            [t("activity.cache_write"), <span className="mono">{num(record.usage.cache_write_tokens)}</span>],
+            [t("models.cache_read"), <span className="mono">{num(record.usage.cache_read_tokens)}</span>],
+            [t("models.cache_write"), <span className="mono">{num(record.usage.cache_write_tokens)}</span>],
             /*
              * A ratio needs a prompt to be a ratio over: with zero input
              * tokens there is no rate, so the row stays out entirely instead

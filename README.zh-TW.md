@@ -149,6 +149,7 @@ MIT（見 `Cargo.toml` 的 `license`）。
 - 上游協定與網址選擇見 `crates/zroutery-core/src/config/provider.rs::ProviderKind`、`crates/zroutery-core/src/config/provider.rs::ApiSurface`、`crates/zroutery-core/src/config/provider.rs::ProviderKind::is_decision`、`crates/zroutery-core/src/config/registry.rs::ProviderConfig::dialect`、`crates/zroutery-core/src/config/registry.rs::ProviderConfig::chat_url`。
 - 供應商類型之金鑰與目錄例外：`ui/src/pages/providers/kindMeta.ts::needsKey`、`ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`、`crates/zroutery-core/src/opencode/console.rs::discover`、`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`。
 - 上游用戶端身分：`crates/zroutery-core/src/config/provider.rs::AUTO_IDENTITY_HEADERS`、`crates/zroutery-core/src/config/provider.rs::resolve_client_identity`。
+- 介面文案：`ui/src/i18n/en.ts::en` 是鍵集合；`ui/src/i18n/zh.ts::zh` 與 `ui/src/i18n.zhTW.ts::zhTW` 只保存與其所繼承語言不同的條目，三種語言完全相同的文案只保留一個鍵。
 - 主題與外掛端面：`crates/zroutery-plugin-api/src/capability.rs::Capability`、`crates/zroutery-plugin-api/src/manifest.rs::PluginManifestV1`、`crates/zroutery-plugin-api/src/options.rs::OptionsSchemaV1`、`crates/zroutery-core/src/config/plugin.rs::PluginInstanceConfig`、`ui/src/themes/registry.ts`、`scripts/plugin_theme_test.py`、`scripts/theme_sources/manifest.json`。
 - 打包目標：`src-tauri/tauri.conf.json::bundle`。
 - 設定檔與閘道 token：`src-tauri/src/store.rs::FILE_NAME`、`src-tauri/src/store.rs::generate_token`。

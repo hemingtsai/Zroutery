@@ -208,7 +208,7 @@ export function GatewayPane({
             </Button>
           )}
           <Button kind="ghost" onClick={() => api.copyToken().then(() => notify("ok", t("toast.copied")))}>
-            {t("settings.copy")}
+            {t("common.copy")}
           </Button>
           <Button
             kind="danger"

@@ -115,7 +115,7 @@ total deadline defaults to 30 seconds; the generator remains `Main`
 (`crates/zroutery-core/src/config/routing.rs::ClassifierConfig::default`,
 `crates/zroutery-core/src/classifier.rs::detect`). The Auto review drawer exposes
 both controls and warns that the configured reviewer receives the conversation
-and tool inputs; its empty candidate pool uses shared EmptyState (`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`). Its candidate rows and add menu present each model through the shared summary, with the stored id or alias beside the readable name (`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`, `ui/src/components/modelPicker.tsx::ModelSummary`).
+and tool inputs; its empty candidate pool uses shared EmptyState (`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`). Its candidate rows and add menu present each model through the shared summary, with the stored id or alias beside the readable name, and its labels resolve through the shared interface key set (`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`, `ui/src/components/modelPicker.tsx::ModelSummary`, `ui/src/i18n/en.ts::en`).
 
 A `dangerous_tool_use` safeguard with context version 1 and permission mode
 `auto` or `plan` is reviewed when the upstream supplies no result; native

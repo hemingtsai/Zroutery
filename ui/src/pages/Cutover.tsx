@@ -261,7 +261,7 @@ function RecordRow({
         {canRollback ? (
           <div className="row-sub controls">
             <Button kind="danger" disabled={rollingBack} onClick={onRollback}>
-              {rollingBack ? t("cutover.rolling_back") : t("cutover.rollback")}
+              {rollingBack ? t("ml.rolling_back") : t("cutover.rollback")}
             </Button>
           </div>
         ) : band === "interrupted" ? (

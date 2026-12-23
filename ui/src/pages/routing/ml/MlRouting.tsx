@@ -245,7 +245,7 @@ export default function MlRouting({
 
   if (!available) {
     return (
-      <Section title={t("ml.title")} hint={t("ml.hint")}>
+      <Section title={t("routing.tab_ml")} hint={t("ml.hint")}>
         <div className="row" style={{ gap: 8, alignItems: "center" }}>
           <StatusDot tone="off" />
           <span className="muted">{t("ml.unavailable")}</span>
@@ -256,7 +256,7 @@ export default function MlRouting({
 
   if (!status) {
     return (
-      <Section title={t("ml.title")} hint={t("ml.hint")}>
+      <Section title={t("routing.tab_ml")} hint={t("ml.hint")}>
         {fault ? <Failure>{fault}</Failure> : <Loading>{t("common.loading")}</Loading>}
       </Section>
     );
@@ -302,7 +302,7 @@ export default function MlRouting({
 
   return (
     <>
-      <Section title={t("ml.title")} hint={t("ml.hint")}>
+      <Section title={t("routing.tab_ml")} hint={t("ml.hint")}>
       <div className="row" style={{ gap: 8, alignItems: "center", marginBottom: 12 }}>
         <StatusDot tone={tone} />
         <span>{t(serving ? "ml.serving" : active ? "ml.inert" : "ml.off")}</span>

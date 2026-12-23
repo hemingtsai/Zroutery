@@ -223,7 +223,7 @@ export function ProviderDrawer({
             ),
           ],
           [
-            t("providers.models_section"),
+            t("nav.models"),
             models.length
               ? t("providers.models_count", { n: models.length })
               : t("providers.models_none"),
@@ -650,7 +650,7 @@ export function ProviderDrawer({
       )}
 
       {geek && (
-      <Section title={t("providers.repair.title")} hint={t("providers.repair.hint")}>
+      <Section title={t("rectifier.title")} hint={t("providers.repair.hint")}>
         {/*
           * Each repair starts as "follow the global default" set on the
           * Routing page; a tri-state select is the same grammar the proxy
@@ -702,7 +702,7 @@ export function ProviderDrawer({
 
       <div>
         <Button kind="danger" disabled={busy} onClick={onRemove}>
-          {t("providers.remove")}
+          {t("confirm.remove_provider")}
         </Button>
       </div>
     </Drawer>

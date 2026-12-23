@@ -130,11 +130,11 @@ interaction coverage saves both settings without changing the model pool
 `scripts/ui_interaction/config_models.py::case_ui2_candidate_priority`).
 
 - English, Simplified Chinese and Traditional Chinese share one key set; a string identical to the
-  language it builds on is inherited (`ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`,
+  language it builds on is inherited, and a text that reads the same in every language keeps one
+  key instead of a synonym per context (`ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`,
   `ui/src/i18n.zhTW.ts::zhTW`). Entries are laid out along the key tree, so one prefix is written
   once per namespace instead of once per key. A unit gate checks each key's placeholder variables
-  (`ui/src/i18n.placeholder.test.ts::variables`). An omitted placeholder is missing from the output;
-  a template keeps braces only without a matching argument (`ui/src/i18n.tsx::interpolate`).
+  (`ui/src/i18n.placeholder.test.ts::variables`). An omitted placeholder is missing from the output; a template keeps braces only without a matching argument (`ui/src/i18n.tsx::interpolate`).
 - Locale sections expand through a typed namespace helper, retaining
   full lookup keys, entry order, values and placeholders; the helper's unit tests
   check ordinary property descriptors and literal key/value types

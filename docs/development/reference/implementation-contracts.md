@@ -191,9 +191,10 @@ operation: its fixed refusal performs no health mutation and logs no arguments
   (`ui/src/pages/Models.tsx::Models`,
   `ui/src/pages/models/references.ts::detachModelReferences`).
 - UI changes follow the design system
-  (`docs/development/reference/ui-design-system.md`); keep English, Simplified
-  Chinese and Traditional Chinese keys — and the placeholder variables each key
-  interpolates — synchronized, with a unit gate over the three dictionaries, and
+  (`docs/development/reference/ui-design-system.md`); keep the English key set
+  authoritative and the entries it inherits, with the placeholder variables each
+  key interpolates, synchronized - one text shared by several contexts keeps one
+  key - with a unit gate over the three dictionaries, and
   update layout/interaction
   fixtures when structure changes (`ui/src/i18n.tsx`,
   `ui/src/i18n/en.ts`, `ui/src/i18n/zh.ts`, `ui/src/i18n.zhTW.ts`,

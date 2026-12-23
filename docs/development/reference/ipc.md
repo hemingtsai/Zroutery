@@ -150,7 +150,7 @@ command keys, unknown-command rejection and fresh references against the capture
 `ui/src/mockMigration.baseline.json::trace`, `ui/src/mockMigration.baseline.json::freshValues`).
 
 Cutover localizes recognized `blocked_reason` strings and displays unknown
-messages verbatim. Plan availability still depends on the original reason and
+messages verbatim; its labels resolve through the shared interface key set (`ui/src/i18n/en.ts::en`). Plan availability still depends on the original reason and
 steps. The record offers rollback beside the snapshot only when `state` is
 `failed` and `has_snapshot` is true; a failed read is one page alert with a re-read action, the step table scrolls inside its box, and the record and last run show the interrupted flag, owned processes and failed restores (`ui/src/api/types/operations.ts::MigrationPreview`,
 `ui/src/api/types/operations.ts::MigrationStatus`, `ui/src/pages/Cutover.tsx::blockedReason`,

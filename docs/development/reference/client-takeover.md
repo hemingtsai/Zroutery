@@ -152,7 +152,7 @@ The webview reaches the same sequence through the four `plugin_client_*` command
    release and read the restored configuration
    (`crates/zroutery-core/src/agent_takeover/plugin_client.rs::round_trip`,
    `crates/zroutery-core/src/agent_takeover/plugin_client.rs::a_json_round_trip_writes_the_fields_and_restores_the_original`,
-   `crates/zroutery-core/src/agent_takeover/plugin_client.rs::a_toml_client_round_trips_through_the_same_engine`). Takeover copy is looked up like every other interface string, and a key missing from a translation falls back to English instead of blanking the page; the Chinese dictionaries store only entries that differ from the language they build on, grouped under one prefix per namespace (`ui/src/i18n.tsx::I18nProvider`, `ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`).
+   `crates/zroutery-core/src/agent_takeover/plugin_client.rs::a_toml_client_round_trips_through_the_same_engine`). Takeover copy is looked up like every other interface string, and a key missing from a translation falls back to English instead of blanking the page; the Chinese dictionaries store only entries that differ from the language they build on, grouped under one prefix per namespace, and a text shared by several contexts keeps one key (`ui/src/i18n.tsx::I18nProvider`, `ui/src/i18n/en.ts::en`, `ui/src/i18n/zh.ts::zh`, `ui/src/i18n.zhTW.ts::zhTW`).
 
 ## Operations
 

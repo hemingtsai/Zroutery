@@ -21,21 +21,21 @@ export interface FilterOption {
 }
 
 export const GRANULARITY_OPTIONS: FilterOption[] = [
-  { value: IMPORT_FILTER_ALL, label: "activity.import_filter_all" },
-  { value: "request", label: "activity.import_filter_request" },
+  { value: IMPORT_FILTER_ALL, label: "activity.filter_all" },
+  { value: "request", label: "activity.request" },
   { value: "day", label: "activity.import_filter_aggregate" },
 ];
 
 export const DUPLICATE_OPTIONS: FilterOption[] = [
-  { value: IMPORT_FILTER_ALL, label: "activity.import_filter_all" },
+  { value: IMPORT_FILTER_ALL, label: "activity.filter_all" },
   { value: "suspected", label: "activity.import_filter_duplicate_yes" },
   { value: "none", label: "activity.import_filter_duplicate_no" },
 ];
 
 export const PRICED_OPTIONS: FilterOption[] = [
-  { value: IMPORT_FILTER_ALL, label: "activity.import_filter_all" },
+  { value: IMPORT_FILTER_ALL, label: "activity.filter_all" },
   { value: "yes", label: "activity.import_filter_priced_yes" },
-  { value: "no", label: "activity.import_filter_priced_no" },
+  { value: "no", label: "activity.import_preview_unpriced" },
 ];
 
 /** The options as the Select shows them, in the reader's language. */
