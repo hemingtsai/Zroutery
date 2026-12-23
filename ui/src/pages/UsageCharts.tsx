@@ -223,7 +223,7 @@ export default function UsageCharts({
   const canvas = chartSize(style, weeks?.length ?? 0, cell);
   const metricLabel =
     metric === "requests"
-      ? t("activity.metric_requests")
+      ? t("models.requests")
       : metric === "cache"
         ? t("activity.metric_cache")
         : t("activity.metric_tokens");
@@ -260,7 +260,7 @@ export default function UsageCharts({
           value={metric}
           onChange={onMetricChange}
           options={[
-            { value: "requests", label: t("activity.metric_requests") },
+            { value: "requests", label: t("models.requests") },
             { value: "tokens", label: t("activity.metric_tokens") },
             ...(cachePresent
               ? [{ value: "cache" as const, label: t("activity.metric_cache") }]
@@ -381,7 +381,7 @@ export default function UsageCharts({
           >
             <div className="chart-card-day">{hover.day.day}</div>
             <div className="chart-card-row" data-active={metric === "requests" ? "" : undefined}>
-              <span>{t("activity.metric_requests")}</span>
+              <span>{t("models.requests")}</span>
               <span className="chart-card-value">{num(hover.day.requests)}</span>
             </div>
             <div className="chart-card-row" data-active={metric === "tokens" ? "" : undefined}>

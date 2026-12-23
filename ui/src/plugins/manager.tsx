@@ -76,7 +76,7 @@ export default function PluginManager() {
       </div>}
       {plugins.length === 0 && <p className="field-hint">{t("plugins.none")}</p>}
       {plugins.map((plugin) => <div className="plugin-stack" key={plugin.installation_id}>
-        <div className="kv-row"><span>{plugin.manifest.name[locale]} · {plugin.version}</span><span>{plugin.enabled ? t("common.enabled") : t("plugins.disabled")}</span></div>
+        <div className="kv-row"><span>{plugin.manifest.name[locale]} · {plugin.version}</span><span>{plugin.enabled ? t("common.enabled") : t("status.disabled")}</span></div>
         <code>{plugin.plugin_id} · {plugin.package_digest.slice(0, 16)}</code>
         {plugin.diagnostic && <p className="field-hint">{t("plugins.ui_unavailable")} ({plugin.diagnostic})</p>}
         <div className="plugin-manager-actions">

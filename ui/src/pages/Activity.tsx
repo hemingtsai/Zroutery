@@ -1261,7 +1261,7 @@ export default function Activity({
               kind="ghost"
               onClick={() =>
                 setConfirm({
-                  title: t("confirm.reset_stats"),
+                  title: t("activity.reset"),
                   body: t("confirm.reset_stats_body"),
                   confirmLabel: t("activity.reset"),
                   danger: true,
@@ -1361,7 +1361,7 @@ export default function Activity({
             the pixels.
           */}
           <Kpi
-            label={t("activity.metric_requests")}
+            label={t("models.requests")}
             value={compactCount(activeSummary.requests)}
             title={`${num(activeSummary.requests)} · ${t("activity.n_failed", { n: activeSummary.failures })}`}
             selected={chartMetric === "requests"}
@@ -1385,7 +1385,7 @@ export default function Activity({
             title={
               cacheHitRate === null
                 ? undefined
-                : `${t("activity.cache_read")} ${num(activeSummary.cache_read_tokens)} / ${t("activity.input_tokens")} ${num(cacheInputTokens)}`
+                : `${t("models.cache_read")} ${num(activeSummary.cache_read_tokens)} / ${t("activity.input_tokens")} ${num(cacheInputTokens)}`
             }
             help={t("activity.kpi_cache_help")}
           />
@@ -1482,7 +1482,7 @@ export default function Activity({
             ? [{ value: "usage", label: t("activity.tab_usage"), content: usagePane }]
             : [
                 { value: "usage", label: t("activity.tab_usage"), content: usagePane },
-                { value: "log", label: t("activity.tab_log"), content: logPane },
+                { value: "log", label: t("activity.log_section"), content: logPane },
                 { value: "budgets", label: t("settings.tab_budgets"), content: <Budgets snapshot={snapshot} save={save} busy={busy} /> },
               ]
         }
@@ -1507,7 +1507,7 @@ export default function Activity({
                   kind={importTab === "wizard" ? "primary" : "ghost"}
                   onClick={() => setImportTab("wizard")}
                 >
-                  {t("activity.import_tab_import")}
+                  {t("cc.import")}
                 </Button>
                 <Button
                   kind={importTab === "manage" ? "primary" : "ghost"}
@@ -1535,13 +1535,13 @@ export default function Activity({
                     <Field label={t("activity.import_filter_client")}>
                       <input value={browseFilters.client ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, client: e.target.value || undefined, page: 1 }))} />
                     </Field>
-                    <Field label={t("activity.import_filter_provider")}>
+                    <Field label={t("field.provider")}>
                       <input value={browseFilters.provider_id ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, provider_id: e.target.value || undefined, page: 1 }))} />
                     </Field>
                     <Field label={t("activity.import_filter_model")}>
                       <input value={browseFilters.model ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, model: e.target.value || undefined, page: 1 }))} />
                     </Field>
-                    <Field label={t("activity.import_filter_currency")}>
+                    <Field label={t("field.currency")}>
                       <input value={browseFilters.currency ?? ""} onChange={(e) => setBrowseFilters((q) => ({ ...q, currency: e.target.value || undefined, page: 1 }))} />
                     </Field>
                     <Field label={t("activity.import_filter_data_source")}>
@@ -1655,7 +1655,7 @@ export default function Activity({
                                       <td>{r.client ?? "—"}</td>
                                       <td title={[r.provider_id, r.pricing_model, r.request_model].filter(Boolean).join(" · ") || undefined}>{r.model ?? "—"}</td>
                                       <td title={dupTitle}>{r.duplicate === "suspected" ? (r.duplicate_of ? `⚠ ${r.duplicate_of}` : t("activity.import_filter_duplicate_yes")) : "—"}</td>
-                                      <td title={r.error ?? undefined}>{r.priced ? (r.cost ? `${r.cost.amount} ${r.cost.currency}` : "✓") : t("activity.import_filter_priced_no")}</td>
+                                      <td title={r.error ?? undefined}>{r.priced ? (r.cost ? `${r.cost.amount} ${r.cost.currency}` : "✓") : t("activity.import_preview_unpriced")}</td>
                                     </tr>
                                   );
                                 })}
@@ -1666,10 +1666,10 @@ export default function Activity({
                       )}
                       <div className="controls" style={{ marginTop: 8 }}>
                         <Button kind="ghost" disabled={browseLoading || (browsePage.page <= 1)} onClick={() => void loadImportedBrowse({ page: (browsePage?.page ?? 1) - 1 })}>
-                          {t("activity.import_browse_prev")}
+                          {t("activity.prev_page")}
                         </Button>
                         <Button kind="ghost" disabled={browseLoading || (browsePage.page * browsePage.page_size >= browsePage.total)} onClick={() => void loadImportedBrowse({ page: (browsePage?.page ?? 1) + 1 })}>
-                          {t("activity.import_browse_next")}
+                          {t("activity.next_page")}
                         </Button>
                         <Button kind="ghost" onClick={closeHistory}>{t("common.close")}</Button>
                       </div>

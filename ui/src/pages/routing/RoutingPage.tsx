@@ -355,7 +355,7 @@ export default function Routing({
 
   const autoReview = (
     <Section
-      title={t("route.auto_review")}
+      title={t("routing.tab_auto")}
       hint={config.classifier.enabled
         ? t("routing.review_hint_on")
         : t("routing.review_hint_off")}
@@ -369,7 +369,7 @@ export default function Routing({
         <div className="flow">
           <div className="flow-row">
             <div className="flow-kind">
-              <span className="flow-kind-name">{t("routing.side_query")}</span>
+              <span className="flow-kind-name">{t("routing.tab_auto")}</span>
               <span className="flow-kind-hint">
                 {config.classifier.enabled
                   ? t("route.review_hint_on")

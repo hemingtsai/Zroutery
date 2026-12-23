@@ -498,12 +498,12 @@ export function AccountSection({
                               className="key-priority"
                               title={t("accounts.inference_priority_hint")}
                             >
-                              <span>{t("accounts.inference_priority_label")}</span>
+                              <span>{t("models.f_priority")}</span>
                               <CompactNumber
                                 integer
                                 min={0}
                                 value={key.priority}
-                                ariaLabel={t("accounts.inference_priority_label")}
+                                ariaLabel={t("models.f_priority")}
                                 onCommit={(v) =>
                                   void writeInference(a.account_id, key.id, {
                                     priority: v ?? 0,
@@ -584,7 +584,7 @@ export function AccountSection({
                             <div className="key-replace">
                               <TextField
                                 label={t("accounts.inference_key_label")}
-                                hint={t("accounts.inference_key_hint")}
+                                hint={t("models.f_display_hint")}
                                 value={inferenceDraft}
                                 password
                                 onCommit={(v) => setInferenceDraft(v)}
@@ -616,7 +616,7 @@ export function AccountSection({
                   />
                   <TextField
                     label={t("accounts.inference_new_secret")}
-                    hint={t("accounts.inference_key_hint")}
+                    hint={t("models.f_display_hint")}
                     value={inferenceDraftFor(a.account_id).secret}
                     password
                     onCommit={(v) => editNewInference(a.account_id, { secret: v })}

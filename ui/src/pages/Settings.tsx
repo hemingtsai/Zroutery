@@ -89,7 +89,7 @@ export default function Settings({
                 { value: "general", label: t("settings.tab_general"), content: generalPane },
                 {
                   value: "gateway",
-                  label: t("settings.tab_gateway"),
+                  label: t("settings.gateway"),
                   content: (
                     <GatewayPane
                       snapshot={snapshot}

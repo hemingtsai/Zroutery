@@ -451,7 +451,7 @@ export default function Models({
     setConfirm({
       title: t("confirm.remove_model"),
       body: t("confirm.remove_model_body"),
-      confirmLabel: t("models.remove"),
+      confirmLabel: t("confirm.remove_model"),
       danger: true,
       onConfirm: () => remove(id),
     });
@@ -908,26 +908,26 @@ export default function Models({
       {rows.length > 0 && (
         <div className="controls">
           <Select<ModelTier | "all">
-            ariaLabel={t("models.tier")}
+            ariaLabel={t("settings.f_class")}
             value={tierFilter}
             onChange={(value) => {
               setTierFilter(value);
               setPage(0);
             }}
             options={[
-              { value: "all", label: t("models.f_all") },
+              { value: "all", label: t("activity.filter_all") },
               ...TIERS.map((tier) => ({ value: tier, label: tierName(tier, t) })),
             ]}
           />
           <Select<string>
-            ariaLabel={t("models.provider")}
+            ariaLabel={t("field.provider")}
             value={providerFilter}
             onChange={(value) => {
               setProviderFilter(value);
               setPage(0);
             }}
             options={[
-              { value: "all", label: t("models.f_all") },
+              { value: "all", label: t("activity.filter_all") },
               ...config.providers.map((p) => ({ value: p.id, label: p.name })),
             ]}
           />
@@ -970,7 +970,7 @@ export default function Models({
             {t("models.bulk_enable")}
           </Button>
           <Button kind="ghost" disabled={busy} onClick={() => setSelectedEnabled(false)}>
-            {t("models.bulk_disable")}
+            {t("plugins.disable")}
           </Button>
           <Button kind="danger" disabled={busy} ariaLabel={t("models.bulk_delete")} onClick={confirmRemoveSelected}>
             {t("common.delete")}

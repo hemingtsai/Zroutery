@@ -8,7 +8,7 @@ import type { ProviderClientProfile, ProviderKind } from "../../api";
 
 export type KindLabelKey =
   | "providers.openai_dialect"
-  | "providers.anthropic_dialect"
+  | "settings.naming_anthropic"
   | "providers.opencode_zen_dialect"
   | "providers.opencode_console_dialect"
   | "providers.decision_dialect";
@@ -22,7 +22,7 @@ export type ProfileLabelKey =
 
 export const KINDS: { id: ProviderKind; labelKey: KindLabelKey }[] = [
   { id: "openai_compatible", labelKey: "providers.openai_dialect" },
-  { id: "anthropic", labelKey: "providers.anthropic_dialect" },
+  { id: "anthropic", labelKey: "settings.naming_anthropic" },
   { id: "opencode_zen_free", labelKey: "providers.opencode_zen_dialect" },
   { id: "opencode_console", labelKey: "providers.opencode_console_dialect" },
   { id: "decision", labelKey: "providers.decision_dialect" },

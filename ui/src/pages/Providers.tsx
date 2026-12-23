@@ -171,7 +171,7 @@ export default function Providers({
     setConfirm({
       title: t("confirm.remove_provider"),
       body: plural(modelCounts.get(id) ?? 0, "confirm.remove_provider_body"),
-      confirmLabel: t("providers.remove"),
+      confirmLabel: t("confirm.remove_provider"),
       danger: true,
       onConfirm: () => void removeProvider(id),
     });

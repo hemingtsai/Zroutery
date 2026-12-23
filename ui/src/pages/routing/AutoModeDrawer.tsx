@@ -192,7 +192,7 @@ export function AutoModeDrawer({
   );
 
   return (
-    <Drawer title={t("route.auto_review")} onClose={onClose}>
+    <Drawer title={t("routing.tab_auto")} onClose={onClose}>
       <SaveFeedbackReset />
       <Toggle
         label={t("routing.route_review")}
@@ -209,7 +209,7 @@ export function AutoModeDrawer({
             disabled={busy}
             onChange={(strategy) => patch({ strategy })}
             options={[
-              { value: "priority", label: t("strategy.priority") },
+              { value: "priority", label: t("models.f_priority") },
               { value: "weighted_random", label: t("strategy.weighted_random") },
               { value: "round_robin", label: t("strategy.round_robin") },
               { value: "lowest_latency", label: t("strategy.lowest_latency") },
@@ -270,7 +270,7 @@ export function AutoModeDrawer({
                         readable one, so the stored identity stays beside it. */}
                     {row && <span className="mono muted model-choice-id">{c.model}</span>}
                     {decisionIds.has(c.model) && (
-                      <Badge tone="neutral">{t("routing.decision_candidate")}</Badge>
+                      <Badge tone="neutral">{t("providers.decision_dialect")}</Badge>
                     )}
                     {!known && <Badge tone="warn">{t("routing.not_configured")}</Badge>}
                   </>
@@ -353,7 +353,7 @@ export function AutoModeDrawer({
                   <>
                     <span className="mono muted model-choice-id">{r.id}</span>
                     {decisionIds.has(r.id) && (
-                      <Badge tone="neutral">{t("routing.decision_candidate")}</Badge>
+                      <Badge tone="neutral">{t("providers.decision_dialect")}</Badge>
                     )}
                   </>
                 ),

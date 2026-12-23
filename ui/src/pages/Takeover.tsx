@@ -670,7 +670,7 @@ export default function Takeover({
               kind="primary"
               onClick={() => void applySetup()}
             >
-              {acting === activeSetupKey ? t("takeover.working") : t("client_setup.apply")}
+              {acting === activeSetupKey ? t("common.working") : t("client_setup.apply")}
             </Button>
           </div>
         </Drawer>
@@ -778,13 +778,13 @@ function RowActionButton({
     case "adopt":
       return (
         <Button kind="primary" disabled={acting} onClick={onAdopt}>
-          {acting ? t("takeover.working") : adoptLabel}
+          {acting ? t("common.working") : adoptLabel}
         </Button>
       );
     case "release":
       return (
         <Button kind="danger" disabled={acting} onClick={onRelease}>
-          {acting ? t("takeover.working") : t("takeover.release")}
+          {acting ? t("common.working") : t("takeover.release")}
         </Button>
       );
   }

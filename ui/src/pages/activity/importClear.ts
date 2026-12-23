@@ -18,7 +18,7 @@ export async function importedClearConfirmation(
 
   const preview = await api.queryImportedHistory({ ...scope, page: 1, page_size: 1 });
   const value = (field: string | null | undefined) =>
-    field ? JSON.stringify(field) : t("activity.import_filter_all");
+    field ? JSON.stringify(field) : t("activity.filter_all");
   return {
     title: t("activity.import_browse_clear_scope"),
     body: t("activity.import_browse_clear_scope_body", {

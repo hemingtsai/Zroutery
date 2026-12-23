@@ -185,7 +185,7 @@ export function VerdictBadge({ verdict }: { verdict: PromotionVerdict }) {
     <Badge tone={tone}>
       {t(
         verdict === "promoted"
-          ? "ml.verdict_promoted"
+          ? "ml.promoted"
           : verdict === "blocked"
             ? "ml.verdict_blocked"
             : "ml.verdict_rejected",
@@ -223,7 +223,7 @@ export function Log({
       hint={t("ml.log_hint")}
       actions={
         <Button kind="ghost" onClick={onClear} disabled={clearing}>
-          {clearing ? t("ml.log_clearing") : t("ml.log_clear")}
+          {clearing ? t("ml.log_clearing") : t("confirm.clear_traces")}
         </Button>
       }
     >
@@ -533,7 +533,7 @@ export function CollectionConfig({
       {ml && (
         <>
           <Toggle
-            label={t("ml.routing_enable")}
+            label={t("routing.tab_ml")}
             hint={t("ml.routing_enable_hint")}
             checked={ml.enabled}
             onChange={(enabled) =>

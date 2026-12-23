@@ -100,7 +100,7 @@ describe("row more menus", () => {
     );
     expect(html).toContain(en["common.more"]);
     expect(html).toContain(en["providers.check_now"]);
-    expect(html).toContain(en["providers.remove"]);
+    expect(html).toContain(en["confirm.remove_provider"]);
     expect(html).toContain(en["providers.balance_no_source"]);
   });
 
@@ -122,7 +122,7 @@ describe("row more menus", () => {
       />,
     );
     expect(html).toContain(en["common.more"]);
-    expect(html).toContain(en["models.remove"]);
+    expect(html).toContain(en["confirm.remove_model"]);
   });
 
   it("keeps the account's primary action on the row and its secondary action in the menu", () => {

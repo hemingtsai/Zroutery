@@ -133,7 +133,7 @@ export const ProviderRow = memo(function ProviderRow({
                       onRemove(id);
                     }}
                   >
-                    {t("providers.remove")}
+                    {t("confirm.remove_provider")}
                   </MenuItem>
                 )}
               </>

@@ -530,7 +530,7 @@ function AccountRow({
                       onBrowserCancel();
                     }}
                   >
-                    {t("account.cancel")}
+                    {t("common.cancel")}
                   </MenuItem>
                 ) : (
                   <>

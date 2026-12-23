@@ -177,7 +177,7 @@ export function ModelDrawer({
   // explanation are alternatives, not one row and a patch on it: a conditional
   // inside the array literal is a tuple the compiler cannot type.
   const rows: [ReactNode, ReactNode][] = [
-    [t("models.provider"), provider?.name ?? t("models.missing_provider")],
+    [t("field.provider"), provider?.name ?? t("models.missing_provider")],
     [t("models.upstream"), <span className="mono">{m.upstream_model}</span>],
     // The endpoint is what the request actually leaves for, overrides
     // included, and the protocol is the dialect spoken there: the two facts
@@ -195,7 +195,7 @@ export function ModelDrawer({
     ]);
   } else {
     rows.push([
-      t("models.tier"),
+      t("settings.f_class"),
       <Select<ModelTier | "none">
         ariaLabel={t("models.tier_for", { model: m.upstream_model })}
         value={m.tier ?? "none"}
@@ -343,7 +343,7 @@ export function ModelDrawer({
         <p className="field-hint">{t("models.trip_hint")}</p>
       </Section>
 
-      <Section title={t("models.configuration")}>
+      <Section title={t("providers.configuration")}>
         <div className="controls">
           <TextField
             label={t("models.upstream")}
@@ -547,7 +547,7 @@ export function ModelDrawer({
 
       <div>
         <Button kind="danger" disabled={busy} onClick={onRemove}>
-          {t("models.remove")}
+          {t("confirm.remove_model")}
         </Button>
       </div>
     </Drawer>
