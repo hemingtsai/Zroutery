@@ -496,7 +496,7 @@
       "python3 -B scripts/docs_check.py"
     ],
     "note": "Operational facts are anchored to the commands, config paths, bundle and rollback state; the start/stop steps are exercised manually.",
-    "reviewed_commit": "c4f30c4991a10df6f3da918783611d0e17b38448",
+    "reviewed_commit": "e2eb9a889233b3a71ee68181c8700ec2040ed0f2",
     "reviewed_by": "lead-review-b-gaps",
     "reviewed_at": "2026-12-25",
     "sample": [
@@ -1177,7 +1177,11 @@
     "reviewed_at": "2026-12-25",
     "reviewed_note": "model=SubQ Savant 1.4 Free; session=ses_d76a7ea81ffecSU11SYeONRrDG; reviewed the B-gap fix docs: banner-only failure wording, Failure retry in catalogue, complete EXTRA_PARTS recipes for settings/ledger/empty/routing parts",
     "reviewed_sha": "sha256:43a12a0377aaab2538ac59c90d7ff18a616e52b20eeef2486b9c6a5c9e21d0be",
-    "sample": ["sidebar element through the `shell.sidebar` part, whose selector is", "the pack surface: `--sidebar-w` is the `.shell` grid's 200px first column and", "(`ui/src/pages/models/ModelDrawer.tsx::ModelDrawer`)."],
+    "sample": [
+      "sidebar element through the `shell.sidebar` part, whose selector is",
+      "the pack surface: `--sidebar-w` is the `.shell` grid's 200px first column and",
+      "(`ui/src/pages/models/ModelDrawer.tsx::ModelDrawer`)."
+    ],
     "reviewed_commit": "b230574403589ca2c968747dc22c7e3f80563af3"
   },
   "docs/development/reference/accounts.md": {
