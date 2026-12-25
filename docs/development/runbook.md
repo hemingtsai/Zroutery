@@ -54,13 +54,18 @@ balances), `--experiment` (run the ML routing experiment) and
   (`ui/src/pages/Overview.tsx::RecentRow`).
 - Page-level save feedback sits beside the main-bar title (saving/saved/failed);
   a failed save scrolls its banner into view, honours reduced motion and is not
-  repeated as a toast (`ui/src/shell/SaveStatusLine.tsx::SaveStatusLine`,
+  repeated as a toast; the same holds for a balance refresh or credential write
+  that runs through the queue (`ui/src/shell/SaveStatusLine.tsx::SaveStatusLine`,
   `ui/src/shell/BannerStack.tsx::BannerStack`, `ui/src/saveFeedback.ts::saveStatusLabel`,
-  `ui/src/saveFeedback.ts::revealFailureBanner`).
+  `ui/src/saveFeedback.ts::revealFailureBanner`, `ui/src/pages/Providers.tsx::Providers`,
+  `ui/src/pages/providers/ProviderDrawer.tsx::ProviderDrawer`,
+  `ui/src/pages/providers/AccountSection.tsx::AccountSection`).
 - Loading, failure and empty feedback share the Loading, Failure and EmptyState
-  primitives; a failed cutover read renders one page alert with a re-read action
-  (`ui/src/components/states.tsx::Failure`,
-  `ui/src/pages/Cutover.tsx::Cutover`, `ui/src/plugins/manager.tsx::PluginManager`).
+  primitives; a failed cutover read renders one page alert with a re-read action,
+  and the catalogue panel's failed fetch uses the same Failure primitive with a
+  retry (`ui/src/components/states.tsx::Failure`,
+  `ui/src/pages/Cutover.tsx::Cutover`, `ui/src/plugins/manager.tsx::PluginManager`,
+  `ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`).
 - A page that fails to render is replaced inside the page column by a failure
   with **Try again**; the sidebar and gateway menu stay usable, and opening
   another page clears it (`ui/src/shell/PageBoundary.tsx::PageBoundary`,

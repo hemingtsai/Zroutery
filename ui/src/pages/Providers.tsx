@@ -181,12 +181,11 @@ export default function Providers({
   const checkProviderBalance = useCallback(async (id: string) => {
     setCheckingBalanceId(id);
     try {
-      const ok = await run(() => api.refreshBalance(id), "observe");
-      if (!ok) notify("error", t("toast.balances_refresh_failed"));
+      await run(() => api.refreshBalance(id), "observe");
     } finally {
       setCheckingBalanceId(null);
     }
-  }, [run, notify, t]);
+  }, [run]);
 
   // ------------------------------------------------------- CC Switch import
 
@@ -221,7 +220,6 @@ export default function Providers({
   const refreshAllBalances = async () => {
     const ok = await run(api.refreshBalances, "observe");
     if (ok) notify("ok", t("toast.balances_refreshed"));
-    else notify("error", t("toast.balances_refresh_failed"));
   };
 
   const importSelected = async () => {

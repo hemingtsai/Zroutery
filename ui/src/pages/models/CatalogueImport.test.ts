@@ -206,15 +206,25 @@ describe("CatalogueImport panel", () => {
   it("shows a failed catalogue load in the panel and retries it", async () => {
     vi.mocked(api.fetchModels).mockRejectedValueOnce(new Error("catalogue unreachable"));
     const page = await mount();
-    const alert = page.all().find((element) => element.props.role === "alert");
-    expect(alert).toBeDefined();
-    expect(String(alert!.props.children)).toContain("catalogue unreachable");
+    // The error line is the shared Failure primitive, which owns the alert
+    // role and the retry action; the element harness sees the primitive node,
+    // so assert on its props and the retry callback it renders.
+    const failure = page.all().find(
+      (element) => typeof element.props.retry === "object" && element.props.retry !== null,
+    );
+    expect(failure).toBeDefined();
+    expect(String(failure!.props.children)).toContain("catalogue unreachable");
+    const retry = failure!.props.retry as { label: string; onClick: () => void };
+    expect(retry.label).toBe("Retry");
 
-    const retry = page.button("Retry");
-    expect(retry).toBeDefined();
-    (retry!.props.onClick as () => void)();
+    retry.onClick();
     await flush();
 
     expect(page.checkbox("alpha")).toBeDefined();
+    expect(
+      page.all().some(
+        (element) => typeof element.props.retry === "object" && element.props.retry !== null,
+      ),
+    ).toBe(false);
   });
 });

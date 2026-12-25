@@ -1731,6 +1731,167 @@
             "padding_block": 12,
             "padding_inline": 16
           }
+        },
+        {
+          "part": "setting.left",
+          "when": {
+            "interaction": "rest"
+          },
+          "metrics": {
+            "gap": 4
+          }
+        },
+        {
+          "part": "setting.right",
+          "when": {
+            "interaction": "rest"
+          },
+          "metrics": {
+            "gap": 8
+          }
+        },
+        {
+          "part": "kv.row",
+          "when": {
+            "interaction": "rest"
+          },
+          "stroke": {
+            "width": 1,
+            "color": {
+              "role": "line-muted"
+            }
+          },
+          "stroke_edge": "bottom",
+          "metrics": {
+            "padding_block": 8,
+            "gap": 16
+          }
+        },
+        {
+          "part": "kv.key",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "kv.val",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "text"
+          }
+        },
+        {
+          "part": "empty",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "flow.kind",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "flow.kind.name",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "text"
+          }
+        },
+        {
+          "part": "flow.kind.hint",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "flow.routes",
+          "when": {
+            "interaction": "rest"
+          },
+          "metrics": {
+            "gap": 8
+          }
+        },
+        {
+          "part": "flow.route",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "text"
+          }
+        },
+        {
+          "part": "flow.src",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "flow.arrow",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "line-strong"
+          }
+        },
+        {
+          "part": "flow.target",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "text"
+          }
+        },
+        {
+          "part": "flow.provider",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "flow.meta",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "flow.empty",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
         }
       ]
     },
@@ -3264,6 +3425,167 @@
           "metrics": {
             "padding_block": 12,
             "padding_inline": 16
+          }
+        },
+        {
+          "part": "setting.left",
+          "when": {
+            "interaction": "rest"
+          },
+          "metrics": {
+            "gap": 4
+          }
+        },
+        {
+          "part": "setting.right",
+          "when": {
+            "interaction": "rest"
+          },
+          "metrics": {
+            "gap": 8
+          }
+        },
+        {
+          "part": "kv.row",
+          "when": {
+            "interaction": "rest"
+          },
+          "stroke": {
+            "width": 1,
+            "color": {
+              "role": "line-muted"
+            }
+          },
+          "stroke_edge": "bottom",
+          "metrics": {
+            "padding_block": 8,
+            "gap": 16
+          }
+        },
+        {
+          "part": "kv.key",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "kv.val",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "text"
+          }
+        },
+        {
+          "part": "empty",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "flow.kind",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "flow.kind.name",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "text"
+          }
+        },
+        {
+          "part": "flow.kind.hint",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "flow.routes",
+          "when": {
+            "interaction": "rest"
+          },
+          "metrics": {
+            "gap": 8
+          }
+        },
+        {
+          "part": "flow.route",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "text"
+          }
+        },
+        {
+          "part": "flow.src",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "flow.arrow",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "line-strong"
+          }
+        },
+        {
+          "part": "flow.target",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "text"
+          }
+        },
+        {
+          "part": "flow.provider",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "flow.meta",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
+          }
+        },
+        {
+          "part": "flow.empty",
+          "when": {
+            "interaction": "rest"
+          },
+          "foreground": {
+            "role": "muted"
           }
         }
       ]

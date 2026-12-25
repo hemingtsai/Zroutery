@@ -107,7 +107,7 @@ menu present each candidate through the same model summary as the other
 pickers, keeping the stored id or alias beside the readable name
 (`ui/src/pages/routing/AutoModeDrawer.tsx::AutoModeDrawer`,
 `ui/src/components/modelPicker.tsx::ModelSummary`). Its controls and candidate
-labels resolve through the shared interface key set (`ui/src/i18n/en.ts::en`).
+labels resolve through the shared interface key set (`ui/src/i18n/en.ts::en`). Unreferenced interface keys, including the retired credential and balance error-toast copy, are dropped from all three dictionaries (`ui/src/i18n/en.ts::en`, `ui/src/saveFeedback.test.tsx#L139-L182`).
 
 The document's `validate` method returns `ConfigIssue`s with a severity
 (`crates/zroutery-core/src/config/validate.rs::AppConfig::validate`,

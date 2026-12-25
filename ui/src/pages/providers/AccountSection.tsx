@@ -148,8 +148,7 @@ export function AccountSection({
     if (key) {
       // The declaration exists only after the save landed, so the key is
       // stored as a second step against the saved configuration.
-      const stored = await run(() => api.setAccountKey(provider.id, id, key));
-      if (!stored) notify("error", t("accounts.key_store_failed"));
+      await run(() => api.setAccountKey(provider.id, id, key));
     }
   };
 
@@ -199,7 +198,6 @@ export function AccountSection({
     if (inferenceWriteChains.current.get(account_id) === pending) {
       inferenceWriteChains.current.delete(account_id);
     }
-    if (!ok) notify("error", t("accounts.inference_store_failed"));
     return ok;
   };
 

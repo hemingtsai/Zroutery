@@ -161,7 +161,6 @@ const overrides: Partial<Dict> = {
     "key_label_add": "面板访问令牌(可选)",
     "key_hint_add": "留空则沿用服务商密钥",
     "duplicate": "该服务商下已存在账户 `{id}`。",
-    "key_store_failed": "账户已保存，但写入凭据失败",
     "set_key": "设置凭据",
     "key_label": "面板访问令牌",
     "key_hint": "在面板 个人设置 → 访问令牌 中生成",
@@ -185,7 +184,6 @@ const overrides: Partial<Dict> = {
     "inference_new_secret": "推理密钥",
     "inference_add": "添加推理 Key",
     "inference_duplicate": "该账户下已存在推理 Key `{id}`。",
-    "inference_store_failed": "推理 Key 保存失败",
     "inference_remove_title": "删除推理 Key {id}",
     "inference_remove_body": "请求会立即停止使用它",
     "remove_title": "删除账户 {id}",
@@ -344,7 +342,6 @@ const overrides: Partial<Dict> = {
     "region": "通知",
     "queued_discarded": "保存失败，排队中的修改已丢弃。",
     "balances_refreshed": "余额已刷新。",
-    "balances_refresh_failed": "余额刷新失败，仍显示上次获取的数值",
   }),
   ...namespace("confirm", {
   // ---------------------------------------------------------------- confirm

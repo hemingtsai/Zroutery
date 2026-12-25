@@ -95,9 +95,11 @@ read differently from the page that routes it
 `ui/src/components/modelPicker.tsx::ModelSummary`,
 `ui/src/modelChoices.ts::catalogueChoice`). The panel draws a bounded first
 screen and states when rows were left out, refreshes on demand, keeps a failed
-fetch's reason in the panel with a Retry, and counts a selection across the
-whole catalogue: a row the filter hides stays counted and is imported, and each
-row shows its price (`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`).
+fetch's reason in the panel through the shared Failure primitive with a Retry,
+and counts a selection across the whole catalogue: a row the filter hides stays
+counted and is imported, and each row shows its price
+(`ui/src/pages/models/CatalogueImport.tsx::CatalogueImport`,
+`ui/src/components/states.tsx::Failure`).
 
 ## Boundaries
 

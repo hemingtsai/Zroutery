@@ -154,7 +154,6 @@ const overrides: Partial<Dict> = {
     "key_label_add": "面板訪問令牌(可選)",
     "key_hint_add": "留空則沿用供應商金鑰",
     "duplicate": "該供應商下已存在帳戶 `{id}`。",
-    "key_store_failed": "帳戶已儲存，但寫入憑證失敗",
     "set_key": "設定憑證",
     "key_label": "面板訪問令牌",
     "key_hint": "在面板 個人設定 → 訪問令牌 中生成",
@@ -177,7 +176,6 @@ const overrides: Partial<Dict> = {
     "inference_new_secret": "推理金鑰",
     "inference_add": "新增推理 Key",
     "inference_duplicate": "該帳戶下已存在推理 Key `{id}`。",
-    "inference_store_failed": "推理 Key 儲存失敗",
     "inference_remove_title": "刪除推理 Key {id}",
     "inference_remove_body": "請求會立即停止使用它",
     "remove_title": "刪除帳戶 {id}",
@@ -316,7 +314,6 @@ const overrides: Partial<Dict> = {
   "toast.copied": "已複製",
   "toast.queued_discarded": "儲存失敗，排隊中的修改已丟棄。",
   "toast.balances_refreshed": "餘額已重新整理。",
-  "toast.balances_refresh_failed": "餘額重新整理失敗，仍顯示上次取得的數值",
   ...namespace("confirm", {
   // ---------------------------------------------------------------- confirm
     "remove_provider": "移除供應商",

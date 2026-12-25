@@ -167,7 +167,6 @@ export const en = {
     "key_hint_add":
       "Empty uses the provider key. For a NewAPI panel paste the personal access token — sk- relay keys do not work.",
     "duplicate": "Account `{id}` already exists on this provider.",
-    "key_store_failed": "The account was saved, but storing its key failed.",
     "set_key": "Set credential",
     "key_label": "Panel access token",
     "key_hint": "From the panel: personal settings → access tokens",
@@ -194,7 +193,6 @@ export const en = {
     "inference_new_secret": "Inference secret",
     "inference_add": "Add inference key",
     "inference_duplicate": "Inference key `{id}` already exists on this account.",
-    "inference_store_failed": "The inference key could not be saved.",
     "inference_remove_title": "Remove inference key {id}",
     "inference_remove_body": "Requests stop using it immediately.",
     "remove_title": "Remove account {id}",
@@ -399,8 +397,6 @@ export const en = {
     "queued_discarded":
       "The save failed, so edits queued behind it were dropped.",
     "balances_refreshed": "Balances refreshed.",
-    "balances_refresh_failed":
-      "The balance refresh failed; the last readings still stand.",
   }),
   ...namespace("confirm", {
 
