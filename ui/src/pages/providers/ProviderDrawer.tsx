@@ -40,7 +40,6 @@ import {
   StatusDot,
   TextField,
   Toggle,
-  useToast,
 } from "../../components";
 import NewApiPanel from "../NewApiPanel";
 import { hasBalanceSource, hasPanelBalance } from "./balance";
@@ -129,7 +128,6 @@ export function ProviderDrawer({
   onRemove: () => void;
 }) {
   const { t } = useI18n();
-  const notify = useToast();
   // The two modes share endpoint selection and the enabled switch.
   const geek = useMode() === "geek";
   const hasKey = snapshot.keys[provider.id] ?? false;
@@ -513,13 +511,10 @@ export function ProviderDrawer({
               kind="ghost"
               onClick={() => {
                 setCheckingBalance(true);
+                // The probe's own failure is recorded in the snapshot and
+                // rendered beside the balance below, with the last reading
+                // kept; a rejection means the check never ran at all.
                 void run(() => api.refreshBalance(provider.id), "observe")
-                  .then((ok) => {
-                    // The probe's own failure is recorded in the snapshot and
-                    // rendered beside the balance below, with the last reading
-                    // kept; a rejection means the check never ran at all.
-                    if (!ok) notify("error", t("toast.balances_refresh_failed"));
-                  })
                   .finally(() => setCheckingBalance(false));
               }}
               disabled={busy || checkingBalance || !hasBalanceSource(provider, snapshot)}

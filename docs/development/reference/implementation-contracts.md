@@ -175,8 +175,8 @@ operation: its fixed refusal performs no health mutation and logs no arguments
 - Sub2API panel selection uses the account's existing `probe_kind` field;
   its localized choice and token hint stay in the provider account editor,
   whose inference-key note uses the shared native input styling and whose
-  empty account views use the shared EmptyState
-  (`ui/src/pages/providers/AccountSection.tsx::AccountSection`).
+  empty account views use the shared EmptyState and a failed key write stays in
+  the save banner rather than an error toast (`ui/src/pages/providers/AccountSection.tsx::AccountSection`).
 - Use platform-specific dependencies for native features; preserve Windows,
   macOS and Linux target boundaries (`src-tauri/Cargo.toml`).
 - A model-health action is a router runtime action, not a configuration write:

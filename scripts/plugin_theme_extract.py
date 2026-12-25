@@ -193,32 +193,70 @@ def recipe(selector, props, tokens):
     return out
 
 # Parts the frozen v3.2 baseline never styled: host surfaces that predate the
-# ThemeV1 migration (text actions, settings rows, the key/value ledger and the
-# routing picture). Values are the packs' own color roles and each skin's
-# official geometry, so this block introduces no new color and no new token;
-# geometry is checked against the pinned MD3/Fluent snapshots by
-# scripts/plugin_theme_source_check.py.
+# ThemeV1 migration (text actions, settings rows, the key/value ledger, the
+# quiet empty line and the routing picture). Values are the packs' own color
+# roles and each skin's official geometry, so this block introduces no new
+# color and no new token; geometry is checked against the pinned MD3/Fluent
+# snapshots by scripts/plugin_theme_source_check.py.
 EXTRA_PARTS = {
     "md3": [
         {"part": "linky", "when": {"interaction": "rest"}, "foreground": {"role": "primary"}},
         {"part": "setting.row", "when": {"interaction": "rest"},
          "stroke": {"width": 1, "color": {"role": "line-muted"}}, "stroke_edge": "bottom",
          "metrics": {"padding_inline": 16}},
+        {"part": "setting.left", "when": {"interaction": "rest"}, "metrics": {"gap": 4}},
+        {"part": "setting.right", "when": {"interaction": "rest"}, "metrics": {"gap": 8}},
+        {"part": "kv.row", "when": {"interaction": "rest"},
+         "stroke": {"width": 1, "color": {"role": "line-muted"}}, "stroke_edge": "bottom",
+         "metrics": {"padding_block": 8, "gap": 16}},
+        {"part": "kv.key", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
+        {"part": "kv.val", "when": {"interaction": "rest"}, "foreground": {"role": "text"}},
+        {"part": "empty", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
         {"part": "flow", "when": {"interaction": "rest"},
          "fill": {"role": "surface"}, "radius": 12},
         {"part": "flow.row", "when": {"interaction": "rest"},
          "metrics": {"padding_block": 12, "padding_inline": 16}},
+        {"part": "flow.kind", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
+        {"part": "flow.kind.name", "when": {"interaction": "rest"}, "foreground": {"role": "text"}},
+        {"part": "flow.kind.hint", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
+        {"part": "flow.routes", "when": {"interaction": "rest"}, "metrics": {"gap": 8}},
+        {"part": "flow.route", "when": {"interaction": "rest"}, "foreground": {"role": "text"}},
+        {"part": "flow.src", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
+        {"part": "flow.arrow", "when": {"interaction": "rest"}, "foreground": {"role": "line-strong"}},
+        {"part": "flow.target", "when": {"interaction": "rest"}, "foreground": {"role": "text"}},
+        {"part": "flow.provider", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
+        {"part": "flow.meta", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
+        {"part": "flow.empty", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
     ],
     "fluent": [
         {"part": "linky", "when": {"interaction": "rest"}, "foreground": {"role": "primary"}},
         {"part": "setting.row", "when": {"interaction": "rest"},
          "stroke": {"width": 1, "color": {"role": "divider"}}, "stroke_edge": "bottom",
          "metrics": {"padding_inline": 16}},
+        {"part": "setting.left", "when": {"interaction": "rest"}, "metrics": {"gap": 4}},
+        {"part": "setting.right", "when": {"interaction": "rest"}, "metrics": {"gap": 8}},
+        {"part": "kv.row", "when": {"interaction": "rest"},
+         "stroke": {"width": 1, "color": {"role": "divider"}}, "stroke_edge": "bottom",
+         "metrics": {"padding_block": 8, "gap": 16}},
+        {"part": "kv.key", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
+        {"part": "kv.val", "when": {"interaction": "rest"}, "foreground": {"role": "text"}},
+        {"part": "empty", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
         {"part": "flow", "when": {"interaction": "rest"},
          "fill": {"role": "card-fill"}, "radius": 8,
          "stroke": {"width": 1, "color": {"role": "card-stroke"}}},
         {"part": "flow.row", "when": {"interaction": "rest"},
          "metrics": {"padding_block": 12, "padding_inline": 16}},
+        {"part": "flow.kind", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
+        {"part": "flow.kind.name", "when": {"interaction": "rest"}, "foreground": {"role": "text"}},
+        {"part": "flow.kind.hint", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
+        {"part": "flow.routes", "when": {"interaction": "rest"}, "metrics": {"gap": 8}},
+        {"part": "flow.route", "when": {"interaction": "rest"}, "foreground": {"role": "text"}},
+        {"part": "flow.src", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
+        {"part": "flow.arrow", "when": {"interaction": "rest"}, "foreground": {"role": "line-strong"}},
+        {"part": "flow.target", "when": {"interaction": "rest"}, "foreground": {"role": "text"}},
+        {"part": "flow.provider", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
+        {"part": "flow.meta", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
+        {"part": "flow.empty", "when": {"interaction": "rest"}, "foreground": {"role": "muted"}},
     ],
 }
 

@@ -140,5 +140,43 @@ describe("save failure feedback", () => {
     const app = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
     expect(app).not.toContain('notify("error"');
     expect(app).toContain("saveFailureBannerText");
+
+    // Commands that run through the save queue already surface their failure
+    // in the global banner; they must not repeat it as an error toast. The
+    // remaining `notify("error"` calls in these files sit in validation or
+    // try/catch paths outside `run()`, so assert on the removed feedback keys
+    // and the removed queue branches instead of the whole file.
+    const accountSection = readFileSync(
+      resolve(process.cwd(), "src/pages/providers/AccountSection.tsx"),
+      "utf8",
+    );
+    expect(accountSection).not.toContain("accounts.key_store_failed");
+    expect(accountSection).not.toContain("accounts.inference_store_failed");
+    expect(accountSection).not.toContain('if (!stored) notify("error"');
+    expect(accountSection).not.toContain('if (!ok) notify("error"');
+    expect(accountSection).toContain("return ok;");
+
+    const providers = readFileSync(resolve(process.cwd(), "src/pages/Providers.tsx"), "utf8");
+    expect(providers).not.toContain("toast.balances_refresh_failed");
+    expect(providers).not.toContain('if (!ok) notify("error"');
+    expect(providers).not.toContain('else notify("error"');
+    expect(providers).toContain('if (ok) notify("ok", t("toast.balances_refreshed"))');
+
+    const drawer = readFileSync(
+      resolve(process.cwd(), "src/pages/providers/ProviderDrawer.tsx"),
+      "utf8",
+    );
+    expect(drawer).not.toContain("toast.balances_refresh_failed");
+    expect(drawer).not.toContain('notify("error"');
+    expect(drawer).toContain("setCheckingBalance(false)");
+  });
+
+  it("drops the retired balance and credential error-toast copy from all dictionaries", () => {
+    for (const file of ["src/i18n/en.ts", "src/i18n/zh.ts", "src/i18n.zhTW.ts"]) {
+      const dictionary = readFileSync(resolve(process.cwd(), file), "utf8");
+      expect(dictionary).not.toContain("key_store_failed");
+      expect(dictionary).not.toContain("inference_store_failed");
+      expect(dictionary).not.toContain("balances_refresh_failed");
+    }
   });
 });

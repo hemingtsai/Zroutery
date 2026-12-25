@@ -17,7 +17,7 @@ import {
   type Provider,
 } from "../../api";
 import { describeBackendError, useI18n } from "../../i18n";
-import { Badge, Button, EmptyState, Loading, ModelSummary, Select, Toggle, useToast } from "../../components";
+import { Badge, Button, EmptyState, Failure, Loading, ModelSummary, Select, Toggle, useToast } from "../../components";
 import { catalogueChoice } from "../../modelChoices";
 import { modelPriceText } from "./priceText";
 
@@ -188,14 +188,9 @@ export function CatalogueImport({
         {loading && <Loading>{t("common.loading")}</Loading>}
       </div>
       {open && error && (
-        <>
-          <p className="field-hint field-hint-danger" role="alert">
-            {error}
-          </p>
-          <Button kind="ghost" onClick={() => void load()}>
-            {t("models.retry")}
-          </Button>
-        </>
+        <Failure retry={{ label: t("models.retry"), onClick: () => void load() }}>
+          {error}
+        </Failure>
       )}
       {open && models !== null && (
         <>

@@ -75,7 +75,7 @@ instance and client scope and count before confirmation; provider, model, date
 and the other browse facets use shared Field/Select controls and the result
 table uses the shared table class; those facets do not narrow that deletion
 (`ui/src/pages/activity/importClear.ts::importedClearConfirmation`,
-`crates/zroutery-core/src/history_import/mod.rs::ImportClearScope`); their labels resolve through the shared interface key set (`ui/src/i18n/en.ts::en`).
+`crates/zroutery-core/src/history_import/mod.rs::ImportClearScope`); their labels resolve through the shared interface key set (`ui/src/i18n/en.ts::en`). Unreferenced interface keys, including the retired credential and balance error-toast copy, are dropped from all three dictionaries (`ui/src/i18n/en.ts::en`, `ui/src/saveFeedback.test.tsx#L139-L182`).
 
 ## Health and latency
 
